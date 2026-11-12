@@ -115,11 +115,11 @@ export function Sidebar({
         <Link href="/dashboard" className="flex items-center gap-3 group">
           <div className="relative h-10 w-32 flex items-center justify-center bg-white/5 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/10 group-hover:border-[#fc9a5d]/40 transition-colors">
             <Image
-              src="/images/dhandagrow .png"
+              src="/images/dhandagrow-logo.png"
               alt="DhandaGrow"
               width={100}
               height={26}
-              className="h-6 w-auto object-contain"
+              className="h-7 w-auto object-contain"
               priority
             />
           </div>
