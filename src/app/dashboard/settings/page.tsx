@@ -33,7 +33,7 @@ export default function SystemSettingsPage() {
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    setToastMessage('System configurations updated successfully');
+    setToastMessage('Demo preferences updated for this session only');
     setTimeout(() => setToastMessage(null), 3500);
   };
 

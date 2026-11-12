@@ -120,7 +120,7 @@ export default function AIEnginePage() {
             AI Engine & Tool Infrastructure
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Monitor real-time token inference, Hinglish fine-tuned models, latency & test prompts
+            Seeded model cards and a local prompt preview. Connect an AI provider for live inference and usage.
           </p>
         </div>
       </div>
@@ -274,7 +274,7 @@ export default function AIEnginePage() {
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 fill-black" />
-                  <span>Execute Model Inference</span>
+                  <span>Preview Sample Response</span>
                 </>
               )}
             </button>
@@ -292,7 +292,7 @@ export default function AIEnginePage() {
                 generatedOutput
               ) : (
                 <div className="h-full flex items-center justify-center text-slate-600 italic">
-                  Click &quot;Execute Model Inference&quot; to test real-time Hinglish AI response.
+                  Click &quot;Preview Sample Response&quot; to view a generated example. No AI provider is connected.
                 </div>
               )}
             </div>

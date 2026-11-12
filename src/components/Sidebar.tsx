@@ -39,13 +39,13 @@ export const navigationItems = [
     name: 'Businesses & Users',
     href: '/dashboard/users',
     icon: Users,
-    badge: '1.8k',
+    badge: null,
   },
   {
     name: 'Plans & Revenue',
     href: '/dashboard/billing',
     icon: CreditCard,
-    badge: '₹14.8L',
+    badge: null,
   },
   {
     name: 'AI Tools & Engine',
@@ -64,7 +64,7 @@ export const navigationItems = [
     name: 'Leads & Inquiries',
     href: '/dashboard/leads',
     icon: Inbox,
-    badge: '4 New',
+    badge: '1 New',
     badgeColor: 'bg-[#fc9a5d]/20 text-[#fc9a5d] border border-[#fc9a5d]/40',
   },
   {
@@ -77,7 +77,7 @@ export const navigationItems = [
     name: 'Security & Audit Logs',
     href: '/dashboard/security',
     icon: Shield,
-    badge: 'Secure',
+    badge: 'Demo',
     badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
   },
   {
@@ -145,9 +145,9 @@ export function Sidebar({
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
           </span>
-          <span className="text-[11px] font-medium text-emerald-300">Security Guard Active</span>
+          <span className="text-[11px] font-medium text-emerald-300">Admin login guard</span>
         </div>
-        <span className="text-[10px] font-mono text-emerald-400/80">256-BIT</span>
+        <span className="text-[10px] font-mono text-emerald-400/80">5 TRIES</span>
       </div>
 
       {/* Navigation List */}

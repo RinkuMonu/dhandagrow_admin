@@ -254,7 +254,7 @@ export default function DashboardOverviewPage() {
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   Live Security Activity
                 </h3>
-                <p className="text-xs text-slate-400">Encrypted immutable audit trail</p>
+                <p className="text-xs text-slate-400">Audit entries from the in-memory demo store</p>
               </div>
               <Link
                 href="/dashboard/security"
@@ -301,18 +301,18 @@ export default function DashboardOverviewPage() {
           <div className="pt-4 border-t border-white/10 mt-4 grid grid-cols-3 gap-2 text-center text-[10px]">
             <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
               <Server className="w-3.5 h-3.5 text-emerald-400 mx-auto mb-1" />
-              <span className="text-slate-400 block">Server Health</span>
-              <strong className="text-white font-mono">99.98%</strong>
+              <span className="text-slate-400 block">Admin UI</span>
+              <strong className="text-white font-mono">Ready</strong>
             </div>
             <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
               <Database className="w-3.5 h-3.5 text-[#fc9a5d] mx-auto mb-1" />
-              <span className="text-slate-400 block">DB Sync</span>
-              <strong className="text-white font-mono">Real-time</strong>
+              <span className="text-slate-400 block">Data store</span>
+              <strong className="text-white font-mono">In-memory</strong>
             </div>
             <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
               <Lock className="w-3.5 h-3.5 text-blue-400 mx-auto mb-1" />
-              <span className="text-slate-400 block">SSL / TLS</span>
-              <strong className="text-white font-mono">256-Bit</strong>
+              <span className="text-slate-400 block">Auth cookie</span>
+              <strong className="text-white font-mono">HttpOnly</strong>
             </div>
           </div>
         </div>

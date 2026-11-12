@@ -71,7 +71,7 @@ export function AIUsageMetrics() {
             <h2 className="text-base font-bold text-white tracking-tight">AI Engine Workload & Tools</h2>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time inference tokens, latency & daily API quotas across models
+            Seeded inference tokens, latency and daily API quotas across models
           </p>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">

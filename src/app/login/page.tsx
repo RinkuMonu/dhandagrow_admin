@@ -109,7 +109,7 @@ export default function LoginPage() {
           </h1>
           <p className="text-sm text-slate-400 mt-1.5 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            Bank-grade End-to-End Encrypted Session
+            DhandaGrow admin workspace sign-in
           </p>
         </div>
 

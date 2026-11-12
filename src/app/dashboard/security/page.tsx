@@ -25,7 +25,7 @@ export default function SecurityCenterPage() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [securityStats, setSecurityStats] = useState<{
-    firewallStatus: string;
+    loginBlocklistStatus: string;
     totalAuditLogs: number;
     activeSessionsCount: number;
     twoFactorEnforcedRate: string;
@@ -241,7 +241,7 @@ export default function SecurityCenterPage() {
             </span>
           </div>
           <div className="text-xl font-bold text-emerald-400 font-mono">
-            {securityStats?.firewallStatus || 'Loading'}
+            {securityStats?.loginBlocklistStatus || 'Loading'}
           </div>
           <span className="text-[11px] text-slate-400 mt-1 inline-block">In-process sign-in blocklist</span>
         </div>
