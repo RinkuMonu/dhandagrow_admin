@@ -1,0 +1,62 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
+import { logAuditEvent } from '@/lib/security';
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const campaigns = db.getCampaigns();
+  const totalReach = campaigns.reduce((acc, c) => acc + c.reach, 0);
+  const totalClicks = campaigns.reduce((acc, c) => acc + c.clicks, 0);
+  const totalConversions = campaigns.reduce((acc, c) => acc + c.conversions, 0);
+  const totalSpend = campaigns.reduce((acc, c) => acc + c.spend, 0);
+
+  return NextResponse.json({
+    campaigns,
+    summary: {
+      totalReach,
+      totalClicks,
+      totalConversions,
+      totalSpend,
+      averageConversionRate: totalClicks > 0 ? ((totalConversions / totalClicks) * 100).toFixed(1) + '%' : '0%'
+    }
+  });
+}
+
+export async function POST(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const admin = await verifyAdminToken(token);
+
+  const body = await request.json();
+  const { businessName, title, platform, status, spend, startDate, endDate } = body;
+
+  if (!businessName || !title || !platform) {
+    return NextResponse.json({ error: 'Business name, title, and platform are required' }, { status: 400 });
+  }
+
+  const campaign = db.addCampaign({
+    businessName,
+    title,
+    platform,
+    status: status || 'scheduled',
+    spend: Number(spend) || 0,
+    startDate: startDate || new Date().toISOString().split('T')[0],
+    endDate: endDate || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0]
+  });
+
+  logAuditEvent(
+    admin?.name || 'Admin',
+    admin?.email || 'admin@dhandagrow.com',
+    `New Campaign Created: ${title} (${platform})`,
+    'SETTINGS',
+    'INFO',
+    request.headers.get('x-forwarded-for') || '127.0.0.1',
+    request.headers.get('user-agent') || 'Browser'
+  );
+
+  return NextResponse.json({ success: true, campaign }, { status: 201 });
+}
+

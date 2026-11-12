@@ -1,0 +1,127 @@
+export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'MARKETING_MANAGER' | 'SUPPORT_AGENT';
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  avatar?: string;
+  twoFactorEnabled: boolean;
+  status: 'active' | 'suspended';
+  lastLogin?: string;
+  createdAt: string;
+}
+
+export interface BusinessUser {
+  id: string;
+  businessName: string;
+  ownerName: string;
+  email: string;
+  phone: string;
+  plan: 'Starter' | 'Growth' | 'Business' | 'Enterprise';
+  status: 'active' | 'inactive' | 'suspended';
+  aiCreditsUsed: number;
+  aiCreditsTotal: number;
+  joinedDate: string;
+  revenueGenerated: number;
+  socialAccountsConnected: number;
+}
+
+export interface PlanConfig {
+  id: string;
+  name: string;
+  price: number;
+  period: string;
+  description: string;
+  features: string[];
+  highlighted: boolean;
+  activeSubscribers: number;
+}
+
+export interface Transaction {
+  id: string;
+  invoiceNumber: string;
+  userName: string;
+  userEmail: string;
+  planName: string;
+  amount: number;
+  tax: number;
+  date: string;
+  status: 'paid' | 'pending' | 'failed' | 'refunded';
+  paymentMethod: 'UPI' | 'Credit Card' | 'Net Banking' | 'Razorpay';
+}
+
+export interface AIToolMetric {
+  id: string;
+  toolName: string;
+  category: 'Text' | 'Social' | 'Video' | 'Automation';
+  requestsToday: number;
+  tokensUsed: number;
+  latencyMs: number;
+  status: 'operational' | 'degraded' | 'maintenance';
+}
+
+export interface Campaign {
+  id: string;
+  businessName: string;
+  title: string;
+  platform: 'WhatsApp' | 'Instagram' | 'Facebook' | 'Google Ads';
+  status: 'active' | 'scheduled' | 'completed' | 'paused';
+  reach: number;
+  clicks: number;
+  conversions: number;
+  spend: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface LeadInquiry {
+  id: string;
+  name: string;
+  businessName: string;
+  phone: string;
+  email: string;
+  source: 'Website Landing' | 'About Page' | 'Pricing Inquiry' | 'Direct Referral';
+  status: 'new' | 'contacted' | 'demo_scheduled' | 'converted' | 'lost';
+  notes: string;
+  submittedAt: string;
+}
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  author: string;
+  readTime: string;
+  published: boolean;
+  publishedAt: string;
+  views: number;
+}
+
+export interface AuditLog {
+  id: string;
+  timestamp: string;
+  adminName: string;
+  adminEmail: string;
+  action: string;
+  category: 'AUTH' | 'USER_MANAGEMENT' | 'BILLING' | 'SETTINGS' | 'SECURITY';
+  severity: 'INFO' | 'WARNING' | 'CRITICAL';
+  ipAddress: string;
+  device: string;
+  details?: string;
+}
+
+export interface ActiveSession {
+  id: string;
+  adminId: string;
+  ipAddress: string;
+  browser: string;
+  os: string;
+  location: string;
+  lastActive: string;
+  current: boolean;
+}
+
