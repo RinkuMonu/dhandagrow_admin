@@ -68,7 +68,7 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-20 w-full h-16 bg-[#0b0b10]/80 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-20 w-full h-16 bg-[#081226]/85 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between">
         {/* Left Side: Mobile Menu + Search bar */}
         <div className="flex items-center gap-3">
           <button

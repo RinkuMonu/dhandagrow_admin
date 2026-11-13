@@ -447,7 +447,7 @@ export function Sidebar({
 
   // Main Inner Content
   const renderSidebarBody = (collapsed: boolean, isMobile: boolean) => (
-    <div className="flex flex-col h-full select-none relative overflow-hidden bg-[#0c0c12]">
+    <div className="flex flex-col h-full select-none relative overflow-hidden bg-[#081226]">
       {/* Subtle Ambient Background Mesh */}
       <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(252,154,93,0.06),rgba(255,255,255,0))] pointer-events-none" />
@@ -466,7 +466,7 @@ export function Sidebar({
       {/* Brand Header */}
       <div
         className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${
-          collapsed ? 'h-18 p-3 justify-center' : 'h-18 px-4.5 py-4 justify-between'
+          collapsed ? 'h-18 p-3 justify-center' : 'h-18 px-4 py-4 justify-between'
         }`}
       >
         {collapsed ? (
@@ -478,12 +478,16 @@ export function Sidebar({
               <Link
                 href="/dashboard"
                 title="DhandaGrow Admin OS"
-                className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-[#fc9a5d]/20 via-purple-500/15 to-[#f0449b]/20 border border-[#fc9a5d]/30 flex items-center justify-center text-white font-extrabold text-sm shadow-[0_0_15px_rgba(252,154,93,0.2)] hover:border-[#fc9a5d]/60 transition-all group"
+                className="relative w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 flex items-center justify-center p-1.5 shadow-md hover:shadow-[0_0_15px_rgba(252,154,93,0.3)] transition-all group"
               >
-                <span className="bg-gradient-to-r from-[#fc9a5d] to-[#f0449b] bg-clip-text text-transparent font-black tracking-tighter">
-                  DG
-                </span>
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border-2 border-[#0a0a0f]" />
+                <Image
+                  src="/images/dhandagrow-icon.png"
+                  alt="DhandaGrow"
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-contain group-hover:scale-110 transition-transform"
+                />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border-2 border-[#081226]" />
               </Link>
             </motion.div>
           </div>
@@ -493,13 +497,13 @@ export function Sidebar({
               whileHover={prefersReducedMotion ? undefined : { scale: 1.02, y: -0.5 }}
               transition={{ type: 'spring', stiffness: 350, damping: 25 }}
             >
-              <Link href="/dashboard" className="flex items-center gap-3 group focus:outline-none">
-                <div className="relative h-10 w-32 flex items-center justify-center bg-white/[0.04] backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/10 group-hover:border-[#fc9a5d]/60 group-hover:shadow-[0_0_20px_rgba(252,154,93,0.22)] group-hover:bg-white/[0.07] transition-all duration-300">
+              <Link href="/dashboard" className="flex items-center gap-2.5 group focus:outline-none">
+                <div className="relative h-10 w-36 flex items-center justify-center bg-white/[0.04] backdrop-blur-md px-2 py-1 rounded-xl border border-white/10 group-hover:border-[#fc9a5d]/60 group-hover:shadow-[0_0_20px_rgba(252,154,93,0.22)] group-hover:bg-white/[0.07] transition-all duration-300">
                   <Image
-                    src="/images/dhandagrow-logo.png"
-                    alt="DhandaGrow"
-                    width={100}
-                    height={26}
+                    src="/images/dhandagrow-horizontal.png"
+                    alt="DhandaGrow AI"
+                    width={140}
+                    height={32}
                     className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                     priority
                   />
@@ -662,7 +666,7 @@ export function Sidebar({
       )}
 
       {/* Super Admin Profile & Session Box */}
-      <div className={`relative z-10 border-t border-white/[0.08] bg-[#09090d]/95 backdrop-blur-md ${collapsed ? 'p-2.5 flex justify-center' : 'p-3'}`}>
+      <div className={`relative z-10 border-t border-white/[0.08] bg-[#081226]/95 backdrop-blur-md ${collapsed ? 'p-2.5 flex justify-center' : 'p-3'}`}>
         {collapsed ? (
           <div className="relative group">
             <motion.div
@@ -787,7 +791,7 @@ export function Sidebar({
                 transformStyle: 'preserve-3d',
               }
         }
-        className={`hidden lg:flex flex-col shrink-0 bg-[#0c0c12]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-[#fc9a5d]/35 h-screen sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left will-change-transform ${
+        className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-[#fc9a5d]/35 h-screen sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left will-change-transform ${
           isSidebarHovered ? 'shadow-[8px_0_40px_rgba(252,154,93,0.14)]' : ''
         } ${isMounted && isCollapsed ? 'w-[76px]' : 'w-[268px]'}`}
       >
@@ -814,7 +818,7 @@ export function Sidebar({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-              className="relative w-[285px] max-w-[85vw] bg-[#0c0c12] border-r border-white/10 h-full shadow-2xl z-10 flex flex-col"
+              className="relative w-[285px] max-w-[85vw] bg-[#081226] border-r border-white/10 h-full shadow-2xl z-10 flex flex-col"
             >
               {renderSidebarBody(false, true)}
             </motion.div>
