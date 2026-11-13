@@ -57,6 +57,12 @@ export interface BusinessUser {
   email: string;
   phone: string;
   role?: 'businessman' | 'influencer' | 'admin' | string;
+  avatar?: string;
+  profileImage?: string;
+  category?: string;
+  followerCount?: number;
+  website?: string;
+  lastActive?: string;
   plan: 'Free' | 'Pro' | 'Pro Plus' | 'Business' | 'Starter' | 'Growth' | 'Enterprise' | string;
   billingCycle?: BillingCycle;
   planAmount?: number;

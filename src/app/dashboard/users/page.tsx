@@ -366,19 +366,44 @@ export default function UsersManagementPage() {
                       {/* Name & Account */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${
-                            isInfluencer
-                              ? 'bg-fuchsia-500/15 border-fuchsia-500/30 text-fuchsia-300'
-                              : 'bg-purple-500/15 border-purple-500/30 text-purple-300'
-                          }`}>
-                            {user.businessName?.charAt(0) || user.ownerName?.charAt(0) || 'D'}
+                          <div className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10 shadow-sm flex items-center justify-center bg-white/5">
+                            {user.avatar || user.profileImage ? (
+                              <img
+                                src={
+                                  (user.avatar || user.profileImage)!.startsWith('http')
+                                    ? (user.avatar || user.profileImage)!
+                                    : `http://127.0.0.1:8000${user.avatar || user.profileImage}`
+                                }
+                                alt={user.businessName}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.businessName || user.ownerName)}&backgroundColor=6366f1,ec4899`;
+                                }}
+                              />
+                            ) : (
+                              <img
+                                src={`https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.businessName || user.ownerName)}&backgroundColor=${isInfluencer ? 'd946ef' : '7c3aed'}`}
+                                alt={user.businessName}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
                           </div>
                           <div>
-                            <div className="font-semibold text-white flex items-center gap-1.5">
+                            <div className="font-semibold text-white flex items-center gap-1.5 flex-wrap">
                               <span>{user.businessName}</span>
+                              {user.category && (
+                                <span className="text-[9px] font-normal px-1.5 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">
+                                  {user.category}
+                                </span>
+                              )}
                             </div>
-                            <div className="text-[11px] text-slate-400 font-normal mt-0.5">
-                              {user.ownerName}
+                            <div className="text-[11px] text-slate-400 font-normal mt-0.5 flex items-center gap-1.5">
+                              <span>{user.ownerName}</span>
+                              {user.followerCount !== undefined && user.followerCount > 0 && (
+                                <span className="text-[10px] text-fuchsia-400 font-mono">
+                                  • {user.followerCount.toLocaleString()} followers
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
