@@ -167,3 +167,31 @@ export interface ActiveSession {
   current: boolean;
 }
 
+export interface SystemNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'alert';
+  category: 'System' | 'Billing' | 'Security' | 'AI Engine' | 'Leads' | 'Campaigns';
+  timestamp: string;
+  read: boolean;
+  actionUrl?: string;
+}
+
+export interface InfluencerRecord {
+  id: string;
+  name: string;
+  handle: string;
+  platform: 'Instagram' | 'YouTube' | 'LinkedIn' | 'WhatsApp';
+  category: 'Local Business' | 'Retail & Dukan' | 'E-commerce' | 'Food & Cafe' | 'Tech & AI';
+  followers: string;
+  engagementRate: string;
+  location: string;
+  status: 'Active' | 'Outreach' | 'Negotiation' | 'Completed';
+  dealsClosed: number;
+  revenueGenerated: string;
+  contactEmail: string;
+  contactPhone: string;
+}
+
+

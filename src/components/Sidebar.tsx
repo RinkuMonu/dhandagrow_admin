@@ -24,6 +24,8 @@ import {
   PanelLeftOpen,
   CheckCircle2,
   ArrowUpRight,
+  Bell,
+  UserCheck,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -77,6 +79,12 @@ export const navSections: NavSection[] = [
         badge: null,
       },
       {
+        name: 'Influencers',
+        href: '/dashboard/influencers',
+        icon: UserCheck,
+        badge: null,
+      },
+      {
         name: 'Leads & Inquiries',
         href: '/dashboard/leads',
         icon: Inbox,
@@ -88,6 +96,12 @@ export const navSections: NavSection[] = [
         name: 'Content & CMS',
         href: '/dashboard/blog',
         icon: FileText,
+        badge: null,
+      },
+      {
+        name: 'Notifications',
+        href: '/dashboard/notifications',
+        icon: Bell,
         badge: null,
       },
       {
@@ -134,6 +148,12 @@ export const navigationItems = [
     badge: null,
   },
   {
+    name: 'Influencers',
+    href: '/dashboard/influencers',
+    icon: UserCheck,
+    badge: null,
+  },
+  {
     name: 'Leads & Inquiries',
     href: '/dashboard/leads',
     icon: Inbox,
@@ -144,6 +164,12 @@ export const navigationItems = [
     name: 'Content & CMS',
     href: '/dashboard/blog',
     icon: FileText,
+    badge: null,
+  },
+  {
+    name: 'Notifications',
+    href: '/dashboard/notifications',
+    icon: Bell,
     badge: null,
   },
   {
@@ -298,7 +324,7 @@ export function Sidebar({
         <Link
           href={item.href}
           onClick={onCloseMobile}
-          className={`relative flex items-center justify-between px-5 py-3 rounded-full text-sm font-medium transition-colors duration-150 group cursor-pointer select-none ${
+          className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${
             active
               ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
               : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
@@ -312,15 +338,15 @@ export function Sidebar({
           }
         >
           {/* Left Side: Bare Icon & Title */}
-          <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+          <div className="relative z-10 flex items-center gap-4 min-w-0">
             <Icon
               className={`w-5 h-5 shrink-0 transition-transform duration-150 ${
                 active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
               }`}
             />
             <span
-              className={`truncate tracking-normal ${
-                active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
+              className={`truncate tracking-wide text-[15px] font-normal ${
+                active ? 'text-white' : 'text-[#F5F5F5]/85 group-hover:text-white'
               }`}
             >
               {item.name}
@@ -414,126 +440,47 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Expand Button When Collapsed (Pinned before profile) */}
-      {collapsed && (
-        <div className="relative z-10 p-2 border-t border-white/[0.06] flex justify-center">
-          <motion.button
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-            onClick={toggleCollapse}
-            title="Expand sidebar (Ctrl+B)"
-            aria-label="Expand sidebar"
-            className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 flex items-center justify-center transition-all cursor-pointer"
-          >
-            <PanelLeftOpen className="w-4 h-4" />
-          </motion.button>
-        </div>
-      )}
-
-      {/* Super Admin Profile & Session Box */}
-      <div className={`relative z-10 border-t border-white/[0.08] bg-[#081226] ${collapsed ? 'p-2.5 flex justify-center' : 'p-3'}`}>
+      {/* Pinned Bottom Section: Expand Toggle & Logout Button */}
+      <div
+        className={`relative z-10 border-t border-white/[0.08] bg-[#081226] ${
+          collapsed ? 'p-2.5 flex flex-col items-center gap-2' : 'p-3'
+        }`}
+      >
         {collapsed ? (
-          <div className="relative group">
-            <motion.div
-              whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
+          <>
+            <motion.button
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+              onClick={toggleCollapse}
+              title="Expand sidebar (Ctrl+B)"
+              aria-label="Expand sidebar"
+              className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 flex items-center justify-center transition-all cursor-pointer"
             >
-              <Link
-                href="/dashboard/settings"
-                className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center hover:border-purple-500/40 transition-colors"
-              >
-                {adminAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="font-bold text-xs text-white">{adminName.charAt(0)}</span>
-                )}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d]" />
-              </Link>
-            </motion.div>
+              <PanelLeftOpen className="w-4 h-4" />
+            </motion.button>
 
-            {/* Profile Popover */}
-            <div className="absolute left-full bottom-0 ml-3 p-3 rounded-2xl bg-[#14141e]/98 backdrop-blur-xl border border-white/15 shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-200 z-50 w-52">
-              <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-white/10">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                  {adminName.charAt(0)}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-white truncate">{adminName}</div>
-                  <div className="text-[10px] text-emerald-400 font-mono">{adminRole}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/dashboard/settings"
-                  className="flex-1 text-center py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 transition-colors"
-                >
-                  Settings
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-3 h-3" />
-                  Exit
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <motion.div
-            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-            className="p-2.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/[0.07] hover:border-white/15 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-200 flex items-center justify-between gap-2.5 shadow-sm group"
-          >
-            <Link
-              href="/dashboard/settings"
-              className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none"
-            >
-              <div className="relative w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
-                {adminAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                    {adminName.charAt(0)}
-                  </div>
-                )}
-                {/* Live online green beacon */}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d] group-hover:scale-110 transition-transform" />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate group-hover:text-purple-300 group-hover:translate-x-0.5 transition-all duration-200">
-                    {adminName}
-                  </span>
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                </div>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase truncate">
-                    {adminRole}
-                  </span>
-                </div>
-              </div>
-            </Link>
-
-            <div className="flex items-center gap-1 shrink-0">
-              <Link
-                href="/dashboard/settings"
-                title="Settings"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 hover:scale-115 transition-all"
-              >
-                <Settings className="w-3.5 h-3.5" />
-              </Link>
+            <div className="relative group flex justify-center">
               <button
                 onClick={handleLogout}
-                title="End Session (Log Out)"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 hover:scale-115 transition-all cursor-pointer"
+                title="Logout"
+                aria-label="Logout"
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 border border-rose-500/25 hover:border-rose-500/40 transition-all cursor-pointer group"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" />
               </button>
+              <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-rose-300 text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50">
+                Logout
+              </div>
             </div>
-          </motion.div>
+          </>
+        ) : (
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-4 px-5 py-3 rounded-full text-[15px] font-normal text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/25 hover:border-rose-500/40 transition-all duration-150 cursor-pointer group select-none shadow-sm shadow-rose-950/20"
+          >
+            <LogOut className="w-5 h-5 shrink-0 text-rose-400 group-hover:scale-110 transition-transform" />
+            <span className="truncate tracking-wide font-normal">Logout</span>
+          </button>
         )}
       </div>
     </div>
@@ -544,7 +491,7 @@ export function Sidebar({
       {/* Desktop Persistent Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 bg-[#081226] border-r border-white/[0.08] hover:border-purple-500/30 h-screen sticky top-0 z-30 transition-all duration-300 origin-left ${
-          isMounted && isCollapsed ? 'w-[76px]' : 'w-[268px]'
+          isMounted && isCollapsed ? 'w-[76px]' : 'w-[285px]'
         }`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}

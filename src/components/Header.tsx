@@ -12,7 +12,10 @@ import {
   User,
   LogOut,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  X,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
 
@@ -31,6 +34,11 @@ export function Header({
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [name, setName] = useState(adminName);
+  const [email, setEmail] = useState('admin@dhandagrow.com');
+  const [phone, setPhone] = useState('+91 98765 43210');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const notifications = [
     {
@@ -155,15 +163,24 @@ export function Header({
                   ))}
                 </div>
 
-                <div className="mt-2 pt-2 border-t border-white/10 text-center">
+                <div className="mt-2 pt-2 border-t border-white/10 text-center flex items-center justify-between px-1">
+                  <button
+                    onClick={() => {
+                      setNotificationsOpen(false);
+                      router.push('/dashboard/notifications');
+                    }}
+                    className="text-[11px] text-purple-400 hover:text-purple-300 hover:underline font-normal cursor-pointer"
+                  >
+                    All Notifications &rarr;
+                  </button>
                   <button
                     onClick={() => {
                       setNotificationsOpen(false);
                       router.push('/dashboard/security');
                     }}
-                    className="text-[11px] text-[#fc9a5d] hover:underline font-medium"
+                    className="text-[11px] text-slate-400 hover:text-slate-200 hover:underline font-normal cursor-pointer"
                   >
-                    View Complete Audit Log &rarr;
+                    Audit Log &rarr;
                   </button>
                 </div>
               </div>
@@ -190,28 +207,39 @@ export function Header({
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-52 glass-card p-2 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 mt-2 w-56 glass-card p-2 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-3 py-2 border-b border-white/10 mb-1">
-                  <div className="text-xs font-semibold text-white">{adminName}</div>
-                  <div className="text-[10px] text-slate-400">admin@dhandagrow.com</div>
+                  <div className="text-xs font-normal text-white">{name}</div>
+                  <div className="text-[10px] text-slate-400 font-mono">{email}</div>
                 </div>
+
+                <button
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setProfileModalOpen(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <User className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Profile Settings</span>
+                </button>
 
                 <button
                   onClick={() => {
                     setProfileOpen(false);
                     router.push('/dashboard/security');
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/5 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer mt-0.5"
                 >
-                  <User className="w-3.5 h-3.5 text-slate-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Security & Account</span>
                 </button>
 
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-red-400 hover:bg-red-500/10 transition mt-1"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition mt-1 cursor-pointer border-t border-white/5 pt-2"
                 >
-                  <LogOut className="w-3.5 h-3.5 text-red-400" />
+                  <LogOut className="w-3.5 h-3.5 text-rose-400" />
                   <span>End Session (Logout)</span>
                 </button>
               </div>
@@ -219,6 +247,163 @@ export function Header({
           </div>
         </div>
       </header>
+
+      {/* Profile Settings Modal */}
+      {profileModalOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setProfileModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-3xl bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-6 sm:p-7 overflow-hidden cursor-default"
+          >
+            {/* Ambient top glow */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-purple-600/20 via-purple-600/5 to-transparent blur-2xl pointer-events-none" />
+
+            {/* Header */}
+            <div className="relative z-10 flex items-start justify-between gap-3 mb-5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-lg shadow-purple-950/50 flex items-center justify-center text-white shrink-0">
+                  <User className="w-5 h-5 text-purple-200" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-normal text-white tracking-tight">Profile Settings</h3>
+                  <p className="text-xs text-slate-400 font-normal mt-0.5">
+                    Manage your administrator credentials, email & contact preferences
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Profile Avatar Card */}
+            <div className="relative z-10 p-3.5 rounded-2xl bg-white/[0.02] border border-purple-500/20 flex items-center justify-between gap-3 mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#fc9a5d] to-[#f0449b] flex items-center justify-center text-black font-normal text-lg shadow-md shrink-0">
+                  {name.charAt(0) || 'S'}
+                </div>
+                <div>
+                  <span className="text-sm font-normal text-white block">{name}</span>
+                  <span className="text-xs text-slate-400 font-mono">{email}</span>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase">
+                {adminRole}
+              </span>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setProfileModalOpen(false);
+                setToastMessage('Profile settings saved successfully');
+                setTimeout(() => setToastMessage(null), 3000);
+              }}
+              className="relative z-10 space-y-5"
+            >
+              <div>
+                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2.5">
+                  <User className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Admin Display Name</span>
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2.5">
+                  <Mail className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Admin Email Address</span>
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2.5">
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Contact Phone / WhatsApp</span>
+                </label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
+                />
+              </div>
+
+              {/* Quick links to System Settings & Security */}
+              <div className="pt-2 flex items-center justify-between text-xs text-slate-400 font-normal">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileModalOpen(false);
+                    router.push('/dashboard/settings');
+                  }}
+                  className="text-purple-400 hover:text-purple-300 hover:underline transition cursor-pointer"
+                >
+                  System & Roles Settings &rarr;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileModalOpen(false);
+                    router.push('/dashboard/security');
+                  }}
+                  className="text-slate-400 hover:text-slate-200 hover:underline transition cursor-pointer"
+                >
+                  2FA & Password &rarr;
+                </button>
+              </div>
+
+              {/* Form Actions */}
+              <div className="flex items-center justify-end gap-3 pt-5 border-t border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={() => setProfileModalOpen(false)}
+                  className="px-5 py-2.5 rounded-full text-xs text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition font-normal cursor-pointer active:scale-95"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-full text-xs font-normal text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer flex items-center gap-2 active:scale-95"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Save Profile</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Success Toast */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-normal shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-4 h-4 text-purple-400" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
 
       {/* Global Search Dialog */}
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
