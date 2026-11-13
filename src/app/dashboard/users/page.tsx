@@ -21,9 +21,23 @@ import {
   Camera,
   Layers,
   ArrowUpDown,
-  ShieldCheck
+  ShieldCheck,
+  Eye,
+  ExternalLink,
+  Globe,
+  Copy,
+  Check,
+  Share2,
+  Zap,
+  TrendingUp,
+  Calendar,
+  Lock,
+  Sliders,
+  CheckCircle,
+  ShoppingBag
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/types';
+import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export default function UsersManagementPage() {
   const [users, setUsers] = useState<BusinessUser[]>([]);
@@ -38,6 +52,8 @@ export default function UsersManagementPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<BusinessUser | null>(null);
+  const [viewingUser, setViewingUser] = useState<BusinessUser | null>(null);
+  const [copiedDrawerId, setCopiedDrawerId] = useState(false);
 
   // Form states
   const [formData, setFormData] = useState({
@@ -363,35 +379,28 @@ export default function UsersManagementPage() {
                   const isInfluencer = user.role === 'influencer';
 
                   return (
-                    <tr key={user.id} className="hover:bg-white/[0.02] transition">
+                    <tr
+                      key={user.id}
+                      onClick={() => setViewingUser(user)}
+                      className="hover:bg-white/[0.04] transition cursor-pointer group"
+                    >
                       {/* Name & Account */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10 shadow-sm flex items-center justify-center bg-white/5">
-                            {user.avatar || user.profileImage ? (
-                              <img
-                                src={
-                                  (user.avatar || user.profileImage)!.startsWith('http')
-                                    ? (user.avatar || user.profileImage)!
-                                    : `http://127.0.0.1:8000${user.avatar || user.profileImage}`
-                                }
-                                alt={user.businessName}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.businessName || user.ownerName)}&backgroundColor=6366f1,ec4899`;
-                                }}
-                              />
-                            ) : (
-                              <img
-                                src={`https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.businessName || user.ownerName)}&backgroundColor=${isInfluencer ? 'd946ef' : '7c3aed'}`}
-                                alt={user.businessName}
-                                className="w-full h-full object-cover"
-                              />
-                            )}
+                          <div className="relative w-11 h-11 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-lg flex items-center justify-center bg-white/5 group-hover:border-purple-500/40 transition">
+                            <img
+                              src={getSafeAvatarUrl(user.avatar || user.profileImage, user.businessName || user.ownerName, user.role)}
+                              alt={user.businessName}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.businessName || user.ownerName)}&backgroundColor=${user.role === 'admin' ? 'f59e0b' : isInfluencer ? 'd946ef' : '7c3aed'}`;
+                              }}
+                            />
                           </div>
                           <div>
                             <div className="font-semibold text-white flex items-center gap-1.5 flex-wrap">
-                              <span>{user.businessName}</span>
+                              <span className="group-hover:text-purple-300 transition">{user.businessName}</span>
                               {user.category && (
                                 <span className="text-[9px] font-normal px-1.5 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">
                                   {user.category}
@@ -499,7 +508,18 @@ export default function UsersManagementPage() {
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setViewingUser(user);
+                            }}
+                            title="Inspect User Details"
+                            className="p-1.5 rounded-lg text-purple-400 hover:text-white hover:bg-purple-500/20 transition cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedUser(user);
                               setShowEditModal(true);
                             }}
@@ -509,7 +529,10 @@ export default function UsersManagementPage() {
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => handleDeleteUser(user.id, user.businessName)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteUser(user.id, user.businessName);
+                            }}
                             title="Delete Account"
                             className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
                           >
@@ -804,6 +827,274 @@ export default function UsersManagementPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Slide-over User Detail Drawer */}
+      {viewingUser && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          {/* Backdrop */}
+          <div
+            onClick={() => setViewingUser(null)}
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+          />
+
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+            <div className="w-screen max-w-md md:max-w-xl bg-[#09142e] border-l border-white/10 shadow-2xl flex flex-col relative z-10 animate-in slide-in-from-right duration-300">
+              {/* Header */}
+              <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs font-bold text-white uppercase tracking-wider">Account Intelligence</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/dashboard/users/${viewingUser.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-semibold transition"
+                    title="Open Full Page View"
+                  >
+                    <span>Full Profile</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+
+                  <button
+                    onClick={() => setViewingUser(null)}
+                    className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Drawer Body */}
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+                {/* Hero Avatar & Identity */}
+                <div className="relative overflow-hidden rounded-2xl p-6 border border-white/10 bg-gradient-to-br from-purple-900/20 via-slate-900/40 to-slate-900/80">
+                  <div className="flex items-center gap-4">
+                    <div className="relative shrink-0">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden p-1 border border-purple-500/40 bg-gradient-to-br from-purple-500/20 to-fuchsia-500/10 shadow-xl">
+                        <img
+                          src={getSafeAvatarUrl(
+                            viewingUser.avatar || viewingUser.profileImage,
+                            viewingUser.businessName || viewingUser.ownerName,
+                            viewingUser.role
+                          )}
+                          alt={viewingUser.businessName}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover rounded-xl"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
+                              viewingUser.businessName || viewingUser.ownerName
+                            )}&backgroundColor=7c3aed,db2777`;
+                          }}
+                        />
+                      </div>
+                      <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#09142e]" />
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-bold text-white tracking-tight">{viewingUser.businessName}</h3>
+                      <p className="text-xs text-slate-300 font-medium">{viewingUser.ownerName}</p>
+
+                      <div className="flex items-center gap-2 pt-1 flex-wrap">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                            viewingUser.role === 'admin'
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              : viewingUser.role === 'influencer'
+                              ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
+                              : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                          }`}
+                        >
+                          {viewingUser.role === 'admin' ? (
+                            <ShieldCheck className="w-3 h-3 text-amber-400" />
+                          ) : viewingUser.role === 'influencer' ? (
+                            <Sparkles className="w-3 h-3 text-fuchsia-400" />
+                          ) : (
+                            <Building className="w-3 h-3 text-purple-400" />
+                          )}
+                          <span>
+                            {viewingUser.role === 'admin'
+                              ? 'Admin'
+                              : viewingUser.role === 'influencer'
+                              ? 'Influencer'
+                              : 'Businessman'}
+                          </span>
+                        </span>
+
+                        {viewingUser.category && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-white/5 text-slate-300 border border-white/10">
+                            {viewingUser.category}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ID badge with copy */}
+                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+                    <span className="text-slate-400 text-[11px]">Database Record ID:</span>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(viewingUser.id);
+                        setCopiedDrawerId(true);
+                        setTimeout(() => setCopiedDrawerId(false), 2000);
+                      }}
+                      className="font-mono text-[11px] text-purple-300 hover:text-white flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded border border-white/5 transition"
+                    >
+                      {copiedDrawerId ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-400" />
+                          <span className="text-emerald-400">Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3 text-slate-400" />
+                          <span>{viewingUser.id.slice(0, 14)}...</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3 Metric Cards */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
+                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Plan</div>
+                    <div className="text-xs font-bold text-white mt-0.5">{viewingUser.plan}</div>
+                    <div className="text-[10px] text-purple-400 font-mono mt-0.5">
+                      {viewingUser.billingCycle || 'Monthly'}
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
+                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Credits</div>
+                    <div className="text-xs font-bold text-white mt-0.5 font-mono">
+                      {viewingUser.aiCreditsUsed} / {viewingUser.aiCreditsTotal}
+                    </div>
+                    <div className="text-[10px] text-emerald-400 mt-0.5">Allocated</div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
+                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Amount</div>
+                    <div className="text-xs font-bold text-white mt-0.5 font-mono">
+                      ₹{(viewingUser.planAmount || 799).toLocaleString('en-IN')}
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-0.5">Est. Bill</div>
+                  </div>
+                </div>
+
+                {/* Contact & Verification Cards */}
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Communication Channels</span>
+                  </h4>
+
+                  <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-400">Email Address</span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-white">{viewingUser.email}</span>
+                        {viewingUser.emailVerified && (
+                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                            Verified
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-400">Phone Number</span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-white">{viewingUser.phone}</span>
+                        {viewingUser.phoneVerified && (
+                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                            Verified
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {viewingUser.website && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">Store Website</span>
+                        <a
+                          href={viewingUser.website.startsWith('http') ? viewingUser.website : `https://${viewingUser.website}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-purple-400 hover:text-purple-300 font-mono flex items-center gap-1 underline"
+                        >
+                          <span>{viewingUser.website}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Additional Business Details if any */}
+                {(viewingUser.sellingModel || (viewingUser.selectedServices && viewingUser.selectedServices.length > 0)) && (
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <ShoppingBag className="w-3.5 h-3.5 text-purple-400" />
+                      <span>E-Commerce & Services</span>
+                    </h4>
+
+                    <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2.5 text-xs">
+                      {viewingUser.sellingModel && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-400">Selling Model</span>
+                          <span className="text-white font-mono">{viewingUser.sellingModel}</span>
+                        </div>
+                      )}
+
+                      {viewingUser.selectedServices && viewingUser.selectedServices.length > 0 && (
+                        <div>
+                          <span className="text-slate-400 block mb-1.5">Selected AI Automation</span>
+                          <div className="flex flex-wrap gap-1">
+                            {viewingUser.selectedServices.map((s: string) => (
+                              <span
+                                key={s}
+                                className="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-300 border border-purple-500/20"
+                              >
+                                {s.replace(/_/g, ' ')}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Drawer Footer Actions */}
+              <div className="p-4 sm:p-5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between gap-3">
+                <a
+                  href={`/dashboard/users/${viewingUser.id}`}
+                  className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold text-center transition shadow-lg shadow-purple-950/40 flex items-center justify-center gap-2"
+                >
+                  <span>Open Full Detail Page</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+
+                <button
+                  onClick={() => {
+                    setSelectedUser(viewingUser);
+                    setShowEditModal(true);
+                    setViewingUser(null);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/10 transition"
+                >
+                  Edit
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

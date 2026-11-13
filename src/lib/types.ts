@@ -63,6 +63,17 @@ export interface BusinessUser {
   followerCount?: number;
   website?: string;
   lastActive?: string;
+  firstName?: string;
+  lastName?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  authProviders?: string[];
+  googleId?: string;
+  sellingModel?: string;
+  selectedServices?: string[];
+  onlinePresence?: string;
+  onboardingStep?: number;
+  onboardingStatus?: string;
   plan: 'Free' | 'Pro' | 'Pro Plus' | 'Business' | 'Starter' | 'Growth' | 'Enterprise' | string;
   billingCycle?: BillingCycle;
   planAmount?: number;
