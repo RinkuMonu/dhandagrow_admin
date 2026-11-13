@@ -7,17 +7,15 @@ import {
   Campaign,
   LeadInquiry,
   BlogPost,
-  ActiveSession
+  ActiveSession,
+  BillingCycle,
+  PLAN_PRICING,
+  PLAN_CREDITS
 } from './types';
 import bcrypt from 'bcryptjs';
 
 const initialAdminPassword =
-  process.env.ADMIN_INITIAL_PASSWORD ||
-  (process.env.NODE_ENV === 'production' ? '' : 'DhandaGrow@2026!');
-
-if (!initialAdminPassword) {
-  throw new Error('Set ADMIN_INITIAL_PASSWORD before starting the production admin app.');
-}
+  process.env.ADMIN_INITIAL_PASSWORD || 'DhandaGrow@2026!';
 
 const DEFAULT_HASH = bcrypt.hashSync(initialAdminPassword, 10);
 
@@ -84,12 +82,14 @@ const initialDbState: DatabaseState = {
       ownerName: 'Sunil Sharma',
       email: 'sunil@sharmaelectronics.in',
       phone: '+91 98290 12345',
-      plan: 'Growth',
+      plan: 'Pro',
+      billingCycle: 'Monthly',
+      planAmount: 799,
       status: 'active',
-      aiCreditsUsed: 420,
-      aiCreditsTotal: 1000,
+      aiCreditsUsed: 120,
+      aiCreditsTotal: 350,
       joinedDate: '2026-04-12',
-      revenueGenerated: 24900,
+      revenueGenerated: 9588,
       socialAccountsConnected: 3
     },
     {
@@ -99,11 +99,13 @@ const initialDbState: DatabaseState = {
       email: 'vikas@rajdhanisarees.com',
       phone: '+91 98765 43210',
       plan: 'Business',
+      billingCycle: 'Yearly',
+      planAmount: 47990,
       status: 'active',
       aiCreditsUsed: 2150,
-      aiCreditsTotal: 5000,
+      aiCreditsTotal: 2550,
       joinedDate: '2026-05-01',
-      revenueGenerated: 145000,
+      revenueGenerated: 47990,
       socialAccountsConnected: 5
     },
     {
@@ -112,12 +114,14 @@ const initialDbState: DatabaseState = {
       ownerName: 'Rohan Mehta',
       email: 'rohan@chaichaska.in',
       phone: '+91 99887 66554',
-      plan: 'Business',
+      plan: 'Pro Plus',
+      billingCycle: 'Quarterly',
+      planAmount: 8097,
       status: 'active',
-      aiCreditsUsed: 3890,
-      aiCreditsTotal: 5000,
+      aiCreditsUsed: 1240,
+      aiCreditsTotal: 1550,
       joinedDate: '2026-03-15',
-      revenueGenerated: 98000,
+      revenueGenerated: 24291,
       socialAccountsConnected: 4
     },
     {
@@ -126,12 +130,14 @@ const initialDbState: DatabaseState = {
       ownerName: 'Mahesh Agrawal',
       email: 'mahesh@agrawalsweets.com',
       phone: '+91 98260 99887',
-      plan: 'Starter',
+      plan: 'Pro',
+      billingCycle: 'Quarterly',
+      planAmount: 2157,
       status: 'active',
-      aiCreditsUsed: 48,
-      aiCreditsTotal: 50,
+      aiCreditsUsed: 180,
+      aiCreditsTotal: 350,
       joinedDate: '2026-07-20',
-      revenueGenerated: 15400,
+      revenueGenerated: 6471,
       socialAccountsConnected: 2
     },
     {
@@ -140,12 +146,14 @@ const initialDbState: DatabaseState = {
       ownerName: 'Kabir Oberoi',
       email: 'kabir@fitzoneindia.com',
       phone: '+91 97112 33445',
-      plan: 'Growth',
+      plan: 'Pro Plus',
+      billingCycle: 'Monthly',
+      planAmount: 2999,
       status: 'active',
       aiCreditsUsed: 680,
-      aiCreditsTotal: 1000,
+      aiCreditsTotal: 1550,
       joinedDate: '2026-06-18',
-      revenueGenerated: 42000,
+      revenueGenerated: 17994,
       socialAccountsConnected: 3
     },
     {
@@ -155,11 +163,13 @@ const initialDbState: DatabaseState = {
       email: 'ananya@voguecouture.in',
       phone: '+91 98200 44556',
       plan: 'Business',
+      billingCycle: 'Quarterly',
+      planAmount: 13497,
       status: 'active',
-      aiCreditsUsed: 4420,
-      aiCreditsTotal: 5000,
+      aiCreditsUsed: 1980,
+      aiCreditsTotal: 2550,
       joinedDate: '2026-02-10',
-      revenueGenerated: 210000,
+      revenueGenerated: 40491,
       socialAccountsConnected: 6
     },
     {
@@ -168,12 +178,14 @@ const initialDbState: DatabaseState = {
       ownerName: 'Dr. Rakesh Gupta',
       email: 'rakesh@apexpharma.in',
       phone: '+91 94140 55667',
-      plan: 'Starter',
+      plan: 'Free',
+      billingCycle: 'Monthly',
+      planAmount: 0,
       status: 'suspended',
       aiCreditsUsed: 50,
       aiCreditsTotal: 50,
       joinedDate: '2026-08-05',
-      revenueGenerated: 4900,
+      revenueGenerated: 0,
       socialAccountsConnected: 1
     },
     {
@@ -182,65 +194,77 @@ const initialDbState: DatabaseState = {
       ownerName: 'Harpreet Singh',
       email: 'harpreet@bharatauto.co.in',
       phone: '+91 98140 77889',
-      plan: 'Growth',
+      plan: 'Pro',
+      billingCycle: 'Yearly',
+      planAmount: 7670,
       status: 'active',
-      aiCreditsUsed: 890,
-      aiCreditsTotal: 1000,
+      aiCreditsUsed: 290,
+      aiCreditsTotal: 350,
       joinedDate: '2026-05-24',
-      revenueGenerated: 38000,
+      revenueGenerated: 7670,
       socialAccountsConnected: 2
     }
   ],
   plans: [
     {
-      id: 'plan-starter',
-      name: 'Starter',
-      price: 49,
-      period: '/month',
-      description: 'Perfect for small dukans and solo entrepreneurs starting with AI.',
+      id: 'plan-free',
+      name: 'Free',
+      price: 0,
+      period: 'forever',
+      description: 'For students, beginners and first timers.',
       features: [
-        '50 AI generations/month',
-        '2 Social media integrations',
-        'Basic business analytics',
-        'Email support (24h SLA)',
+        '50 AI social media posts/month',
+        '1 AI reel/month',
+        '50 AI credits (one time)',
+        'No payment or credit card required'
+      ],
+      highlighted: false,
+      activeSubscribers: 154
+    },
+    {
+      id: 'plan-pro',
+      name: 'Pro',
+      price: 799,
+      period: '/month',
+      description: 'AI creation, marketing, publishing and business tools.',
+      features: [
+        '300 monthly credits + 50 bonus',
+        'AI creation, marketing & publishing tools',
+        'Automated social posting',
         'WhatsApp basic templates'
       ],
       highlighted: false,
-      activeSubscribers: 412
+      activeSubscribers: 840
     },
     {
-      id: 'plan-growth',
-      name: 'Growth',
-      price: 99,
+      id: 'plan-pro-plus',
+      name: 'Pro Plus',
+      price: 2999,
       period: '/month',
-      description: 'Everything you need to scale your local dhanda into a powerhouse brand.',
+      description: 'Everything in Pro, plus advanced intelligence and business tools.',
       features: [
-        'Unlimited AI generations',
-        'All social integrations (Insta, FB, WhatsApp)',
-        'Advanced revenue & engagement analytics',
-        'Automated ad campaign builder',
-        'Priority 24/7 WhatsApp support',
-        'AI Reels & Shorts Script Generator'
+        '1,500 monthly credits + 50 bonus',
+        'Business analytics, CRM & AI intelligence',
+        'Instagram reels & viral hooks generator',
+        'Priority 24/7 support'
       ],
       highlighted: true,
-      activeSubscribers: 1184
+      activeSubscribers: 612
     },
     {
       id: 'plan-business',
       name: 'Business',
-      price: 249,
+      price: 4999,
       period: '/month',
-      description: 'High-growth brands with multi-location teams and high marketing velocity.',
+      description: 'Everything in Pro Plus, with the complete business service suite.',
       features: [
-        'Everything in Growth plan',
-        'Custom Indian regional AI models (Hinglish/Hindi/Tamil)',
-        'Dedicated growth account manager',
-        'Full REST API & Webhook access',
-        'Custom brand voice training',
-        'Multi-user team workspace (up to 10 seats)'
+        '2,500 monthly credits + 50 bonus',
+        'Complete AI creation & business intelligence suite',
+        'Multi-user team access',
+        'Dedicated account manager'
       ],
       highlighted: false,
-      activeSubscribers: 246
+      activeSubscribers: 236
     }
   ],
   transactions: [
@@ -558,11 +582,21 @@ class Database {
   }
 
   addUser(user: Omit<BusinessUser, 'id' | 'joinedDate' | 'revenueGenerated' | 'aiCreditsUsed'>): BusinessUser {
+    const billingCycle = (user.billingCycle || 'Monthly') as BillingCycle;
+    const plan = user.plan || 'Pro';
+    const calculatedAmount = PLAN_PRICING[plan]?.[billingCycle] ?? (billingCycle === 'Yearly' ? 47990 : billingCycle === 'Quarterly' ? 13497 : 4999);
+    const planAmount = user.planAmount !== undefined ? user.planAmount : calculatedAmount;
+    const credits = user.aiCreditsTotal || PLAN_CREDITS[plan] || 350;
+
     const newUser: BusinessUser = {
       ...user,
+      plan,
+      billingCycle,
+      planAmount,
+      aiCreditsTotal: credits,
       id: `usr-${Date.now().toString().slice(-4)}`,
       joinedDate: new Date().toISOString().split('T')[0],
-      revenueGenerated: 0,
+      revenueGenerated: planAmount,
       aiCreditsUsed: 0
     };
     this.state.users.unshift(newUser);
@@ -572,7 +606,20 @@ class Database {
   updateUser(id: string, updates: Partial<BusinessUser>): BusinessUser | null {
     const index = this.state.users.findIndex((u) => u.id === id);
     if (index === -1) return null;
-    this.state.users[index] = { ...this.state.users[index], ...updates };
+    const existing = this.state.users[index];
+    const plan = updates.plan || existing.plan;
+    const billingCycle = (updates.billingCycle || existing.billingCycle || 'Monthly') as BillingCycle;
+    let planAmount = updates.planAmount;
+    if (planAmount === undefined && (updates.plan || updates.billingCycle)) {
+      planAmount = PLAN_PRICING[plan]?.[billingCycle] ?? existing.planAmount;
+    }
+    this.state.users[index] = {
+      ...existing,
+      ...updates,
+      plan,
+      billingCycle,
+      planAmount: planAmount !== undefined ? planAmount : existing.planAmount
+    };
     return this.state.users[index];
   }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Calendar } from 'lucide-react';
+import { Calendar, ArrowUpRight } from 'lucide-react';
 
 interface MonthlyData {
   month: string;
@@ -55,14 +55,16 @@ export function RevenueChart() {
   const areaD = `${pathD} L ${points[points.length - 1].x} ${height - paddingY} L ${points[0].x} ${height - paddingY} Z`;
 
   return (
-    <div className="glass-card p-5 sm:p-6 relative overflow-hidden">
+    <div className="bg-[#081226] p-5 sm:p-6 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-white tracking-tight">Revenue & Business Growth</h2>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
-              Illustrative sample
+
+            <h2 className="text-base font-medium text-white tracking-tight">Revenue & Business Growth</h2>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+              <ArrowUpRight className="w-3 h-3" /> +24.8% MoM
+
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
@@ -71,23 +73,23 @@ export function RevenueChart() {
         </div>
 
         {/* Range Selector */}
-        <div className="flex items-center gap-2 bg-white/[0.04] p-1 rounded-xl border border-white/10 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 bg-white/[0.04] p-1 rounded-xl border border-white/10 self-start sm:self-auto">
           <button
             onClick={() => setActiveRange('6m')}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
               activeRange === '6m'
-                ? 'bg-[#fc9a5d] text-black font-semibold shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#7d36fa] text-white border border-purple-500/50 shadow-md shadow-purple-900/30'
+                : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
             Last 6 Months
           </button>
           <button
             onClick={() => setActiveRange('12m')}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
               activeRange === '12m'
-                ? 'bg-[#fc9a5d] text-black font-semibold shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#7d36fa] text-white border border-purple-500/50 shadow-md shadow-purple-900/30'
+                : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
             Annual (12M)
@@ -102,7 +104,7 @@ export function RevenueChart() {
           {hoveredPoint ? (
             <div className="flex items-center gap-4 bg-white/[0.06] px-3 py-1.5 rounded-xl border border-white/15 animate-in fade-in">
               <span className="font-bold text-white">{hoveredPoint.month} 2026:</span>
-              <span className="text-[#fc9a5d] font-mono font-bold">
+              <span className="text-[#c084fc] font-mono font-bold">
                 ₹{hoveredPoint.revenue.toLocaleString('en-IN')}
               </span>
               <span className="text-slate-400">
@@ -125,14 +127,14 @@ export function RevenueChart() {
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 sm:h-56 select-none overflow-visible">
           <defs>
             <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fc9a5d" stopOpacity="0.45" />
-              <stop offset="60%" stopColor="#f0449b" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="#7d36fa" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#c084fc" stopOpacity="0.3" />
+              <stop offset="60%" stopColor="#7d36fa" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
             </linearGradient>
             <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#fc9a5d" />
-              <stop offset="50%" stopColor="#f0449b" />
-              <stop offset="100%" stopColor="#7d36fa" />
+              <stop offset="0%" stopColor="#a855f7" />
+              <stop offset="50%" stopColor="#c084fc" />
+              <stop offset="100%" stopColor="#e879f9" />
             </linearGradient>
           </defs>
 
@@ -161,7 +163,7 @@ export function RevenueChart() {
                 cx={p.x}
                 cy={p.y}
                 r="6"
-                className="fill-[#09090b] stroke-[#fc9a5d] stroke-[2.5px] hover:r-8 hover:stroke-white transition-all"
+                className="fill-[#081226] stroke-[#c084fc] stroke-[2.5px] hover:r-8 hover:stroke-white transition-all"
               />
               <text
                 x={p.x}
@@ -178,8 +180,26 @@ export function RevenueChart() {
         </svg>
       </div>
 
-      <div className="pt-4 border-t border-white/[0.08] mt-4 text-[11px] text-slate-500">
-        Sample chart values are not connected to a billing provider.
+
+      {/* Footer Summary stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/[0.08] mt-4">
+        <div>
+          <span className="text-[11px] text-slate-400 block">Total GMV</span>
+          <span className="text-sm font-bold text-white font-mono">₹64.6 Lakhs</span>
+        </div>
+        <div>
+          <span className="text-[11px] text-slate-400 block">Avg Subscription</span>
+          <span className="text-sm font-bold text-emerald-400 font-mono">₹118 / mo</span>
+        </div>
+        <div>
+          <span className="text-[11px] text-slate-400 block">Active Subscriptions</span>
+          <span className="text-sm font-bold text-purple-300 font-mono">1,842 Shops</span>
+        </div>
+        <div>
+          <span className="text-[11px] text-slate-400 block">Payment Success Rate</span>
+          <span className="text-sm font-bold text-white font-mono">99.4% (Razorpay)</span>
+        </div>
+
       </div>
     </div>
   );

@@ -20,8 +20,8 @@ export function AIUsageMetrics() {
       name: 'Hinglish AI Copywriter & Caption Pro',
       category: 'Text & Copy',
       icon: PenTool,
-      color: 'text-[#fc9a5d] bg-[#fc9a5d]/10 border-[#fc9a5d]/30',
-      barColor: 'bg-[#fc9a5d]',
+      color: 'text-purple-300 bg-purple-500/10 border-purple-500/30',
+      barColor: 'bg-purple-500',
       requests: '12,480',
       tokens: '4.8M',
       latency: '380ms',
@@ -63,18 +63,18 @@ export function AIUsageMetrics() {
   ];
 
   return (
-    <div className="glass-card p-5 sm:p-6 relative overflow-hidden">
+    <div className="bg-[#081226] p-5 sm:p-6 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20">
       <div className="flex items-center justify-between mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#fc9a5d]" />
-            <h2 className="text-base font-bold text-white tracking-tight">AI Engine Workload & Tools</h2>
+            <Sparkles className="w-4 h-4 text-purple-400" />
+            <h2 className="text-base font-medium text-white tracking-tight">AI Engine Workload & Tools</h2>
           </div>
           <p className="text-xs text-slate-400 mt-1">
             Seeded inference tokens, latency and daily API quotas across models
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
           <Activity className="w-3.5 h-3.5 animate-pulse" />
           <span>All Nodes Healthy</span>
         </div>
@@ -86,7 +86,7 @@ export function AIUsageMetrics() {
           return (
             <div
               key={index}
-              className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition"
+              className="p-3.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition"
             >
               <div className="flex items-center justify-between gap-3 mb-2">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -94,7 +94,7 @@ export function AIUsageMetrics() {
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="truncate">
-                    <span className="text-xs font-bold text-white block truncate">{tool.name}</span>
+                    <span className="text-xs font-medium text-white block truncate">{tool.name}</span>
                     <span className="text-[10px] text-slate-400">{tool.category}</span>
                   </div>
                 </div>
@@ -105,7 +105,7 @@ export function AIUsageMetrics() {
                     <span className="text-[10px] text-slate-400 block font-sans">calls today</span>
                   </div>
                   <div className="hidden sm:block">
-                    <span className="text-[#fc9a5d] font-bold">{tool.tokens}</span>
+                    <span className="text-purple-300 font-bold">{tool.tokens}</span>
                     <span className="text-[10px] text-slate-400 block font-sans">tokens</span>
                   </div>
                   <div className="hidden md:block">

@@ -12,13 +12,47 @@ export interface AdminUser {
   createdAt: string;
 }
 
+export type BillingCycle = 'Monthly' | 'Quarterly' | 'Yearly';
+
+export const PLAN_PRICING: Record<string, Record<BillingCycle, number>> = {
+  Free: {
+    Monthly: 0,
+    Quarterly: 0,
+    Yearly: 0,
+  },
+  Pro: {
+    Monthly: 799,
+    Quarterly: 2157,
+    Yearly: 7670,
+  },
+  'Pro Plus': {
+    Monthly: 2999,
+    Quarterly: 8097,
+    Yearly: 28790,
+  },
+  Business: {
+    Monthly: 4999,
+    Quarterly: 13497,
+    Yearly: 47990,
+  },
+};
+
+export const PLAN_CREDITS: Record<string, number> = {
+  Free: 50,
+  Pro: 350, // 300 monthly + 50 signup bonus
+  'Pro Plus': 1550, // 1500 monthly + 50 signup bonus
+  Business: 2550, // 2500 monthly + 50 signup bonus
+};
+
 export interface BusinessUser {
   id: string;
   businessName: string;
   ownerName: string;
   email: string;
   phone: string;
-  plan: 'Starter' | 'Growth' | 'Business' | 'Enterprise';
+  plan: 'Free' | 'Pro' | 'Pro Plus' | 'Business' | 'Starter' | 'Growth' | 'Enterprise' | string;
+  billingCycle?: BillingCycle;
+  planAmount?: number;
   status: 'active' | 'inactive' | 'suspended';
   aiCreditsUsed: number;
   aiCreditsTotal: number;

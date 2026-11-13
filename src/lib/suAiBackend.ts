@@ -1,0 +1,216 @@
+/**
+ * DhandaGrow Admin Suite - SU AI Backend Integration Client
+ * Connects directly to the live SU_AI_Backend FastAPI service running on port 8000.
+ */
+
+import { SignJWT } from 'jose';
+
+export interface BackendHealth {
+  connected: boolean;
+  url: string;
+  latencyMs: number;
+  version?: string;
+  title?: string;
+  totalEndpoints?: number;
+  timestamp: string;
+  error?: string;
+}
+
+export interface BackendAiConfig {
+  provider: string;
+  text_model: string;
+  image_model: string;
+  reasoning_model: string;
+  models: Record<string, string>;
+}
+
+export interface BackendAiTestResult {
+  success: boolean;
+  provider: string;
+  model: string;
+  status: string;
+  latency_ms: number;
+  response?: string;
+  error?: string;
+}
+
+export const SU_AI_BACKEND_URL =
+  process.env.SU_AI_BACKEND_URL ||
+  process.env.INTERNAL_BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  'http://127.0.0.1:8000';
+
+const SU_AI_JWT_SECRET =
+  process.env.SU_AI_JWT_SECRET || '7426991303rahulsingh';
+
+/**
+ * Generate a signed system-level Admin JWT token for SU_AI_Backend API calls
+ */
+export async function generateAdminBackendToken(adminId = '66f28b4931a719c8369e1234'): Promise<string> {
+  const secretKey = new TextEncoder().encode(SU_AI_JWT_SECRET);
+  return new SignJWT({
+    sub: adminId,
+    role: 'admin',
+    email: 'admin@dhandagrow.com'
+  })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime('24h')
+    .sign(secretKey);
+}
+
+/**
+ * Ping SU_AI_Backend and report health, latency and metadata
+ */
+export async function checkBackendHealth(): Promise<BackendHealth> {
+  const start = Date.now();
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+
+    const res = await fetch(`${SU_AI_BACKEND_URL}/openapi.json`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    clearTimeout(timeout);
+
+    if (!res.ok) {
+      return {
+        connected: false,
+        url: SU_AI_BACKEND_URL,
+        latencyMs: Date.now() - start,
+        timestamp: new Date().toISOString(),
+        error: `HTTP ${res.status}: ${res.statusText}`
+      };
+    }
+
+    const data = await res.json();
+    const totalEndpoints = data.paths ? Object.keys(data.paths).length : 0;
+
+    return {
+      connected: true,
+      url: SU_AI_BACKEND_URL,
+      latencyMs: Date.now() - start,
+      version: data?.info?.version || '1.0.0',
+      title: data?.info?.title || 'Dhanda Grow API',
+      totalEndpoints,
+      timestamp: new Date().toISOString()
+    };
+  } catch (err: any) {
+    return {
+      connected: false,
+      url: SU_AI_BACKEND_URL,
+      latencyMs: Date.now() - start,
+      timestamp: new Date().toISOString(),
+      error: err?.message || 'Connection refused or timeout'
+    };
+  }
+}
+
+/**
+ * Safe fetch wrapper with authorization and timeout
+ */
+export async function fetchFromBackend<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data: T | null; error: string | null; status: number }> {
+  try {
+    const token = await generateAdminBackendToken();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+
+    const url = `${SU_AI_BACKEND_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+
+    const headers = new Headers(options.headers || {});
+    headers.set('Authorization', `Bearer ${token}`);
+    if (!headers.has('Content-Type') && options.body) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    const res = await fetch(url, {
+      ...options,
+      headers,
+      signal: controller.signal,
+      cache: 'no-store'
+    });
+    clearTimeout(timeout);
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      return { data: null, error: errText || `HTTP ${res.status}`, status: res.status };
+    }
+
+    const data = await res.json();
+    return { data, error: null, status: res.status };
+  } catch (err: any) {
+    return { data: null, error: err?.message || 'Network error', status: 500 };
+  }
+}
+
+/**
+ * Fetch centralized AI Configuration from SU_AI_Backend
+ */
+export async function getBackendAiConfig(): Promise<BackendAiConfig | null> {
+  const { data } = await fetchFromBackend<BackendAiConfig>('/api/v1/admin/ai-config');
+  return data;
+}
+
+/**
+ * Test AI Connectivity through SU_AI_Backend
+ */
+export async function testBackendAiConnectivity(): Promise<BackendAiTestResult | null> {
+  const { data } = await fetchFromBackend<BackendAiTestResult>('/api/v1/admin/ai-test', {
+    method: 'POST'
+  });
+  return data;
+}
+
+/**
+ * Fetch all registered users from SU_AI_Backend
+ */
+export async function getBackendUsers(): Promise<any[] | null> {
+  const { data } = await fetchFromBackend<any[]>('/api/v1/admin/users');
+  return data;
+}
+
+/**
+ * Fetch all registered businesses from SU_AI_Backend
+ */
+export async function getBackendBusinesses(): Promise<any[] | null> {
+  const { data } = await fetchFromBackend<any[]>('/api/v1/admin/businesses');
+  return data;
+}
+
+/**
+ * Fetch dashboard overview metrics from SU_AI_Backend
+ */
+export async function getBackendOverview(): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>('/api/v1/admin/dashboard/overview');
+  return data;
+}
+
+/**
+ * Fetch leads from SU_AI_Backend
+ */
+export async function getBackendLeads(): Promise<any[] | null> {
+  const { data } = await fetchFromBackend<any[]>('/api/v1/leads');
+  return data;
+}
+
+/**
+ * Fetch campaigns from SU_AI_Backend
+ */
+export async function getBackendCampaigns(): Promise<any[] | null> {
+  const { data } = await fetchFromBackend<any[]>('/api/v1/campaigns');
+  return data;
+}
+
+/**
+ * Fetch transactions from SU_AI_Backend
+ */
+export async function getBackendTransactions(): Promise<any[] | null> {
+  const { data } = await fetchFromBackend<any[]>('/api/v1/transactions');
+  return data;
+}
+

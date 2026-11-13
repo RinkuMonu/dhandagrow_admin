@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Menu,
@@ -31,6 +31,22 @@ export function Header({
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<{ connected: boolean; latencyMs?: number; title?: string } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/backend-status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.health) {
+          setBackendStatus({
+            connected: d.health.connected,
+            latencyMs: d.health.latencyMs,
+            title: d.health.title
+          });
+        }
+      })
+      .catch(() => setBackendStatus({ connected: false }));
+  }, []);
 
   const notifications = [
     {
@@ -68,7 +84,7 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-20 w-full h-16 bg-[#0b0b10]/80 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-20 w-full h-16 bg-[#081226]/85 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between">
         {/* Left Side: Mobile Menu + Search bar */}
         <div className="flex items-center gap-3">
           <button
@@ -94,6 +110,31 @@ export function Header({
 
         {/* Right Side: Security Pill, Notifications, User Dropdown */}
         <div className="flex items-center gap-3">
+          {/* SU AI Backend Live Connectivity Badge */}
+          {backendStatus && (
+            <div
+              title={`SU AI Backend: ${backendStatus.connected ? `Online (${backendStatus.latencyMs}ms)` : 'Offline'}`}
+              className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-medium transition ${
+                backendStatus.connected
+                  ? 'bg-purple-500/15 border-purple-500/30 text-purple-200'
+                  : 'bg-amber-500/10 border-amber-500/25 text-amber-300'
+              }`}
+            >
+              <span className="relative flex h-2 w-2">
+                {backendStatus.connected && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                )}
+                <span
+                  className={`relative inline-flex rounded-full h-2 w-2 ${
+                    backendStatus.connected ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
+                />
+              </span>
+              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+              <span>{backendStatus.connected ? 'SU AI Live' : 'Backend Standby'}</span>
+            </div>
+          )}
+
           {/* Admin sign-in protection status */}
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
             <span className="relative flex h-2 w-2">
