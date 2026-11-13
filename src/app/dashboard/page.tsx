@@ -78,17 +78,16 @@ export default function DashboardOverviewPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Banner / Welcome Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-card p-6 border-white/10 relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-gradient-to-br from-[#fc9a5d]/20 to-[#f0449b]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#081226] p-6 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20">
 
         <div className="space-y-1 relative z-10">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[#fc9a5d]/20 text-[#fc9a5d] border border-[#fc9a5d]/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase bg-[#fc9a5d]/20 text-[#fc9a5d] border border-[#fc9a5d]/30">
               DhandaGrow Command Center
             </span>
             <span className="text-xs text-slate-400 font-mono">• Seed workspace data</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
             Admin Overview & Security
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
@@ -100,7 +99,7 @@ export default function DashboardOverviewPage() {
         <div className="flex flex-wrap items-center gap-2.5 relative z-10">
           <Link
             href="/dashboard/users"
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-black bg-gradient-to-r from-[#fc9a5d] to-[#f0449b] hover:opacity-95 transition shadow-lg shadow-[#fc9a5d]/20 flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 hover:border-purple-400/60 shadow-lg shadow-purple-950/40 hover:brightness-105 transition flex items-center gap-1.5 cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add Business</span>
@@ -172,19 +171,19 @@ export default function DashboardOverviewPage() {
       {/* Bottom Grid: Recent Signups & Live Security Audit Feed */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Recent Businesses Table */}
-        <div className="lg:col-span-7 glass-card p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-[#081226] p-5 sm:p-6 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-[#fc9a5d]" />
+                <h3 className="text-base font-medium text-white tracking-tight flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-purple-400" />
                   Active Businesses
                 </h3>
                 <p className="text-xs text-slate-400">Newly joined merchant accounts</p>
               </div>
               <Link
                 href="/dashboard/users"
-                className="text-xs text-[#fc9a5d] hover:underline flex items-center gap-1 font-medium"
+                className="text-xs text-purple-400 hover:text-purple-300 hover:underline flex items-center gap-1 font-medium transition-colors"
               >
                 View all {users.length} <ChevronRight className="w-3.5 h-3.5" />
               </Link>
@@ -193,28 +192,30 @@ export default function DashboardOverviewPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
-                    <th className="pb-2.5 font-semibold">Business</th>
-                    <th className="pb-2.5 font-semibold">Plan</th>
-                    <th className="pb-2.5 font-semibold">Status</th>
-                    <th className="pb-2.5 font-semibold text-right">Revenue</th>
+                  <tr className="border-b border-white/[0.08] text-slate-400 uppercase text-[10px] tracking-wider">
+                    <th className="pb-3 font-medium">Business</th>
+                    <th className="pb-3 font-medium">Plan</th>
+                    <th className="pb-3 font-medium">Status</th>
+                    <th className="pb-3 font-medium text-right">Revenue</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 font-medium">
+                <tbody className="divide-y divide-white/[0.05] font-normal">
                   {users.slice(0, 5).map((user) => (
-                    <tr key={user.id} className="hover:bg-white/[0.02] transition">
+                    <tr key={user.id} className="hover:bg-white/[0.03] transition-colors">
                       <td className="py-3">
-                        <div className="text-white font-semibold">{user.businessName}</div>
-                        <div className="text-[11px] text-slate-400 font-normal">{user.ownerName}</div>
+                        <div className="text-sm font-medium text-white">{user.businessName}</div>
+                        <div className="text-xs text-slate-400 font-normal">{user.ownerName}</div>
                       </td>
                       <td className="py-3">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                             user.plan === 'Business'
+                              ? 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30'
+                              : user.plan === 'Pro Plus'
                               ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
-                              : user.plan === 'Growth'
-                              ? 'bg-[#fc9a5d]/15 text-[#fc9a5d] border border-[#fc9a5d]/30'
-                              : 'bg-white/10 text-slate-300'
+                              : user.plan === 'Pro'
+                              ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
+                              : 'bg-slate-700/30 text-slate-300 border border-white/10'
                           }`}
                         >
                           {user.plan}
@@ -222,19 +223,19 @@ export default function DashboardOverviewPage() {
                       </td>
                       <td className="py-3">
                         <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+                          className={`inline-flex items-center gap-1.5 text-xs font-medium ${
                             user.status === 'active' ? 'text-emerald-400' : 'text-rose-400'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              user.status === 'active' ? 'bg-emerald-400' : 'bg-rose-400'
+                              user.status === 'active' ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-rose-400'
                             }`}
                           />
                           {user.status}
                         </span>
                       </td>
-                      <td className="py-3 text-right font-mono text-white">
+                      <td className="py-3 text-right font-mono text-sm font-medium text-white">
                         ₹{user.revenueGenerated.toLocaleString('en-IN')}
                       </td>
                     </tr>
@@ -246,11 +247,11 @@ export default function DashboardOverviewPage() {
         </div>
 
         {/* Live Security Audit Log Stream */}
-        <div className="lg:col-span-5 glass-card p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#081226] p-5 sm:p-6 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
+                <h3 className="text-base font-medium text-white tracking-tight flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   Live Security Activity
                 </h3>
@@ -258,26 +259,26 @@ export default function DashboardOverviewPage() {
               </div>
               <Link
                 href="/dashboard/security"
-                className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-medium"
+                className="text-xs text-emerald-400 hover:text-emerald-300 hover:underline flex items-center gap-1 font-medium transition-colors"
               >
                 Security Center &rarr;
               </Link>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {auditLogs.slice(0, 5).map((log) => (
                 <div
                   key={log.id}
-                  className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-xs flex flex-col gap-1"
+                  className="p-3 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/15 transition-all text-xs flex flex-col gap-1.5"
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${
                         log.severity === 'CRITICAL'
-                          ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                           : log.severity === 'WARNING'
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                          : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                       }`}
                     >
                       {log.category} • {log.severity}
@@ -287,8 +288,8 @@ export default function DashboardOverviewPage() {
                     </span>
                   </div>
 
-                  <span className="text-white font-medium">{log.action}</span>
-                  <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                  <span className="text-sm font-medium text-white">{log.action}</span>
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
                     <span>By: {log.adminName}</span>
                     <span>IP: {log.ipAddress}</span>
                   </div>
@@ -298,21 +299,21 @@ export default function DashboardOverviewPage() {
           </div>
 
           {/* System Health Indicators */}
-          <div className="pt-4 border-t border-white/10 mt-4 grid grid-cols-3 gap-2 text-center text-[10px]">
-            <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
+          <div className="pt-4 border-t border-white/[0.08] mt-4 grid grid-cols-3 gap-2 text-center text-[10px]">
+            <div className="p-2.5 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/10 transition">
               <Server className="w-3.5 h-3.5 text-emerald-400 mx-auto mb-1" />
-              <span className="text-slate-400 block">Server Health</span>
-              <strong className="text-white font-mono">99.98%</strong>
+              <span className="text-slate-400 text-[10px] block">Server Health</span>
+              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">99.98%</strong>
             </div>
-            <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
-              <Database className="w-3.5 h-3.5 text-[#fc9a5d] mx-auto mb-1" />
-              <span className="text-slate-400 block">DB Sync</span>
-              <strong className="text-white font-mono">Real-time</strong>
+            <div className="p-2.5 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/10 transition">
+              <Database className="w-3.5 h-3.5 text-purple-400 mx-auto mb-1" />
+              <span className="text-slate-400 text-[10px] block">DB Sync</span>
+              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">Real-time</strong>
             </div>
-            <div className="p-2 rounded-lg bg-white/[0.02] border border-white/5">
-              <Lock className="w-3.5 h-3.5 text-blue-400 mx-auto mb-1" />
-              <span className="text-slate-400 block">SSL / TLS</span>
-              <strong className="text-white font-mono">256-Bit</strong>
+            <div className="p-2.5 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/10 transition">
+              <Lock className="w-3.5 h-3.5 text-cyan-400 mx-auto mb-1" />
+              <span className="text-slate-400 text-[10px] block">SSL / TLS</span>
+              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">256-Bit</strong>
             </div>
           </div>
         </div>
