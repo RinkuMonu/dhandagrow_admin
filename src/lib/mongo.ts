@@ -18,9 +18,12 @@ let cachedDb: Db | null = null;
 export async function getMongoDb(): Promise<Db | null> {
   if (cachedDb) return cachedDb;
   try {
+    try {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+    } catch {}
     const client = new MongoClient(MONGO_URI, {
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 6000,
+      connectTimeoutMS: 6000,
     });
     await client.connect();
     cachedClient = client;
@@ -31,3 +34,4 @@ export async function getMongoDb(): Promise<Db | null> {
     return null;
   }
 }
+

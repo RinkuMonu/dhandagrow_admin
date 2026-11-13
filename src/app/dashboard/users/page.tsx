@@ -20,7 +20,8 @@ import {
   X,
   Camera,
   Layers,
-  ArrowUpDown
+  ArrowUpDown,
+  ShieldCheck
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/types';
 
@@ -412,16 +413,26 @@ export default function UsersManagementPage() {
                       {/* Role Badge */}
                       <td className="py-3.5 px-4">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                          isInfluencer
+                          user.role === 'admin'
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            : isInfluencer
                             ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
                             : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
                         }`}>
-                          {isInfluencer ? (
+                          {user.role === 'admin' ? (
+                            <ShieldCheck className="w-3 h-3 text-amber-400" />
+                          ) : isInfluencer ? (
                             <Sparkles className="w-3 h-3 text-fuchsia-400" />
                           ) : (
                             <Building className="w-3 h-3 text-purple-400" />
                           )}
-                          <span>{isInfluencer ? 'Influencer' : 'Businessman'}</span>
+                          <span>
+                            {user.role === 'admin'
+                              ? 'Admin'
+                              : isInfluencer
+                              ? 'Influencer'
+                              : 'Businessman'}
+                          </span>
                         </span>
                       </td>
 
