@@ -90,7 +90,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/leads',
         icon: Inbox,
         badge: '4 New',
-        badgeColor: 'bg-[#fc9a5d]/20 text-[#fc9a5d] border border-[#fc9a5d]/40',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
       },
       {
@@ -152,7 +152,7 @@ export const navigationItems = [
     href: '/dashboard/leads',
     icon: Inbox,
     badge: '4 New',
-    badgeColor: 'bg-[#fc9a5d]/20 text-[#fc9a5d] border border-[#fc9a5d]/40',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
   {
     name: 'Content & CMS',
@@ -209,11 +209,11 @@ export function Sidebar({
   const parallaxX = useSpring(useTransform(normX, [-0.5, 0.5], [-3.5, 3.5]), springConfig);
   const parallaxY = useSpring(useTransform(normY, [-0.5, 0.5], [-3, 3]), springConfig);
 
-  // Vibrant Dynamic Cursor-Following Spotlight Gradient
+  // Dynamic Cursor-Following Spotlight Gradient
   const spotlightBackground = useMotionTemplate`radial-gradient(
     380px circle at ${smoothMouseX}px ${smoothMouseY}px,
-    rgba(252, 154, 93, 0.18) 0%,
-    rgba(190, 50, 255, 0.10) 35%,
+    rgba(125, 54, 250, 0.15) 0%,
+    rgba(190, 50, 255, 0.08) 35%,
     transparent 75%
   )`;
 
@@ -432,7 +432,7 @@ export function Sidebar({
     <div className="flex flex-col h-full select-none relative overflow-hidden bg-[#081226] font-roboto">
       {/* Subtle Ambient Background Mesh */}
       <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(252,154,93,0.06),rgba(255,255,255,0))] pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.06),rgba(255,255,255,0))] pointer-events-none" />
 
       {/* Dynamic Cursor-Following Spotlight Light Layer */}
       {!isMobile && !prefersReducedMotion && (
@@ -460,7 +460,7 @@ export function Sidebar({
               <Link
                 href="/dashboard"
                 title="DhandaGrow"
-                className="relative w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 flex items-center justify-center p-1.5 shadow-md hover:shadow-[0_0_15px_rgba(252,154,93,0.3)] transition-all group"
+                className="relative w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-purple-500/40 flex items-center justify-center p-1.5 shadow-md hover:shadow-[0_0_15px_rgba(125,54,250,0.3)] transition-all group"
               >
                 <Image
                   src="/images/dhandagrow-icon.png"
@@ -497,18 +497,6 @@ export function Sidebar({
           </div>
         )}
       </div>
-
-      {/* Glowing Cursor Laser Tracker on Border */}
-      {!isMobile && !prefersReducedMotion && (
-        <motion.div
-          className="pointer-events-none absolute right-0 w-[3px] h-32 -translate-y-16 bg-gradient-to-b from-transparent via-[#fc9a5d] to-transparent z-40 transition-opacity duration-200"
-          style={{
-            top: smoothMouseY,
-            opacity: isSidebarHovered ? 1 : 0,
-            filter: 'drop-shadow(0 0 10px rgba(252, 154, 93, 0.95)) drop-shadow(0 0 20px rgba(240, 68, 155, 0.6))',
-          }}
-        />
-      )}
 
       {/* Navigation Modules List with Cursor Parallax */}
       <motion.div
@@ -561,7 +549,7 @@ export function Sidebar({
               </motion.div>
               <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
                 <span>Live dhandagrow.com</span>
-                <span className="text-[10px] text-[#fc9a5d] font-mono">External &rarr;</span>
+                <span className="text-[10px] text-purple-400 font-mono">External &rarr;</span>
               </div>
             </div>
           ) : (
@@ -581,14 +569,14 @@ export function Sidebar({
                   className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-1 rounded-lg text-slate-400 group-hover:text-[#fc9a5d] group-hover:scale-115 group-hover:rotate-[-4deg] transition-all">
+                    <div className="p-1 rounded-lg text-slate-400 group-hover:text-purple-400 group-hover:scale-115 group-hover:rotate-[-4deg] transition-all">
                       <ExternalLink className="w-4 h-4" />
                     </div>
                     <span className="font-medium group-hover:translate-x-1 transition-transform duration-200">
                       Live dhandagrow.com
                     </span>
                   </div>
-                  <span className="flex items-center gap-1 text-[10px] font-mono text-[#fc9a5d] bg-[#fc9a5d]/10 px-2 py-0.5 rounded-full border border-[#fc9a5d]/20 group-hover:border-[#fc9a5d]/50 group-hover:scale-105 transition-all">
+                  <span className="flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 group-hover:scale-105 transition-all">
                     Live{' '}
                     <ArrowUpRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </span>
@@ -625,7 +613,7 @@ export function Sidebar({
             >
               <Link
                 href="/dashboard/settings"
-                className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center hover:border-[#fc9a5d]/40 transition-colors"
+                className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center hover:border-purple-500/40 transition-colors"
               >
                 {adminAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -640,7 +628,7 @@ export function Sidebar({
             {/* Profile Popover */}
             <div className="absolute left-full bottom-0 ml-3 p-3 rounded-2xl bg-[#14141e]/98 backdrop-blur-xl border border-white/15 shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-200 z-50 w-52">
               <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-white/10">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#fc9a5d] to-[#be32ff] flex items-center justify-center text-black font-extrabold text-xs">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
                   {adminName.charAt(0)}
                 </div>
                 <div className="min-w-0">
@@ -680,7 +668,7 @@ export function Sidebar({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-tr from-[#fc9a5d] to-[#be32ff] flex items-center justify-center text-black font-extrabold text-xs">
+                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
                     {adminName.charAt(0)}
                   </div>
                 )}
@@ -689,7 +677,7 @@ export function Sidebar({
               </div>
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate group-hover:text-[#fc9a5d] group-hover:translate-x-0.5 transition-all duration-200">
+                  <span className="text-xs font-semibold text-white truncate group-hover:text-purple-300 group-hover:translate-x-0.5 transition-all duration-200">
                     {adminName}
                   </span>
                   <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
@@ -741,8 +729,8 @@ export function Sidebar({
                 transformStyle: 'preserve-3d',
               }
         }
-        className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-[#fc9a5d]/35 h-screen sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left will-change-transform ${
-          isSidebarHovered ? 'shadow-[8px_0_40px_rgba(252,154,93,0.14)]' : ''
+        className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left will-change-transform ${
+          isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''
         } ${isMounted && isCollapsed ? 'w-[76px]' : 'w-[268px]'}`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}

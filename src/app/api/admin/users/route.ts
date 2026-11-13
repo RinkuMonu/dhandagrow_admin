@@ -25,7 +25,16 @@ export async function GET(request: NextRequest) {
   }
 
   if (plan && plan !== 'all') {
-    users = users.filter((u) => u.plan.toLowerCase() === plan.toLowerCase());
+    const p = plan.toLowerCase();
+    if (p === 'monthly' || p === 'quarterly' || p === 'yearly') {
+      users = users.filter((u) => (u.billingCycle || 'Monthly').toLowerCase() === p);
+    } else {
+      users = users.filter(
+        (u) =>
+          u.plan.toLowerCase() === p ||
+          (u.billingCycle && u.billingCycle.toLowerCase() === p)
+      );
+    }
   }
 
   if (status && status !== 'all') {
@@ -41,7 +50,7 @@ export async function POST(request: NextRequest) {
   const admin = await verifyAdminToken(token);
 
   const body = await request.json();
-  const { businessName, ownerName, email, phone, plan, status, aiCreditsTotal, socialAccountsConnected } = body;
+  const { businessName, ownerName, email, phone, plan, billingCycle, planAmount, status, aiCreditsTotal, socialAccountsConnected } = body;
 
   if (!businessName || !ownerName || !email || !phone) {
     return NextResponse.json({ error: 'Business name, owner name, email and phone are required.' }, { status: 400 });
@@ -52,9 +61,11 @@ export async function POST(request: NextRequest) {
     ownerName,
     email,
     phone,
-    plan: plan || 'Starter',
+    plan: plan || 'Pro',
+    billingCycle: billingCycle || 'Monthly',
+    planAmount: planAmount !== undefined ? Number(planAmount) : undefined,
     status: status || 'active',
-    aiCreditsTotal: Number(aiCreditsTotal) || 500,
+    aiCreditsTotal: Number(aiCreditsTotal) || 350,
     socialAccountsConnected: Number(socialAccountsConnected) || 1
   });
 
