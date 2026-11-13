@@ -35,6 +35,11 @@ export const PLAN_PRICING: Record<string, Record<BillingCycle, number>> = {
     Quarterly: 13497,
     Yearly: 47990,
   },
+  'Business Premium': {
+    Monthly: 9999,
+    Quarterly: 26997,
+    Yearly: 95990,
+  },
 };
 
 export const PLAN_CREDITS: Record<string, number> = {
@@ -42,6 +47,7 @@ export const PLAN_CREDITS: Record<string, number> = {
   Pro: 350, // 300 monthly + 50 signup bonus
   'Pro Plus': 1550, // 1500 monthly + 50 signup bonus
   Business: 2550, // 2500 monthly + 50 signup bonus
+  'Business Premium': 5050, // 5000 monthly + 50 signup bonus
 };
 
 export interface BusinessUser {
@@ -64,6 +70,8 @@ export interface BusinessUser {
 export interface PlanConfig {
   id: string;
   name: string;
+  planNumber?: string;
+  bonusBadge?: string;
   price: number;
   period: string;
   description: string;

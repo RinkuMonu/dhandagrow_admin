@@ -7,10 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   motion,
   AnimatePresence,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  useMotionTemplate,
 } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -46,7 +42,7 @@ export interface NavSection {
 
 export const navSections: NavSection[] = [
   {
-    title: 'Core Platform',
+    title: '',
     items: [
       {
         name: 'Dashboard',
@@ -58,19 +54,14 @@ export const navSections: NavSection[] = [
         name: 'Businesses & Users',
         href: '/dashboard/users',
         icon: Users,
-        badge: '1.8k',
+        badge: null,
       },
       {
         name: 'Plans & Revenue',
         href: '/dashboard/billing',
         icon: CreditCard,
-        badge: '₹14.8L',
+        badge: null,
       },
-    ],
-  },
-  {
-    title: 'Growth & Intelligence',
-    items: [
       {
         name: 'AI Tools & Engine',
         href: '/dashboard/ai-engine',
@@ -99,11 +90,6 @@ export const navSections: NavSection[] = [
         icon: FileText,
         badge: null,
       },
-    ],
-  },
-  {
-    title: 'System',
-    items: [
       {
         name: 'System Settings',
         href: '/dashboard/settings',
@@ -117,7 +103,7 @@ export const navSections: NavSection[] = [
 // Flat export of all navigation items to preserve 100% backwards compatibility
 export const navigationItems = [
   {
-    name: 'Overview',
+    name: 'Dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
     badge: null,
@@ -126,13 +112,13 @@ export const navigationItems = [
     name: 'Businesses & Users',
     href: '/dashboard/users',
     icon: Users,
-    badge: '1.8k',
+    badge: null,
   },
   {
     name: 'Plans & Revenue',
     href: '/dashboard/billing',
     icon: CreditCard,
-    badge: '₹14.8L',
+    badge: null,
   },
   {
     name: 'AI Tools & Engine',
@@ -189,33 +175,7 @@ export function Sidebar({
   // Desktop Collapsible state with persistence
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  // Motion Values for Subtle 3D Tilt & Parallax
-  const mouseX = useMotionValue(130);
-  const mouseY = useMotionValue(200);
-  const normX = useMotionValue(0);
-  const normY = useMotionValue(0);
-
-  // Fast, responsive spring physics
-  const springConfig = { damping: 20, stiffness: 260, mass: 0.35 };
-  const smoothMouseX = useSpring(mouseX, springConfig);
-  const smoothMouseY = useSpring(mouseY, springConfig);
-
-  // Noticeable yet elegant 3D tilt angles (±3 degrees)
-  const rotateX = useSpring(useTransform(normY, [-0.5, 0.5], [3, -3]), springConfig);
-  const rotateY = useSpring(useTransform(normX, [-0.5, 0.5], [-3.2, 3.2]), springConfig);
-  const parallaxX = useSpring(useTransform(normX, [-0.5, 0.5], [-3.5, 3.5]), springConfig);
-  const parallaxY = useSpring(useTransform(normY, [-0.5, 0.5], [-3, 3]), springConfig);
-
-  // Dynamic Cursor-Following Spotlight Gradient
-  const spotlightBackground = useMotionTemplate`radial-gradient(
-    380px circle at ${smoothMouseX}px ${smoothMouseY}px,
-    rgba(125, 54, 250, 0.15) 0%,
-    rgba(190, 50, 255, 0.08) 35%,
-    transparent 75%
-  )`;
 
   useEffect(() => {
     setIsMounted(true);
@@ -279,31 +239,7 @@ export function Sidebar({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  // Mouse Tracking Handlers
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
-
-    mouseX.set(px);
-    mouseY.set(py);
-
-    normX.set(px / rect.width - 0.5);
-    normY.set(py / rect.height - 0.5);
-  };
-
-  const handleMouseEnter = () => {
-    setIsSidebarHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsSidebarHovered(false);
-    normX.set(0);
-    normY.set(0);
-  };
-
-  // Render navigation item helper
+  // Render navigation item helper - 100% reliable instant click
   const renderNavItem = (item: NavItem, collapsed: boolean) => {
     const active = isItemActive(item.href);
     const Icon = item.icon;
@@ -311,40 +247,34 @@ export function Sidebar({
     if (collapsed) {
       return (
         <div key={item.href} className="relative group flex justify-center py-1">
-          <motion.div
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 25 }}
+          <Link
+            href={item.href}
+            onClick={onCloseMobile}
+            aria-label={item.name}
+            className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${
+              active
+                ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
+                : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
+            }`}
+            style={
+              active
+                ? {
+                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                  }
+                : undefined
+            }
           >
-            <Link
-              href={item.href}
-              onClick={onCloseMobile}
-              aria-label={item.name}
-              className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
-                active
-                  ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
-                  : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
+            <Icon
+              className={`w-5 h-5 shrink-0 transition-transform duration-150 ${
+                active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
               }`}
-              style={
-                active
-                  ? {
-                      background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                    }
-                  : undefined
-              }
-            >
-              <Icon
-                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                  active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
-                }`}
-              />
+            />
 
-              {/* Notification micro dot in collapsed mode */}
-              {item.badge && !active && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#c084fc] ring-2 ring-[#081226] animate-pulse" />
-              )}
-            </Link>
-          </motion.div>
+            {/* Notification micro dot in collapsed mode */}
+            {item.badge && !active && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#c084fc] ring-2 ring-[#081226] animate-pulse" />
+            )}
+          </Link>
 
           {/* Floating Tooltip with Name & Badge */}
           <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
@@ -364,21 +294,11 @@ export function Sidebar({
     }
 
     return (
-      <motion.div
-        key={item.href}
-        whileHover={
-          prefersReducedMotion
-            ? undefined
-            : { x: 5, scale: 1.01 }
-        }
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 450, damping: 24 }}
-        className="relative"
-      >
+      <div key={item.href} className="relative">
         <Link
           href={item.href}
           onClick={onCloseMobile}
-          className={`relative flex items-center justify-between px-5 py-3 rounded-full text-sm font-medium transition-all duration-200 group overflow-hidden ${
+          className={`relative flex items-center justify-between px-5 py-3 rounded-full text-sm font-medium transition-colors duration-150 group cursor-pointer select-none ${
             active
               ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
               : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
@@ -394,7 +314,7 @@ export function Sidebar({
           {/* Left Side: Bare Icon & Title */}
           <div className="relative z-10 flex items-center gap-3.5 min-w-0">
             <Icon
-              className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+              className={`w-5 h-5 shrink-0 transition-transform duration-150 ${
                 active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
               }`}
             />
@@ -411,7 +331,7 @@ export function Sidebar({
           {item.badge && (
             <div className="relative z-10 flex items-center gap-1.5 shrink-0">
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-105 flex items-center gap-1 ${
+                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-150 group-hover:scale-105 flex items-center gap-1 ${
                   item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
                 }`}
               >
@@ -423,28 +343,13 @@ export function Sidebar({
             </div>
           )}
         </Link>
-      </motion.div>
+      </div>
     );
   };
 
   // Main Inner Content
   const renderSidebarBody = (collapsed: boolean, isMobile: boolean) => (
     <div className="flex flex-col h-full select-none relative overflow-hidden bg-[#081226] font-roboto">
-      {/* Subtle Ambient Background Mesh */}
-      <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.06),rgba(255,255,255,0))] pointer-events-none" />
-
-      {/* Dynamic Cursor-Following Spotlight Light Layer */}
-      {!isMobile && !prefersReducedMotion && (
-        <motion.div
-          className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500 ease-out"
-          style={{
-            background: spotlightBackground,
-            opacity: isSidebarHovered ? 1 : 0,
-          }}
-        />
-      )}
-
       {/* Brand Header */}
       <div
         className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${
@@ -498,94 +403,16 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Navigation Modules List with Cursor Parallax */}
-      <motion.div
-        style={
-          !isMobile && !prefersReducedMotion && isSidebarHovered
-            ? {
-                x: parallaxX,
-                y: parallaxY,
-              }
-            : undefined
-        }
-        className={`relative z-10 flex-1 overflow-y-auto sidebar-scrollbar py-3.5 transition-transform duration-75 ${
-          collapsed ? 'px-2' : 'px-3 space-y-4'
+      {/* Navigation Modules List */}
+      <div
+        className={`relative z-10 flex-1 overflow-y-auto sidebar-scrollbar py-3.5 ${
+          collapsed ? 'px-2' : 'px-3'
         }`}
       >
-        {navSections.map((section, idx) => (
-          <div key={section.title} className="space-y-1">
-            {collapsed ? (
-              idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2.5" />
-            ) : (
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#F5F5F5]/60 flex items-center justify-between">
-                <span>{section.title}</span>
-                <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
-              </div>
-            )}
-
-            <div className={collapsed ? 'space-y-1' : 'space-y-1'}>
-              {section.items.map((item) => renderNavItem(item, collapsed))}
-            </div>
-          </div>
-        ))}
-
-        {/* External Portal Link */}
-        <div className="pt-2">
-          {collapsed ? (
-            <div className="relative group flex justify-center py-1">
-              <motion.div
-                whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-              >
-                <a
-                  href="https://dhandagrow.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Live dhandagrow.com"
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </motion.div>
-              <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
-                <span>Live dhandagrow.com</span>
-                <span className="text-[10px] text-purple-400 font-mono">External &rarr;</span>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                <span>External Access</span>
-                <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
-              </div>
-              <motion.div
-                whileHover={prefersReducedMotion ? undefined : { x: 3 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-              >
-                <a
-                  href="https://dhandagrow.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-1 rounded-lg text-slate-400 group-hover:text-purple-400 group-hover:scale-115 group-hover:rotate-[-4deg] transition-all">
-                      <ExternalLink className="w-4 h-4" />
-                    </div>
-                    <span className="font-medium group-hover:translate-x-1 transition-transform duration-200">
-                      Live dhandagrow.com
-                    </span>
-                  </div>
-                  <span className="flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 group-hover:scale-105 transition-all">
-                    Live{' '}
-                    <ArrowUpRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </span>
-                </a>
-              </motion.div>
-            </>
-          )}
+        <div className="space-y-1">
+          {navigationItems.map((item) => renderNavItem(item, collapsed))}
         </div>
-      </motion.div>
+      </div>
 
       {/* Expand Button When Collapsed (Pinned before profile) */}
       {collapsed && (
@@ -604,7 +431,7 @@ export function Sidebar({
       )}
 
       {/* Super Admin Profile & Session Box */}
-      <div className={`relative z-10 border-t border-white/[0.08] bg-[#081226]/95 backdrop-blur-md ${collapsed ? 'p-2.5 flex justify-center' : 'p-3'}`}>
+      <div className={`relative z-10 border-t border-white/[0.08] bg-[#081226] ${collapsed ? 'p-2.5 flex justify-center' : 'p-3'}`}>
         {collapsed ? (
           <div className="relative group">
             <motion.div
@@ -714,27 +541,14 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar with Subtle 3D Tilt, Parallax & Dynamic Spotlight */}
-      <motion.aside
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        style={
-          prefersReducedMotion
-            ? undefined
-            : {
-                rotateX,
-                rotateY,
-                transformPerspective: 1000,
-                transformStyle: 'preserve-3d',
-              }
-        }
-        className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left will-change-transform ${
-          isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''
-        } ${isMounted && isCollapsed ? 'w-[76px]' : 'w-[268px]'}`}
+      {/* Desktop Persistent Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 bg-[#081226] border-r border-white/[0.08] hover:border-purple-500/30 h-screen sticky top-0 z-30 transition-all duration-300 origin-left ${
+          isMounted && isCollapsed ? 'w-[76px]' : 'w-[268px]'
+        }`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}
-      </motion.aside>
+      </aside>
 
       {/* Mobile Animated Drawer with Backdrop Blur */}
       <AnimatePresence>

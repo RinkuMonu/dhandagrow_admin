@@ -67,14 +67,18 @@ export default function SystemSettingsPage() {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Settings className="w-6 h-6 text-[#fc9a5d]" />
-            System & Infrastructure Settings
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Global environment controls, admin team roles, API limits & maintenance modes
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
+            <Settings className="w-5 h-5 text-purple-400" />
+          </div>
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+              System & Infrastructure Settings
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Global environment controls, admin team roles, API limits & maintenance modes
+            </p>
+          </div>
         </div>
 
         <button
