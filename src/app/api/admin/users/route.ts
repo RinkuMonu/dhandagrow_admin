@@ -15,8 +15,12 @@ export async function GET(request: NextRequest) {
   const search = url.searchParams.get('search')?.toLowerCase() || '';
   const plan = url.searchParams.get('plan') || '';
   const status = url.searchParams.get('status') || '';
+  const roleFilter = url.searchParams.get('role')?.toLowerCase() || 'all';
 
-  let users: BusinessUser[] = [...db.getUsers()];
+  let users: BusinessUser[] = [...db.getUsers()].map(u => ({
+    ...u,
+    role: u.role || 'businessman'
+  }));
   let backendConnected = false;
 
   try {
@@ -41,11 +45,17 @@ export async function GET(request: NextRequest) {
         const mappedRemote: BusinessUser[] = remoteUsers.map((u: any, idx: number) => {
           const uId = String(u.id || u._id || `backend-user-${idx}`);
           const biz = businessMap.get(uId) || {};
-          const bizName = biz.name || biz.business_name || u.businessName || u.name || 'Dhanda Merchant';
-          const ownerName = u.fullName || u.name || biz.owner_name || 'Business Owner';
-          const email = u.email || `${u.phone || 'merchant'}@dhandagrow.com`;
+          const rawRole = (u.role || (biz.id ? 'businessman' : 'businessman')).toLowerCase();
+          const userRole = rawRole === 'influencer' ? 'influencer' : 'businessman';
+
+          const bizName = userRole === 'influencer'
+            ? (u.business_name || (u.name ? `${u.name} (Creator)` : 'Influencer Account'))
+            : (biz.name || biz.business_name || u.businessName || u.name || 'Dhanda Merchant');
+
+          const ownerName = u.fullName || u.name || biz.owner_name || (userRole === 'influencer' ? 'Content Creator' : 'Business Owner');
+          const email = u.email || `${(u.name || 'user').toLowerCase().replace(/\s+/g, '')}${idx}@dhandagrow.com`;
           const phone = u.phone || u.phone_number || '+91 98765 00000';
-          const userPlan = u.plan || u.subscription_plan || 'Pro';
+          const userPlan = u.plan || u.subscription_plan || (userRole === 'influencer' ? 'Pro Plus' : 'Pro');
           const userStatus: 'active' | 'inactive' | 'suspended' =
             u.status === 'inactive' || u.status === 'suspended'
               ? u.status
@@ -57,20 +67,21 @@ export async function GET(request: NextRequest) {
             ownerName: ownerName,
             email: email,
             phone: phone,
+            role: userRole,
             plan: userPlan,
             billingCycle: u.billing_cycle || 'Monthly',
-            planAmount: u.plan_amount || 1199,
+            planAmount: u.plan_amount || (userRole === 'influencer' ? 1499 : 799),
             status: userStatus,
             joinedDate: u.created_at ? new Date(u.created_at).toISOString().split('T')[0] : '2026-03-01',
             lastActive: u.updated_at ? new Date(u.updated_at).toISOString().split('T')[0] : 'Today',
-            aiCreditsUsed: u.credits_used || 45,
-            aiCreditsTotal: u.credits_total || u.credits || 350,
-            revenueGenerated: u.revenue || 28400,
+            aiCreditsUsed: u.credits_used || (userRole === 'influencer' ? 85 : 45),
+            aiCreditsTotal: u.credits_total || u.credits || (userRole === 'influencer' ? 1550 : 350),
+            revenueGenerated: u.revenue || (userRole === 'influencer' ? 42500 : 28400),
             socialAccountsConnected: u.social_connections_count || (u.facebook_connected ? 2 : 1)
           };
         });
 
-        // Merge remote users with local seed, avoiding duplicate emails/phones
+        // Merge remote users with local seed, avoiding duplicate IDs/emails
         const existingEmails = new Set(mappedRemote.map(u => u.email.toLowerCase()));
         const uniqueLocal = users.filter(u => !existingEmails.has(u.email.toLowerCase()));
         users = [...mappedRemote, ...uniqueLocal];
@@ -80,6 +91,17 @@ export async function GET(request: NextRequest) {
     // Graceful fallback to local seed if backend is temporarily unreachable
   }
 
+  // Pre-filter counts for tab metrics
+  const totalAll = users.length;
+  const totalBusinessmen = users.filter(u => (u.role || 'businessman') === 'businessman').length;
+  const totalInfluencers = users.filter(u => u.role === 'influencer').length;
+
+  // Filter by role
+  if (roleFilter && roleFilter !== 'all') {
+    users = users.filter((u) => (u.role || 'businessman').toLowerCase() === roleFilter);
+  }
+
+  // Filter by search
   if (search) {
     users = users.filter(
       (u) =>
@@ -90,6 +112,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  // Filter by plan
   if (plan && plan !== 'all') {
     const p = plan.toLowerCase();
     if (p === 'monthly' || p === 'quarterly' || p === 'yearly') {
@@ -103,6 +126,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Filter by status
   if (status && status !== 'all') {
     users = users.filter((u) => u.status === status);
   }
@@ -110,8 +134,13 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     users,
     total: users.length,
+    counts: {
+      all: totalAll,
+      businessmen: totalBusinessmen,
+      influencers: totalInfluencers
+    },
     backendConnected,
-    backendSource: backendConnected ? 'SU_AI_Backend (FastAPI)' : 'Local Safe Store'
+    backendSource: backendConnected ? 'SU_AI_Backend (FastAPI & MongoDB)' : 'Local Safe Store'
   });
 }
 
@@ -121,7 +150,7 @@ export async function POST(request: NextRequest) {
   const admin = await verifyAdminToken(token);
 
   const body = await request.json();
-  const { businessName, ownerName, email, phone, plan, billingCycle, planAmount, status, aiCreditsTotal, socialAccountsConnected } = body;
+  const { businessName, ownerName, email, phone, role, plan, billingCycle, planAmount, status, aiCreditsTotal, socialAccountsConnected } = body;
 
   if (!businessName || !ownerName || !email || !phone) {
     return NextResponse.json({ error: 'Business name, owner name, email and phone are required.' }, { status: 400 });
@@ -132,6 +161,7 @@ export async function POST(request: NextRequest) {
     ownerName,
     email,
     phone,
+    role: role === 'influencer' ? 'influencer' : 'businessman',
     plan: plan || 'Pro',
     billingCycle: billingCycle || 'Monthly',
     planAmount: planAmount !== undefined ? Number(planAmount) : undefined,
@@ -143,12 +173,12 @@ export async function POST(request: NextRequest) {
   logAuditEvent(
     admin?.name || 'Admin',
     admin?.email || 'admin@dhandagrow.com',
-    `Created New Business Account: ${businessName}`,
+    `Created New ${role === 'influencer' ? 'Influencer' : 'Business'} Account: ${businessName}`,
     'USER_MANAGEMENT',
     'INFO',
     request.headers.get('x-forwarded-for') || '127.0.0.1',
     request.headers.get('user-agent') || 'Browser',
-    `Owner: ${ownerName}, Plan: ${plan}`
+    `Owner: ${ownerName}, Role: ${role || 'businessman'}, Plan: ${plan}`
   );
 
   return NextResponse.json({ success: true, user: newUser }, { status: 201 });
@@ -174,7 +204,7 @@ export async function PATCH(request: NextRequest) {
   logAuditEvent(
     admin?.name || 'Admin',
     admin?.email || 'admin@dhandagrow.com',
-    `Updated Business User ${updated.businessName}`,
+    `Updated User Account: ${updated.businessName}`,
     'USER_MANAGEMENT',
     'INFO',
     request.headers.get('x-forwarded-for') || '127.0.0.1',

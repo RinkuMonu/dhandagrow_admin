@@ -41,17 +41,15 @@ export const SU_AI_BACKEND_URL =
   'http://127.0.0.1:8000';
 
 const SU_AI_JWT_SECRET =
-  process.env.SU_AI_JWT_SECRET || '7426991303rahulsingh';
+  process.env.SU_AI_JWT_SECRET || 'your_super_secret_access_key';
 
 /**
  * Generate a signed system-level Admin JWT token for SU_AI_Backend API calls
  */
-export async function generateAdminBackendToken(adminId = '66f28b4931a719c8369e1234'): Promise<string> {
+export async function generateAdminBackendToken(adminId = '6adb0c8190731217c32a8009'): Promise<string> {
   const secretKey = new TextEncoder().encode(SU_AI_JWT_SECRET);
   return new SignJWT({
-    sub: adminId,
-    role: 'admin',
-    email: 'admin@dhandagrow.com'
+    sub: adminId
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()

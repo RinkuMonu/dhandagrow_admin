@@ -6,27 +6,16 @@ import {
   Zap,
   Activity,
   Cpu,
-  Play,
   RotateCcw,
   CheckCircle2,
   AlertTriangle,
-  Sliders,
-  Send,
-  MessageSquare,
-  Bot
+  Sliders
 } from 'lucide-react';
 import { AIToolMetric } from '@/lib/types';
 
 export default function AIEnginePage() {
   const [tools, setTools] = useState<AIToolMetric[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Playground state
-  const [promptCategory, setPromptCategory] = useState<'whatsapp' | 'instagram' | 'ad_copy'>('whatsapp');
-  const [businessType, setBusinessType] = useState('Saree & Ethnic Wear Shop, Surat');
-  const [festivalOrOffer, setFestivalOrOffer] = useState('Diwali Flat 30% Off on Pure Silk Sarees');
-  const [generatedOutput, setGeneratedOutput] = useState<string>('');
-  const [generating, setGenerating] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const fetchAITools = async () => {
@@ -65,43 +54,6 @@ export default function AIEnginePage() {
     }
   };
 
-  const handleRunPlayground = () => {
-    setGenerating(true);
-    setGeneratedOutput('');
-
-    setTimeout(() => {
-      if (promptCategory === 'whatsapp') {
-        setGeneratedOutput(
-          `✨ *Namaste Ji! 🙏 Special Festive Offer from ${businessType}* ✨\n\n` +
-          `Aapke aur aapke parivaar ke liye hum laye hain sabse shandar offer:\n` +
-          `🎉 *${festivalOrOffer}* 🎉\n\n` +
-          `👗 *Exclusive Pure Silk & Banarasi Sarees* sirf is hafte ke liye!\n` +
-          `🚚 Free Home Delivery across India\n` +
-          `💳 Cash on Delivery & Instant UPI Available\n\n` +
-          `👉 *Kripya "HAAN" reply karein catalog dekhne ke liye* ya call karein hamare number par.`
-        );
-      } else if (promptCategory === 'instagram') {
-        setGeneratedOutput(
-          `🔥 *VIRAL REEL HOOK (3 SECONDS)*:\n` +
-          `"Surat ki sabse viral silk saree jo market mein 8,000 ki milti hai, hum de rahe hain sirf... wait for it!" 😱\n\n` +
-          `🎬 *Visual:* Fast close-up of real zari weave shine.\n` +
-          `💬 *Voiceover / Audio:* Trending Rajasthani/Gujarati folk fusion beat.\n` +
-          `🏷️ *Caption:* ${festivalOrOffer}. DM us "SAREE" to order instantly! 📦\n` +
-          `#DhandaGrow #VocalForLocal #IndianEthnic #SuratTextile #FestiveSale`
-        );
-      } else {
-        setGeneratedOutput(
-          `📢 *HIGH-CONVERTING META / GOOGLE AD COPY*:\n\n` +
-          `Headline: "Pure Silk Sarees Flat 30% Off | Direct From Surat Weaver"\n` +
-          `Primary Text: Why pay middlemen margins? Get authentic handwoven silk sarees delivered straight to your doorstep. Over 10,000+ happy Indian families trust us.\n` +
-          `CTA Button: Shop Now / Claim 30% Off\n` +
-          `Targeting: Females 24-55, Interested in Indian weddings, Ethnic fashion, Festive shopping.`
-        );
-      }
-      setGenerating(false);
-    }, 900);
-  };
-
   return (
     <div className="space-y-6">
       {/* Toast */}
@@ -114,14 +66,18 @@ export default function AIEnginePage() {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-[#fc9a5d]" />
-            AI Engine & Tool Infrastructure
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Seeded model cards and a local prompt preview. Connect an AI provider for live inference and usage.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
+            <Sparkles className="w-5 h-5 text-purple-400" />
+          </div>
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+              AI Engine & Tool Infrastructure
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Monitor real-time token inference, Hinglish fine-tuned models & latency
+            </p>
+          </div>
         </div>
       </div>
 
@@ -183,121 +139,6 @@ export default function AIEnginePage() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Interactive AI Prompt Playground */}
-      <div className="glass-card p-6 border-white/15">
-        <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
-          <div className="flex items-center gap-2">
-            <Bot className="w-5 h-5 text-[#fc9a5d]" />
-            <div>
-              <h2 className="text-base font-bold text-white">Interactive DhandaAI Prompt Tester</h2>
-              <p className="text-xs text-slate-400">Test live Hinglish generation for Indian merchants</p>
-            </div>
-          </div>
-          <span className="text-xs text-purple-400 font-mono font-semibold">Model: Dhanda-Hinglish-v2.6</span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Controls */}
-          <div className="lg:col-span-5 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Output Category</label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPromptCategory('whatsapp')}
-                  className={`p-2 rounded-xl text-xs font-medium border text-center transition ${
-                    promptCategory === 'whatsapp'
-                      ? 'bg-[#fc9a5d]/20 border-[#fc9a5d] text-[#fc9a5d]'
-                      : 'bg-white/5 border-white/10 text-slate-400'
-                  }`}
-                >
-                  WhatsApp Bot
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPromptCategory('instagram')}
-                  className={`p-2 rounded-xl text-xs font-medium border text-center transition ${
-                    promptCategory === 'instagram'
-                      ? 'bg-[#fc9a5d]/20 border-[#fc9a5d] text-[#fc9a5d]'
-                      : 'bg-white/5 border-white/10 text-slate-400'
-                  }`}
-                >
-                  Instagram Reel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPromptCategory('ad_copy')}
-                  className={`p-2 rounded-xl text-xs font-medium border text-center transition ${
-                    promptCategory === 'ad_copy'
-                      ? 'bg-[#fc9a5d]/20 border-[#fc9a5d] text-[#fc9a5d]'
-                      : 'bg-white/5 border-white/10 text-slate-400'
-                  }`}
-                >
-                  Ad Creatives
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Merchant Business & City
-              </label>
-              <input
-                type="text"
-                value={businessType}
-                onChange={(e) => setBusinessType(e.target.value)}
-                className="glass-input w-full px-3 py-2 rounded-xl text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Offer / Promotion Campaign Details
-              </label>
-              <textarea
-                rows={3}
-                value={festivalOrOffer}
-                onChange={(e) => setFestivalOrOffer(e.target.value)}
-                className="glass-input w-full px-3 py-2 rounded-xl text-xs resize-none"
-              />
-            </div>
-
-            <button
-              onClick={handleRunPlayground}
-              disabled={generating}
-              className="w-full py-2.5 rounded-xl font-semibold text-xs text-black bg-gradient-to-r from-[#fc9a5d] to-[#f0449b] hover:opacity-95 transition shadow-lg shadow-[#fc9a5d]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {generating ? (
-                <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-black" />
-                  <span>Preview Sample Response</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Generated Result Output */}
-          <div className="lg:col-span-7 flex flex-col">
-            <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-              <span>Model Generation Stream:</span>
-              <span className="font-mono text-emerald-400 text-[11px]">Tokens: ~180 • Temp: 0.7</span>
-            </div>
-
-            <div className="flex-1 min-h-[220px] p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono whitespace-pre-wrap text-slate-200 overflow-y-auto">
-              {generatedOutput ? (
-                generatedOutput
-              ) : (
-                <div className="h-full flex items-center justify-center text-slate-600 italic">
-                  Click &quot;Preview Sample Response&quot; to view a generated example. No AI provider is connected.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

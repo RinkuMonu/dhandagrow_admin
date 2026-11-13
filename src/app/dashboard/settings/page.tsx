@@ -103,17 +103,19 @@ export default function SystemSettingsPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#081226] p-6 rounded-2xl border border-white/10 shadow-lg shadow-black/20">
-        <div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase bg-purple-500/15 text-purple-300 border border-purple-500/30">
-            Platform Infrastructure
-          </span>
-          <h1 className="text-2xl font-medium text-white tracking-tight mt-1">
-            System & Backend Settings
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Manage SU AI backend endpoints, rate limits, OTP providers and administrative access.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
+            <Settings className="w-5 h-5 text-purple-400" />
+          </div>
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+              System & Backend Settings
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Manage SU AI backend endpoints, rate limits, OTP providers and administrative access
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
