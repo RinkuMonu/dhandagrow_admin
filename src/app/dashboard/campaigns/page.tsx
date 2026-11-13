@@ -104,7 +104,7 @@ export default function CampaignsPage() {
             <Megaphone className="w-5 h-5 text-purple-400" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl md:text-2xl font-normal text-white tracking-tight">
               Multi-Channel Marketing Campaigns
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -115,7 +115,7 @@ export default function CampaignsPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-3.5 py-2 rounded-xl text-xs font-semibold text-black bg-[#fc9a5d] hover:bg-[#fc9a5d]/90 transition shadow-lg shadow-[#fc9a5d]/20 flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl text-xs font-normal text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 hover:border-purple-400/60 shadow-lg shadow-purple-950/40 hover:brightness-105 transition flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Campaign</span>
@@ -126,31 +126,31 @@ export default function CampaignsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-card p-5">
           <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">Total Reach</span>
-          <div className="text-2xl font-bold text-white font-mono">
+          <div className="text-2xl font-normal text-white font-mono">
             {summary?.totalReach.toLocaleString() || '93,800'}
           </div>
-          <span className="text-[11px] text-emerald-400 font-semibold mt-1 inline-block">Unique Indian Consumers</span>
+          <span className="text-[11px] text-emerald-400 font-normal mt-1 inline-block">Unique Indian Consumers</span>
         </div>
         <div className="glass-card p-5">
           <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">Total Clicks</span>
-          <div className="text-2xl font-bold text-[#fc9a5d] font-mono">
+          <div className="text-2xl font-normal text-[#fc9a5d] font-mono">
             {summary?.totalClicks.toLocaleString() || '9,970'}
           </div>
           <span className="text-[11px] text-slate-400 mt-1 inline-block">High Intent Visitors</span>
         </div>
         <div className="glass-card p-5">
           <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">Total Conversions</span>
-          <div className="text-2xl font-bold text-emerald-400 font-mono">
+          <div className="text-2xl font-normal text-emerald-400 font-mono">
             {summary?.totalConversions.toLocaleString() || '749'}
           </div>
           <span className="text-[11px] text-slate-400 mt-1 inline-block">Avg CR: {summary?.averageConversionRate || '7.5%'}</span>
         </div>
         <div className="glass-card p-5">
           <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">Total Ad Spend</span>
-          <div className="text-2xl font-bold text-purple-400 font-mono">
+          <div className="text-2xl font-normal text-purple-400 font-mono">
             ₹{summary?.totalSpend.toLocaleString('en-IN') || '13,100'}
           </div>
-          <span className="text-[11px] text-emerald-400 font-semibold mt-1 inline-block">Estimated ROI: 6.8x</span>
+          <span className="text-[11px] text-emerald-400 font-normal mt-1 inline-block">Estimated ROI: 6.8x</span>
         </div>
       </div>
 
@@ -160,35 +160,35 @@ export default function CampaignsPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-white/[0.02] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
-                <th className="py-3 px-4 font-semibold">Campaign Title & Business</th>
-                <th className="py-3 px-4 font-semibold">Channel</th>
-                <th className="py-3 px-4 font-semibold">Reach</th>
-                <th className="py-3 px-4 font-semibold">Clicks</th>
-                <th className="py-3 px-4 font-semibold">Conversions</th>
-                <th className="py-3 px-4 font-semibold">Spend</th>
-                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-normal">Campaign Title & Business</th>
+                <th className="py-3 px-4 font-normal">Channel</th>
+                <th className="py-3 px-4 font-normal">Reach</th>
+                <th className="py-3 px-4 font-normal">Clicks</th>
+                <th className="py-3 px-4 font-normal">Conversions</th>
+                <th className="py-3 px-4 font-normal">Spend</th>
+                <th className="py-3 px-4 font-normal">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 font-medium">
+            <tbody className="divide-y divide-white/5 font-normal">
               {campaigns.map((camp) => (
                 <tr key={camp.id} className="hover:bg-white/[0.02] transition">
                   <td className="py-3.5 px-4">
-                    <div className="text-white font-bold">{camp.title}</div>
+                    <div className="text-white font-normal">{camp.title}</div>
                     <div className="text-[11px] text-slate-400">{camp.businessName}</div>
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-300">
+                    <div className="flex items-center gap-1.5 font-normal text-slate-300">
                       {getPlatformIcon(camp.platform)}
                       <span>{camp.platform}</span>
                     </div>
                   </td>
                   <td className="py-3.5 px-4 font-mono text-white">{camp.reach.toLocaleString()}</td>
                   <td className="py-3.5 px-4 font-mono text-[#fc9a5d]">{camp.clicks.toLocaleString()}</td>
-                  <td className="py-3.5 px-4 font-mono text-emerald-400 font-bold">{camp.conversions}</td>
+                  <td className="py-3.5 px-4 font-mono text-emerald-400 font-normal">{camp.conversions}</td>
                   <td className="py-3.5 px-4 font-mono text-slate-300">₹{camp.spend.toLocaleString('en-IN')}</td>
                   <td className="py-3.5 px-4">
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-normal ${
                         camp.status === 'active'
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : 'bg-white/10 text-slate-300'
@@ -209,8 +209,8 @@ export default function CampaignsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
           <div className="glass-card max-w-md w-full p-6 border-white/20 shadow-2xl relative">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Plus className="w-4 h-4 text-[#fc9a5d]" />
+              <h2 className="text-base font-normal text-white flex items-center gap-2">
+                <Plus className="w-4 h-4 text-purple-400" />
                 Launch Multi-Channel Campaign
               </h2>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
@@ -220,7 +220,7 @@ export default function CampaignsPage() {
 
             <form onSubmit={handleCreateCampaign} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Business Name *</label>
+                <label className="block text-xs font-normal text-slate-300 mb-1">Business Name *</label>
                 <input
                   type="text"
                   required
@@ -232,7 +232,7 @@ export default function CampaignsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Campaign Headline *</label>
+                <label className="block text-xs font-normal text-slate-300 mb-1">Campaign Headline *</label>
                 <input
                   type="text"
                   required
@@ -245,7 +245,7 @@ export default function CampaignsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Platform</label>
+                  <label className="block text-xs font-normal text-slate-300 mb-1">Platform</label>
                   <select
                     value={formData.platform}
                     onChange={(e) => setFormData({ ...formData, platform: e.target.value as Campaign['platform'] })}
@@ -258,7 +258,7 @@ export default function CampaignsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Budget (₹)</label>
+                  <label className="block text-xs font-normal text-slate-300 mb-1">Budget (₹)</label>
                   <input
                     type="number"
                     value={formData.spend}
@@ -272,13 +272,13 @@ export default function CampaignsPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 border border-white/10"
+                  className="px-4 py-2 rounded-xl text-xs font-normal text-slate-300 hover:bg-white/5 border border-white/10"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-black bg-[#fc9a5d] hover:bg-[#fc9a5d]/90 shadow-md"
+                  className="px-4 py-2 rounded-xl text-xs font-normal text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer"
                 >
                   Schedule & Launch
                 </button>

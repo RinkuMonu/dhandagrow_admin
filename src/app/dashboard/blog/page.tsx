@@ -103,7 +103,7 @@ export default function BlogCMSPage() {
             <FileText className="w-5 h-5 text-purple-400" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl md:text-2xl font-normal text-white tracking-tight">
               Website Blog & Educational CMS
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -114,7 +114,7 @@ export default function BlogCMSPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-3.5 py-2 rounded-xl text-xs font-semibold text-black bg-[#fc9a5d] hover:bg-[#fc9a5d]/90 transition shadow-lg shadow-[#fc9a5d]/20 flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl text-xs font-normal text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 hover:border-purple-400/60 shadow-lg shadow-purple-950/40 hover:brightness-105 transition flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Article</span>
@@ -127,11 +127,11 @@ export default function BlogCMSPage() {
           <div key={post.id} className="glass-card p-5 flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
+                <span className="text-[10px] uppercase font-normal tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
                   {post.category}
                 </span>
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  className={`text-[10px] font-normal px-2 py-0.5 rounded-full ${
                     post.published
                       ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
                       : 'bg-white/10 text-slate-400'
@@ -141,7 +141,7 @@ export default function BlogCMSPage() {
                 </span>
               </div>
 
-              <h3 className="text-sm font-bold text-white mb-2 line-clamp-2">{post.title}</h3>
+              <h3 className="text-sm font-normal text-white mb-2 line-clamp-2">{post.title}</h3>
               <p className="text-xs text-slate-400 line-clamp-3 mb-4">{post.excerpt}</p>
 
               <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
@@ -150,7 +150,7 @@ export default function BlogCMSPage() {
                   <span>{post.readTime}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Eye className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                  <Eye className="w-3.5 h-3.5 text-purple-400" />
                   <span>{post.views.toLocaleString()} views</span>
                 </div>
               </div>
@@ -175,8 +175,8 @@ export default function BlogCMSPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
           <div className="glass-card max-w-lg w-full p-6 border-white/20 shadow-2xl relative">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#fc9a5d]" />
+              <h2 className="text-base font-normal text-white flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-purple-400" />
                 Write & Publish Article
               </h2>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
@@ -186,7 +186,7 @@ export default function BlogCMSPage() {
 
             <form onSubmit={handleCreatePost} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Article Title *</label>
+                <label className="block text-xs font-normal text-slate-300 mb-1">Article Title *</label>
                 <input
                   type="text"
                   required
@@ -199,7 +199,7 @@ export default function BlogCMSPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+                  <label className="block text-xs font-normal text-slate-300 mb-1">Category</label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -212,7 +212,7 @@ export default function BlogCMSPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Est. Read Time</label>
+                  <label className="block text-xs font-normal text-slate-300 mb-1">Est. Read Time</label>
                   <input
                     type="text"
                     value={formData.readTime}
@@ -223,7 +223,7 @@ export default function BlogCMSPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Short Excerpt *</label>
+                <label className="block text-xs font-normal text-slate-300 mb-1">Short Excerpt *</label>
                 <textarea
                   rows={2}
                   required
@@ -235,7 +235,7 @@ export default function BlogCMSPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Article Content *</label>
+                <label className="block text-xs font-normal text-slate-300 mb-1">Article Content *</label>
                 <textarea
                   rows={4}
                   required
@@ -250,13 +250,13 @@ export default function BlogCMSPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 border border-white/10"
+                  className="px-4 py-2 rounded-xl text-xs font-normal text-slate-300 hover:bg-white/5 border border-white/10"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-black bg-[#fc9a5d] hover:bg-[#fc9a5d]/90 shadow-md"
+                  className="px-4 py-2 rounded-xl text-xs font-normal text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer"
                 >
                   Publish Article
                 </button>

@@ -82,23 +82,23 @@ export default function AIEnginePage() {
       </div>
 
       {/* Models Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {tools.map((tool) => (
-          <div key={tool.id} className="glass-card p-5 flex flex-col justify-between">
+          <div key={tool.id} className="glass-card p-6 sm:p-7 flex flex-col justify-between min-h-[270px] transition-all duration-200 hover:border-purple-500/40">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[11px] uppercase font-normal tracking-wider px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
                   {tool.category}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal ${
                     tool.status === 'operational'
                       ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
                       : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
+                    className={`w-2 h-2 rounded-full ${
                       tool.status === 'operational' ? 'bg-emerald-400' : 'bg-amber-400'
                     }`}
                   />
@@ -106,29 +106,29 @@ export default function AIEnginePage() {
                 </span>
               </div>
 
-              <h3 className="text-sm font-bold text-white mb-2">{tool.toolName}</h3>
+              <h3 className="text-base font-normal text-white mb-4">{tool.toolName}</h3>
 
-              <div className="space-y-1.5 text-xs text-slate-400 font-mono mb-4">
-                <div className="flex justify-between">
+              <div className="space-y-3 text-xs sm:text-sm text-slate-400 font-mono mb-6">
+                <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
                   <span>Daily API Requests:</span>
-                  <strong className="text-white">{tool.requestsToday.toLocaleString()}</strong>
+                  <span className="text-white font-normal">{tool.requestsToday.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
                   <span>Tokens Inferred:</span>
-                  <strong className="text-[#fc9a5d]">{(tool.tokensUsed / 1000000).toFixed(2)}M</strong>
+                  <span className="text-[#fc9a5d] font-normal">{(tool.tokensUsed / 1000000).toFixed(2)}M</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center py-1">
                   <span>Response Latency:</span>
-                  <strong className="text-emerald-400">{tool.latencyMs}ms</strong>
+                  <span className="text-emerald-400 font-normal">{tool.latencyMs}ms</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">Node Status</span>
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+              <span className="text-xs text-slate-400">Node Status</span>
               <button
                 onClick={() => handleToggleStatus(tool.id, tool.status)}
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
+                className={`text-xs font-normal px-3.5 py-1.5 rounded-xl border transition cursor-pointer ${
                   tool.status === 'operational'
                     ? 'border-amber-500/30 text-amber-300 hover:bg-amber-500/10'
                     : 'border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'
