@@ -323,32 +323,32 @@ export function Sidebar({
               aria-label={item.name}
               className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 ${
                 active
-                  ? 'bg-gradient-to-tr from-[#fc9a5d]/25 via-purple-500/15 to-[#f0449b]/20 text-[#fc9a5d] border border-[#fc9a5d]/40 shadow-[0_0_18px_rgba(252,154,93,0.22)]'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-gradient-to-tr from-[#2F1262] to-[#000000] text-[#e9d5ff] border border-[#2F1262] shadow-[0_0_18px_rgba(47,18,98,0.6)]'
+                  : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               {active && (
                 <motion.div
                   layoutId="activeCollapsedBar"
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-gradient-to-b from-[#fc9a5d] to-[#f0449b] shadow-[0_0_10px_rgba(252,154,93,0.8)]"
+                  className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-gradient-to-b from-[#c084fc] via-[#2F1262] to-[#000000] shadow-[0_0_10px_rgba(192,132,252,0.8)]"
                 />
               )}
               <Icon
                 className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:rotate-[-4deg] ${
-                  active ? 'text-[#fc9a5d]' : 'text-slate-400 group-hover:text-slate-100'
+                  active ? 'text-[#e9d5ff]' : 'text-[#F5F5F5]/70 group-hover:text-white'
                 }`}
               />
 
               {/* Notification micro dot in collapsed mode */}
               {item.badge && !active && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#fc9a5d] ring-2 ring-[#0a0a0f] animate-pulse" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#c084fc] ring-2 ring-[#081226] animate-pulse" />
               )}
             </Link>
           </motion.div>
 
           {/* Floating Tooltip with Name & Badge */}
-          <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
+          <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
             <span className="font-semibold">{item.name}</span>
             {item.badge && (
               <span
@@ -381,41 +381,41 @@ export function Sidebar({
           onClick={onCloseMobile}
           className={`relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 group overflow-hidden ${
             active
-              ? 'text-white shadow-md shadow-[#fc9a5d]/10'
-              : 'text-slate-400 hover:text-white hover:bg-gradient-to-r hover:from-[#fc9a5d]/12 hover:via-purple-500/08 hover:to-transparent hover:border hover:border-[#fc9a5d]/30 hover:shadow-lg hover:shadow-[#fc9a5d]/10'
+              ? 'text-[#F5F5F5] shadow-md shadow-[#2F1262]/20'
+              : 'text-[#F5F5F5]/75 hover:text-white hover:bg-gradient-to-r hover:from-[#2F1262]/35 hover:to-transparent hover:border hover:border-[#2F1262]/40 hover:shadow-lg hover:shadow-[#2F1262]/20'
           }`}
         >
           {/* Subtle moving highlight sheen on hover */}
           {!active && (
-            <span className="absolute inset-0 bg-gradient-to-r from-[#fc9a5d]/[0.12] via-purple-500/[0.06] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none rounded-xl" />
+            <span className="absolute inset-0 bg-gradient-to-r from-[#2F1262]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none rounded-xl" />
           )}
 
-          {/* Active Animated Background with Framer Motion layoutId */}
+          {/* Active Animated Background with #2F1262 & Black */}
           {active && (
             <motion.div
               layoutId="activeNavIndicator"
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-              className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#fc9a5d]/22 via-[#f0449b]/12 to-[#be32ff]/06 border border-[#fc9a5d]/40 shadow-[0_0_22px_rgba(252,154,93,0.18)] pointer-events-none"
+              className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#2F1262] via-[#2F1262]/85 to-[#000000] border border-[#2F1262] shadow-[0_0_24px_rgba(47,18,98,0.6)] pointer-events-none"
             >
               {/* Glowing Left Indicator Bar */}
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 rounded-r-full bg-gradient-to-b from-[#fc9a5d] to-[#f0449b] shadow-[0_0_12px_rgba(252,154,93,0.9)]" />
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 rounded-r-full bg-gradient-to-b from-[#c084fc] via-[#2F1262] to-[#000000] shadow-[0_0_12px_rgba(192,132,252,0.9)]" />
             </motion.div>
           )}
 
           {/* Left Side: Icon & Title */}
           <div className="relative z-10 flex items-center gap-3 min-w-0">
             <div
-              className={`p-1 rounded-lg transition-all duration-200 ${
+              className={`p-1.5 rounded-lg transition-all duration-200 ${
                 active
-                  ? 'bg-gradient-to-br from-[#fc9a5d]/30 to-[#f0449b]/25 text-[#fc9a5d] shadow-[0_0_14px_rgba(252,154,93,0.35)]'
-                  : 'text-slate-400 group-hover:text-[#fc9a5d] group-hover:scale-122 group-hover:rotate-[-6deg] group-hover:shadow-[0_0_12px_rgba(252,154,93,0.35)]'
+                  ? 'bg-[#2F1262] text-[#e9d5ff] border border-[#c084fc]/30 shadow-[0_0_14px_rgba(47,18,98,0.5)]'
+                  : 'text-[#F5F5F5]/70 group-hover:text-[#c084fc] group-hover:scale-115 group-hover:rotate-[-6deg]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0 transition-transform duration-200" />
             </div>
             <span
               className={`truncate transition-all duration-200 group-hover:translate-x-2 ${
-                active ? 'font-semibold tracking-tight text-white' : 'font-normal group-hover:text-white'
+                active ? 'font-semibold tracking-tight text-[#F5F5F5]' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
               }`}
             >
               {item.name}
@@ -427,7 +427,7 @@ export function Sidebar({
             {item.badge && (
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-110 group-hover:translate-x-1 flex items-center gap-1 ${
-                  item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:border-[#fc9a5d]/40 group-hover:text-white'
+                  item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:border-[#2F1262] group-hover:text-white'
                 }`}
               >
                 {item.badgePulse && (
@@ -437,7 +437,7 @@ export function Sidebar({
               </span>
             )}
             {active && (
-              <ChevronRight className="w-3.5 h-3.5 text-[#fc9a5d] animate-in fade-in slide-in-from-left-1 duration-200 group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#c084fc] animate-in fade-in slide-in-from-left-1 duration-200 group-hover:translate-x-1 transition-transform" />
             )}
           </div>
         </Link>
@@ -494,34 +494,18 @@ export function Sidebar({
         ) : (
           <>
             <motion.div
-              whileHover={prefersReducedMotion ? undefined : { scale: 1.02, y: -0.5 }}
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
               transition={{ type: 'spring', stiffness: 350, damping: 25 }}
             >
-              <Link href="/dashboard" className="flex items-center gap-2.5 group focus:outline-none">
-                <div className="relative h-10 w-36 flex items-center justify-center bg-white/[0.04] backdrop-blur-md px-2 py-1 rounded-xl border border-white/10 group-hover:border-[#fc9a5d]/60 group-hover:shadow-[0_0_20px_rgba(252,154,93,0.22)] group-hover:bg-white/[0.07] transition-all duration-300">
-                  <Image
-                    src="/images/dhandagrow-horizontal.png"
-                    alt="DhandaGrow AI"
-                    width={140}
-                    height={32}
-                    className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                    priority
-                  />
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-black tracking-widest bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] bg-clip-text text-transparent uppercase group-hover:brightness-110 transition-all">
-                      Admin OS
-                    </span>
-                    <span className="flex h-1.5 w-1.5 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-mono tracking-tight group-hover:text-slate-300 transition-colors">
-                    v2.4 Enterprise
-                  </span>
-                </div>
+              <Link href="/dashboard" className="flex items-center group focus:outline-none">
+                <Image
+                  src="/images/dhandagrow-logo.png"
+                  alt="DhandaGrow AI"
+                  width={140}
+                  height={85}
+                  className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                  priority
+                />
               </Link>
             </motion.div>
 
@@ -579,7 +563,7 @@ export function Sidebar({
             {collapsed ? (
               idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2.5" />
             ) : (
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+              <div className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#F5F5F5]/60 flex items-center justify-between">
                 <span>{section.title}</span>
                 <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
               </div>
