@@ -300,10 +300,10 @@ export default function BlogCMSPage() {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] font-semibold uppercase tracking-wider">
               <BookOpen className="w-3.5 h-3.5 text-purple-400" />
-              <span>DhandaGrow Editorial & CMS Engine</span>
+              <span>DhandaGrow Blog & Content Engine</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Content & Blog Control
+              Blog & Content Management
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
               Create, publish, and manage SEO-optimized guides, retail strategies, and AI automation tutorials directly across the live DhandaGrow portal.

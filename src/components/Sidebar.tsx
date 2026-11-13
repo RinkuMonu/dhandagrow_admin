@@ -86,7 +86,7 @@ export const navSections: NavSection[] = [
         badgePulse: true,
       },
       {
-        name: 'Content & CMS',
+        name: 'Blog & Content',
         href: '/dashboard/blog',
         icon: FileText,
         badge: null,
@@ -142,7 +142,7 @@ export const navigationItems = [
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
   {
-    name: 'Content & CMS',
+    name: 'Blog & Content',
     href: '/dashboard/blog',
     icon: FileText,
     badge: null,
