@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Menu,
@@ -39,26 +39,42 @@ export function Header({
   const [email, setEmail] = useState('admin@dhandagrow.com');
   const [phone, setPhone] = useState('+91 98765 43210');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [backendStatus, setBackendStatus] = useState<{ connected: boolean; latencyMs?: number; title?: string } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/backend-status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.health) {
+          setBackendStatus({
+            connected: d.health.connected,
+            latencyMs: d.health.latencyMs,
+            title: d.health.title
+          });
+        }
+      })
+      .catch(() => setBackendStatus({ connected: false }));
+  }, []);
 
   const notifications = [
     {
       id: 1,
-      title: 'New Business Signup',
-      desc: 'Sharma Electronics & Mobile Care subscribed to Growth Plan ₹99',
+      title: 'Sample business signup',
+      desc: 'Seed data: Sharma Electronics is listed on the Growth plan.',
       time: '12m ago',
       type: 'success'
     },
     {
       id: 2,
-      title: 'Security Firewall Guard',
-      desc: 'Automated IP rate limiting blocked 5 suspicious requests from 185.220.101.5',
+      title: 'Sample rate-limit event',
+      desc: 'A seeded security event is available in the audit feed.',
       time: '45m ago',
       type: 'warning'
     },
     {
       id: 3,
-      title: 'AI High Generation Alert',
-      desc: 'WhatsApp Marketing Bot exceeded 30,000 automated queries today',
+      title: 'Sample AI usage alert',
+      desc: 'Seeded AI usage metrics are shown for the demo workspace.',
       time: '2h ago',
       type: 'info'
     }
@@ -102,7 +118,32 @@ export function Header({
 
         {/* Right Side: Security Pill, Notifications, User Dropdown */}
         <div className="flex items-center gap-3">
-          {/* Real-time Security Pill */}
+          {/* SU AI Backend Live Connectivity Badge */}
+          {backendStatus && (
+            <div
+              title={`SU AI Backend: ${backendStatus.connected ? `Online (${backendStatus.latencyMs}ms)` : 'Offline'}`}
+              className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-medium transition ${
+                backendStatus.connected
+                  ? 'bg-purple-500/15 border-purple-500/30 text-purple-200'
+                  : 'bg-amber-500/10 border-amber-500/25 text-amber-300'
+              }`}
+            >
+              <span className="relative flex h-2 w-2">
+                {backendStatus.connected && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                )}
+                <span
+                  className={`relative inline-flex rounded-full h-2 w-2 ${
+                    backendStatus.connected ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
+                />
+              </span>
+              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+              <span>{backendStatus.connected ? 'SU AI Live' : 'Backend Standby'}</span>
+            </div>
+          )}
+
+          {/* Admin sign-in protection status */}
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -110,7 +151,7 @@ export function Header({
             </span>
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span className="text-[11px] font-semibold text-emerald-400 tracking-wide uppercase">
-              Firewall Active
+              Login protection
             </span>
           </div>
 
@@ -140,9 +181,9 @@ export function Header({
               <div className="absolute right-0 mt-2 w-80 sm:w-96 glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    Live Security & Business Feed
+                    Sample Notifications
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-mono">3 Unread</span>
+                  <span className="text-[10px] text-emerald-400 font-mono">Demo</span>
                 </div>
 
                 <div className="space-y-2">

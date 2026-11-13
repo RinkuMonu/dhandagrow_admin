@@ -49,18 +49,23 @@ export default function DashboardOverviewPage() {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
   const [aiSummary, setAiSummary] = useState<AIToolsSummary | null>(null);
+  const [backendHealth, setBackendHealth] = useState<{ connected: boolean; latencyMs?: number; title?: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       fetch('/api/admin/users').then((r) => (r.ok ? r.json() : { users: [] })),
       fetch('/api/admin/security').then((r) => (r.ok ? r.json() : { auditLogs: [] })),
-      fetch('/api/admin/ai-tools').then((r) => (r.ok ? r.json() : { summary: null }))
+      fetch('/api/admin/ai-tools').then((r) => (r.ok ? r.json() : { summary: null })),
+      fetch('/api/admin/backend-status').then((r) => (r.ok ? r.json() : { health: null }))
     ])
-      .then(([usersData, secData, aiData]) => {
+      .then(([usersData, secData, aiData, backendData]) => {
         setUsers(usersData.users || []);
         setAuditLogs(secData.auditLogs || []);
         setAiSummary(aiData.summary || null);
+        if (backendData?.health) {
+          setBackendHealth(backendData.health);
+        }
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -85,7 +90,14 @@ export default function DashboardOverviewPage() {
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase bg-[#fc9a5d]/20 text-[#fc9a5d] border border-[#fc9a5d]/30">
               DhandaGrow Command Center
             </span>
-            <span className="text-xs text-slate-400 font-mono">• Seed workspace data</span>
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border flex items-center gap-1.5 ${
+              backendHealth?.connected
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                : 'bg-slate-800 text-slate-400 border-white/10'
+            }`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${backendHealth?.connected ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-slate-400'}`} />
+              {backendHealth?.connected ? `SU AI Live (${backendHealth.latencyMs}ms)` : 'Standby'}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
             Admin Overview & Security
@@ -255,7 +267,7 @@ export default function DashboardOverviewPage() {
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   Live Security Activity
                 </h3>
-                <p className="text-xs text-slate-400">Encrypted immutable audit trail</p>
+                <p className="text-xs text-slate-400">Audit entries from the in-memory demo store</p>
               </div>
               <Link
                 href="/dashboard/security"
@@ -302,18 +314,20 @@ export default function DashboardOverviewPage() {
           <div className="pt-4 border-t border-white/[0.08] mt-4 grid grid-cols-3 gap-2 text-center text-[10px]">
             <div className="p-2.5 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/10 transition">
               <Server className="w-3.5 h-3.5 text-emerald-400 mx-auto mb-1" />
-              <span className="text-slate-400 text-[10px] block">Server Health</span>
-              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">99.98%</strong>
+              <span className="text-slate-400 text-[10px] block">SU AI Backend</span>
+              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">
+                {backendHealth?.connected ? `Port 8000 (${backendHealth.latencyMs}ms)` : 'FastAPI'}
+              </strong>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/10 transition">
               <Database className="w-3.5 h-3.5 text-purple-400 mx-auto mb-1" />
               <span className="text-slate-400 text-[10px] block">DB Sync</span>
-              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">Real-time</strong>
+              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">MongoDB Atlas</strong>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0b162c] border border-white/[0.06] hover:border-white/10 transition">
               <Lock className="w-3.5 h-3.5 text-cyan-400 mx-auto mb-1" />
-              <span className="text-slate-400 text-[10px] block">SSL / TLS</span>
-              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">256-Bit</strong>
+              <span className="text-slate-400 text-[10px] block">Auth Gateway</span>
+              <strong className="text-white font-mono text-xs font-semibold block mt-0.5">JWT / 2FA Active</strong>
             </div>
           </div>
         </div>

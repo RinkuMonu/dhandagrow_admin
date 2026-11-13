@@ -56,6 +56,24 @@ export interface BusinessUser {
   ownerName: string;
   email: string;
   phone: string;
+  role?: 'businessman' | 'influencer' | 'admin' | string;
+  avatar?: string;
+  profileImage?: string;
+  category?: string;
+  followerCount?: number;
+  website?: string;
+  lastActive?: string;
+  firstName?: string;
+  lastName?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  authProviders?: string[];
+  googleId?: string;
+  sellingModel?: string;
+  selectedServices?: string[];
+  onlinePresence?: string;
+  onboardingStep?: number;
+  onboardingStatus?: string;
   plan: 'Free' | 'Pro' | 'Pro Plus' | 'Business' | 'Starter' | 'Growth' | 'Enterprise' | string;
   billingCycle?: BillingCycle;
   planAmount?: number;
@@ -137,10 +155,24 @@ export interface BlogPost {
   content: string;
   category: string;
   author: string;
+  authorRole?: string;
+  author_role?: string;
   readTime: string;
+  read_time?: string;
   published: boolean;
-  publishedAt: string;
+  publishedAt?: string;
+  created_at?: string;
+  updated_at?: string;
   views: number;
+  likes?: number;
+  coverImage?: string;
+  cover_image?: string;
+  tags?: string[];
+  featured?: boolean;
+  seoTitle?: string;
+  seo_title?: string;
+  seoDescription?: string;
+  seo_description?: string;
 }
 
 export interface AuditLog {

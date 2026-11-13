@@ -23,6 +23,7 @@ import {
   X,
   PanelLeftOpen,
   CheckCircle2,
+  ShieldCheck,
   ArrowUpRight,
   Bell,
   UserCheck,
@@ -93,7 +94,7 @@ export const navSections: NavSection[] = [
         badgePulse: true,
       },
       {
-        name: 'Content & CMS',
+        name: 'Blog & Content',
         href: '/dashboard/blog',
         icon: FileText,
         badge: null,
@@ -161,7 +162,7 @@ export const navigationItems = [
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
   {
-    name: 'Content & CMS',
+    name: 'Blog & Content',
     href: '/dashboard/blog',
     icon: FileText,
     badge: null,
@@ -437,6 +438,36 @@ export function Sidebar({
       >
         <div className="space-y-1">
           {navigationItems.map((item) => renderNavItem(item, collapsed))}
+        </div>
+
+        {/* External Portal Link */}
+        <div className="pt-2">
+          {collapsed ? (
+            <div className="relative group flex justify-center py-1">
+              <a
+                href="https://dhandagrow.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Live dhandagrow.com"
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
+          ) : (
+            <a
+              href="https://dhandagrow.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
+            >
+              <div className="flex items-center gap-3">
+                <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                <span className="font-medium">Live dhandagrow.com</span>
+              </div>
+              <ArrowUpRight className="w-3 h-3 text-purple-400" />
+            </a>
+          )}
         </div>
       </div>
 

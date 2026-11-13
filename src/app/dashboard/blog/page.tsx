@@ -142,7 +142,7 @@ export default function BlogCMSPage() {
               </div>
 
               <h3 className="text-sm font-normal text-white mb-2 line-clamp-2">{post.title}</h3>
-              <p className="text-xs text-slate-400 line-clamp-3 mb-4">{post.excerpt}</p>
+              <p className="text-xs text-slate-400 font-normal line-clamp-3 mb-4">{post.excerpt}</p>
 
               <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
                 <div className="flex items-center gap-1">
@@ -268,4 +268,3 @@ export default function BlogCMSPage() {
     </div>
   );
 }
-

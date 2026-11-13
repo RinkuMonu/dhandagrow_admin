@@ -26,7 +26,7 @@ export default function SecurityCenterPage() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [securityStats, setSecurityStats] = useState<{
-    firewallStatus: string;
+    loginBlocklistStatus: string;
     totalAuditLogs: number;
     activeSessionsCount: number;
     twoFactorEnforcedRate: string;
@@ -233,6 +233,7 @@ export default function SecurityCenterPage() {
 
       {/* Security Health KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
         <StatsCard
           title="Admin Login Blocks"
           value={String(securityStats?.blockedLoginIpsCount ?? 0)}
@@ -257,6 +258,7 @@ export default function SecurityCenterPage() {
           icon={KeyRound}
           description="Admin accounts protected"
         />
+
       </div>
 
       {/* 2FA & Password Management Grid */}

@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const criticalEvents = recentLogs.filter((log) => log.severity === 'CRITICAL').length;
 
   const securityStats = {
-    firewallStatus: `${blockedLoginIps.length} login IP blocks`,
+    loginBlocklistStatus: `${blockedLoginIps.length} IPs blocked`,
     totalAuditLogs: auditLogs.length,
     activeSessionsCount: sessions.length,
     twoFactorEnforcedRate: `${Math.round((admins.filter((a) => a.twoFactorEnabled).length / admins.length) * 100)}%`,
