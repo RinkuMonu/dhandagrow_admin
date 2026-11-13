@@ -138,3 +138,4 @@ export function getSafeAvatarUrl(rawUrl?: string, fallbackName?: string, role?: 
 
   return rawUrl;
 }
+

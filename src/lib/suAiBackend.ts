@@ -212,3 +212,74 @@ export async function getBackendTransactions(): Promise<any[] | null> {
   return data;
 }
 
+/**
+ * Fetch all admin blogs from SU_AI_Backend
+ */
+export async function getBackendAdminBlogs(params?: {
+  status?: string;
+  category?: string;
+  search?: string;
+}): Promise<{ posts: any[]; stats: any } | null> {
+  const query = new URLSearchParams();
+  if (params?.status) query.set('status', params.status);
+  if (params?.category) query.set('category', params.category);
+  if (params?.search) query.set('search', params.search);
+
+  const qs = query.toString() ? `?${query.toString()}` : '';
+  const { data } = await fetchFromBackend<{ posts: any[]; stats: any }>(
+    `/api/v1/blogs/admin/all${qs}`
+  );
+  return data;
+}
+
+/**
+ * Fetch single blog post by ID
+ */
+export async function getBackendBlogById(id: string): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>(`/api/v1/blogs/admin/${id}`);
+  return data;
+}
+
+/**
+ * Create a new blog post via SU_AI_Backend
+ */
+export async function createBackendBlog(blogData: any): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>('/api/v1/blogs/admin', {
+    method: 'POST',
+    body: JSON.stringify(blogData)
+  });
+  return data;
+}
+
+/**
+ * Update an existing blog post via SU_AI_Backend
+ */
+export async function updateBackendBlog(id: string, blogData: any): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>(`/api/v1/blogs/admin/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(blogData)
+  });
+  return data;
+}
+
+/**
+ * Toggle blog published status
+ */
+export async function toggleBackendBlogStatus(id: string): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>(`/api/v1/blogs/admin/${id}/toggle-status`, {
+    method: 'PATCH'
+  });
+  return data;
+}
+
+/**
+ * Delete a blog post via SU_AI_Backend
+ */
+export async function deleteBackendBlog(id: string): Promise<boolean> {
+  const { error, status } = await fetchFromBackend(`/api/v1/blogs/admin/${id}`, {
+    method: 'DELETE'
+  });
+  return !error && (status === 200 || status === 204);
+}
+
+
