@@ -705,6 +705,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                               src={item.productRawImage}
                               alt={item.productName}
                               fill
+                              unoptimized
                               className="object-cover"
                             />
                           </div>
@@ -739,6 +740,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                               src={item.selectedModelAvatar}
                               alt={item.selectedModelName}
                               fill
+                              unoptimized
                               className="object-cover"
                             />
                           </div>
@@ -779,6 +781,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             src={item.renderedOutputImage}
                             alt="Output"
                             fill
+                            unoptimized
                             className="object-cover"
                           />
                           <div className="absolute inset-0 bg-black/30 group-hover:bg-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
@@ -881,6 +884,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       src={model.avatarImg}
                       alt={model.name}
                       fill
+                      unoptimized
                       className="object-cover"
                     />
                   </div>
@@ -950,6 +954,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     src={style.avatarImg}
                     alt={style.name}
                     fill
+                    unoptimized
                     className="object-cover"
                   />
                   <span className="absolute top-2 left-2 text-[10px] bg-black/70 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
@@ -1106,7 +1111,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           }`}
                         >
                           <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0">
-                            <Image src={m.avatarImg} alt={m.name} fill className="object-cover" />
+                            <Image src={m.avatarImg} alt={m.name} fill unoptimized className="object-cover" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <span style={{ fontWeight: 400 }} className="text-[11px] block truncate font-normal">
@@ -1143,7 +1148,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           }`}
                         >
                           <div className="relative w-8 h-8 rounded-xl overflow-hidden shrink-0">
-                            <Image src={s.avatarImg} alt={s.name} fill className="object-cover" />
+                            <Image src={s.avatarImg} alt={s.name} fill unoptimized className="object-cover" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <span style={{ fontWeight: 400 }} className="text-[11px] block truncate font-normal">
@@ -1261,6 +1266,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     src={viewingItem.productRawImage}
                     alt="Raw Product"
                     fill
+                    unoptimized
                     className="object-contain"
                   />
                 </div>
@@ -1278,6 +1284,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     src={viewingItem.renderedOutputImage}
                     alt="Rendered 4K"
                     fill
+                    unoptimized
                     className="object-cover"
                   />
                 </div>
