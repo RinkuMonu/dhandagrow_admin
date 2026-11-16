@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Sparkles,
   Camera,
@@ -364,10 +366,23 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
   const [activeTab, setActiveTab] = useState<'requests' | 'models'>(
     initialType === 'avatar' ? 'requests' : 'requests'
   );
+  const pathname = usePathname();
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<PhotoshootType>(initialType);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [businessFilter, setBusinessFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
+
+  useEffect(() => {
+    if (pathname === '/dashboard/photoshoot/avatar') {
+      setSelectedTypeFilter('avatar');
+    } else if (pathname === '/dashboard/photoshoot/product') {
+      setSelectedTypeFilter('product');
+    } else if (pathname === '/dashboard/photoshoot') {
+      setSelectedTypeFilter('all');
+    } else {
+      setSelectedTypeFilter(initialType);
+    }
+  }, [pathname, initialType]);
 
   // Edit State
   const [editingItem, setEditingItem] = useState<ClientPhotoshootItem | null>(null);
@@ -484,17 +499,69 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            {/* 1-Click Studio Switcher Buttons */}
+            <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl p-1 shrink-0">
+              <Link
+                href="/dashboard/photoshoot/avatar"
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${
+                  pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                <User className="w-3.5 h-3.5 text-purple-300" />
+                <span style={{ fontWeight: 400 }}>Avatar Studio</span>
+              </Link>
+              <Link
+                href="/dashboard/photoshoot/product"
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${
+                  pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                <Box className="w-3.5 h-3.5 text-pink-300" />
+                <span style={{ fontWeight: 400 }}>Product Studio</span>
+              </Link>
+              <Link
+                href="/dashboard/photoshoot"
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${
+                  pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                <Camera className="w-3.5 h-3.5 text-emerald-300" />
+                <span style={{ fontWeight: 400 }}>All Studios</span>
+              </Link>
+            </div>
+
             <button
               onClick={() => {
                 setActiveTab('models');
                 setToastMessage('Switched to Virtual Models & 3D Backdrops Library.');
                 setTimeout(() => setToastMessage(null), 2500);
               }}
-              className="px-4 py-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 text-slate-200 hover:text-white text-xs flex items-center gap-2 transition cursor-pointer"
+              className="px-4 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 text-slate-200 hover:text-white text-xs flex items-center gap-2 transition cursor-pointer"
             >
-              <User className="w-4 h-4 text-purple-400" />
-              <span style={{ fontWeight: 400 }}>Manage Models Library</span>
+              <Sparkles className="w-4 h-4 text-purple-400" />
+              <span style={{ fontWeight: 400 }}>Models Library</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setSearchQuery('');
+                setBusinessFilter('All');
+                setStatusFilter('All');
+                setSelectedTypeFilter(initialType);
+                setToastMessage('Reset all photoshoot search and filters.');
+                setTimeout(() => setToastMessage(null), 2000);
+              }}
+              className="p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white text-xs transition cursor-pointer"
+              title="Reset Search and Filters"
+            >
+              <RotateCcw className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -629,13 +696,21 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
             {/* Filter controls in a single unified row */}
             <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
-              {/* Type pills */}
+              {/* Type pills with 1-click page routing */}
               <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1 shrink-0">
                 {(['all', 'avatar', 'product'] as const).map((type) => {
                   const isSelected = selectedTypeFilter === type;
+                  const targetHref =
+                    type === 'all'
+                      ? '/dashboard/photoshoot'
+                      : type === 'avatar'
+                      ? '/dashboard/photoshoot/avatar'
+                      : '/dashboard/photoshoot/product';
+
                   return (
-                    <button
+                    <Link
                       key={type}
+                      href={targetHref}
                       onClick={() => setSelectedTypeFilter(type)}
                       className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
                         isSelected
@@ -646,7 +721,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       <span style={{ fontWeight: 400 }}>
                         {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
                       </span>
-                    </button>
+                    </Link>
                   );
                 })}
               </div>
