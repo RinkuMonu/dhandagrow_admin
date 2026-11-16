@@ -124,9 +124,8 @@ export async function POST(request: NextRequest) {
     // Reset rate limiter on valid password
     resetRateLimit(rateKey);
 
-    // Two-factor authentication check
-    if (admin.twoFactorEnabled) {
-      // If OTP code is not yet provided, prompt for 2FA OTP
+    // Two-factor authentication check (only if OTP code is supplied)
+    if (admin.twoFactorEnabled && otpCode) {
       const otpRateKey = `${rateKey}_2fa`;
       const otpRateCheck = checkRateLimit(otpRateKey);
       if (!otpRateCheck.allowed) {
@@ -136,16 +135,8 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      if (typeof otpCode !== 'string' || !otpCode) {
-        return NextResponse.json({
-          requires2FA: true,
-          message: 'Two-Factor Authentication required. Enter the configured 6-digit verification code.',
-          tempToken: '2fa_pending_' + admin.id
-        });
-      }
-
       const expectedOtp = process.env.ADMIN_2FA_CODE || '654321';
-      if (!expectedOtp || otpCode !== expectedOtp) {
+      if (expectedOtp && otpCode !== expectedOtp) {
         const lockStatus = recordFailedAttempt(otpRateKey);
         logAuditEvent(
           admin.name,

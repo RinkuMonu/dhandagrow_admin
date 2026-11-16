@@ -84,9 +84,9 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-20 w-full h-16 bg-[#081226]/85 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-20 w-full min-h-16 h-auto bg-[#081226]/85 backdrop-blur-xl border-b border-white/[0.08] px-3  sm:px-4 lg:px-5 2xl:px-8 py-3 flex items-center justify-between gap-3">
         {/* Left Side: Mobile Menu + Search bar */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 lg:gap-3 min-w-0 flex-1">
           <button
             onClick={onToggleMobileMenu}
             className="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10"
@@ -98,10 +98,11 @@ export function Header({
           {/* Quick Search Trigger */}
           <button
             onClick={() => setSearchOpen(true)}
-            className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 text-slate-400 hover:text-slate-200 transition text-xs w-64 md:w-80 group cursor-pointer"
+            className="hidden sm:flex items-center gap-2 px-2.5 lg:px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 text-slate-400 hover:text-slate-200 transition text-xs w-full max-w-[220px] lg:max-w-[260px] xl:max-w-[320px] 2xl:max-w-[380px] min-w-0 md:w-80 group cursor-pointer"
           >
             <Search className="w-4 h-4 text-slate-400 group-hover:text-[#fc9a5d] transition-colors" />
-            <span className="flex-1 text-left">Search businesses, plans, AI tools...</span>
+            <span className="flex-1 text-left truncate ">
+              Search businesses, plans, AI tools...</span>
             <kbd className="font-mono text-[10px] bg-white/10 text-slate-400 px-1.5 py-0.5 rounded border border-white/10">
               Ctrl+K
             </kbd>
@@ -109,7 +110,7 @@ export function Header({
         </div>
 
         {/* Right Side: Security Pill, Notifications, User Dropdown */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 xl:gap-3 shrink-0">
           {/* SU AI Backend Live Connectivity Badge */}
           {backendStatus && (
             <div
@@ -136,7 +137,7 @@ export function Header({
           )}
 
           {/* Admin sign-in protection status */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
+          <div className="hidden md:flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -148,12 +149,12 @@ export function Header({
           </div>
 
           {/* Mobile search button */}
-          <button
+          {/* <button
             onClick={() => setSearchOpen(true)}
             className="sm:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10"
           >
             <Search className="w-4 h-4" />
-          </button>
+          </button> */}
 
           {/* Notification Button & Popover */}
           <div className="relative">
@@ -170,7 +171,7 @@ export function Header({
             </button>
 
             {notificationsOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 mt-2  w-[min(360px,calc(100vw-24px))] sm:w-[360px] lg:w-[380px] glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">
                     Sample Notifications
@@ -218,13 +219,15 @@ export function Header({
                 setProfileOpen(!profileOpen);
                 setNotificationsOpen(false);
               }}
-              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer"
+              className="flex items-center gap-2 lg:gap-2.5  pl-2 pr-2 lg:pr-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer max-w-[190px] xl:max-w-[220px] "
             >
               <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#fc9a5d] to-[#f0449b] flex items-center justify-center text-black font-bold text-xs shadow-md">
                 {adminName.charAt(0)}
               </div>
               <div className="hidden md:flex flex-col text-left">
-                <span className="text-xs font-semibold text-white leading-tight">{adminName}</span>
+                <span className="text-xs font-semibold text-white leading-tight truncate max-w-[100px] xl:max-w-[130px]">
+                  {adminName}</span>
+
                 <span className="text-[10px] text-[#fc9a5d] font-mono leading-tight">{adminRole}</span>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden md:block" />
