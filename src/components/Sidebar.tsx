@@ -29,7 +29,18 @@ import {
   UserCheck,
   Palette,
   Wand2,
+  Camera,
+  User,
+  Box,
+  ChevronDown,
 } from 'lucide-react';
+
+export interface SubNavItem {
+  name: string;
+  href: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  badge?: string | null;
+}
 
 export interface NavItem {
   name: string;
@@ -38,6 +49,7 @@ export interface NavItem {
   badge: string | null;
   badgeColor?: string;
   badgePulse?: boolean;
+  subItems?: SubNavItem[];
 }
 
 export interface NavSection {
@@ -80,6 +92,25 @@ export const navSections: NavSection[] = [
         badge: 'Active',
         badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
         badgePulse: true,
+      },
+      {
+        name: 'AI Photoshoot Studio',
+        href: '/dashboard/photoshoot',
+        icon: Camera,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        subItems: [
+          {
+            name: 'AI Avatar Photoshoot',
+            href: '/dashboard/photoshoot/avatar',
+            icon: User,
+          },
+          {
+            name: 'AI Product Photography',
+            href: '/dashboard/photoshoot/product',
+            icon: Box,
+          },
+        ],
       },
       {
         name: 'AI Content Management',
@@ -162,6 +193,25 @@ export const navigationItems = [
     icon: Sparkles,
     badge: 'Active',
     badgeColor: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+  },
+  {
+    name: 'AI Photoshoot Studio',
+    href: '/dashboard/photoshoot',
+    icon: Camera,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    subItems: [
+      {
+        name: 'AI Avatar Photoshoot',
+        href: '/dashboard/photoshoot/avatar',
+        icon: User,
+      },
+      {
+        name: 'AI Product Photography',
+        href: '/dashboard/photoshoot/product',
+        icon: Box,
+      },
+    ],
   },
   {
     name: 'AI Content Management',
@@ -286,6 +336,16 @@ export function Sidebar({
     }
   };
 
+  const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
+    '/dashboard/photoshoot': true,
+  });
+
+  useEffect(() => {
+    if (pathname && pathname.startsWith('/dashboard/photoshoot')) {
+      setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
+    }
+  }, [pathname]);
+
   const isItemActive = (href: string) => {
     if (!pathname) return false;
     if (href === '/dashboard') {
@@ -298,6 +358,8 @@ export function Sidebar({
   const renderNavItem = (item: NavItem, collapsed: boolean) => {
     const active = isItemActive(item.href);
     const Icon = item.icon;
+    const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
+    const isExpanded = expandedSubmenus[item.href] ?? (active || false);
 
     if (collapsed) {
       return (
@@ -331,19 +393,129 @@ export function Sidebar({
             )}
           </Link>
 
-          {/* Floating Tooltip with Name & Badge */}
-          <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
-            <span className="font-semibold">{item.name}</span>
-            {item.badge && (
-              <span
-                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                  item.badgeColor || 'bg-white/10 text-slate-300'
-                }`}
-              >
-                {item.badge}
-              </span>
+          {/* Floating Tooltip with Name & Sub-items */}
+          <div className="absolute left-full ml-3 p-2.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-150 z-50 flex flex-col gap-1.5 min-w-[190px]">
+            <span className="font-semibold text-white px-2 py-0.5 border-b border-white/10 flex items-center justify-between">
+              <span>{item.name}</span>
+              {item.badge && (
+                <span
+                  className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
+                    item.badgeColor || 'bg-white/10 text-slate-300'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </span>
+            {hasSubItems && (
+              <div className="flex flex-col gap-1 pt-0.5">
+                {item.subItems?.map((sub) => (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={onCloseMobile}
+                    className="px-2 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] transition text-left"
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
+              </div>
             )}
           </div>
+        </div>
+      );
+    }
+
+    if (hasSubItems) {
+      return (
+        <div key={item.href} className="relative space-y-1">
+          <div
+            onClick={(e) => {
+              e.preventDefault();
+              setExpandedSubmenus((prev) => ({ ...prev, [item.href]: !isExpanded }));
+            }}
+            className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${
+              active
+                ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+                : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+            }`}
+            style={
+              active
+                ? {
+                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                  }
+                : undefined
+            }
+          >
+            {/* Left Side: Icon & Title */}
+            <div className="relative z-10 flex items-center gap-4 min-w-0">
+              <Icon
+                className={`w-5 h-5 shrink-0 transition-transform duration-150 ${
+                  active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                }`}
+              />
+              <span
+                className={`truncate tracking-wide text-[15px] font-normal ${
+                  active ? 'text-white' : 'text-[#F5F5F5]/85 group-hover:text-white'
+                }`}
+              >
+                {item.name}
+              </span>
+            </div>
+
+            {/* Right Side: Badge & Expand Chevron */}
+            <div className="relative z-10 flex items-center gap-2 shrink-0">
+              {item.badge && (
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-150 group-hover:scale-105 flex items-center gap-1 ${
+                    item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
+                  }`}
+                >
+                  <span>{item.badge}</span>
+                </span>
+              )}
+              <ChevronDown
+                className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                  isExpanded ? 'rotate-180 text-white' : ''
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Sub Items Accordion */}
+          {isExpanded && (
+            <div className="ml-5 pl-4 border-l border-purple-500/30 space-y-1 py-1">
+              {item.subItems?.map((sub) => {
+                const SubIcon = sub.icon || Sparkles;
+                const subActive = pathname === sub.href;
+
+                return (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={onCloseMobile}
+                    className={`flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] transition-all duration-150 cursor-pointer ${
+                      subActive
+                        ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.4)]'
+                        : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                    style={
+                      subActive
+                        ? {
+                            background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                          }
+                        : undefined
+                    }
+                  >
+                    <SubIcon className={`w-4 h-4 shrink-0 ${subActive ? 'text-white' : 'text-[#F5F5F5]/60'}`} />
+                    <span className={`truncate font-normal ${subActive ? 'text-white' : 'text-[#F5F5F5]/80'}`}>
+                      {sub.name}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
       );
     }
