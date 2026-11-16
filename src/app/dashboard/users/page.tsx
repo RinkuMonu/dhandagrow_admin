@@ -344,7 +344,7 @@ export default function UsersManagementPage() {
 
       {/* Users & Influencers Table */}
       <div className="bg-[#081226] rounded-2xl border border-white/10 shadow-lg shadow-black/20 overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto purple-scrollbar">
           <table className="w-full text-left text-xs">
             <thead className="bg-white/[0.02] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
