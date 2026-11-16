@@ -63,64 +63,79 @@ export function AIUsageMetrics() {
   ];
 
   return (
-    <div className="bg-[#081226] p-5 sm:p-6 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20">
-      <div className="flex items-center justify-between mb-4">
-        <div>
+    <div className="bg-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20 h-full flex flex-col justify-between">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-400" />
-            <h2 className="text-base font-medium text-white tracking-tight">AI Engine Workload & Tools</h2>
+            <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
+            <h2 className="text-base font-semibold text-white tracking-tight">AI Engine Workload & Tools</h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Real-time inference tokens, latency & daily API quotas across models
+          <p className="text-xs text-slate-400 mt-0.5 truncate">
+            Real-time inference tokens, latency & daily quotas
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium shrink-0 self-start sm:self-auto">
           <Activity className="w-3.5 h-3.5 animate-pulse" />
           <span>All Nodes Healthy</span>
         </div>
       </div>
 
-      <div className="space-y-4 mt-2">
+      {/* Tool Cards List */}
+      <div className="space-y-2 flex-1 flex flex-col justify-between my-1">
         {tools.map((tool, index) => {
           const Icon = tool.icon;
           return (
             <div
               key={index}
-              className="p-3.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition"
+              className="p-2.5 sm:p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 hover:bg-[#0c1830] transition group flex-1 flex flex-col justify-center"
             >
-              <div className="flex items-center justify-between gap-3 mb-2">
+              {/* Row 1: Tool icon, Name, Category & Calls Today */}
+              <div className="flex items-start justify-between gap-2.5 mb-1.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`p-2 rounded-lg border ${tool.color}`}>
-                    <Icon className="w-4 h-4" />
+                  <div className={`p-1.5 rounded-lg border shrink-0 ${tool.color}`}>
+                    <Icon className="w-3.5 h-3.5" />
                   </div>
-                  <div className="truncate">
-                    <span className="text-xs font-medium text-white block truncate">{tool.name}</span>
-                    <span className="text-[10px] text-slate-400">{tool.category}</span>
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-white block group-hover:text-purple-200 transition-colors truncate">
+                      {tool.name}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-medium block">
+                      {tool.category}
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0 text-right font-mono text-xs">
-                  <div>
-                    <span className="text-white font-bold">{tool.requests}</span>
-                    <span className="text-[10px] text-slate-400 block font-sans">calls today</span>
-                  </div>
-                  <div className="hidden sm:block">
-                    <span className="text-purple-300 font-bold">{tool.tokens}</span>
-                    <span className="text-[10px] text-slate-400 block font-sans">tokens</span>
-                  </div>
-                  <div className="hidden md:block">
-                    <span className="text-emerald-400 font-bold">{tool.latency}</span>
-                    <span className="text-[10px] text-slate-400 block font-sans">latency</span>
-                  </div>
+                <div className="text-right shrink-0">
+                  <span className="text-xs sm:text-sm font-bold font-mono text-white block">
+                    {tool.requests}
+                  </span>
+                  <span className="text-[9px] text-slate-400 block font-sans">calls today</span>
                 </div>
               </div>
 
-              {/* Progress bar */}
-              <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+              {/* Row 2: Workload Progress Bar */}
+              <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden mb-1.5">
                 <div
                   className={`h-full rounded-full ${tool.barColor} transition-all duration-500`}
                   style={{ width: `${tool.percentage}%` }}
                 />
+              </div>
+
+              {/* Row 3: Sub-metrics (Tokens, Latency, Quota) */}
+              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-400 pt-1 border-t border-white/[0.04]">
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 text-[9px] font-sans">Tokens:</span>
+                  <span className="text-purple-300 font-medium">{tool.tokens}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 text-[9px] font-sans">Latency:</span>
+                  <span className="text-emerald-400 font-medium">{tool.latency}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 text-[9px] font-sans">Capacity:</span>
+                  <span className="text-slate-300 font-medium">{tool.percentage}%</span>
+                </div>
               </div>
             </div>
           );
@@ -129,4 +144,3 @@ export function AIUsageMetrics() {
     </div>
   );
 }
-
