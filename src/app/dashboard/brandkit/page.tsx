@@ -641,25 +641,25 @@ function BrandKitContent() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400 font-normal">Branding</span>
+              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">Branding</span>
               <span className="text-slate-600">›</span>
-              <span className="text-purple-300 font-normal flex items-center gap-1.5">
+              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
                 <Palette className="w-4 h-4 text-purple-400" />
                 Brand Kit
               </span>
-              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-normal">
+              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
                 Core Identity Engine
               </span>
             </div>
             <h1
-              style={{ fontWeight: 400 }}
-              className="text-2xl sm:text-3xl lg:text-4xl font-normal !font-normal text-white tracking-tight flex items-center gap-3"
+              style={{ fontWeight: 300 }}
+              className="text-2xl sm:text-3xl lg:text-4xl font-light !font-light text-white tracking-normal flex items-center gap-3"
             >
               Brand Kit Management
             </h1>
             <p
-              style={{ fontWeight: 400 }}
-              className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed font-normal !font-normal"
+              style={{ fontWeight: 300 }}
+              className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed font-light !font-light"
             >
               Manage client brand logos, color palettes, typography, slogans & business tone of voice across all registered businesses on DhandaGrow.
             </p>
@@ -671,12 +671,12 @@ function BrandKitContent() {
               onClick={() => handleOpenStudio()}
               style={{
                 background: SIGNATURE_GRADIENT,
-                fontWeight: 400,
+                fontWeight: 300,
               }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-normal !font-normal hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
-              <span style={{ fontWeight: 400 }} className="font-normal !font-normal">Add Brand Kit</span>
+              <span style={{ fontWeight: 300 }} className="font-light !font-light">Add Brand Kit</span>
             </button>
           </div>
         </div>
