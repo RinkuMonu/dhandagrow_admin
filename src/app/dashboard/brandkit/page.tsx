@@ -621,7 +621,7 @@ function BrandKitContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#081226] text-slate-100 p-4 sm:p-6 lg:p-8 font-normal space-y-6">
+    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-4 sm:px-6 lg:px-8 pb-8 font-normal space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -636,37 +636,37 @@ function BrandKitContent() {
         </div>
       )}
 
-      {/* Header Banner mirroring User Panel Branding Breadcrumb */}
-      <div className="rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 p-5 sm:p-6 shadow-[0_0_24px_rgba(125,54,250,0.12)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+      {/* Header Banner mirroring User Panel Branding Breadcrumb - Shifted Upwards & Sleek */}
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs">
               <span className="text-slate-400">Branding</span>
               <span className="text-slate-600">›</span>
               <span className="text-purple-300 font-medium flex items-center gap-1.5">
-                <Palette className="w-3.5 h-3.5 text-purple-400" />
+                <Palette className="w-4 h-4 text-purple-400" />
                 Brand Kit
               </span>
-              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-medium">
+              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-medium">
                 Core Identity Engine
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-normal text-white tracking-tight flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight flex items-center gap-3">
               Brand Kit Management
             </h1>
-            <p className="text-slate-400 text-sm max-w-3xl leading-relaxed">
+            <p className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
               Manage client brand logos, color palettes, typography, slogans & business tone of voice across all registered businesses on DhandaGrow.
             </p>
           </div>
 
-          {/* Right Action: Clean single button with 4-color gradient from Image 4 */}
-          <div className="flex items-center gap-2.5 sm:self-center">
+          {/* Right Action: Clean expanded button with 4-color gradient from Image 4 */}
+          <div className="flex items-center gap-3 sm:self-center shrink-0">
             <button
               onClick={() => handleOpenStudio()}
               style={{
                 background: SIGNATURE_GRADIENT,
               }}
-              className="px-5 py-2.5 rounded-2xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/25 flex items-center gap-2 transition cursor-pointer"
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-normal hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Add Brand Kit</span>
@@ -675,99 +675,99 @@ function BrandKitContent() {
         </div>
       </div>
 
-      {/* KPI Stats Overview Cards (Glow Purple Styling) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Stats Overview Cards (Glow Purple Styling - Expanded & Roomy) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         {/* Metric 1 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] p-5 relative overflow-hidden">
+        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400 uppercase tracking-wider">Total Brand Kits</span>
-            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
-              <Layers className="w-4 h-4" />
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Total Brand Kits</span>
+            <div className="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <Layers className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl text-white font-normal">{totalKits}</span>
-            <span className="text-xs text-purple-300">Registered Businesses</span>
+          <div className="mt-4 flex items-baseline gap-2.5">
+            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{totalKits}</span>
+            <span className="text-xs sm:text-sm text-purple-300">Registered Businesses</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
-            <TrendingUp className="w-3 h-3 text-emerald-400" />
-            <span className="text-emerald-400">+100% Active coverage</span>
+          <p className="mt-3 text-xs text-slate-400 flex items-center gap-1.5">
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-emerald-400 font-medium">+100% Active coverage</span>
           </p>
         </div>
 
         {/* Metric 2 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] p-5 relative overflow-hidden">
+        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400 uppercase tracking-wider">100% Completed</span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <CheckCircle2 className="w-4 h-4" />
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">100% Completed</span>
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl text-white font-normal">{completedKits}</span>
-            <span className="text-xs text-emerald-300">Kits Ready</span>
+          <div className="mt-4 flex items-baseline gap-2.5">
+            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{completedKits}</span>
+            <span className="text-xs sm:text-sm text-emerald-300">Kits Ready</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-3 text-xs text-slate-400">
             All 5 steps verified & ready for automatic generation
           </p>
         </div>
 
         {/* Metric 3 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] p-5 relative overflow-hidden">
+        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400 uppercase tracking-wider">Pending Setup</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <Clock className="w-4 h-4" />
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Pending Setup</span>
+            <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <Clock className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl text-white font-normal">{inProgressKits}</span>
-            <span className="text-xs text-amber-300">Draft / Partial</span>
+          <div className="mt-4 flex items-baseline gap-2.5">
+            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{inProgressKits}</span>
+            <span className="text-xs sm:text-sm text-amber-300">Draft / Partial</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-3 text-xs text-slate-400">
             Awaiting client logo upload or color palette finalization
           </p>
         </div>
 
         {/* Metric 4 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] p-5 relative overflow-hidden">
+        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400 uppercase tracking-wider">AI Engine Synced</span>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white">
-              <Sparkles className="w-4 h-4" />
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">AI Engine Synced</span>
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white">
+              <Sparkles className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl text-white font-normal">{aiSyncedCount}</span>
-            <span className="text-xs text-purple-300">of {totalKits} Connected</span>
+          <div className="mt-4 flex items-baseline gap-2.5">
+            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{aiSyncedCount}</span>
+            <span className="text-xs sm:text-sm text-purple-300">of {totalKits} Connected</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-purple-400" />
+          <p className="mt-3 text-xs text-slate-400 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
             <span>Powering Posters, Reels & Catalog Engine</span>
           </p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl bg-[#0b1528] border border-white/10 p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search brand kit by business name, user name, handle, tagline..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
+            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
           />
         </div>
 
         {/* Industry Filter */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 md:pb-0">
           <select
             value={selectedIndustry}
             onChange={(e) => setSelectedIndustry(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+            className="px-4 py-3 rounded-2xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
           >
             {INDUSTRIES.map((ind) => (
               <option key={ind} value={ind} className="bg-[#081226] text-white">
@@ -777,12 +777,12 @@ function BrandKitContent() {
           </select>
 
           {/* Status Filter */}
-          <div className="flex items-center gap-1 bg-[#081226] p-1 rounded-xl border border-white/10 shrink-0">
+          <div className="flex items-center gap-1 bg-[#081226] p-1 rounded-2xl border border-white/10 shrink-0">
             {(['All', 'Complete', 'In Progress'] as const).map((status) => (
               <button
                 key={status}
                 onClick={() => setSelectedStatus(status)}
-                className={`px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
                   selectedStatus === status
                     ? 'bg-purple-600 text-white shadow-md'
                     : 'text-slate-400 hover:text-white'
@@ -796,7 +796,7 @@ function BrandKitContent() {
       </div>
 
       {/* Brand Kits Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {filteredKits.map((kit) => (
           <div
             key={kit.id}
