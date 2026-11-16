@@ -333,7 +333,7 @@ function AIContentManagementContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-4 sm:px-6 lg:px-8 pb-8 font-normal space-y-6">
+    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-8 font-normal space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -394,73 +394,73 @@ function AIContentManagementContent() {
         </div>
       </div>
 
-      {/* KPI Stats Overview Cards (Horizontally Broad, Sleek Shorter Height, Purple Glow) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* KPI Stats Overview Cards (Horizontally Expanded, Sleek Compact Height, Purple Glow) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
         {/* Metric 1 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">Total AI Copies</span>
-            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Total AI Copies</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
               <Layers className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-normal">{totalGenerations.toLocaleString()}</span>
-            <span className="text-xs text-purple-300 truncate">Generated</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{totalGenerations.toLocaleString()}</span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Generated</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
             <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
             <span className="text-emerald-400 font-medium">+24% this week</span>
           </p>
         </div>
 
         {/* Metric 2 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">Published & Active</span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Published & Active</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-normal">{approvedCount.toLocaleString()}</span>
-            <span className="text-xs text-emerald-300 truncate">Live Campaigns</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{approvedCount.toLocaleString()}</span>
+            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Live Campaigns</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 truncate">
+          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
             Across WhatsApp, IG & Meta
           </p>
         </div>
 
         {/* Metric 3 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">Pending Review</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Pending Review</span>
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-normal">{pendingCount}</span>
-            <span className="text-xs text-amber-300 truncate">Awaiting Approval</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{pendingCount}</span>
+            <span className="text-[11px] text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Awaiting Approval</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 truncate">
+          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
             High accuracy moderation filter
           </p>
         </div>
 
         {/* Metric 4 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">Avg. AI Latency</span>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Avg. AI Latency</span>
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-normal">{avgLatency}</span>
-            <span className="text-xs text-purple-300 truncate">Ultra-Fast Engine</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{avgLatency}</span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Ultra-Fast Engine</span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
             <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
             <span>99.4% Generation Uptime</span>
           </p>
