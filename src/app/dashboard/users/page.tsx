@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Users,
   Search,
@@ -34,12 +35,14 @@ import {
   Lock,
   Sliders,
   CheckCircle,
-  ShoppingBag
+  ShoppingBag,
+  Palette
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export default function UsersManagementPage() {
+  const router = useRouter();
   const [users, setUsers] = useState<BusinessUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -507,6 +510,17 @@ export default function UsersManagementPage() {
                       {/* Actions */}
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/dashboard/brandkit?business=${encodeURIComponent(user.businessName)}&user=${encodeURIComponent(user.ownerName || '')}`);
+                            }}
+                            title="View Brandkit"
+                            className="px-2.5 py-1 rounded-lg text-xs font-normal text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm"
+                          >
+                            <Palette className="w-3.5 h-3.5 text-purple-400" />
+                            <span>View Brandkit</span>
+                          </button>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1075,6 +1089,19 @@ export default function UsersManagementPage() {
 
               {/* Drawer Footer Actions */}
               <div className="p-4 sm:p-5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between gap-3">
+                <button
+                  onClick={() => {
+                    router.push(`/dashboard/brandkit?business=${encodeURIComponent(viewingUser.businessName)}&user=${encodeURIComponent(viewingUser.ownerName || '')}`);
+                  }}
+                  style={{
+                    background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
+                  }}
+                  className="py-2.5 px-3.5 rounded-xl text-white text-xs font-normal text-center transition flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 cursor-pointer"
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                  <span>View Brandkit</span>
+                </button>
+
                 <a
                   href={`/dashboard/users/${viewingUser.id}`}
                   className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold text-center transition shadow-lg shadow-purple-950/40 flex items-center justify-center gap-2"

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import Image from 'next/image';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   Palette,
   Search,
@@ -19,29 +19,23 @@ import {
   Copy,
   Check,
   X,
-  RefreshCw,
-  Download,
-  Eye,
-  Sliders,
-  SlidersHorizontal,
-  Type,
   Layers,
   Users,
   Target,
   FileCheck,
   TrendingUp,
   Tag,
-  Smile,
   ShieldCheck,
-  ArrowRight,
   Save,
   Trash2,
-  Edit3
+  User,
+  Sliders
 } from 'lucide-react';
 
 export interface BrandKitRecord {
   id: string;
   businessName: string;
+  userName: string;
   tradeName: string;
   industry: string;
   tagline: string;
@@ -79,10 +73,14 @@ export interface BrandKitRecord {
   coverage: string;
 }
 
+// 4-Color Signature Gradient from Image 4: #fc9a5d, #f0449b, #be32ff, #7d36fa
+const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
+
 const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-dmart',
     businessName: 'Dmart.Com',
+    userName: 'Radhakishan Damani',
     tradeName: 'Avenue Supermarts Ltd.',
     industry: 'Retail & Supermarket',
     tagline: 'Daily Savings, Maximum Value for Every Family',
@@ -121,8 +119,49 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     coverage: 'Pan-India (330+ Cities)'
   },
   {
+    id: 'bk-pxora',
+    businessName: 'PXORA',
+    userName: 'Pxora Official',
+    tradeName: 'Pxora Retail Technologies',
+    industry: 'Business & Retail',
+    tagline: 'Smart Shopping & Digital Commerce Redefined',
+    description: 'Modern lifestyle and retail brand bringing trendy accessories, electronics, and daily essentials with fast doorstep delivery.',
+    website: 'https://pxora.com',
+    contactEmail: 'pxoraofficial@gmail.com',
+    contactPhone: '+91 98711 22334',
+    socialHandle: '@pxora_shop',
+    completionPercentage: 100,
+    stepsCompleted: 5,
+    status: 'Complete',
+    lastUpdated: '25 mins ago',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 30,
+    colors: {
+      primary: '#7d36fa',
+      secondary: '#f0449b',
+      accent: '#fc9a5d',
+      darkNeutral: '#081226',
+      lightNeutral: '#f8fafc',
+    },
+    typography: {
+      headingFont: 'Outfit',
+      bodyFont: 'Plus Jakarta Sans',
+    },
+    slogans: [
+      'Smart Living, Smarter Choices',
+      'Quality You Trust, Prices You Love'
+    ],
+    toneOfVoice: 'Bold & High-Energy (Youth/Trendy)',
+    targetAudience: 'Gen-Z, Working Professionals, Online Shoppers',
+    language: 'English + Hinglish',
+    pricePosition: 'Mid-Tier Value',
+    coverage: 'Metro & Tier-1 Cities'
+  },
+  {
     id: 'bk-surat-vyapar',
     businessName: 'Surat Vyapar Kendra',
+    userName: 'Ghanshyam Patel',
     tradeName: 'Surat Textile Hub Pvt Ltd',
     industry: 'Textiles & Wholesale',
     tagline: 'Surat Ka Sabse Bada Wholesaler & Textile Market',
@@ -163,6 +202,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-royal-sweets',
     businessName: 'Royal Sweets & Namkeen',
+    userName: 'Rajesh Bansal',
     tradeName: 'Royal Confectioneries India',
     industry: 'Food & Dining',
     tagline: 'Shuddh Desi Ghee Ki Paramparik Mithaiyan',
@@ -203,6 +243,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-jaipur-silks',
     businessName: 'Jaipur Heritage Silks',
+    userName: 'Meenakshi Rathore',
     tradeName: 'Heritage Crafts Rajasthan',
     industry: 'Fashion & Apparel',
     tagline: 'Royal Rajasthani Handloom & Block Print Fashion',
@@ -243,6 +284,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-apna-kirana',
     businessName: 'Apna Kirana Mart',
+    userName: 'Suresh Kumar',
     tradeName: 'Apna Kirana Retailers',
     industry: 'Retail & Supermarket',
     tagline: 'Aapka Padosi Kirana, Ab Smart & Digital',
@@ -282,6 +324,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-fit-wellness',
     businessName: 'AyurShakti Organic & Herbs',
+    userName: 'Dr. Vivek Sharma',
     tradeName: 'AyurShakti Wellness Lab',
     industry: 'Healthcare & Wellness',
     tagline: '100% Ayurvedic Nutrition & Certified Herbal Care',
@@ -328,7 +371,7 @@ const INDUSTRIES = [
   'Food & Dining',
   'Fashion & Apparel',
   'Healthcare & Wellness',
-  'Tech & Services'
+  'Business & Retail'
 ];
 
 const TONE_OPTIONS = [
@@ -351,7 +394,8 @@ const FONT_OPTIONS = [
   'Roboto'
 ];
 
-export default function BrandKitManagementPage() {
+function BrandKitContent() {
+  const searchParams = useSearchParams();
   const [brandKits, setBrandKits] = useState<BrandKitRecord[]>(INITIAL_BRAND_KITS);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState('All Industries');
@@ -372,6 +416,70 @@ export default function BrandKitManagementPage() {
     }, 3000);
   };
 
+  // If URL has ?business=... or ?user=..., automatically load/open or filter
+  useEffect(() => {
+    const businessParam = searchParams.get('business');
+    const userParam = searchParams.get('user');
+
+    if (businessParam) {
+      setSearchQuery(businessParam);
+      // Find matching kit
+      const match = brandKits.find(
+        (k) => k.businessName.toLowerCase() === businessParam.toLowerCase()
+      );
+      if (match) {
+        setEditingKit({ ...match });
+        setModalStep(1);
+        setIsModalOpen(true);
+        showToast(`Opening Brand Kit for ${match.businessName}`);
+      } else if (businessParam) {
+        // Create draft for this business if not existing
+        const newDraft: BrandKitRecord = {
+          id: `bk-${Date.now()}`,
+          businessName: businessParam,
+          userName: userParam || 'Account Owner',
+          tradeName: businessParam,
+          industry: 'Business & Retail',
+          tagline: 'Leading Business Partner',
+          description: `${businessParam} official brand identity profile.`,
+          website: '',
+          contactEmail: '',
+          contactPhone: '',
+          socialHandle: `@${businessParam.toLowerCase().replace(/\s+/g, '_')}`,
+          completionPercentage: 40,
+          stepsCompleted: 2,
+          status: 'In Progress',
+          lastUpdated: 'Just now',
+          aiSynced: true,
+          logoUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=200&auto=format&fit=crop&q=80',
+          watermarkOpacity: 30,
+          colors: {
+            primary: '#7d36fa',
+            secondary: '#f0449b',
+            accent: '#fc9a5d',
+            darkNeutral: '#081226',
+            lightNeutral: '#f8fafc',
+          },
+          typography: {
+            headingFont: 'Outfit',
+            bodyFont: 'Inter',
+          },
+          slogans: ['Digital Growth with DhandaGrow'],
+          toneOfVoice: 'Helpful & Trustworthy (Hinglish)',
+          targetAudience: 'Retail and online customers',
+          language: 'Hinglish (Hindi + English)',
+          pricePosition: 'Mid-Tier Value',
+          coverage: 'Pan-India'
+        };
+        setBrandKits((prev) => [newDraft, ...prev]);
+        setEditingKit(newDraft);
+        setModalStep(1);
+        setIsModalOpen(true);
+        showToast(`Created new Brand Kit for ${businessParam}`);
+      }
+    }
+  }, [searchParams]);
+
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     setCopiedColorHex(text);
@@ -384,6 +492,7 @@ export default function BrandKitManagementPage() {
     return brandKits.filter((kit) => {
       const matchesSearch =
         kit.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        kit.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         kit.tradeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         kit.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
         kit.socialHandle.toLowerCase().includes(searchQuery.toLowerCase());
@@ -410,10 +519,10 @@ export default function BrandKitManagementPage() {
       setEditingKit({ ...kit });
       setModalStep(1);
     } else {
-      // Create new draft
       const newDraft: BrandKitRecord = {
         id: `bk-${Date.now()}`,
         businessName: '',
+        userName: '',
         tradeName: '',
         industry: 'Retail & Supermarket',
         tagline: '',
@@ -488,17 +597,6 @@ export default function BrandKitManagementPage() {
     setIsModalOpen(false);
   };
 
-  const handleSyncAllWithAI = () => {
-    setBrandKits((prev) =>
-      prev.map((k) => ({
-        ...k,
-        aiSynced: true,
-        lastUpdated: 'Just now'
-      }))
-    );
-    showToast('🚀 All Brand Kits synchronized with SU AI Engine!');
-  };
-
   const handleDeleteKit = (id: string, name: string) => {
     if (confirm(`Are you sure you want to remove Brand Kit for "${name}"?`)) {
       setBrandKits((prev) => prev.filter((k) => k.id !== id));
@@ -561,23 +659,17 @@ export default function BrandKitManagementPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:self-center">
-            <button
-              onClick={handleSyncAllWithAI}
-              className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/10 text-xs flex items-center gap-2 transition cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-purple-400" />
-              <span>Sync All with AI</span>
-            </button>
+          {/* Right Action: Clean single button with 4-color gradient from Image 4 */}
+          <div className="flex items-center gap-2.5 sm:self-center">
             <button
               onClick={() => handleOpenStudio()}
               style={{
-                background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #f0449b 100%)',
+                background: SIGNATURE_GRADIENT,
               }}
-              className="px-4 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg shadow-purple-500/20 flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-2xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/25 flex items-center gap-2 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Add Brand Kit</span>
+              <span>Add Brand Kit</span>
             </button>
           </div>
         </div>
@@ -663,7 +755,7 @@ export default function BrandKitManagementPage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search brand kit by business name, handle, tagline..."
+            placeholder="Search brand kit by business name, user name, handle, tagline..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
@@ -710,7 +802,7 @@ export default function BrandKitManagementPage() {
             key={kit.id}
             className="rounded-2xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-5 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group"
           >
-            {/* Top row: Logo, Name, Industry, Status */}
+            {/* Top row: Logo, Business Name, User Name, Industry, Status */}
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -740,8 +832,13 @@ export default function BrandKitManagementPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-400 truncate">{kit.tradeName}</p>
-                    <span className="inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-purple-300 border border-purple-500/20">
+                    {/* Explicit User Name Display */}
+                    <p className="text-xs text-purple-300 truncate flex items-center gap-1.5 mt-0.5">
+                      <User className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <span>User: <strong className="text-white font-normal">{kit.userName}</strong></span>
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate">{kit.tradeName}</p>
+                    <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-purple-300 border border-purple-500/20">
                       {kit.industry}
                     </span>
                   </div>
@@ -781,7 +878,7 @@ export default function BrandKitManagementPage() {
                     className="h-full rounded-full transition-all duration-300"
                     style={{
                       width: `${kit.completionPercentage}%`,
-                      background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 50%, #7d36fa 100%)',
+                      background: SIGNATURE_GRADIENT,
                     }}
                   />
                 </div>
@@ -856,9 +953,9 @@ export default function BrandKitManagementPage() {
                 <button
                   onClick={() => handleOpenStudio(kit)}
                   style={{
-                    background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 100%)',
+                    background: SIGNATURE_GRADIENT,
                   }}
-                  className="px-3.5 py-1.5 rounded-xl text-white text-xs hover:brightness-110 shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-4 py-1.5 rounded-xl text-white text-xs hover:brightness-110 shadow-sm flex items-center gap-1.5 transition cursor-pointer font-normal"
                 >
                   <Sliders className="w-3.5 h-3.5" />
                   <span>Open Studio</span>
@@ -897,7 +994,7 @@ export default function BrandKitManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
           <div className="relative w-full max-w-4xl max-h-[92vh] rounded-3xl bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
             
-            {/* Modal Top Header (Like User Panel Brand Kit breadcrumb) */}
+            {/* Modal Top Header showing both Business Name & User Name */}
             <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] flex items-start justify-between gap-4 shrink-0">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs">
@@ -908,8 +1005,13 @@ export default function BrandKitManagementPage() {
                     CORE IDENTITY
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl text-white font-normal">
-                  {editingKit.businessName ? `${editingKit.businessName} - Brand Kit Studio` : 'New Brand Kit Studio'}
+                <h2 className="text-xl sm:text-2xl text-white font-normal flex items-center gap-2">
+                  <span>{editingKit.businessName || 'New Brand Kit Studio'}</span>
+                  {editingKit.userName && (
+                    <span className="text-xs text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full font-normal">
+                      User: {editingKit.userName}
+                    </span>
+                  )}
                 </h2>
                 <p className="text-xs text-slate-400">
                   Manage brand colors, logos, typography, slogans & business tone of voice.
@@ -979,7 +1081,7 @@ export default function BrandKitManagementPage() {
                       style={
                         isActive
                           ? {
-                              background: 'linear-gradient(90deg, #2D115F 0%, #7d36fa 100%)',
+                              background: SIGNATURE_GRADIENT,
                             }
                           : undefined
                       }
@@ -1007,7 +1109,7 @@ export default function BrandKitManagementPage() {
                   className="h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${modalStep * 20}%`,
-                    background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 50%, #7d36fa 100%)',
+                    background: SIGNATURE_GRADIENT,
                   }}
                 />
               </div>
@@ -1026,7 +1128,7 @@ export default function BrandKitManagementPage() {
                     <div>
                       <h3 className="text-base text-white font-normal">Business Basics</h3>
                       <p className="text-xs text-slate-400">
-                        Tell us about your brand to customize AI-generated marketing content.
+                        Tell us about your brand and registered owner to customize AI-generated marketing content.
                       </p>
                     </div>
                   </div>
@@ -1039,6 +1141,17 @@ export default function BrandKitManagementPage() {
                         value={editingKit.businessName}
                         onChange={(e) => setEditingKit({ ...editingKit, businessName: e.target.value })}
                         placeholder="e.g. Dmart.Com or Surat Vyapar Hub"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">User / Owner Name *</label>
+                      <input
+                        type="text"
+                        value={editingKit.userName}
+                        onChange={(e) => setEditingKit({ ...editingKit, userName: e.target.value })}
+                        placeholder="e.g. Radhakishan Damani or Owner Name"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
                       />
                     </div>
@@ -1080,6 +1193,17 @@ export default function BrandKitManagementPage() {
                       />
                     </div>
 
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Official Website URL</label>
+                      <input
+                        type="text"
+                        value={editingKit.website}
+                        onChange={(e) => setEditingKit({ ...editingKit, website: e.target.value })}
+                        placeholder="https://brandname.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
                     <div className="md:col-span-2">
                       <label className="text-xs text-slate-300 block mb-1.5">Brand Tagline / Slogan</label>
                       <input
@@ -1103,23 +1227,23 @@ export default function BrandKitManagementPage() {
                     </div>
 
                     <div>
-                      <label className="text-xs text-slate-300 block mb-1.5">Official Website URL</label>
-                      <input
-                        type="text"
-                        value={editingKit.website}
-                        onChange={(e) => setEditingKit({ ...editingKit, website: e.target.value })}
-                        placeholder="https://brandname.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
-                      />
-                    </div>
-
-                    <div>
                       <label className="text-xs text-slate-300 block mb-1.5">Support WhatsApp / Phone</label>
                       <input
                         type="text"
                         value={editingKit.contactPhone}
                         onChange={(e) => setEditingKit({ ...editingKit, contactPhone: e.target.value })}
                         placeholder="+91 98765 43210"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Contact Email</label>
+                      <input
+                        type="email"
+                        value={editingKit.contactEmail}
+                        onChange={(e) => setEditingKit({ ...editingKit, contactEmail: e.target.value })}
+                        placeholder="branding@brandname.com"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
                       />
                     </div>
@@ -1458,6 +1582,12 @@ export default function BrandKitManagementPage() {
                         <h2 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">
                           {editingKit.businessName || 'Your Brand Name'}
                         </h2>
+                        {editingKit.userName && (
+                          <p className="text-xs text-purple-200 flex items-center gap-1.5 justify-center md:justify-start">
+                            <User className="w-3.5 h-3.5 text-purple-300" />
+                            <span>Registered Owner: <strong>{editingKit.userName}</strong></span>
+                          </p>
+                        )}
                         <p className="text-sm text-slate-200 max-w-md italic">
                           "{editingKit.tagline || 'Your powerful brand slogan appears here.'}"
                         </p>
@@ -1530,9 +1660,9 @@ export default function BrandKitManagementPage() {
                       setModalStep((prev) => Math.min(5, prev + 1));
                     }}
                     style={{
-                      background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 100%)',
+                      background: SIGNATURE_GRADIENT,
                     }}
-                    className="px-5 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer font-normal"
                   >
                     <span>Next Step</span>
                     <ChevronRight className="w-4 h-4" />
@@ -1542,9 +1672,9 @@ export default function BrandKitManagementPage() {
                     type="button"
                     onClick={handleSaveEditingKit}
                     style={{
-                      background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #f0449b 100%)',
+                      background: SIGNATURE_GRADIENT,
                     }}
-                    className="px-6 py-2.5 rounded-xl text-white text-xs font-medium hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Save & Deploy Brand Kit</span>
@@ -1556,5 +1686,13 @@ export default function BrandKitManagementPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function BrandKitManagementPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#081226] text-white p-8">Loading Brand Kit Studio...</div>}>
+      <BrandKitContent />
+    </Suspense>
   );
 }
