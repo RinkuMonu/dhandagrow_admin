@@ -353,20 +353,26 @@ function AIContentManagementContent() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400">AI Engine</span>
+              <span className="text-slate-400 font-normal">AI Engine</span>
               <span className="text-slate-600">›</span>
-              <span className="text-purple-300 font-medium flex items-center gap-1.5">
+              <span className="text-purple-300 font-normal flex items-center gap-1.5">
                 <Wand2 className="w-4 h-4 text-purple-400" />
                 AI Content Management
               </span>
-              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-medium">
+              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-normal">
                 SU AI GENERATION HUB
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight flex items-center gap-3">
+            <h1
+              style={{ fontWeight: 400 }}
+              className="text-2xl sm:text-3xl lg:text-4xl font-normal !font-normal text-white tracking-tight flex items-center gap-3"
+            >
               AI Content Management
             </h1>
-            <p className="text-slate-300 text-sm max-w-3xl leading-relaxed">
+            <p
+              style={{ fontWeight: 400 }}
+              className="text-slate-300 text-sm max-w-3xl leading-relaxed font-normal !font-normal"
+            >
               Monitor, moderate, generate, and review AI-crafted marketing posts, festival greetings, reel scripts, and WhatsApp broadcast copies across all businesses.
             </p>
           </div>
@@ -377,11 +383,12 @@ function AIContentManagementContent() {
               onClick={() => handleOpenCreateModal()}
               style={{
                 background: SIGNATURE_GRADIENT,
+                fontWeight: 400,
               }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-normal hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-normal !font-normal hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
-              <span>Generate AI Content</span>
+              <span style={{ fontWeight: 400 }} className="font-normal !font-normal">Generate AI Content</span>
             </button>
           </div>
         </div>
@@ -829,3 +836,4 @@ export default function AIContentManagementPage() {
     </Suspense>
   );
 }
+

@@ -641,20 +641,26 @@ function BrandKitContent() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400">Branding</span>
+              <span className="text-slate-400 font-normal">Branding</span>
               <span className="text-slate-600">›</span>
-              <span className="text-purple-300 font-medium flex items-center gap-1.5">
+              <span className="text-purple-300 font-normal flex items-center gap-1.5">
                 <Palette className="w-4 h-4 text-purple-400" />
                 Brand Kit
               </span>
-              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-medium">
+              <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-normal">
                 Core Identity Engine
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight flex items-center gap-3">
+            <h1
+              style={{ fontWeight: 400 }}
+              className="text-2xl sm:text-3xl lg:text-4xl font-normal !font-normal text-white tracking-tight flex items-center gap-3"
+            >
               Brand Kit Management
             </h1>
-            <p className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
+            <p
+              style={{ fontWeight: 400 }}
+              className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed font-normal !font-normal"
+            >
               Manage client brand logos, color palettes, typography, slogans & business tone of voice across all registered businesses on DhandaGrow.
             </p>
           </div>
@@ -665,11 +671,12 @@ function BrandKitContent() {
               onClick={() => handleOpenStudio()}
               style={{
                 background: SIGNATURE_GRADIENT,
+                fontWeight: 400,
               }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-normal hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-normal !font-normal hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Brand Kit</span>
+              <span style={{ fontWeight: 400 }} className="font-normal !font-normal">Add Brand Kit</span>
             </button>
           </div>
         </div>
