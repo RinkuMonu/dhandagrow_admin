@@ -675,75 +675,75 @@ function BrandKitContent() {
         </div>
       </div>
 
-      {/* KPI Stats Overview Cards (Glow Purple Styling - Expanded & Roomy) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      {/* KPI Stats Overview Cards (Glow Purple Styling - Sleek, Shorter Height & Broader Horizontally) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Metric 1 */}
-        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Total Brand Kits</span>
-            <div className="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
-              <Layers className="w-5 h-5" />
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">Total Brand Kits</span>
+            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <Layers className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4 flex items-baseline gap-2.5">
-            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{totalKits}</span>
-            <span className="text-xs sm:text-sm text-purple-300">Registered Businesses</span>
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-normal">{totalKits}</span>
+            <span className="text-xs text-purple-300 truncate">Registered Businesses</span>
           </div>
-          <p className="mt-3 text-xs text-slate-400 flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+            <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
             <span className="text-emerald-400 font-medium">+100% Active coverage</span>
           </p>
         </div>
 
         {/* Metric 2 */}
-        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">100% Completed</span>
-            <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <CheckCircle2 className="w-5 h-5" />
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">100% Completed</span>
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4 flex items-baseline gap-2.5">
-            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{completedKits}</span>
-            <span className="text-xs sm:text-sm text-emerald-300">Kits Ready</span>
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-normal">{completedKits}</span>
+            <span className="text-xs text-emerald-300 truncate">Kits Ready</span>
           </div>
-          <p className="mt-3 text-xs text-slate-400">
-            All 5 steps verified & ready for automatic generation
+          <p className="mt-2 text-[11px] text-slate-400 truncate">
+            All 5 steps verified & AI ready
           </p>
         </div>
 
         {/* Metric 3 */}
-        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Pending Setup</span>
-            <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <Clock className="w-5 h-5" />
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">Pending Setup</span>
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4 flex items-baseline gap-2.5">
-            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{inProgressKits}</span>
-            <span className="text-xs sm:text-sm text-amber-300">Draft / Partial</span>
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-normal">{inProgressKits}</span>
+            <span className="text-xs text-amber-300 truncate">Draft / Partial</span>
           </div>
-          <p className="mt-3 text-xs text-slate-400">
-            Awaiting client logo upload or color palette finalization
+          <p className="mt-2 text-[11px] text-slate-400 truncate">
+            Awaiting logo upload or palette
           </p>
         </div>
 
         {/* Metric 4 */}
-        <div className="rounded-3xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.18)] p-6 sm:p-7 min-h-[175px] flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">AI Engine Synced</span>
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white">
-              <Sparkles className="w-5 h-5" />
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.16)] px-5 sm:px-6 py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider truncate">AI Engine Synced</span>
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+              <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4 flex items-baseline gap-2.5">
-            <span className="text-3xl sm:text-4xl lg:text-[42px] leading-none text-white font-normal">{aiSyncedCount}</span>
-            <span className="text-xs sm:text-sm text-purple-300">of {totalKits} Connected</span>
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-normal">{aiSyncedCount}</span>
+            <span className="text-xs text-purple-300 truncate">of {totalKits} Connected</span>
           </div>
-          <p className="mt-3 text-xs text-slate-400 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-            <span>Powering Posters, Reels & Catalog Engine</span>
+          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 truncate">
+            <ShieldCheck className="w-3 h-3 text-purple-400 shrink-0" />
+            <span>Powering Posters & Reels</span>
           </p>
         </div>
       </div>
