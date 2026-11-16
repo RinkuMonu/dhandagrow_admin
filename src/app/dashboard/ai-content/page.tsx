@@ -213,14 +213,42 @@ function AIContentManagementContent() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingContent, setEditingContent] = useState<AIContentItem | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [deletingItem, setDeletingItem] = useState<{ id: string; topic: string; businessName: string } | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const fallbackCopyText = (text: string) => {
+    try {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      textArea.style.top = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    } catch (e) {
+      console.error('Fallback clipboard copy failed:', e);
+    }
+  };
+
   const copyToClipboard = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    } catch {
+      fallbackCopyText(text);
+    }
     setCopiedId(id);
     showToast('Copied content to clipboard!');
     setTimeout(() => setCopiedId(null), 2000);
@@ -546,8 +574,12 @@ function AIContentManagementContent() {
             {/* Header: Business Logo, Business Name, User Name, Category Badge */}
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-xl overflow-hidden border border-white/15 bg-white/5 shrink-0 flex items-center justify-center">
+                <div
+                  onClick={() => handleOpenCreateModal(item)}
+                  className="flex items-center gap-3 min-w-0 cursor-pointer group/title"
+                  title="Click to view & edit copy"
+                >
+                  <div className="w-11 h-11 rounded-xl overflow-hidden border border-white/15 bg-white/5 shrink-0 flex items-center justify-center group-hover/title:border-purple-500/50 transition">
                     {item.businessLogo ? (
                       <img src={item.businessLogo} alt={item.businessName} className="w-full h-full object-cover" />
                     ) : (
@@ -555,7 +587,9 @@ function AIContentManagementContent() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base text-white truncate font-normal">{item.businessName}</h3>
+                    <h3 className="text-base text-white truncate font-normal group-hover/title:text-purple-300 transition">
+                      {item.businessName}
+                    </h3>
                     <p className="text-xs text-purple-300 truncate flex items-center gap-1">
                       <User className="w-3 h-3 text-purple-400 shrink-0" />
                       <span>User: <strong className="text-white font-normal">{item.userName}</strong></span>
@@ -563,56 +597,98 @@ function AIContentManagementContent() {
                   </div>
                 </div>
 
-                <span className="text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 font-medium shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory(item.category)}
+                  className="text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 text-purple-300 font-medium shrink-0 cursor-pointer transition"
+                  title={`Filter by category: ${item.category}`}
+                >
                   {item.category.split('&')[0]}
-                </span>
+                </button>
               </div>
 
               {/* Topic Title */}
-              <div className="flex items-center gap-2">
+              <div
+                onClick={() => handleOpenCreateModal(item)}
+                className="flex items-center gap-2 cursor-pointer group/topic"
+                title="Click to edit topic"
+              >
                 <span className="text-xs text-slate-400 font-medium uppercase tracking-wider block">
                   Topic:
                 </span>
-                <span className="text-xs text-slate-200 font-medium truncate">
+                <span className="text-xs text-slate-200 font-medium truncate group-hover/topic:text-purple-300 transition">
                   {item.topic}
                 </span>
               </div>
 
-              {/* Copy Preview Box */}
-              <div className="p-3.5 rounded-2xl bg-[#081226] border border-white/5 space-y-2 relative group/copy">
+              {/* Copy Preview Box - Fully Clickable to open editor */}
+              <div
+                onClick={() => handleOpenCreateModal(item)}
+                className="p-3.5 rounded-2xl bg-[#081226] border border-white/5 hover:border-purple-500/40 space-y-2 relative group/copy cursor-pointer transition shadow-inner"
+                title="Click to open and edit this copy"
+              >
                 <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed line-clamp-6">
                   {item.copyText}
                 </pre>
-                
-                {/* Hashtags */}
+
+                {/* Hashtags - Clickable to copy */}
                 {item.hashtags.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
                     {item.hashtags.map((h, i) => (
-                      <span key={i} className="text-[10px] text-purple-400 font-mono">
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          copyToClipboard(h, `${item.id}-hash-${i}`);
+                          showToast(`Copied ${h} to clipboard!`);
+                        }}
+                        className="text-[10px] text-purple-400 hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/25 px-1.5 py-0.5 rounded-lg font-mono transition cursor-pointer"
+                        title="Click to copy hashtag"
+                      >
                         {h}
-                      </span>
+                      </button>
                     ))}
                   </div>
                 )}
+
+                <div className="absolute top-2 right-2 opacity-0 group-hover/copy:opacity-100 transition text-[10px] text-purple-300 bg-purple-950/80 border border-purple-500/40 px-2 py-0.5 rounded-full pointer-events-none">
+                  Click to Edit ✏️
+                </div>
               </div>
 
               {/* Metadata row */}
               <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
-                <div className="flex items-center gap-1.5 text-slate-400">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlatform(item.platform)}
+                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  title={`Filter by platform: ${item.platform}`}
+                >
                   <Globe className="w-3 h-3 text-purple-400" />
-                  <span>Platform: <strong className="text-slate-200 font-normal">{item.platform}</strong></span>
-                </div>
-                <div className="flex items-center gap-1.5 text-slate-400">
+                  <span className="truncate">Platform: <strong className="text-slate-200 font-normal">{item.platform}</strong></span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => showToast(`AI Model: ${item.aiModel}`)}
+                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  title={`AI Model: ${item.aiModel}`}
+                >
                   <Sparkles className="w-3 h-3 text-purple-400" />
-                  <span>Model: <strong className="text-slate-200 font-normal">{item.aiModel.split(' ')[0]}</strong></span>
-                </div>
-                <div className="flex items-center gap-1.5 text-slate-400">
+                  <span className="truncate">Model: <strong className="text-slate-200 font-normal">{item.aiModel.split(' ')[0]}</strong></span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => showToast(`Brand Tone: ${item.tone}`)}
+                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  title={`Brand Tone: ${item.tone}`}
+                >
                   <Smile className="w-3 h-3 text-purple-400" />
-                  <span>Tone: <strong className="text-slate-200 font-normal truncate">{item.tone.split(' ')[0]}</strong></span>
-                </div>
+                  <span className="truncate">Tone: <strong className="text-slate-200 font-normal truncate">{item.tone.split(' ')[0]}</strong></span>
+                </button>
                 <div className="flex items-center gap-1.5 text-slate-400">
                   <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                  <span>Accuracy: <strong className="text-emerald-300 font-mono">{item.aiAccuracyScore}%</strong></span>
+                  <span className="truncate">Accuracy: <strong className="text-emerald-300 font-mono">{item.aiAccuracyScore}%</strong></span>
                 </div>
               </div>
             </div>
@@ -623,29 +699,48 @@ function AIContentManagementContent() {
                 {item.createdAt}
               </span>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
+                {/* Copy Button */}
                 <button
-                  onClick={() => copyToClipboard(item.copyText, item.id)}
-                  title="Copy AI Copy"
-                  className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    copyToClipboard(item.copyText, item.id);
+                  }}
+                  title="Copy Full AI Copy Text"
+                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 hover:text-white transition cursor-pointer border border-white/5 hover:border-white/15"
                 >
-                  {copiedId === item.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedId === item.id ? (
+                    <Check className="w-4 h-4 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
                 </button>
 
+                {/* Delete Button */}
                 <button
-                  onClick={() => handleDeleteContent(item.id, item.topic)}
-                  title="Delete"
-                  className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeletingItem({ id: item.id, topic: item.topic, businessName: item.businessName });
+                  }}
+                  title="Delete Content Copy"
+                  className="p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 active:scale-95 text-slate-300 hover:text-rose-400 transition cursor-pointer border border-white/5 hover:border-rose-500/30"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
 
+                {/* Edit / Rewrite Button */}
                 <button
-                  onClick={() => handleOpenCreateModal(item)}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenCreateModal(item);
+                  }}
                   style={{
                     background: SIGNATURE_GRADIENT,
                   }}
-                  className="px-3.5 py-1.5 rounded-xl text-white text-xs hover:brightness-110 shadow-sm flex items-center gap-1.5 transition cursor-pointer font-normal"
+                  className="px-4 py-2 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-2 transition cursor-pointer font-normal"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit / Rewrite</span>
@@ -820,6 +915,47 @@ function AIContentManagementContent() {
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save & Deploy Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingItem && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+              <Trash2 className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-lg text-white font-normal">
+                Delete AI Content Copy?
+              </h3>
+              <p className="text-xs text-slate-300 font-normal leading-relaxed">
+                Are you sure you want to remove &quot;{deletingItem.topic}&quot; for {deletingItem.businessName}? This copy will be permanently deleted from the admin panel.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeletingItem(null)}
+                className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300 cursor-pointer transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setContentList((prev) => prev.filter((i) => i.id !== deletingItem.id));
+                  showToast(`🗑️ Content for "${deletingItem.businessName}" deleted successfully.`);
+                  setDeletingItem(null);
+                }}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-normal shadow-lg shadow-rose-600/30 cursor-pointer transition"
+              >
+                Delete Permanently
               </button>
             </div>
           </div>
