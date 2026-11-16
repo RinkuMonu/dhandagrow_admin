@@ -33,6 +33,7 @@ import {
   User,
   Box,
   ChevronDown,
+  Globe,
 } from 'lucide-react';
 
 export interface SubNavItem {
@@ -116,6 +117,13 @@ export const navSections: NavSection[] = [
         name: 'AI Content Management',
         href: '/dashboard/ai-content',
         icon: Wand2,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+      },
+      {
+        name: 'Website Builder Management',
+        href: '/dashboard/website-builder',
+        icon: Globe,
         badge: 'New',
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
       },
@@ -217,6 +225,13 @@ export const navigationItems = [
     name: 'AI Content Management',
     href: '/dashboard/ai-content',
     icon: Wand2,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+  },
+  {
+    name: 'Website Builder Management',
+    href: '/dashboard/website-builder',
+    icon: Globe,
     badge: 'New',
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
