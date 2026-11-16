@@ -27,6 +27,7 @@ import {
   ArrowUpRight,
   Bell,
   UserCheck,
+  Palette,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -57,6 +58,12 @@ export const navSections: NavSection[] = [
         name: 'Businesses & Users',
         href: '/dashboard/users',
         icon: Users,
+        badge: null,
+      },
+      {
+        name: 'Brand Kit Management',
+        href: '/dashboard/brandkit',
+        icon: Palette,
         badge: null,
       },
       {
@@ -127,6 +134,12 @@ export const navigationItems = [
     name: 'Businesses & Users',
     href: '/dashboard/users',
     icon: Users,
+    badge: null,
+  },
+  {
+    name: 'Brand Kit Management',
+    href: '/dashboard/brandkit',
+    icon: Palette,
     badge: null,
   },
   {
