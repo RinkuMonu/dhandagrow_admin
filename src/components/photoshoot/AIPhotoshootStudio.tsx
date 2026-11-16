@@ -606,73 +606,82 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {activeTab === 'requests' && (
         <div className="space-y-4">
           {/* Search, Filter & Quick Type Pills */}
-          <div className="rounded-2xl bg-[#081226]/80 border border-purple-900/30 p-4 shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-4 sm:p-5 shadow-xl flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
             {/* Search Input */}
-            <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+            <div className="relative flex-1 min-w-[260px]">
+              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search product, client, or selected model..."
-                className="w-full bg-[#060c18] border border-white/10 rounded-2xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
+                placeholder="Search product, client, user, or selected AI model..."
+                className="w-full bg-[#081226] border border-white/10 rounded-2xl pl-11 pr-10 py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 transition"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {/* Filter controls */}
-            <div className="flex items-center gap-2.5 flex-wrap w-full md:w-auto justify-end">
+            {/* Filter controls in a single unified row */}
+            <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
               {/* Type pills */}
-              <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl p-1">
-                {(['all', 'avatar', 'product'] as const).map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => setSelectedTypeFilter(type)}
-                    className={`px-3 py-1 rounded-xl text-xs transition cursor-pointer ${
-                      selectedTypeFilter === type
-                        ? 'bg-purple-600/35 text-white border border-purple-500/40 shadow'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <span style={{ fontWeight: 400 }}>
-                      {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
-                    </span>
-                  </button>
-                ))}
+              <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1 shrink-0">
+                {(['all', 'avatar', 'product'] as const).map((type) => {
+                  const isSelected = selectedTypeFilter === type;
+                  return (
+                    <button
+                      key={type}
+                      onClick={() => setSelectedTypeFilter(type)}
+                      className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <span style={{ fontWeight: 400 }}>
+                        {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Business filter */}
-              <select
-                value={businessFilter}
-                onChange={(e) => setBusinessFilter(e.target.value)}
-                className="bg-[#060c18] border border-white/10 text-slate-300 text-xs px-3 py-1.5 rounded-2xl focus:outline-none cursor-pointer"
-              >
-                <option value="All">All Businesses</option>
-                {allBusinesses.map((b) => (
-                  <option key={b} value={b} className="bg-[#081226] text-white">
-                    {b}
-                  </option>
-                ))}
-              </select>
+              <div className="relative shrink-0">
+                <select
+                  value={businessFilter}
+                  onChange={(e) => setBusinessFilter(e.target.value)}
+                  className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+                >
+                  <option value="All">All Businesses</option>
+                  {allBusinesses.map((b) => (
+                    <option key={b} value={b} className="bg-[#081226] text-white">
+                      {b}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
 
               {/* Status filter */}
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-[#060c18] border border-white/10 text-slate-300 text-xs px-3 py-1.5 rounded-2xl focus:outline-none cursor-pointer"
-              >
-                <option value="All">All Status</option>
-                <option value="Completed">Completed</option>
-                <option value="Processing">Processing</option>
-                <option value="Pending Review">Pending Review</option>
-              </select>
+              <div className="relative shrink-0">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+                >
+                  <option value="All">All Status</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Pending Review">Pending Review</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
           </div>
 
