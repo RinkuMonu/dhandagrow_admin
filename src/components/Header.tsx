@@ -117,44 +117,8 @@ export function Header({
           </button>
         </div>
 
-        {/* Right Side: Security Pill, Notifications, User Dropdown */}
+        {/* Right Side: Notifications, User Dropdown */}
         <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 xl:gap-3 shrink-0">
-          {/* SU AI Backend Live Connectivity Badge */}
-          {backendStatus && (
-            <div
-              title={`SU AI Backend: ${backendStatus.connected ? `Online (${backendStatus.latencyMs}ms)` : 'Offline'}`}
-              className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-medium transition ${
-                backendStatus.connected
-                  ? 'bg-purple-500/15 border-purple-500/30 text-purple-200'
-                  : 'bg-amber-500/10 border-amber-500/25 text-amber-300'
-              }`}
-            >
-              <span className="relative flex h-2 w-2">
-                {backendStatus.connected && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                )}
-                <span
-                  className={`relative inline-flex rounded-full h-2 w-2 ${
-                    backendStatus.connected ? 'bg-emerald-400' : 'bg-amber-400'
-                  }`}
-                />
-              </span>
-              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-              <span>{backendStatus.connected ? 'SU AI Live' : 'Backend Standby'}</span>
-            </div>
-          )}
-
-          {/* Admin sign-in protection status */}
-          <div className="hidden md:flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-[11px] font-semibold text-emerald-400 tracking-wide uppercase">
-              Login protection
-            </span>
-          </div>
 
           {/* Mobile search button */}
           {/* <button
