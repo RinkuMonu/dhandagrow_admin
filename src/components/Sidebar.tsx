@@ -28,6 +28,7 @@ import {
   Bell,
   UserCheck,
   Palette,
+  Wand2,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -79,6 +80,13 @@ export const navSections: NavSection[] = [
         badge: 'Active',
         badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
         badgePulse: true,
+      },
+      {
+        name: 'AI Content Management',
+        href: '/dashboard/ai-content',
+        icon: Wand2,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
       },
       {
         name: 'Marketing Campaigns',
@@ -154,6 +162,13 @@ export const navigationItems = [
     icon: Sparkles,
     badge: 'Active',
     badgeColor: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+  },
+  {
+    name: 'AI Content Management',
+    href: '/dashboard/ai-content',
+    icon: Wand2,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
   {
     name: 'Marketing Campaigns',
