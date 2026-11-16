@@ -444,10 +444,11 @@ export function Sidebar({
     if (hasSubItems) {
       return (
         <div key={item.href} className="relative space-y-1">
-          <div
-            onClick={(e) => {
-              e.preventDefault();
-              setExpandedSubmenus((prev) => ({ ...prev, [item.href]: !isExpanded }));
+          <Link
+            href={item.href}
+            onClick={() => {
+              setExpandedSubmenus((prev) => ({ ...prev, [item.href]: true }));
+              onCloseMobile?.();
             }}
             className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${
               active
@@ -489,13 +490,24 @@ export function Sidebar({
                   <span>{item.badge}</span>
                 </span>
               )}
-              <ChevronDown
-                className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-                  isExpanded ? 'rotate-180 text-white' : ''
-                }`}
-              />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setExpandedSubmenus((prev) => ({ ...prev, [item.href]: !isExpanded }));
+                }}
+                className="p-1 hover:bg-white/10 rounded-lg transition cursor-pointer"
+                title={isExpanded ? 'Collapse submenu' : 'Expand submenu'}
+              >
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                    isExpanded ? 'rotate-180 text-white' : ''
+                  }`}
+                />
+              </button>
             </div>
-          </div>
+          </Link>
 
           {/* Sub Items Accordion */}
           {isExpanded && (
