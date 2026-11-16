@@ -687,7 +687,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
           {/* Table of Client Products & Model Selections */}
           <div className="rounded-3xl bg-[#081226]/90 border border-purple-900/30 overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto purple-scrollbar">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] bg-[#060c18]/60 text-slate-400">
