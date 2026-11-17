@@ -1349,42 +1349,42 @@ export default function CreditsManagementPage() {
       {/* MODAL 1: Manual Credit Adjustment Modal */}
       {isAdjustModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-2xl overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+          <div className="glass-card bg-[#0b1528] border border-purple-500/35 rounded-2xl w-full max-w-xl overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
                   <Coins className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light !font-light">
+                  <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light !font-light">
                     Manual Credit Adjustment
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                  <p style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light">
                     Grant or deduct credits with an immutable admin audit record
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAdjustModalOpen(false)}
-                className="cursor-pointer p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+                className="cursor-pointer p-1 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Form Body with Expanded Horizontal Spacing */}
-            <form onSubmit={handleExecuteAdjustment} className="p-6 sm:p-7 space-y-6">
+            {/* Form Body - Balanced Compact Spacing */}
+            <form onSubmit={handleExecuteAdjustment} className="p-5 sm:p-6 space-y-4">
               {/* Target Merchant */}
-              <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs sm:text-[13px] text-slate-300 font-light tracking-wide mb-1.5">
+              <div className="space-y-1.5">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1">
                   Select Target Merchant / Business *
                 </label>
                 <select
                   value={adjustMerchant}
                   onChange={e => setAdjustMerchant(e.target.value)}
                   style={{ fontWeight: 300 }}
-                  className="w-full px-4 py-3 rounded-xl bg-[#081226] border border-white/10 text-white text-xs sm:text-sm font-light !font-light focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
                 >
                   <option value="Roy Silk Emporium (vikram@roysilkfabrics.com)">Roy Silk Emporium (Vikramaditya Roy)</option>
                   <option value="Spice Haven Organics (kavita@spicehaven.in)">Spice Haven Organics (Kavita Menon)</option>
@@ -1396,43 +1396,43 @@ export default function CreditsManagementPage() {
               </div>
 
               {/* Action Type & Amount */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs sm:text-[13px] text-slate-300 font-light tracking-wide mb-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1">
                     Adjustment Action *
                   </label>
-                  <div className="flex gap-3">
+                  <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setAdjustAction('Grant')}
                       style={{ fontWeight: 300 }}
-                      className={`flex-1 py-3 px-3 rounded-xl text-xs sm:text-sm font-light transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-light transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                         adjustAction === 'Grant'
                           ? 'bg-emerald-500/20 text-emerald-300 border-2 border-emerald-500/60 shadow-lg shadow-emerald-500/20'
                           : 'bg-[#081226] text-slate-400 border border-white/10 hover:text-white'
                       }`}
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-3.5 h-3.5" />
                       <span>Add Credits (+)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setAdjustAction('Deduct')}
                       style={{ fontWeight: 300 }}
-                      className={`flex-1 py-3 px-3 rounded-xl text-xs sm:text-sm font-light transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-light transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                         adjustAction === 'Deduct'
                           ? 'bg-rose-500/20 text-rose-300 border-2 border-rose-500/60 shadow-lg shadow-rose-500/20'
                           : 'bg-[#081226] text-slate-400 border border-white/10 hover:text-white'
                       }`}
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3.5 h-3.5" />
                       <span>Deduct (-)</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs sm:text-[13px] text-slate-300 font-light tracking-wide mb-1.5">
+                <div className="space-y-1.5">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1">
                     Credit Amount *
                   </label>
                   <input
@@ -1442,22 +1442,22 @@ export default function CreditsManagementPage() {
                     onChange={e => setAdjustAmount(parseInt(e.target.value) || 0)}
                     placeholder="e.g. 500"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-4 py-3 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Reason Category & Ticket Reference */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs sm:text-[13px] text-slate-300 font-light tracking-wide mb-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1">
                     Reason Category *
                   </label>
                   <select
                     value={adjustReasonType}
                     onChange={e => setAdjustReasonType(e.target.value)}
                     style={{ fontWeight: 300 }}
-                    className="w-full px-4 py-3 rounded-xl bg-[#081226] border border-white/10 text-white text-xs sm:text-sm font-light !font-light focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
                   >
                     <option value="Customer Support Goodwill">Customer Support Goodwill</option>
                     <option value="Failed AI Job Compensation">Failed AI Job Compensation</option>
@@ -1468,8 +1468,8 @@ export default function CreditsManagementPage() {
                   </select>
                 </div>
 
-                <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs sm:text-[13px] text-slate-300 font-light tracking-wide mb-1.5">
+                <div className="space-y-1.5">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1">
                     Linked Support Ticket Ref (Optional)
                   </label>
                   <input
@@ -1478,29 +1478,29 @@ export default function CreditsManagementPage() {
                     onChange={e => setAdjustTicketRef(e.target.value)}
                     placeholder="e.g. TKT-8908"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-4 py-3 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Detailed Justification */}
-              <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs sm:text-[13px] text-slate-300 font-light tracking-wide mb-1.5">
+              <div className="space-y-1.5">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1">
                   Detailed Justification / Internal Note *
                 </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   required
                   value={adjustDescription}
                   onChange={e => setAdjustDescription(e.target.value)}
                   placeholder="Explain why this adjustment is granted or deducted for audit compliance..."
                   style={{ fontWeight: 300 }}
-                  className="w-full p-4 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm font-light !font-light focus:outline-none focus:border-purple-500 leading-relaxed transition-colors"
+                  className="w-full p-3 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 leading-relaxed transition-colors"
                 />
               </div>
 
               {/* Admin Signoff Footnote */}
-              <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-200 flex items-center gap-2.5">
+              <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-200 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-purple-400 shrink-0" />
                 <span style={{ fontWeight: 300 }} className="font-light leading-relaxed">
                   Executing as <strong>Super Admin (You)</strong>. This action is permanently committed to the immutable credit audit ledger.
@@ -1508,12 +1508,12 @@ export default function CreditsManagementPage() {
               </div>
 
               {/* Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3">
+              <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAdjustModalOpen(false)}
                   style={{ fontWeight: 300 }}
-                  className="cursor-pointer px-5 py-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs sm:text-sm font-light transition-colors"
+                  className="cursor-pointer px-4 py-2 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs font-light transition-colors"
                 >
                   Cancel
                 </button>
@@ -1523,7 +1523,7 @@ export default function CreditsManagementPage() {
                     background: SIGNATURE_GRADIENT,
                     fontWeight: 300
                   }}
-                  className="cursor-pointer px-7 py-2.5 rounded-xl text-white text-xs sm:text-sm font-light !font-light shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-2 transition-transform active:scale-[0.98]"
+                  className="cursor-pointer px-6 py-2 rounded-xl text-white text-xs font-light !font-light shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-2 transition-transform active:scale-[0.98]"
                 >
                   <Coins className="w-4 h-4" />
                   <span>Execute Credit Adjustment</span>
