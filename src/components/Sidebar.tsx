@@ -361,7 +361,6 @@ export const navigationItems = [
     badge: null,
   },
   {
-  {
     name: 'Reports',
     href: '/dashboard/reports',
     icon: BarChart3,
@@ -373,7 +372,6 @@ export const navigationItems = [
     href: '/dashboard/notifications',
     icon: Bell,
     badge: null,
-  },
   },
   {
     name: 'System Settings',
