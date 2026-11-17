@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Headphones,
@@ -23,6 +23,8 @@ import {
   AlertCircle,
   ExternalLink,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   X,
   Building2,
   Phone,
@@ -471,6 +473,42 @@ export default function SupportManagementPage() {
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [agentFilter, setAgentFilter] = useState<string>('All');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Category Tabs Horizontal Scrolling & Middle Sliding Bar
+  const categoryTabsRef = useRef<HTMLDivElement>(null);
+  const [canScrollTabs, setCanScrollTabs] = useState(false);
+  const [tabsScrollRatio, setTabsScrollRatio] = useState(0);
+
+  const handleTabsScroll = () => {
+    if (!categoryTabsRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = categoryTabsRef.current;
+    const maxScroll = scrollWidth - clientWidth;
+    if (maxScroll > 1) {
+      setCanScrollTabs(true);
+      setTabsScrollRatio(Math.min(1, Math.max(0, scrollLeft / maxScroll)));
+    } else {
+      setCanScrollTabs(false);
+      setTabsScrollRatio(0);
+    }
+  };
+
+  useEffect(() => {
+    handleTabsScroll();
+    window.addEventListener('resize', handleTabsScroll);
+    return () => window.removeEventListener('resize', handleTabsScroll);
+  }, [tickets]);
+
+  const slideTabsLeft = () => {
+    if (categoryTabsRef.current) {
+      categoryTabsRef.current.scrollBy({ left: -220, behavior: 'smooth' });
+    }
+  };
+
+  const slideTabsRight = () => {
+    if (categoryTabsRef.current) {
+      categoryTabsRef.current.scrollBy({ left: 220, behavior: 'smooth' });
+    }
+  };
 
   // Modals & Active Selections
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -937,10 +975,14 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Control Bar: Filter Pills & Search with Spacing, Blue Active Button & Purple Shade Borders */}
-      <div className="bg-[#081226] p-5 sm:p-6 rounded-2xl border border-purple-500/40 space-y-6 shadow-[0_0_20px_rgba(125,54,250,0.15)]">
-        {/* Category Tabs with enhanced spacing & hidden scrollbar */}
-        <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      {/* Control Bar: Filter Pills & Search with Sliding Bar, Dark Blue Buttons (#081226) & Purple Shade Borders */}
+      <div className="bg-[#081226] p-5 sm:p-6 rounded-2xl border border-purple-500/40 space-y-4 shadow-[0_0_20px_rgba(125,54,250,0.15)]">
+        {/* Category Tabs with enhanced spacing & smooth horizontal scroll */}
+        <div 
+          ref={categoryTabsRef}
+          onScroll={handleTabsScroll}
+          className="flex items-center gap-3 sm:gap-4 overflow-x-auto scroll-smooth scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1"
+        >
           {[
             { key: 'All', label: 'All Tickets', count: tickets.length },
             { key: 'Refund Requests', label: 'Refund Requests', count: tickets.filter(t => t.category === 'Refund Request').length },
@@ -954,20 +996,21 @@ export default function SupportManagementPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key as any)}
-                style={
-                  isSelected
-                    ? { background: 'linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%)', fontWeight: 300 }
-                    : { fontWeight: 300 }
-                }
+                style={{
+                  backgroundColor: '#081226',
+                  fontWeight: 300
+                }}
                 className={`cursor-pointer shrink-0 px-4.5 py-2 rounded-xl text-xs font-light !font-light transition-all flex items-center gap-2.5 ${
                   isSelected
-                    ? 'text-white shadow-lg shadow-blue-500/35 border border-blue-400/60'
-                    : 'bg-[#081226] text-slate-200 hover:bg-[#10244c] hover:text-white border border-purple-500/40 hover:border-purple-500/70 shadow-[0_0_10px_rgba(125,54,250,0.12)]'
+                    ? 'text-white border-2 border-purple-500 shadow-[0_0_16px_rgba(125,54,250,0.45)] ring-1 ring-purple-400/40'
+                    : 'text-slate-300 hover:text-white border border-purple-500/40 hover:border-purple-500/70 shadow-[0_0_10px_rgba(125,54,250,0.12)] hover:bg-[#0c1a36]'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                  isSelected ? 'bg-blue-900/60 text-blue-100 border border-blue-400/40' : 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
+                  isSelected 
+                    ? 'bg-purple-500/30 text-purple-200 border border-purple-400/50 font-medium' 
+                    : 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
                 }`}>
                   {tab.count}
                 </span>
@@ -976,8 +1019,53 @@ export default function SupportManagementPage() {
           })}
         </div>
 
+        {/* Middle Sliding Bar (Scroll / Slide bar with arrows matching Image 2/4/8) */}
+        <div className="flex items-center gap-2 px-1 w-full select-none py-1">
+          <button
+            type="button"
+            onClick={slideTabsLeft}
+            title="Slide left"
+            aria-label="Slide Left"
+            className="w-4 h-4 flex items-center justify-center text-purple-400/70 hover:text-purple-300 transition-colors shrink-0 cursor-pointer"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          
+          <div
+            className="flex-1 h-2 rounded-full bg-[#040915] border border-purple-500/30 relative cursor-pointer overflow-hidden"
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+              if (categoryTabsRef.current) {
+                const maxScroll = categoryTabsRef.current.scrollWidth - categoryTabsRef.current.clientWidth;
+                categoryTabsRef.current.scrollTo({ left: clickRatio * maxScroll, behavior: 'smooth' });
+              }
+            }}
+          >
+            <div
+              className="h-full rounded-full transition-all duration-150"
+              style={{
+                width: canScrollTabs ? `${Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100)}%` : '100%',
+                marginLeft: canScrollTabs ? `${tabsScrollRatio * (100 - Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100))}%` : '0%',
+                background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #7d36fa 100%)',
+                boxShadow: '0 0 10px rgba(125,54,250,0.6)',
+              }}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={slideTabsRight}
+            title="Slide right"
+            aria-label="Slide Right"
+            className="w-4 h-4 flex items-center justify-center text-purple-400/70 hover:text-purple-300 transition-colors shrink-0 cursor-pointer"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
         {/* Search & Select Filters with enhanced spacing & purple shade borders */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t border-purple-500/25">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
