@@ -653,6 +653,92 @@ export default function CreditsManagementPage() {
   const totalInCirculation = 215550;
   const totalExpired = 24000;
 
+  // Dynamic Chart Data keyed by timeframe
+  const chartDataMap = useMemo(() => ({
+    '7D': {
+      labels: ['Nov 11', 'Nov 12', 'Nov 13', 'Nov 14', 'Nov 15', 'Nov 16', 'Nov 17'],
+      issued:    [120, 135, 128, 150, 142, 160, 175],
+      consumed:  [80, 90, 85, 100, 95, 110, 120],
+      available: [25, 28, 26, 30, 28, 32, 35],
+    },
+    '30D': {
+      labels: ['Nov 1', 'Nov 7', 'Nov 14', 'Nov 21', 'Nov 30'],
+      issued:    [60, 140, 130, 160, 190],
+      consumed:  [30, 90, 80, 110, 130],
+      available: [15, 25, 20, 30, 40],
+    },
+    '90D': {
+      labels: ['Sep', 'Oct W1', 'Oct W3', 'Nov W1', 'Nov W3'],
+      issued:    [45, 80, 110, 140, 185],
+      consumed:  [20, 55, 75, 100, 130],
+      available: [10, 18, 22, 28, 38],
+    },
+    '1Y': {
+      labels: ['Jan', 'Apr', 'Jul', 'Oct', 'Nov'],
+      issued:    [30, 65, 100, 150, 195],
+      consumed:  [15, 40, 70, 110, 140],
+      available: [8, 15, 20, 30, 40],
+    },
+  }), []);
+
+  const activeChartData = chartDataMap[chartTimeframe];
+
+  // Convert data points to SVG coordinates
+  const toSvgCoords = (values: number[], maxVal: number) => {
+    const padX = 60;
+    const chartW = 580;
+    const padY = 20;
+    const chartH = 180;
+    return values.map((v, i) => ({
+      x: padX + (i / (values.length - 1)) * chartW,
+      y: padY + chartH - (v / maxVal) * chartH,
+    }));
+  };
+
+  // Generate smooth cubic bezier path from points
+  const toSmoothPath = (pts: { x: number; y: number }[]) => {
+    if (pts.length < 2) return '';
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const prev = pts[i - 1];
+      const curr = pts[i];
+      const cpx1 = prev.x + (curr.x - prev.x) * 0.4;
+      const cpx2 = curr.x - (curr.x - prev.x) * 0.4;
+      d += ` C ${cpx1} ${prev.y}, ${cpx2} ${curr.y}, ${curr.x} ${curr.y}`;
+    }
+    return d;
+  };
+
+  const toAreaPath = (pts: { x: number; y: number }[]) => {
+    const line = toSmoothPath(pts);
+    return `${line} L ${pts[pts.length - 1].x} 200 L ${pts[0].x} 200 Z`;
+  };
+
+  const chartMaxVal = 200;
+  const issuedPts   = toSvgCoords(activeChartData.issued, chartMaxVal);
+  const consumedPts = toSvgCoords(activeChartData.consumed, chartMaxVal);
+  const availPts    = toSvgCoords(activeChartData.available, chartMaxVal);
+
+  // X-axis label positions
+  const xLabels = activeChartData.labels.map((label, i) => ({
+    label,
+    x: 60 + (i / (activeChartData.labels.length - 1)) * 580,
+  }));
+
+  // Glowing highlight dots (2 per issued & consumed)
+  const highlightDots = useMemo(() => {
+    const pickTwo = (pts: { x: number; y: number }[], color: string) => {
+      if (pts.length < 3) return [];
+      const i1 = Math.floor(pts.length * 0.35);
+      const i2 = Math.floor(pts.length * 0.75);
+      return [
+        { cx: pts[i1].x, cy: pts[i1].y, color },
+        { cx: pts[i2].x, cy: pts[i2].y, color },
+      ];
+    };
+    return [...pickTwo(issuedPts, '#a855f7'), ...pickTwo(consumedPts, '#06b6d4')];
+  }, [issuedPts, consumedPts]);
+
   // Filtered Ledger Transactions
   const filteredTransactions = useMemo(() => {
     return transactions.filter(t => {
@@ -999,7 +1085,7 @@ export default function CreditsManagementPage() {
               </div>
             </div>
 
-            {/* SVG Multi-Line Area Wave Chart */}
+            {/* SVG Multi-Line Area Wave Chart - Dynamic */}
             <div className="mt-6 w-full h-64 relative">
               <svg viewBox="0 0 650 220" className="w-full h-full overflow-visible" fill="none">
                 <defs>
@@ -1030,58 +1116,44 @@ export default function CreditsManagementPage() {
                 ))}
 
                 {/* Area Fills */}
-                <path
-                  d="M50 140 C 120 70, 200 130, 280 60 C 360 20, 440 90, 520 40 C 580 15, 615 30, 640 25 L 640 200 L 50 200 Z"
-                  fill="url(#purpleAreaGrad)"
-                />
-                <path
-                  d="M50 170 C 130 130, 210 160, 290 110 C 370 70, 450 130, 530 90 C 590 60, 620 75, 640 70 L 640 200 L 50 200 Z"
-                  fill="url(#cyanAreaGrad)"
-                />
+                <path d={toAreaPath(issuedPts)} fill="url(#purpleAreaGrad)" className="transition-all duration-700" />
+                <path d={toAreaPath(consumedPts)} fill="url(#cyanAreaGrad)" className="transition-all duration-700" />
 
                 {/* Line 1: Issued (Purple) */}
                 <path
-                  d="M50 140 C 120 70, 200 130, 280 60 C 360 20, 440 90, 520 40 C 580 15, 615 30, 640 25"
+                  d={toSmoothPath(issuedPts)}
                   stroke="#a855f7"
                   strokeWidth="3"
                   strokeLinecap="round"
+                  className="transition-all duration-700"
                 />
                 {/* Line 2: Consumed (Cyan) */}
                 <path
-                  d="M50 170 C 130 130, 210 160, 290 110 C 370 70, 450 130, 530 90 C 590 60, 620 75, 640 70"
+                  d={toSmoothPath(consumedPts)}
                   stroke="#06b6d4"
                   strokeWidth="2.5"
                   strokeLinecap="round"
+                  className="transition-all duration-700"
                 />
                 {/* Line 3: Available (Emerald) */}
                 <path
-                  d="M50 185 C 130 175, 210 180, 290 170 C 370 165, 450 175, 530 165 C 590 160, 620 162, 640 160"
+                  d={toSmoothPath(availPts)}
                   stroke="#10b981"
                   strokeWidth="2"
                   strokeLinecap="round"
+                  className="transition-all duration-700"
                 />
 
                 {/* Glowing Coordinates / Dots */}
-                {[
-                  { cx: 280, cy: 60, color: '#a855f7' },
-                  { cx: 520, cy: 40, color: '#a855f7' },
-                  { cx: 290, cy: 110, color: '#06b6d4' },
-                  { cx: 530, cy: 90, color: '#06b6d4' },
-                ].map((dot, idx) => (
-                  <g key={idx}>
+                {highlightDots.map((dot, idx) => (
+                  <g key={idx} className="transition-all duration-700">
                     <circle cx={dot.cx} cy={dot.cy} r="6" fill={dot.color} opacity="0.3" />
                     <circle cx={dot.cx} cy={dot.cy} r="3.5" fill="#ffffff" stroke={dot.color} strokeWidth="2" />
                   </g>
                 ))}
 
-                {/* X-Axis Labels */}
-                {[
-                  { label: 'Nov 1', x: 60 },
-                  { label: 'Nov 7', x: 200 },
-                  { label: 'Nov 14', x: 340 },
-                  { label: 'Nov 21', x: 480 },
-                  { label: 'Nov 30', x: 620 },
-                ].map((item, idx) => (
+                {/* X-Axis Labels - Dynamic */}
+                {xLabels.map((item, idx) => (
                   <text key={idx} x={item.x} y="218" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="300" fontFamily="sans-serif">
                     {item.label}
                   </text>
