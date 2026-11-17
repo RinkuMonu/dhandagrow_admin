@@ -153,7 +153,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/support',
         icon: Headphones,
         badge: '5 Open',
-        badgeColor: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
       },
       {
@@ -268,7 +268,7 @@ export const navigationItems = [
     href: '/dashboard/support',
     icon: Headphones,
     badge: '5 Open',
-    badgeColor: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
     badgePulse: true,
   },
   {
