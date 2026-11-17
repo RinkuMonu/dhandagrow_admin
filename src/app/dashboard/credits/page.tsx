@@ -669,10 +669,10 @@ export default function CreditsManagementPage() {
       )}
 
       {/* Hero Header Banner */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-5 sm:px-8 py-3.5 sm:py-4 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs">
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-5 sm:px-8 py-4 sm:py-5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">
                 Customer Monetization
               </span>
@@ -681,14 +681,41 @@ export default function CreditsManagementPage() {
                 <Coins className="w-3 h-3 text-purple-400" />
                 <span style={{ fontWeight: 300 }} className="font-light !font-light">CREDITS &amp; BALANCE ENGINE</span>
               </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span style={{ fontWeight: 300 }} className="font-light">Live Sync v2.4</span>
+              </span>
             </div>
 
-            <h1 
-              style={{ fontWeight: 300 }} 
-              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide flex items-center gap-3"
-            >
-              Credits Management
-            </h1>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h1 
+                style={{ fontWeight: 300 }} 
+                className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide flex items-center gap-3"
+              >
+                Credits Management
+              </h1>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light hidden sm:inline">
+                • Real-time allocation, consumption &amp; ledger control
+              </span>
+            </div>
+
+            {/* Quick Live Telemetry Chips */}
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-0.5">
+              <span className="flex items-center gap-1.5 font-light">
+                <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+                <span>Reserve Value: <strong style={{ fontWeight: 400 }} className="text-slate-200">₹10.7 Lakhs</strong></span>
+              </span>
+              <span className="text-slate-700 hidden sm:inline">•</span>
+              <span className="flex items-center gap-1.5 font-light">
+                <Zap className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Avg Daily Burn: <strong style={{ fontWeight: 400 }} className="text-emerald-300">34,500 credits</strong></span>
+              </span>
+              <span className="text-slate-700 hidden sm:inline">•</span>
+              <span className="flex items-center gap-1.5 font-light">
+                <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                <span>Auto-Refund SLA: <strong style={{ fontWeight: 400 }} className="text-amber-300">&lt; 1.2s</strong></span>
+              </span>
+            </div>
           </div>
 
           {/* Action Button: Manual Credit Adjustment with 4-Color Signature Gradient */}
@@ -699,7 +726,7 @@ export default function CreditsManagementPage() {
                 background: SIGNATURE_GRADIENT,
                 fontWeight: 300
               }}
-              className="px-6 py-2.5 sm:py-3 rounded-2xl text-white text-xs sm:text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-7 py-3.5 rounded-2xl text-white text-xs sm:text-sm font-light !font-light hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <Coins className="w-4 h-4" />
               <span style={{ fontWeight: 300 }} className="font-light !font-light">Manual Credit Adjustment</span>
@@ -708,102 +735,138 @@ export default function CreditsManagementPage() {
         </div>
       </div>
 
-      {/* KPI Cards: Horizontally Expanded & Sleek Height */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+      {/* KPI Cards: Horizontally Expanded & Beautiful Theme Gradients */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
         {/* Card 1: Credits Issued */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-5 py-3 sm:py-3.5 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60 w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.14)] px-4.5 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-400/80 hover:shadow-[0_0_28px_rgba(125,54,250,0.24)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               TOTAL CREDITS ISSUED
             </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-110 transition-transform">
               <Coins className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light font-mono">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
               {totalIssuedLifetime.toLocaleString()}
             </span>
-            <span className="text-[11px] text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shadow-sm shrink-0">
               Lifetime Grants
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+18.4% grants this month</span>
-          </p>
+
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 w-full" />
+          </div>
+
+          <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+18.4% grants this month</span>
+            </p>
+            <span className="text-slate-500 font-light text-[10px]">Verified</span>
+          </div>
         </div>
 
         {/* Card 2: Credits Consumed */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-5 py-3 sm:py-3.5 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60 w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.12)] px-4.5 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-emerald-400/80 hover:shadow-[0_0_28px_rgba(16,185,129,0.22)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               CREDITS CONSUMED
             </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform">
               <Zap className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light font-mono">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
               {totalConsumed.toLocaleString()}
             </span>
-            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shadow-sm shrink-0">
               83.1% Used
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span className="text-slate-300 font-light" style={{ fontWeight: 300 }}>Across 10 AI services</span>
-          </p>
+
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[83.1%]" />
+          </div>
+
+          <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span className="text-slate-300 font-light" style={{ fontWeight: 300 }}>Across 10 AI services</span>
+            </p>
+            <span className="text-emerald-400/80 font-light text-[10px]">High Velocity</span>
+          </div>
         </div>
 
         {/* Card 3: In Circulation (Available) */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-5 py-3 sm:py-3.5 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60 w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.12)] px-4.5 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-amber-400/80 hover:shadow-[0_0_28px_rgba(245,158,11,0.22)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               AVAILABLE IN CIRCULATION
             </span>
-            <div className="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform">
               <Wallet className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light font-mono">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
               {totalInCirculation.toLocaleString()}
             </span>
-            <span className="text-[11px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shadow-sm shrink-0">
               Active Balances
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <ShieldCheck className="w-3 h-3 text-amber-400 shrink-0" />
-            <span className="text-amber-300 font-light" style={{ fontWeight: 300 }}>₹10.7 Lakhs reserve value</span>
-          </p>
+
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[15.3%]" />
+          </div>
+
+          <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <ShieldCheck className="w-3 h-3 text-amber-400 shrink-0" />
+              <span className="text-amber-300 font-light" style={{ fontWeight: 300 }}>₹10.7 Lakhs reserve</span>
+            </p>
+            <span className="text-amber-400/80 font-light text-[10px]">15.3% Reserve</span>
+          </div>
         </div>
 
         {/* Card 4: Expired / Reclaimed */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-5 py-3 sm:py-3.5 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60 w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.12)] px-4.5 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between relative overflow-hidden transition hover:border-rose-400/80 hover:shadow-[0_0_28px_rgba(244,63,94,0.22)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               EXPIRED &amp; RECLAIMED
             </span>
-            <div className="w-7 h-7 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+            <div className="w-7 h-7 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300 shrink-0 group-hover:scale-110 transition-transform">
               <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light font-mono">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
               {totalExpired.toLocaleString()}
             </span>
-            <span className="text-[11px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-rose-200 bg-rose-500/20 border border-rose-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shadow-sm shrink-0">
               1.6% Expired
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <RotateCcw className="w-3 h-3 text-rose-400 shrink-0" />
-            <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>Trial &amp; periodic lapse reclaims</span>
-          </p>
+
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-rose-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500 w-[1.6%]" />
+          </div>
+
+          <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <RotateCcw className="w-3 h-3 text-rose-400 shrink-0" />
+              <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>Trial &amp; lapse reclaims</span>
+            </p>
+            <span className="text-rose-400/80 font-light text-[10px]">Auto-reclaimed</span>
+          </div>
         </div>
       </div>
 
