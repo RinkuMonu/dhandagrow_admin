@@ -187,7 +187,7 @@ export default function BillingManagementPage() {
 
       {/* Top Banner Hero (Exact 1:1 Match to Image 3) */}
       <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#120a2e] border border-purple-500/35 p-5 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           
           {/* Left Side: 3D Artwork + Headings */}
           <div className="flex items-center gap-5 sm:gap-7">
@@ -254,26 +254,26 @@ export default function BillingManagementPage() {
 
             {/* Banner Titles */}
             <div className="space-y-1.5 min-w-0">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-medium">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-light">
                 <CreditCard className="w-3.5 h-3.5 text-purple-300" />
-                <span>Payment &amp; Billing</span>
+                <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
               </div>
 
-              <h1 className="text-xl sm:text-2xl lg:text-3xl text-white font-bold tracking-tight leading-tight whitespace-nowrap">
-                Payment &amp; Billing{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-300">
-                  Management
-                </span>
+              <h1 
+                style={{ fontWeight: 300 }} 
+                className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide whitespace-nowrap"
+              >
+                Payment &amp; Billing Management
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-300 font-light whitespace-nowrap">
+              <p style={{ fontWeight: 300 }} className="text-xs sm:text-sm text-slate-300 font-light whitespace-nowrap">
                 Manage payments, subscriptions and billing information effortlessly.
               </p>
             </div>
           </div>
 
-          {/* Right Side: Date Range Filter Bar (Exact Match to Image 3) */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0a061c]/80 border border-purple-500/30 self-start lg:self-auto shrink-0 shadow-inner">
+          {/* Right Side: Date Range Filter Bar Shifted Up */}
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0a061c]/80 border border-purple-500/30 self-start mt-1 shrink-0 shadow-inner">
             {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
               const isSelected = timeRange === period;
               return (
