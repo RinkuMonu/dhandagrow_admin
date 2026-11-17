@@ -433,3 +433,5 @@ export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
     </div>
   );
 }
+
+export default RevenueFlow;
