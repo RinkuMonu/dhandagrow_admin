@@ -13,6 +13,7 @@ const getBackendUrl = () => {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ['mongodb'],
   outputFileTracingRoot: path.resolve(__dirname),
   turbopack: {
     root: __dirname,
