@@ -126,6 +126,33 @@ export const navSections: NavSection[] = [
         badge: 'New',
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
+        subItems: [
+          {
+            name: 'Credits Overview',
+            href: '/dashboard/credits',
+            icon: Home,
+          },
+          {
+            name: 'Transactions',
+            href: '/dashboard/credits#transactions',
+            icon: Receipt,
+          },
+          {
+            name: 'Subscription Plans',
+            href: '/dashboard/billing/plans',
+            icon: CreditCard,
+          },
+          {
+            name: 'Invoices & Receipts',
+            href: '/dashboard/billing/invoices',
+            icon: FileText,
+          },
+          {
+            name: 'Payment Settings',
+            href: '/dashboard/billing/settings',
+            icon: Settings,
+          },
+        ],
       },
       {
         name: 'AI Tools & Engine',
@@ -285,6 +312,33 @@ export const navigationItems = [
     badge: 'New',
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
     badgePulse: true,
+    subItems: [
+      {
+        name: 'Credits Overview',
+        href: '/dashboard/credits',
+        icon: Home,
+      },
+      {
+        name: 'Transactions',
+        href: '/dashboard/credits#transactions',
+        icon: Receipt,
+      },
+      {
+        name: 'Subscription Plans',
+        href: '/dashboard/billing/plans',
+        icon: CreditCard,
+      },
+      {
+        name: 'Invoices & Receipts',
+        href: '/dashboard/billing/invoices',
+        icon: FileText,
+      },
+      {
+        name: 'Payment Settings',
+        href: '/dashboard/billing/settings',
+        icon: Settings,
+      },
+    ],
   },
   {
     name: 'AI Tools & Engine',
@@ -461,10 +515,11 @@ export function Sidebar({
     '/dashboard/photoshoot': true,
     '/dashboard/billing': true,
     '/dashboard/support': true,
+    '/dashboard/credits': true,
   });
 
   useEffect(() => {
-    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support'))) {
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support') || pathname.startsWith('/dashboard/credits'))) {
       if (pathname.startsWith('/dashboard/photoshoot')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
       }
@@ -473,6 +528,9 @@ export function Sidebar({
       }
       if (pathname.startsWith('/dashboard/support')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/support': true }));
+      }
+      if (pathname.startsWith('/dashboard/credits')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/credits': true }));
       }
     }
   }, [pathname]);

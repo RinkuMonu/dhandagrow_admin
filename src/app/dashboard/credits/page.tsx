@@ -46,7 +46,12 @@ import {
   CreditCard,
   Flame,
   TrendingUp,
-  Cpu
+  Cpu,
+  BarChart2,
+  Calendar,
+  ArrowRight,
+  Activity,
+  Download,
 } from 'lucide-react';
 
 const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
@@ -57,9 +62,9 @@ export interface CreditTransaction {
   merchantName: string;
   merchantEmail: string;
   businessName: string;
-  businessTier: 'Starter' | 'Growth' | 'Enterprise';
+  businessTier: 'Starter' | 'Growth' | 'Enterprise' | 'Pro';
   avatar: string;
-  type: 'AI Generation' | 'Plan Allocation' | 'Pack Purchase' | 'Manual Grant' | 'Manual Deduction' | 'Failed Job Refund' | 'Expired';
+  type: 'AI Generation' | 'Plan Allocation' | 'Pack Purchase' | 'Manual Grant' | 'Manual Deduction' | 'Failed Job Refund' | 'Expired' | 'Purchase' | 'Usage';
   serviceName?: string;
   credits: number; // positive for addition, negative for deduction
   balanceBefore: number;
@@ -67,7 +72,8 @@ export interface CreditTransaction {
   adminActor?: string;
   reason?: string;
   ticketRef?: string;
-  status: 'Completed' | 'Pending' | 'Rolled Back';
+  status: 'Completed' | 'Pending' | 'Rolled Back' | 'Success' | 'Info';
+  amount?: number;
 }
 
 export interface ServiceCreditRate {
@@ -107,6 +113,86 @@ export interface RefundRule {
 }
 
 const INITIAL_TRANSACTIONS: CreditTransaction[] = [
+  {
+    id: 'CRD-2026-1123',
+    timestamp: '17 Nov 2026, 11:30 AM',
+    merchantName: 'Priya Sharma',
+    merchantEmail: 'priya@email.com',
+    businessName: 'Sharma Sarees Hub',
+    businessTier: 'Pro',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
+    type: 'Purchase',
+    serviceName: 'Pro Plan Credits Top-up',
+    credits: 5000,
+    amount: 499,
+    balanceBefore: 12500,
+    balanceAfter: 17500,
+    status: 'Success',
+  },
+  {
+    id: 'CRD-2026-1122',
+    timestamp: '17 Nov 2026, 10:45 AM',
+    merchantName: 'Rahul Mehta',
+    merchantEmail: 'rahul@email.com',
+    businessName: 'Mehta Electronics',
+    businessTier: 'Growth',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    type: 'Usage',
+    serviceName: 'AI Reel Generation Batch',
+    credits: -1000,
+    amount: 0,
+    balanceBefore: 8500,
+    balanceAfter: 7500,
+    status: 'Info',
+  },
+  {
+    id: 'CRD-2026-1121',
+    timestamp: '16 Nov 2026, 05:20 PM',
+    merchantName: 'Neha Gupta',
+    merchantEmail: 'neha@email.com',
+    businessName: 'Gupta Organics',
+    businessTier: 'Enterprise',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    type: 'Purchase',
+    serviceName: 'Enterprise Mega Pack',
+    credits: 10000,
+    amount: 999,
+    balanceBefore: 24000,
+    balanceAfter: 34000,
+    status: 'Success',
+  },
+  {
+    id: 'CRD-2026-1120',
+    timestamp: '16 Nov 2026, 02:15 PM',
+    merchantName: 'Amit Kumar',
+    merchantEmail: 'amit@email.com',
+    businessName: 'Kumar Traders',
+    businessTier: 'Growth',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+    type: 'Usage',
+    serviceName: 'AI Product Photography 4K',
+    credits: -2500,
+    amount: 0,
+    balanceBefore: 15000,
+    balanceAfter: 12500,
+    status: 'Info',
+  },
+  {
+    id: 'CRD-2026-1119',
+    timestamp: '15 Nov 2026, 08:30 PM',
+    merchantName: 'Sneha Verma',
+    merchantEmail: 'sneha@email.com',
+    businessName: 'Verma Handcrafts',
+    businessTier: 'Starter',
+    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80',
+    type: 'Purchase',
+    serviceName: 'Power Pack Top-up',
+    credits: 25000,
+    amount: 1999,
+    balanceBefore: 4500,
+    balanceAfter: 29500,
+    status: 'Success',
+  },
   {
     id: 'TXN-CR-9041',
     timestamp: 'Just now',
@@ -515,6 +601,7 @@ export default function CreditsManagementPage() {
   const [selectedServiceToEdit, setSelectedServiceToEdit] = useState<ServiceCreditRate | null>(null);
   const [isAddPackageModalOpen, setIsAddPackageModalOpen] = useState(false);
   const [selectedTxnDetails, setSelectedTxnDetails] = useState<CreditTransaction | null>(null);
+  const [chartTimeframe, setChartTimeframe] = useState<'7D' | '30D' | '90D' | '1Y'>('30D');
 
   // Form States for Adjustment
   const [adjustMerchant, setAdjustMerchant] = useState('Roy Silk Emporium (vikram@roysilkfabrics.com)');
@@ -534,6 +621,30 @@ export default function CreditsManagementPage() {
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handleExportCsv = () => {
+    const headers = ['Transaction ID', 'Merchant', 'Email', 'Business', 'Type', 'Credits', 'Amount (INR)', 'Status', 'Date'];
+    const rows = transactions.map(t => [
+      t.id,
+      `"${t.merchantName}"`,
+      `"${t.merchantEmail}"`,
+      `"${t.businessName}"`,
+      t.type,
+      t.credits,
+      t.amount ?? 0,
+      t.status,
+      `"${t.timestamp}"`
+    ]);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `credits_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Plan distribution & transactions CSV downloaded successfully');
   };
 
   // Summary Metrics
@@ -672,820 +783,615 @@ export default function CreditsManagementPage() {
         </div>
       )}
 
-      {/* Hero Header Banner */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-5 sm:px-8 py-4 sm:py-5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            {/* Hero Header Banner */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#170e30] via-[#0f142b] to-[#081226] border border-purple-500/30 p-6 sm:p-7 relative overflow-hidden shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-6">
+        {/* Ambient background glow */}
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="flex items-center gap-5 sm:gap-6 relative z-10">
+          {/* 3D Floating Artwork: Coins + Card */}
+          <div className="relative shrink-0 hidden sm:block">
+            <svg width="84" height="84" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_10px_20px_rgba(125,54,250,0.3)]">
+              <defs>
+                <linearGradient id="cardGrad" x1="12" y1="18" x2="84" y2="72" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#6366f1" />
+                  <stop offset="0.5" stopColor="#a855f7" />
+                  <stop offset="1" stopColor="#ec4899" />
+                </linearGradient>
+                <radialGradient id="goldCoin1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(34 60) rotate(90) scale(18 24)">
+                  <stop stopColor="#fef08a" />
+                  <stop offset="0.4" stopColor="#facc15" />
+                  <stop offset="0.8" stopColor="#ca8a04" />
+                  <stop offset="1" stopColor="#854d0e" />
+                </radialGradient>
+                <radialGradient id="goldCoin2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(38 68) rotate(90) scale(18 24)">
+                  <stop stopColor="#fef08a" />
+                  <stop offset="0.4" stopColor="#facc15" />
+                  <stop offset="0.8" stopColor="#ca8a04" />
+                  <stop offset="1" stopColor="#854d0e" />
+                </radialGradient>
+                <linearGradient id="chipGrad" x1="28" y1="36" x2="38" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#fde047" />
+                  <stop offset="1" stopColor="#ca8a04" />
+                </linearGradient>
+              </defs>
+              {/* Tilted Credit Card */}
+              <g transform="rotate(-12 48 42)">
+                <rect x="18" y="20" width="56" height="36" rx="8" fill="url(#cardGrad)" stroke="#c084fc" strokeWidth="1.5" />
+                <rect x="18" y="27" width="56" height="7" fill="#1e1b4b" opacity="0.6" />
+                <rect x="25" y="38" width="11" height="8" rx="2" fill="url(#chipGrad)" />
+                {/* Crown Icon / Logo */}
+                <path d="M58 40L61 36L64 42L67 36L70 40H58Z" fill="#fde047" />
+              </g>
+              {/* Stacked 3D Golden Coins */}
+              <g filter="drop-shadow(0 4px 6px rgba(0,0,0,0.4))">
+                <ellipse cx="38" cy="74" rx="20" ry="7" fill="#854d0e" />
+                <ellipse cx="38" cy="71" rx="20" ry="7" fill="url(#goldCoin2)" />
+                <ellipse cx="38" cy="65" rx="20" ry="7" fill="#854d0e" />
+                <ellipse cx="38" cy="62" rx="20" ry="7" fill="url(#goldCoin1)" />
+                <text x="38" y="65" textAnchor="middle" fill="#713f12" fontSize="9" fontWeight="bold" fontFamily="sans-serif">₹</text>
+              </g>
+              {/* Sparkle */}
+              <path d="M72 16L74 21L79 23L74 25L72 30L70 25L65 23L70 21L72 16Z" fill="#fde047" />
+              <circle cx="20" cy="18" r="2.5" fill="#a855f7" />
+            </svg>
+          </div>
+
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">
-                Customer Monetization
-              </span>
-              <span className="text-slate-600">›</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-purple-500/15 border border-purple-500/30 text-purple-300">
-                <Coins className="w-3 h-3 text-purple-400" />
-                <span style={{ fontWeight: 300 }} className="font-light !font-light">CREDITS &amp; BALANCE ENGINE</span>
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span style={{ fontWeight: 300 }} className="font-light">Live Sync v2.4</span>
-              </span>
+            {/* Pill Tag */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/30 text-purple-300">
+              <CreditCard className="w-3.5 h-3.5 text-purple-400" />
+              <span style={{ fontWeight: 300 }} className="font-light tracking-wide">Credits Management</span>
             </div>
 
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h1 
-                style={{ fontWeight: 300 }} 
-                className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide flex items-center gap-3"
-              >
-                Credits Management
-              </h1>
-              <span style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light hidden sm:inline">
-                • Real-time allocation, consumption &amp; ledger control
-              </span>
-            </div>
-
-            {/* Quick Live Telemetry Chips */}
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-0.5">
-              <span className="flex items-center gap-1.5 font-light">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-                <span>Reserve Value: <strong style={{ fontWeight: 400 }} className="text-slate-200">₹10.7 Lakhs</strong></span>
-              </span>
-              <span className="text-slate-700 hidden sm:inline">•</span>
-              <span className="flex items-center gap-1.5 font-light">
-                <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Avg Daily Burn: <strong style={{ fontWeight: 400 }} className="text-emerald-300">34,500 credits</strong></span>
-              </span>
-              <span className="text-slate-700 hidden sm:inline">•</span>
-              <span className="flex items-center gap-1.5 font-light">
-                <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                <span>Auto-Refund SLA: <strong style={{ fontWeight: 400 }} className="text-amber-300">&lt; 1.2s</strong></span>
-              </span>
-            </div>
-          </div>
-
-          {/* Action Button: Manual Credit Adjustment with 4-Color Signature Gradient */}
-          <div className="flex items-center gap-3 sm:self-center shrink-0">
-            <button
-              onClick={() => setIsAdjustModalOpen(true)}
-              style={{ 
-                background: SIGNATURE_GRADIENT,
-                fontWeight: 300
-              }}
-              className="px-7 py-3.5 rounded-2xl text-white text-xs sm:text-sm font-light !font-light hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
+            {/* Title */}
+            <h1 
+              style={{ fontWeight: 300 }} 
+              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-tight flex items-baseline gap-2"
             >
-              <Coins className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">Manual Credit Adjustment</span>
-            </button>
+              <span>Credits</span>
+              <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent font-light !font-light">
+                Management
+              </span>
+            </h1>
+
+            {/* Subtitle */}
+            <p style={{ fontWeight: 300 }} className="text-slate-400 text-xs sm:text-sm font-light">
+              Monitor credit usage, manage purchases and track transactions effortlessly.
+            </p>
           </div>
+        </div>
+
+        {/* Action Button: Manual Credit Adjustment */}
+        <div className="relative z-10 shrink-0">
+          <button
+            onClick={() => setIsAdjustModalOpen(true)}
+            style={{ fontWeight: 300 }}
+            className="px-6 py-3 rounded-full text-white text-xs sm:text-sm font-light !font-light bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#ec4899] hover:brightness-110 active:scale-[0.98] shadow-[0_0_20px_rgba(168,85,247,0.35)] border border-purple-400/40 flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <Wallet className="w-4 h-4" />
+            <span style={{ fontWeight: 300 }} className="font-light !font-light">Manual Credit Adjustment</span>
+          </button>
         </div>
       </div>
 
-      {/* KPI Cards: Horizontally Expanded & Beautiful Glowing Theme Accents */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
-        {/* Card 1: Credits Issued */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(125,54,250,0.14)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(125,54,250,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+      {/* 4 KPI Cards with Glowing Wave Sparklines */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+        {/* Card 1: Total Credits Issued */}
+        <div className="rounded-2xl bg-[#0c1329] border border-purple-500/30 p-5 relative overflow-hidden flex flex-col justify-between hover:border-purple-500/60 transition-all group shadow-lg">
+          <div>
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light block">
               TOTAL CREDITS ISSUED
             </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Coins className="w-3.5 h-3.5" />
+            <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
+              1,420,000
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              <span>+18.4% this month</span>
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              {totalIssuedLifetime.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              Lifetime Grants
-            </span>
-          </div>
-
-          {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 w-full" />
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+18.4% grants this month</span>
-            </p>
-            <span className="text-slate-500 font-light text-[10px]">Verified</span>
+          {/* Purple Sparkline SVG */}
+          <div className="mt-3 w-full h-12 overflow-hidden">
+            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+              <defs>
+                <linearGradient id="purpleSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#a855f7" stopOpacity="0.35" />
+                  <stop offset="1" stopColor="#a855f7" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 38 Q 30 20, 60 28 T 120 18 T 160 12 T 200 6 L 200 48 L 0 48 Z" fill="url(#purpleSparkGrad)" />
+              <path d="M0 38 Q 30 20, 60 28 T 120 18 T 160 12 T 200 6" stroke="#a855f7" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
           </div>
         </div>
 
         {/* Card 2: Credits Consumed */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+        <div className="rounded-2xl bg-[#0c1329] border border-emerald-500/30 p-5 relative overflow-hidden flex flex-col justify-between hover:border-emerald-500/60 transition-all group shadow-lg">
+          <div>
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light block">
               CREDITS CONSUMED
             </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Zap className="w-3.5 h-3.5" />
+            <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
+              1,180,450
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              <span>+12.6% this month</span>
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              {totalConsumed.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              83.1% Used
-            </span>
-          </div>
-
-          {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[83.1%]" />
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-slate-300 font-light" style={{ fontWeight: 300 }}>Across 10 AI services</span>
-            </p>
-            <span className="text-emerald-400/80 font-light text-[10px]">High Velocity</span>
+          {/* Emerald Sparkline SVG */}
+          <div className="mt-3 w-full h-12 overflow-hidden">
+            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+              <defs>
+                <linearGradient id="emeraldSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#10b981" stopOpacity="0.35" />
+                  <stop offset="1" stopColor="#10b981" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 34 Q 35 30, 70 20 T 130 22 T 170 14 T 200 8 L 200 48 L 0 48 Z" fill="url(#emeraldSparkGrad)" />
+              <path d="M0 34 Q 35 30, 70 20 T 130 22 T 170 14 T 200 8" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
           </div>
         </div>
 
-        {/* Card 3: In Circulation (Available) */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+        {/* Card 3: Available in Circulation */}
+        <div className="rounded-2xl bg-[#0c1329] border border-amber-500/30 p-5 relative overflow-hidden flex flex-col justify-between hover:border-amber-500/60 transition-all group shadow-lg">
+          <div>
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light block">
               AVAILABLE IN CIRCULATION
             </span>
-            <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Wallet className="w-3.5 h-3.5" />
+            <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
+              215,550
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              <span>+8.1% this month</span>
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              {totalInCirculation.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              Active Balances
-            </span>
-          </div>
-
-          {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[15.3%]" />
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ShieldCheck className="w-3 h-3 text-amber-400 shrink-0" />
-              <span className="text-amber-300 font-light" style={{ fontWeight: 300 }}>₹10.7 Lakhs reserve</span>
-            </p>
-            <span className="text-amber-400/80 font-light text-[10px]">15.3% Reserve</span>
+          {/* Amber Sparkline SVG */}
+          <div className="mt-3 w-full h-12 overflow-hidden">
+            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+              <defs>
+                <linearGradient id="amberSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#f59e0b" stopOpacity="0.35" />
+                  <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 26 Q 40 38, 80 24 T 140 28 T 180 16 T 200 12 L 200 48 L 0 48 Z" fill="url(#amberSparkGrad)" />
+              <path d="M0 26 Q 40 38, 80 24 T 140 28 T 180 16 T 200 12" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
           </div>
         </div>
 
-        {/* Card 4: Expired / Reclaimed */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-rose-500/40 border-t-2 border-t-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-rose-400/90 hover:shadow-[0_0_30px_rgba(244,63,94,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              EXPIRED &amp; RECLAIMED
+        {/* Card 4: Expired & Reclaimed */}
+        <div className="rounded-2xl bg-[#0c1329] border border-indigo-500/30 p-5 relative overflow-hidden flex flex-col justify-between hover:border-indigo-500/60 transition-all group shadow-lg">
+          <div>
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light block">
+              EXPIRED & RECLAIMED
             </span>
-            <div className="w-7 h-7 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Clock className="w-3.5 h-3.5" />
+            <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
+              24,000
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              <span>+5.3% this month</span>
             </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              {totalExpired.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-rose-200 bg-rose-500/20 border border-rose-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              1.6% Expired
-            </span>
-          </div>
-
-          {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-rose-950/60 overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500 w-[1.6%]" />
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <RotateCcw className="w-3 h-3 text-rose-400 shrink-0" />
-              <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>Trial &amp; lapse reclaims</span>
-            </p>
-            <span className="text-rose-400/80 font-light text-[10px]">Auto-reclaimed</span>
+          {/* Blue/Indigo Sparkline SVG */}
+          <div className="mt-3 w-full h-12 overflow-hidden">
+            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+              <defs>
+                <linearGradient id="indigoSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#6366f1" stopOpacity="0.35" />
+                  <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 36 Q 45 18, 90 28 T 150 16 T 185 22 T 200 14 L 200 48 L 0 48 Z" fill="url(#indigoSparkGrad)" />
+              <path d="M0 36 Q 45 18, 90 28 T 150 16 T 185 22 T 200 14" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
           </div>
         </div>
       </div>
 
-      {/* Control Box: Category Tabs, Middle Sliding Bar, & Modern Filter Row */}
-      <div className="bg-[#081226] p-4 sm:p-5 rounded-2xl border border-purple-500/40 space-y-3.5 shadow-[0_0_25px_rgba(125,54,250,0.15)]">
-        {/* Category Tabs: Sleek Pill Style matching Tickets Panel */}
-        <div 
-          ref={categoryTabsRef}
-          onScroll={handleTabsScroll}
-          className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto scroll-smooth scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1"
-        >
-          {[
-            { key: 'ledger', label: 'Credit Ledger & History', count: transactions.length },
-            { key: 'pricing', label: 'Service-Wise Pricing', count: services.length },
-            { key: 'packages', label: 'Top-up Packages', count: packages.length },
-            { key: 'refund-rules', label: 'Failed AI Refund Rules', count: refundRules.length },
-            { key: 'adjustments', label: 'Admin Adjustments Log', count: transactions.filter(t => t.type.includes('Manual')).length },
-          ].map(tab => {
-            const isSelected = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
-                style={{ fontWeight: 300 }}
-                className={`cursor-pointer shrink-0 px-4 py-2 rounded-xl text-xs font-light !font-light transition-all flex items-center gap-2.5 ${
-                  isSelected
-                    ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-[0_0_18px_rgba(37,99,235,0.45)] border border-blue-400/50'
-                    : 'bg-[#081226] text-slate-300 hover:text-white border border-purple-500/40 hover:border-purple-400 shadow-[0_0_10px_rgba(125,54,250,0.1)] hover:bg-[#0c1a36]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                  isSelected 
-                    ? 'bg-white/25 text-white font-normal' 
-                    : 'bg-purple-950/70 text-purple-300 border border-purple-800/50'
-                }`}>
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Middle Sliding Bar (Scroll / Slide bar with elegant glowing gradient) */}
-        <div className="flex items-center gap-2 px-1 w-full select-none pt-0.5">
-          <button
-            type="button"
-            onClick={slideTabsLeft}
-            title="Slide left"
-            aria-label="Slide Left"
-            className="w-5 h-5 rounded-full bg-[#081226] border border-purple-500/40 hover:border-purple-400 flex items-center justify-center text-purple-400 hover:text-purple-200 transition-colors shrink-0 cursor-pointer shadow-sm"
-          >
-            <ChevronLeft className="w-3 h-3" />
-          </button>
-          
-          <div
-            className="flex-1 h-1.5 rounded-full bg-[#040915] border border-purple-500/30 relative cursor-pointer overflow-hidden"
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-              if (categoryTabsRef.current) {
-                const maxScroll = categoryTabsRef.current.scrollWidth - categoryTabsRef.current.clientWidth;
-                categoryTabsRef.current.scrollTo({ left: clickRatio * maxScroll, behavior: 'smooth' });
-              }
-            }}
-          >
-            <div
-              className="h-full rounded-full transition-all duration-150"
-              style={{
-                width: canScrollTabs ? `${Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100)}%` : '100%',
-                marginLeft: canScrollTabs ? `${tabsScrollRatio * (100 - Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100))}%` : '0%',
-                background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #7d36fa 100%)',
-                boxShadow: '0 0 10px rgba(125,54,250,0.6)',
-              }}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={slideTabsRight}
-            title="Slide right"
-            aria-label="Slide Right"
-            className="w-5 h-5 rounded-full bg-[#081226] border border-purple-500/40 hover:border-purple-400 flex items-center justify-center text-purple-400 hover:text-purple-200 transition-colors shrink-0 cursor-pointer shadow-sm"
-          >
-            <ChevronRight className="w-3 h-3" />
-          </button>
-        </div>
-
-        {/* Subtle Horizontal Divider */}
-        <div className="h-px bg-purple-500/20 w-full" />
-
-        {/* Search & Select Filters (Styled like the User Reference Image 1) */}
-        {(activeTab === 'ledger' || activeTab === 'adjustments') && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-            {/* Search Box */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by Txn ID, customer, business, service..."
-                style={{ fontWeight: 300 }}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#081226] border border-purple-500/40 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-400 shadow-[0_0_12px_rgba(125,54,250,0.1)] transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Dropdown Filters with Dark Blue Background & Purple Labels */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Type Filter */}
-              <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-400 rounded-xl px-3.5 py-2 text-xs shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-                <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Type:</span>
-                <select
-                  value={typeFilter}
-                  onChange={e => setTypeFilter(e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-                >
-                  <option value="All" className="bg-[#081226]">All Transactions</option>
-                  <option value="AI Generation" className="bg-[#081226]">AI Deductions</option>
-                  <option value="Refunds" className="bg-[#081226]">Refund Reversals</option>
-                  <option value="Manual" className="bg-[#081226]">Manual Adjustments</option>
-                  <option value="Purchases" className="bg-[#081226]">Packs &amp; Plans</option>
-                  <option value="Expired" className="bg-[#081226]">Expiries</option>
-                </select>
+      {/* Middle Section: Credits Overview Chart + Credit Distribution Donut */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+        {/* Left Card: Credits Overview (Multi-line Area Chart) */}
+        <div className="lg:col-span-2 rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+          <div>
+            {/* Chart Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light !font-light flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-purple-400" />
+                  Credits Overview
+                </h3>
+                <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light mt-0.5">
+                  Daily tracking of credits issuance and consumption
+                </p>
               </div>
 
-              {/* Tier Filter */}
-              <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-400 rounded-xl px-3.5 py-2 text-xs shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-                <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Tier:</span>
-                <select
-                  value={tierFilter}
-                  onChange={e => setTierFilter(e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-                >
-                  <option value="All" className="bg-[#081226]">All Tiers</option>
-                  <option value="Enterprise" className="bg-[#081226]">Enterprise</option>
-                  <option value="Growth" className="bg-[#081226]">Growth</option>
-                  <option value="Starter" className="bg-[#081226]">Starter</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* TAB CONTENT 1: Credit Ledger & Transaction History */}
-      {activeTab === 'ledger' && (
-        <div className="bg-[#081226] rounded-2xl border border-purple-500/35 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-purple-500/20 bg-[#060e20] text-slate-400 uppercase tracking-wider text-[11px]">
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">TXN ID &amp; TIME</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">MERCHANT &amp; BUSINESS</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">TYPE &amp; DETAILS</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">CREDIT DELTA</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">BALANCE (BEFORE → AFTER)</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light text-right">AUDIT / ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-purple-500/10">
-                {filteredTransactions.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500 font-light">
-                      No credit transactions found matching the filter criteria.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredTransactions.map(txn => {
-                    const isCreditAdd = txn.credits > 0;
-                    return (
-                      <tr 
-                        key={txn.id}
-                        className="hover:bg-purple-500/[0.05] transition-colors cursor-pointer group"
-                        onClick={() => setSelectedTxnDetails(txn)}
-                      >
-                        {/* ID & Time */}
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span style={{ fontWeight: 300 }} className="font-mono text-purple-300 font-light block">
-                            {txn.id}
-                          </span>
-                          <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 font-light">
-                            {txn.timestamp}
-                          </span>
-                        </td>
-
-                        {/* Merchant & Business */}
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
-                              <Image 
-                                src={txn.avatar} 
-                                alt={txn.merchantName} 
-                                fill 
-                                sizes="32px" 
-                                className="object-cover" 
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <p style={{ fontWeight: 300 }} className="text-white font-light truncate">
-                                {txn.merchantName}
-                              </p>
-                              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                                <span className="truncate">{txn.businessName}</span>
-                                <span className={`px-1.5 py-0.2 rounded text-[10px] ${
-                                  txn.businessTier === 'Enterprise'
-                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                                    : txn.businessTier === 'Growth'
-                                    ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                                    : 'bg-slate-700/40 text-slate-300'
-                                }`}>
-                                  {txn.businessTier}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* Type & Details with Micro-Icon Pills */}
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] ${
-                              txn.type === 'AI Generation'
-                                ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
-                                : txn.type === 'Failed Job Refund'
-                                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                                : txn.type === 'Manual Grant'
-                                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                                : txn.type === 'Manual Deduction'
-                                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                                : txn.type === 'Pack Purchase'
-                                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                                : 'bg-slate-800 text-slate-400'
-                            }`}>
-                              {txn.type === 'AI Generation' && <Wand2 className="w-2.5 h-2.5" />}
-                              {txn.type === 'Failed Job Refund' && <RotateCcw className="w-2.5 h-2.5" />}
-                              {txn.type === 'Manual Grant' && <Coins className="w-2.5 h-2.5" />}
-                              {txn.type === 'Manual Deduction' && <ArrowDownRight className="w-2.5 h-2.5" />}
-                              {txn.type === 'Pack Purchase' && <Wallet className="w-2.5 h-2.5" />}
-                              <span>{txn.type}</span>
-                            </span>
-                            {txn.ticketRef && (
-                              <span className="text-[10px] text-purple-400 font-mono">
-                                #{txn.ticketRef}
-                              </span>
-                            )}
-                          </div>
-                          <p style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light truncate max-w-xs mt-1">
-                            {txn.serviceName || txn.reason}
-                          </p>
-                        </td>
-
-                        {/* Credit Delta with Glowing Badge */}
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs ${
-                            isCreditAdd 
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' 
-                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
-                          }`}>
-                            {isCreditAdd ? (
-                              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
-                            ) : (
-                              <ArrowDownRight className="w-3.5 h-3.5 text-rose-400" />
-                            )}
-                            <span style={{ fontWeight: 300 }} className="font-light">
-                              {isCreditAdd ? `+${txn.credits.toLocaleString()}` : `${txn.credits.toLocaleString()}`}
-                            </span>
-                          </div>
-                        </td>
-
-                        {/* Balance Before -> After */}
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-300 font-mono text-[11px]">
-                          <span className="text-slate-500">{txn.balanceBefore.toLocaleString()}</span>
-                          <span className="text-slate-600 mx-1.5">→</span>
-                          <span style={{ fontWeight: 300 }} className="text-white font-light">
-                            {txn.balanceAfter.toLocaleString()}
-                          </span>
-                        </td>
-
-                        {/* Audit / Actions */}
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedTxnDetails(txn);
-                            }}
-                            style={{ fontWeight: 300 }}
-                            className="px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-[11px] font-light transition-all hover:scale-105"
-                          >
-                            Inspect Audit
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB CONTENT 2: Service-Wise Pricing & Consumption Rules */}
-      {activeTab === 'pricing' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
-              Configure real-time credit consumption rates across AI engines. Changes deploy to merchant storefronts instantly.
-            </p>
-            <span className="text-xs text-purple-400 font-light flex items-center gap-1.5 shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-              <span>Global Server-side Rate Limiter Active</span>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {services.map(srv => (
-              <div 
-                key={srv.id}
-                className="rounded-2xl bg-[#0b1528] border border-purple-500/30 p-4.5 space-y-4 hover:border-purple-500/70 transition shadow-[0_0_20px_rgba(125,54,250,0.1)] relative group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-purple-500/20 to-indigo-500/10 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 group-hover:scale-105 transition-transform">
-                        {srv.iconType === 'camera' && <Camera className="w-4 h-4" />}
-                        {srv.iconType === 'wand' && <Wand2 className="w-4 h-4" />}
-                        {srv.iconType === 'chat' && <MessageSquare className="w-4 h-4" />}
-                        {srv.iconType === 'mic' && <Mic className="w-4 h-4" />}
-                        {srv.iconType === 'doc' && <FileText className="w-4 h-4" />}
-                        {srv.iconType === 'search' && <Search className="w-4 h-4" />}
-                      </div>
-                      <div>
-                        <h4 style={{ fontWeight: 300 }} className="text-sm text-white font-light !font-light">
-                          {srv.name}
-                        </h4>
-                        <span className="text-[10px] text-slate-400 font-light">
-                          {srv.category} • {srv.provider}
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => handleToggleService(srv.id)}
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer transition ${
-                        srv.isActive 
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' 
-                          : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                      }`}
-                    >
-                      {srv.isActive ? 'Active' : 'Disabled'}
-                    </button>
-                  </div>
-
-                  <div className="mt-3.5 p-3 rounded-xl bg-[#081226] border border-white/5 space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Underlying Model:</span>
-                      <span style={{ fontWeight: 300 }} className="text-purple-300 font-mono text-[11px] font-light">
-                        {srv.model}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Daily Avg Calls:</span>
-                      <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">
-                        {srv.dailyUsageAvg.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-white/5 flex items-center justify-between">
-                  <div>
-                    <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-500 uppercase tracking-wider block">CREDIT CHARGE</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span style={{ fontWeight: 300 }} className="text-lg text-white font-light font-mono">
-                        {srv.creditCost} Credits
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-light">/ {srv.costUnit}</span>
-                    </div>
-                  </div>
-
+              {/* Timeframe Pill Selector */}
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#080d1f] border border-white/10 self-start sm:self-auto">
+                {(['7D', '30D', '90D', '1Y'] as const).map((tf) => (
                   <button
-                    onClick={() => {
-                      setSelectedServiceToEdit(srv);
-                      setIsEditServiceModalOpen(true);
-                    }}
+                    key={tf}
+                    onClick={() => setChartTimeframe(tf)}
                     style={{ fontWeight: 300 }}
-                    className="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-xs font-light transition-all flex items-center gap-1.5"
+                    className={`px-3 py-1 rounded-full text-xs font-light transition-all cursor-pointer ${
+                      chartTimeframe === tf
+                        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.4)]'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
                   >
-                    <Sliders className="w-3 h-3" />
-                    <span>Edit Rate</span>
+                    {tf}
                   </button>
-                </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            {/* Legend row */}
+            <div className="mt-4 flex items-center gap-5 text-xs font-light" style={{ fontWeight: 300 }}>
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#a855f7]" />
+                <span className="text-slate-300">Issued</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" />
+                <span className="text-slate-300">Consumed</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+                <span className="text-slate-300">Available</span>
+              </div>
+            </div>
+
+            {/* SVG Multi-Line Area Wave Chart */}
+            <div className="mt-6 w-full h-64 relative">
+              <svg viewBox="0 0 650 220" className="w-full h-full overflow-visible" fill="none">
+                <defs>
+                  <linearGradient id="purpleAreaGrad" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#a855f7" stopOpacity="0.25" />
+                    <stop offset="1" stopColor="#a855f7" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="cyanAreaGrad" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#06b6d4" stopOpacity="0.2" />
+                    <stop offset="1" stopColor="#06b6d4" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+
+                {/* Horizontal Gridlines & Y-Axis Labels */}
+                {[
+                  { val: '200K', y: 20 },
+                  { val: '150K', y: 65 },
+                  { val: '100K', y: 110 },
+                  { val: '50K', y: 155 },
+                  { val: '0', y: 200 },
+                ].map((grid, i) => (
+                  <g key={i}>
+                    <line x1="45" y1={grid.y} x2="640" y2={grid.y} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                    <text x="35" y={grid.y + 4} textAnchor="end" fill="#64748b" fontSize="10" fontWeight="300" fontFamily="sans-serif">
+                      {grid.val}
+                    </text>
+                  </g>
+                ))}
+
+                {/* Area Fills */}
+                <path
+                  d="M50 140 C 120 70, 200 130, 280 60 C 360 20, 440 90, 520 40 C 580 15, 615 30, 640 25 L 640 200 L 50 200 Z"
+                  fill="url(#purpleAreaGrad)"
+                />
+                <path
+                  d="M50 170 C 130 130, 210 160, 290 110 C 370 70, 450 130, 530 90 C 590 60, 620 75, 640 70 L 640 200 L 50 200 Z"
+                  fill="url(#cyanAreaGrad)"
+                />
+
+                {/* Line 1: Issued (Purple) */}
+                <path
+                  d="M50 140 C 120 70, 200 130, 280 60 C 360 20, 440 90, 520 40 C 580 15, 615 30, 640 25"
+                  stroke="#a855f7"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                {/* Line 2: Consumed (Cyan) */}
+                <path
+                  d="M50 170 C 130 130, 210 160, 290 110 C 370 70, 450 130, 530 90 C 590 60, 620 75, 640 70"
+                  stroke="#06b6d4"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                {/* Line 3: Available (Emerald) */}
+                <path
+                  d="M50 185 C 130 175, 210 180, 290 170 C 370 165, 450 175, 530 165 C 590 160, 620 162, 640 160"
+                  stroke="#10b981"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+
+                {/* Glowing Coordinates / Dots */}
+                {[
+                  { cx: 280, cy: 60, color: '#a855f7' },
+                  { cx: 520, cy: 40, color: '#a855f7' },
+                  { cx: 290, cy: 110, color: '#06b6d4' },
+                  { cx: 530, cy: 90, color: '#06b6d4' },
+                ].map((dot, idx) => (
+                  <g key={idx}>
+                    <circle cx={dot.cx} cy={dot.cy} r="6" fill={dot.color} opacity="0.3" />
+                    <circle cx={dot.cx} cy={dot.cy} r="3.5" fill="#ffffff" stroke={dot.color} strokeWidth="2" />
+                  </g>
+                ))}
+
+                {/* X-Axis Labels */}
+                {[
+                  { label: 'Nov 1', x: 60 },
+                  { label: 'Nov 7', x: 200 },
+                  { label: 'Nov 14', x: 340 },
+                  { label: 'Nov 21', x: 480 },
+                  { label: 'Nov 30', x: 620 },
+                ].map((item, idx) => (
+                  <text key={idx} x={item.x} y="218" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="300" fontFamily="sans-serif">
+                    {item.label}
+                  </text>
+                ))}
+              </svg>
+            </div>
           </div>
         </div>
-      )}
 
-      {/* TAB CONTENT 3: Top-up Packages & Plans */}
-      {activeTab === 'packages' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
-              Credit packages available to merchants when their monthly subscription allocation runs low.
-            </p>
-            <button
-              onClick={() => setIsAddPackageModalOpen(true)}
-              style={{ fontWeight: 300 }}
-              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-light flex items-center gap-1.5 cursor-pointer shadow-lg shadow-purple-600/30"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Create New Package</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {packages.map(pkg => (
-              <div 
-                key={pkg.id}
-                className="rounded-2xl bg-[#0b1528] border border-purple-500/30 p-5 space-y-4 hover:border-purple-500/70 transition shadow-[0_0_20px_rgba(125,54,250,0.12)] relative flex flex-col justify-between group"
-              >
-                {pkg.popularBadge && (
-                  <div className="absolute -top-3 right-4 px-3 py-0.5 rounded-full text-[10px] font-light bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-md">
-                    {pkg.popularBadge}
-                  </div>
-                )}
-
+        {/* Right Card: Plan Distribution Donut Chart (Matches Image 5 1:1) */}
+        <div className="rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+          <div>
+            {/* Card Header with Icon Box & Download Action */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                  <Layers className="w-4 h-4" />
+                </div>
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-xs font-mono text-purple-400 font-light">{pkg.id}</span>
-                    <span className="text-[10px] text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full font-light">
-                      Active Pack
-                    </span>
-                  </div>
-
-                  <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light !font-light mt-1">
-                    {pkg.name}
+                  <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light !font-light">
+                    Plan Distribution
                   </h3>
-
-                  <div className="mt-4 p-4 rounded-xl bg-[#081226] border border-white/5 space-y-2 text-center">
-                    <span style={{ fontWeight: 300 }} className="text-2xl text-purple-300 font-light font-mono block">
-                      {pkg.credits.toLocaleString()} Credits
-                    </span>
-                    {pkg.bonusCredits > 0 && (
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-light">
-                        +{pkg.bonusCredits.toLocaleString()} Extra Bonus
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-4 space-y-2 text-xs text-slate-300">
-                    <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Validity:</span>
-                      <span style={{ fontWeight: 300 }} className="font-light">{pkg.validityDays} Days</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Total Purchased:</span>
-                      <span style={{ fontWeight: 300 }} className="font-light">{pkg.totalSold} Merchants</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-white/5 flex items-center justify-between">
-                  <div>
-                    <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-500 uppercase block">PRICE</span>
-                    <span style={{ fontWeight: 300 }} className="text-xl text-white font-light font-mono">
-                      ₹{pkg.priceINR.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-slate-500 font-light">Includes GST</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB CONTENT 4: Failed AI Generation Refund Rules */}
-      {activeTab === 'refund-rules' && (
-        <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-start gap-3 text-xs">
-            <Info className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-            <p style={{ fontWeight: 300 }} className="text-slate-300 font-light leading-relaxed">
-              These automatic rollback rules protect merchant satisfaction. If an AI engine error, timeout, or moderation glitch occurs, the system reverses the deducted credits and logs an automatic audit transaction without requiring manual support tickets.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {refundRules.map(rule => (
-              <div 
-                key={rule.id}
-                className="rounded-2xl bg-[#0b1528] border border-purple-500/30 p-5 space-y-3.5 hover:border-purple-500/70 transition shadow-[0_0_20px_rgba(125,54,250,0.1)] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono text-purple-300 bg-purple-500/15 border border-purple-500/30">
-                      {rule.id}
-                    </span>
-                    <button
-                      onClick={() => handleToggleRule(rule.id)}
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] cursor-pointer transition ${
-                        rule.isActive
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-slate-700/40 text-slate-400 border border-white/10'
-                      }`}
-                    >
-                      {rule.isActive ? 'Active Rule' : 'Paused'}
-                    </button>
-                  </div>
-
-                  <h4 style={{ fontWeight: 300 }} className="text-sm text-white font-light !font-light mt-2 flex items-center gap-2">
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{rule.triggerEvent}</span>
-                  </h4>
-
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light leading-relaxed mt-1">
-                    {rule.description}
+                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                    Active subscriber volume breakdown
                   </p>
                 </div>
+              </div>
+              <button 
+                title="Export Plan Breakdown"
+                onClick={handleExportCsv}
+                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+              </button>
+            </div>
 
-                <div className="p-3 rounded-xl bg-[#081226] border border-white/5 space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Credit Reversal:</span>
-                    <span style={{ fontWeight: 300 }} className="text-emerald-400 font-light font-mono">
-                      {rule.refundPercentage}% Instant Refund
-                    </span>
-                  </div>
-                  {rule.bonusCompensation > 0 && (
-                    <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Goodwill Bonus:</span>
-                      <span style={{ fontWeight: 300 }} className="text-purple-300 font-light font-mono">
-                        +{rule.bonusCompensation} Credits
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Dispatch Mode:</span>
-                    <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">
-                      {rule.autoApprove ? 'Automated (Zero Human Intervention)' : 'Requires Admin Review'}
-                    </span>
-                  </div>
+            {/* Donut Chart & Legend Stack */}
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+              {/* Donut SVG */}
+              <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                  {/* Background Track */}
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="12" />
+                  {/* Basic Plan (68% - Purple #a855f7) */}
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    fill="none"
+                    stroke="#a855f7"
+                    strokeWidth="12"
+                    strokeDasharray="162.36 238.76"
+                    strokeDashoffset="0"
+                    strokeLinecap="round"
+                  />
+                  {/* Pro Plan (22% - Cyan #06b6d4) */}
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    fill="none"
+                    stroke="#06b6d4"
+                    strokeWidth="12"
+                    strokeDasharray="52.52 238.76"
+                    strokeDashoffset="-162.36"
+                    strokeLinecap="round"
+                  />
+                  {/* Business Plan (10% - Orange #f97316) */}
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    fill="none"
+                    stroke="#f97316"
+                    strokeWidth="12"
+                    strokeDasharray="23.88 238.76"
+                    strokeDashoffset="-214.88"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {/* Center Value */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
+                    68%
+                  </span>
+                  <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-400 font-light">
+                    Total Users
+                  </span>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* TAB CONTENT 5: Admin Adjustments Audit Log */}
-      {activeTab === 'adjustments' && (
-        <div className="bg-[#081226] rounded-2xl border border-purple-500/35 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-purple-500/20 bg-[#060e20] text-slate-400 uppercase tracking-wider text-[11px]">
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">LOG ID &amp; TIME</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">ADMIN IDENTITY</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">TARGET MERCHANT</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">ADJUSTMENT</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">RECORDED REASON &amp; TICKET REF</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-purple-500/10">
-                {transactions.filter(t => t.type.includes('Manual')).map(adj => {
-                  const isGrant = adj.credits > 0;
-                  return (
-                    <tr key={adj.id} className="hover:bg-purple-500/[0.05] transition-colors">
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-purple-300">
-                        {adj.id}
-                        <span className="block text-[11px] text-slate-500 font-sans">{adj.timestamp}</span>
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap text-white font-light flex items-center gap-1.5 pt-4">
-                        <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-                        <span>{adj.adminActor || 'Super Admin'}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span style={{ fontWeight: 300 }} className="text-white font-light block">{adj.businessName}</span>
-                        <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light">{adj.merchantEmail}</span>
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono">
-                        <span className={`inline-flex items-center gap-1 text-sm font-light ${
-                          isGrant ? 'text-emerald-400' : 'text-rose-400'
-                        }`}>
-                          {isGrant ? `+${adj.credits.toLocaleString()}` : `${adj.credits.toLocaleString()}`} Credits
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <p style={{ fontWeight: 300 }} className="text-slate-300 font-light leading-relaxed">
-                          {adj.reason}
-                        </p>
-                        {adj.ticketRef && (
-                          <span className="text-[10px] text-purple-400 font-mono mt-0.5 inline-block">
-                            Associated Ticket: #{adj.ticketRef}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+              {/* Legends with Values */}
+              <div className="space-y-3 w-full sm:w-auto">
+                <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#090f22] border border-white/5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#a855f7]" />
+                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">Basic Plan</span>
+                  </div>
+                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono">68%</span>
+                </div>
+                <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#090f22] border border-white/5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" />
+                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">Pro Plan</span>
+                  </div>
+                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono">22%</span>
+                </div>
+                <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#090f22] border border-white/5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" />
+                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">Business Plan</span>
+                  </div>
+                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono">10%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Alert Banner: Most Popular Plan */}
+          <div className="mt-6 p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 flex items-center justify-center gap-2 text-amber-300 text-xs font-light shadow-[0_0_15px_rgba(245,158,11,0.1)]">
+            <Flame className="w-4 h-4 text-amber-400 shrink-0" />
+            <span style={{ fontWeight: 300 }} className="font-light">
+              Pro Plan is the most popular plan!
+            </span>
           </div>
         </div>
-      )}
+      </div>
+
+      {/* Bottom Section: Recent Transactions */}
+      <div className="rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl">
+        {/* Header with Title and View All */}
+        <div className="flex items-center justify-between pb-4 border-b border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light !font-light">
+                Recent Transactions
+              </h3>
+              <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                Latest credit allocations and consumptions
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setActiveTab('ledger')}
+            style={{ fontWeight: 300 }}
+            className="text-xs text-purple-400 hover:text-purple-300 font-light flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <span>View All</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Transactions Table */}
+        <div className="overflow-x-auto mt-4">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-white/10 text-slate-400 uppercase tracking-wider text-[11px]">
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">Transaction ID</th>
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">User</th>
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">Type</th>
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">Credits</th>
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">Amount</th>
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">Status</th>
+                <th style={{ fontWeight: 300 }} className="py-3 px-4 font-light">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {transactions.slice(0, 5).map((txn) => {
+                const isPurchase = txn.type === 'Purchase' || txn.credits > 0;
+                return (
+                  <tr key={txn.id} className="hover:bg-white/[0.02] transition-colors">
+                    {/* Transaction ID */}
+                    <td style={{ fontWeight: 300 }} className="py-3.5 px-4 text-purple-300 font-mono font-light">
+                      {txn.id}
+                    </td>
+
+                    {/* User */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={txn.avatar}
+                          alt={txn.merchantName}
+                          className="w-8 h-8 rounded-full object-cover border border-purple-500/30"
+                        />
+                        <div>
+                          <div style={{ fontWeight: 300 }} className="text-white font-light text-xs">
+                            {txn.merchantName}
+                          </div>
+                          <div style={{ fontWeight: 300 }} className="text-slate-400 font-light text-[11px]">
+                            {txn.businessName}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Type */}
+                    <td className="py-3.5 px-4">
+                      <span
+                        style={{ fontWeight: 300 }}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-light ${
+                          isPurchase
+                            ? 'bg-purple-500/15 border border-purple-500/30 text-purple-300'
+                            : 'bg-blue-500/15 border border-blue-500/30 text-blue-300'
+                        }`}
+                      >
+                        {txn.type}
+                      </span>
+                    </td>
+
+                    {/* Credits */}
+                    <td className="py-3.5 px-4">
+                      <span
+                        style={{ fontWeight: 300 }}
+                        className={`font-mono text-xs font-light ${
+                          txn.credits > 0 ? 'text-emerald-400' : 'text-slate-300'
+                        }`}
+                      >
+                        {txn.credits > 0 ? `+${txn.credits.toLocaleString()}` : txn.credits.toLocaleString()}
+                      </span>
+                    </td>
+
+                    {/* Amount */}
+                    <td style={{ fontWeight: 300 }} className="py-3.5 px-4 text-slate-300 font-mono font-light">
+                      {txn.amount !== undefined && txn.amount > 0 ? `₹${txn.amount.toLocaleString()}` : '—'}
+                    </td>
+
+                    {/* Status */}
+                    <td className="py-3.5 px-4">
+                      <span
+                        style={{ fontWeight: 300 }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-light ${
+                          txn.status === 'Success' || txn.status === 'Completed'
+                            ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                            : 'bg-blue-500/15 border border-blue-500/30 text-blue-300'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            txn.status === 'Success' || txn.status === 'Completed'
+                              ? 'bg-emerald-400'
+                              : 'bg-blue-400'
+                          }`}
+                        />
+                        {txn.status}
+                      </span>
+                    </td>
+
+                    {/* Date */}
+                    <td style={{ fontWeight: 300 }} className="py-3.5 px-4 text-slate-400 font-light text-[11px]">
+                      {txn.timestamp}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
 
       {/* MODAL 1: Manual Credit Adjustment Modal */}
       {isAdjustModalOpen && (
