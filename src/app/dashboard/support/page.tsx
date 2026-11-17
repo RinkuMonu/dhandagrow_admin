@@ -1927,11 +1927,11 @@ export default function SupportManagementPage() {
             </div>
 
             {/* Form Body */}
-            <form onSubmit={handleCreateNewTicket} className="p-6 overflow-y-auto purple-scrollbar space-y-4 flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form onSubmit={handleCreateNewTicket} className="p-6 overflow-y-auto purple-scrollbar space-y-5 flex-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Business Name */}
-                <div className="space-y-1.5">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                     Business / Store Name *
                   </label>
                   <input
@@ -1941,13 +1941,13 @@ export default function SupportManagementPage() {
                     onChange={e => setNewTicketBusiness(e.target.value)}
                     placeholder="e.g. Surat Sarees Emporium"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
 
                 {/* Customer Contact Name */}
-                <div className="space-y-1.5">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                     Customer / Merchant Name *
                   </label>
                   <input
@@ -1957,15 +1957,15 @@ export default function SupportManagementPage() {
                     onChange={e => setNewTicketCustomer(e.target.value)}
                     placeholder="e.g. Rajesh Kumar"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Email */}
-                <div className="space-y-1.5">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                     Email Address
                   </label>
                   <input
@@ -1974,13 +1974,13 @@ export default function SupportManagementPage() {
                     onChange={e => setNewTicketEmail(e.target.value)}
                     placeholder="merchant@example.com"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
 
                 {/* Phone */}
-                <div className="space-y-1.5">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                     Phone / WhatsApp Number
                   </label>
                   <input
@@ -1989,22 +1989,22 @@ export default function SupportManagementPage() {
                     onChange={e => setNewTicketPhone(e.target.value)}
                     placeholder="+91 98765 43210"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Category */}
-                <div className="space-y-1.5">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                     Category *
                   </label>
                   <select
                     value={newTicketCategory}
                     onChange={e => setNewTicketCategory(e.target.value as any)}
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
                   >
                     <option value="Payment & Billing">Payment &amp; Billing</option>
                     <option value="Refund Request">Refund Request</option>
@@ -2015,15 +2015,15 @@ export default function SupportManagementPage() {
                 </div>
 
                 {/* Priority */}
-                <div className="space-y-1.5">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                     Priority Level *
                   </label>
                   <select
                     value={newTicketPriority}
                     onChange={e => setNewTicketPriority(e.target.value as any)}
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
                   >
                     <option value="Critical">Critical (Immediate Escalation)</option>
                     <option value="High">High</option>
@@ -2035,8 +2035,8 @@ export default function SupportManagementPage() {
 
               {/* If Refund Request: Refund Amount Input */}
               {newTicketCategory === 'Refund Request' && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1.5 animate-in fade-in">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-amber-300 font-light flex items-center gap-1.5">
+                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 animate-in fade-in">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-amber-300 font-light flex items-center gap-1.5 mb-1.5">
                     <DollarSign className="w-3.5 h-3.5" />
                     <span>Refund Amount Claimed (₹ INR) *</span>
                   </label>
@@ -2046,14 +2046,14 @@ export default function SupportManagementPage() {
                     onChange={e => setNewTicketRefundAmount(e.target.value)}
                     placeholder="e.g. 4999"
                     style={{ fontWeight: 300 }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-amber-500 transition-colors"
                   />
                 </div>
               )}
 
               {/* Subject */}
-              <div className="space-y-1.5">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+              <div className="space-y-2">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                   Ticket Subject / Summary *
                 </label>
                 <input
@@ -2063,13 +2063,13 @@ export default function SupportManagementPage() {
                   onChange={e => setNewTicketSubject(e.target.value)}
                   placeholder="e.g. Double payment deduction on UPI renewal"
                   style={{ fontWeight: 300 }}
-                  className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                 />
               </div>
 
               {/* Detailed Description */}
-              <div className="space-y-1.5">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+              <div className="space-y-2">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                   Detailed Issue Description
                 </label>
                 <textarea
@@ -2078,20 +2078,20 @@ export default function SupportManagementPage() {
                   onChange={e => setNewTicketDesc(e.target.value)}
                   placeholder="Provide transaction IDs, error codes, prompt strings or customer concerns..."
                   style={{ fontWeight: 300 }}
-                  className="w-full p-3 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+                  className="w-full p-3.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors leading-relaxed"
                 />
               </div>
 
               {/* Assign Agent */}
-              <div className="space-y-1.5">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+              <div className="space-y-2">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
                   Assign Staff Specialist
                 </label>
                 <select
                   value={newTicketAssignedAgent}
                   onChange={e => setNewTicketAssignedAgent(e.target.value)}
                   style={{ fontWeight: 300 }}
-                  className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
                 >
                   <option value="">Leave Unassigned (Queue for Dispatch)</option>
                   {SUPPORT_STAFF.map(s => (
