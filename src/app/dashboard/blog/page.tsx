@@ -295,143 +295,65 @@ export default function BlogCMSPage() {
         </div>
       )}
 
-      {/* Hero Header Card - Image 2 Vibrant Gradient & 3D Artwork */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-blue-400/25 bg-gradient-to-r from-[#0055ff] via-[#1030a3] to-[#6e1bc7] shadow-2xl">
-        {/* Ambient atmospheric glows */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-purple-500/30 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-cyan-400/25 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          {/* Left Hero Content */}
-          <div className="space-y-2.5 max-w-xl">
-            {/* Pill Tag */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/25 backdrop-blur-md border border-white/20 text-white text-[11px] font-light uppercase tracking-wider">
-              <Monitor className="w-3.5 h-3.5 text-cyan-300" />
-              <span style={{ fontWeight: 300 }} className="font-light">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
-            </div>
-
-            {/* Title with Gradient Accent */}
-            <h1 
-              style={{ fontWeight: 300 }} 
-              className="text-2xl sm:text-4xl text-white font-light !font-light tracking-tight flex items-baseline gap-2 flex-wrap"
-            >
-              <span>Blog &amp; Content</span>
-              <span className="bg-gradient-to-r from-purple-300 via-pink-300 to-cyan-300 bg-clip-text text-transparent font-light !font-light">
-                Management
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p style={{ fontWeight: 300 }} className="text-white/85 text-xs sm:text-sm font-light !font-light leading-relaxed">
-              Create, publish, and manage SEO-optimized guides, retail strategies, and AI automation tutorials directly across the live DhandaGrow portal.
-            </p>
+      {/* Hero Header Card - #081226 Solid Background with Pure White Text & Purple Border Button */}
+      <div 
+        style={{ backgroundColor: '#081226' }}
+        className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
+      >
+        {/* Left Hero Content */}
+        <div className="space-y-2 relative z-10">
+          {/* Pill Tag */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs">
+            <Monitor className="w-3.5 h-3.5 text-purple-400" />
+            <span style={{ fontWeight: 300 }} className="font-light text-white tracking-wide">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
           </div>
 
-          {/* Right Hero Section: 3D Artwork + Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center gap-6 shrink-0 relative">
-            {/* 3D Floating Artwork: Laptop + Document + 'T' Badge + Stylus + Sparkles */}
-            <div className="relative shrink-0 hidden md:block">
-              <svg width="220" height="150" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_15px_30px_rgba(0,0,0,0.45)]">
-                <defs>
-                  <linearGradient id="laptopBase" x1="20" y1="130" x2="160" y2="175" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#334155" />
-                    <stop offset="0.5" stopColor="#1e293b" />
-                    <stop offset="1" stopColor="#0f172a" />
-                  </linearGradient>
-                  <linearGradient id="laptopScreen" x1="50" y1="40" x2="150" y2="130" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#1e1b4b" />
-                    <stop offset="0.5" stopColor="#0284c7" />
-                    <stop offset="1" stopColor="#0369a1" />
-                  </linearGradient>
-                  <linearGradient id="docGrad" x1="80" y1="30" x2="170" y2="140" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#ffffff" />
-                    <stop offset="0.85" stopColor="#f1f5f9" />
-                    <stop offset="1" stopColor="#e2e8f0" />
-                  </linearGradient>
-                  <linearGradient id="penGrad" x1="170" y1="80" x2="220" y2="140" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#c084fc" />
-                    <stop offset="0.6" stopColor="#a855f7" />
-                    <stop offset="1" stopColor="#7e22ce" />
-                  </linearGradient>
-                  <linearGradient id="badgeTGrad" x1="25" y1="20" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#ec4899" />
-                    <stop offset="1" stopColor="#a855f7" />
-                  </linearGradient>
-                </defs>
+          {/* Title - Single Line & Pure White */}
+          <h1 
+            style={{ fontWeight: 300 }} 
+            className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide whitespace-nowrap"
+          >
+            Blog &amp; Content Management
+          </h1>
 
-                {/* Laptop Base in 3D Isometric View */}
-                <path d="M25 130 L135 165 L180 135 L70 105 Z" fill="url(#laptopBase)" stroke="#64748b" strokeWidth="1" />
-                <path d="M25 130 L135 165 L135 170 L25 135 Z" fill="#0f172a" />
-                <path d="M135 165 L180 135 L180 140 L135 170 Z" fill="#1e293b" />
-                
-                {/* Keyboard area */}
-                <path d="M45 128 L125 153 L160 132 L80 110 Z" fill="#090d16" opacity="0.8" />
-                {/* Trackpad */}
-                <path d="M95 152 L120 160 L130 153 L105 146 Z" fill="#1e293b" />
+          {/* Subtitle */}
+          <p 
+            style={{ fontWeight: 300 }} 
+            className="text-xs sm:text-sm text-white/90 font-light !font-light max-w-2xl leading-relaxed"
+          >
+            Create, publish, and manage SEO-optimized guides, retail strategies, and AI automation tutorials directly across the live DhandaGrow portal.
+          </p>
+        </div>
 
-                {/* Laptop Screen Standing Open */}
-                <path d="M68 106 L175 134 L165 45 L58 25 Z" fill="#0f172a" stroke="#475569" strokeWidth="1" />
-                <path d="M72 102 L168 128 L159 50 L64 32 Z" fill="url(#laptopScreen)" />
+        {/* Action Buttons: Refresh + New Article with #081226 Background and Purple Border Line */}
+        <div className="flex items-center gap-3 shrink-0 relative z-10">
+          <button
+            onClick={fetchPosts}
+            style={{ 
+              backgroundColor: '#081226',
+              fontWeight: 300 
+            }}
+            className="p-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-purple-400 hover:text-white shadow-[0_0_16px_rgba(168,85,247,0.3)] transition cursor-pointer"
+            title="Refresh Articles"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-300' : ''}`} />
+          </button>
 
-                {/* Large Standing Document / Article Sheet in 3D */}
-                <g filter="drop-shadow(0 10px 15px rgba(0,0,0,0.3))">
-                  <path d="M85 35 C85 35, 155 48, 168 52 C172 53, 174 57, 172 65 L156 140 C154 146, 148 148, 142 146 L72 125 C66 123, 64 118, 66 110 L80 45 C81 38, 83 35, 85 35 Z" fill="url(#docGrad)" />
-                  {/* Blue Heading Bar */}
-                  <rect x="90" y="55" width="45" height="4" rx="2" fill="#38bdf8" transform="rotate(7 90 55)" />
-                  {/* Article Text Lines */}
-                  <rect x="92" y="68" width="55" height="3" rx="1.5" fill="#94a3b8" transform="rotate(7 92 68)" />
-                  <rect x="90" y="77" width="50" height="3" rx="1.5" fill="#94a3b8" transform="rotate(7 90 77)" />
-                  <rect x="88" y="86" width="58" height="3" rx="1.5" fill="#cbd5e1" transform="rotate(7 88 86)" />
-                  <rect x="86" y="95" width="48" height="3" rx="1.5" fill="#cbd5e1" transform="rotate(7 86 95)" />
-                  <rect x="84" y="104" width="52" height="3" rx="1.5" fill="#cbd5e1" transform="rotate(7 84 104)" />
-                </g>
-
-                {/* Floating 'T' Badge (Typography/Editor) */}
-                <g transform="rotate(-8 45 42)" filter="drop-shadow(0 6px 12px rgba(168,85,247,0.4))">
-                  <rect x="25" y="14" width="30" height="30" rx="8" fill="url(#badgeTGrad)" stroke="#f472b6" strokeWidth="1" />
-                  <text x="40" y="36" textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="bold" fontFamily="system-ui, sans-serif">T</text>
-                </g>
-
-                {/* Floating 3D Purple Stylus / Pen */}
-                <g transform="rotate(38 185 100)" filter="drop-shadow(0 8px 12px rgba(0,0,0,0.4))">
-                  <path d="M178 60 L192 60 L190 135 L180 135 Z" fill="url(#penGrad)" />
-                  <path d="M178 60 L192 60 L190 45 L180 45 Z" fill="#9333ea" />
-                  <path d="M180 135 L190 135 L185 152 Z" fill="#e2e8f0" />
-                  <path d="M184 148 L186 148 L185 152 Z" fill="#475569" />
-                </g>
-
-                {/* Glowing Sparkles */}
-                <path d="M210 40 L212 45 L217 47 L212 49 L210 54 L208 49 L203 47 L208 45 Z" fill="#e0e7ff" opacity="0.9" />
-                <path d="M40 75 L41.5 79 L45.5 80.5 L41.5 82 L40 86 L38.5 82 L34.5 80.5 L38.5 79 Z" fill="#c084fc" opacity="0.8" />
-                <circle cx="218" cy="85" r="2.5" fill="#38bdf8" />
-                <circle cx="30" cy="110" r="2" fill="#e879f9" />
-              </svg>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                onClick={fetchPosts}
-                className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white backdrop-blur-md transition-all shadow-md cursor-pointer"
-                title="Refresh Articles"
-              >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-cyan-300' : ''}`} />
-              </button>
-
-              <button
-                onClick={() => {
-                  setEditingPost(null);
-                  resetForm();
-                  setShowAddModal(true);
-                }}
-                style={{ fontWeight: 300 }}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#ec4899] hover:brightness-110 active:scale-95 text-white font-light !font-light text-xs sm:text-sm shadow-xl shadow-purple-500/30 transition-all cursor-pointer whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4" />
-                <span style={{ fontWeight: 300 }} className="font-light !font-light">New Article</span>
-              </button>
-            </div>
-          </div>
+          <button
+            onClick={() => {
+              setEditingPost(null);
+              resetForm();
+              setShowAddModal(true);
+            }}
+            style={{ 
+              backgroundColor: '#081226',
+              fontWeight: 300 
+            }}
+            className="px-6 py-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4 text-purple-400" />
+            <span style={{ fontWeight: 300 }} className="font-light !font-light text-white">New Article</span>
+          </button>
         </div>
       </div>
 
