@@ -149,9 +149,66 @@ const OFFICIAL_PLANS: PlanConfig[] = [
   },
 ];
 
+interface RevenuePoint {
+  label: string;
+  value: number;
+  displayValue: string;
+}
+
+const REVENUE_DATASETS: Record<
+  'Weekly' | 'Monthly' | 'Yearly',
+  {
+    yMax: number;
+    yLabels: string[];
+    defaultActiveIndex: number;
+    points: RevenuePoint[];
+  }
+> = {
+  Weekly: {
+    yMax: 250000,
+    yLabels: ['₹2.5L', '₹1.8L', '₹1.0L', '₹0'],
+    defaultActiveIndex: 4,
+    points: [
+      { label: 'W1', value: 95000, displayValue: '₹95,000' },
+      { label: 'W2', value: 140000, displayValue: '₹1,40,000' },
+      { label: 'W3', value: 115000, displayValue: '₹1,15,000' },
+      { label: 'W4', value: 185000, displayValue: '₹1,85,000' },
+      { label: 'W5', value: 210000, displayValue: '₹2,10,000' },
+      { label: 'W6', value: 195000, displayValue: '₹1,95,000' },
+    ],
+  },
+  Monthly: {
+    yMax: 600000,
+    yLabels: ['₹6L', '₹4L', '₹2L', '₹0'],
+    defaultActiveIndex: 4, // May
+    points: [
+      { label: 'Jan', value: 120000, displayValue: '₹1,20,000' },
+      { label: 'Feb', value: 210000, displayValue: '₹2,10,000' },
+      { label: 'Mar', value: 190000, displayValue: '₹1,90,000' },
+      { label: 'Apr', value: 280000, displayValue: '₹2,80,000' },
+      { label: 'May', value: 485000, displayValue: '₹4,85,000' },
+      { label: 'Jun', value: 420000, displayValue: '₹4,20,000' },
+    ],
+  },
+  Yearly: {
+    yMax: 8000000,
+    yLabels: ['₹80L', '₹55L', '₹25L', '₹0'],
+    defaultActiveIndex: 5, // 2026
+    points: [
+      { label: '2021', value: 1250000, displayValue: '₹12,50,000' },
+      { label: '2022', value: 2400000, displayValue: '₹24,00,000' },
+      { label: '2023', value: 3820000, displayValue: '₹38,20,000' },
+      { label: '2024', value: 4580000, displayValue: '₹45,80,000' },
+      { label: '2025', value: 5840000, displayValue: '₹58,40,000' },
+      { label: '2026', value: 7250000, displayValue: '₹72,50,000' },
+    ],
+  },
+};
+
 export default function BillingManagementPage() {
   const [timeRange, setTimeRange] = useState<'Today' | 'This Week' | 'This Month' | 'This Year' | 'Custom'>('This Month');
   const [revenueCycle, setRevenueCycle] = useState<'Weekly' | 'Monthly' | 'Yearly'>('Monthly');
+  const [activePointIndex, setActivePointIndex] = useState<number>(4);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [plans, setPlans] = useState<PlanConfig[]>(OFFICIAL_PLANS);
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
@@ -169,6 +226,46 @@ export default function BillingManagementPage() {
     setEditingPlan(null);
     showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
   };
+
+  // Dynamic Chart calculations based on cycle & active hover
+  const currentRevenueData = REVENUE_DATASETS[revenueCycle];
+  const safeActiveIndex = Math.min(activePointIndex, currentRevenueData.points.length - 1);
+
+  const chartCoords = useMemo(() => {
+    const xStart = 30;
+    const xEnd = 570;
+    const yTop = 45;
+    const yBottom = 195;
+    const ySpan = yBottom - yTop;
+    const pts = currentRevenueData.points;
+
+    return pts.map((p, i) => {
+      const x = xStart + (i * (xEnd - xStart)) / (pts.length - 1);
+      const ratio = Math.min(1, Math.max(0, p.value / currentRevenueData.yMax));
+      const y = yBottom - ratio * ySpan;
+      return { ...p, x, y };
+    });
+  }, [currentRevenueData]);
+
+  const { strokePath, areaPath } = useMemo(() => {
+    if (chartCoords.length === 0) return { strokePath: '', areaPath: '' };
+    let path = `M ${chartCoords[0].x},${chartCoords[0].y}`;
+    for (let i = 0; i < chartCoords.length - 1; i++) {
+      const curr = chartCoords[i];
+      const next = chartCoords[i + 1];
+      const cpX1 = curr.x + (next.x - curr.x) / 2;
+      const cpY1 = curr.y;
+      const cpX2 = curr.x + (next.x - curr.x) / 2;
+      const cpY2 = next.y;
+      path += ` C ${cpX1},${cpY1} ${cpX2},${cpY2} ${next.x},${next.y}`;
+    }
+    const last = chartCoords[chartCoords.length - 1];
+    const first = chartCoords[0];
+    const area = `${path} L ${last.x},210 L ${first.x},210 Z`;
+    return { strokePath: path, areaPath: area };
+  }, [chartCoords]);
+
+  const activePoint = chartCoords[safeActiveIndex] || chartCoords[0];
 
   return (
     <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5 overflow-hidden">
@@ -209,7 +306,7 @@ export default function BillingManagementPage() {
           </div>
 
           {/* Right Side: Date Range Filter Bar Shifted Up */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0a061c]/80 border border-purple-500/30 self-start mt-1 shrink-0 shadow-inner">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0a061c]/80 border border-purple-500/30 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0 shadow-inner">
             {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
               const isSelected = timeRange === period;
               return (
@@ -372,11 +469,11 @@ export default function BillingManagementPage() {
 
       </div>
 
-      {/* Middle Row: Revenue Overview Area Chart (Left) & Plan Distribution Donut Chart (Right) */}
+      {/* Middle Row: Dynamic Revenue Overview Area Chart (Left) & Plan Distribution Donut Chart (Right, Expanded) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
         
-        {/* Left Card (approx 65% width = 8 cols): Revenue Overview */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
+        {/* Left Card (7 cols): Dynamic Revenue Overview */}
+        <div className="lg:col-span-7 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
           
           {/* Card Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -384,19 +481,26 @@ export default function BillingManagementPage() {
               <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                 <BarChart2 className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Revenue Overview</h2>
+              <div>
+                <h2 className="text-base font-semibold text-white tracking-tight">Revenue Overview</h2>
+                <p className="text-[11px] text-slate-400 font-light">Interactive trends &amp; inflow timeline</p>
+              </div>
             </div>
 
-            {/* Cycle Switchers */}
-            <div className="flex items-center gap-1 p-1 rounded-full bg-[#060a17] border border-white/10 self-start sm:self-auto">
+            {/* Cycle Switchers: Weekly | Monthly | Yearly */}
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[#060a17] border border-white/10 self-start sm:self-auto shadow-inner">
               {(['Weekly', 'Monthly', 'Yearly'] as const).map((cycle) => (
                 <button
                   key={cycle}
-                  onClick={() => setRevenueCycle(cycle)}
-                  className={`px-3 py-1 rounded-full text-xs transition cursor-pointer ${
+                  onClick={() => {
+                    setRevenueCycle(cycle);
+                    setActivePointIndex(REVENUE_DATASETS[cycle].defaultActiveIndex);
+                    showToast(`Updated revenue chart to ${cycle} view`);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs transition cursor-pointer font-medium ${
                     revenueCycle === cycle
-                      ? 'bg-purple-600 text-white font-medium shadow-md shadow-purple-600/40'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-purple-600 text-white shadow-md shadow-purple-600/50'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
                   {cycle}
@@ -405,22 +509,21 @@ export default function BillingManagementPage() {
             </div>
           </div>
 
-          {/* Area Chart with Custom SVG Wave, Dotted Grid & Active Point Tooltip */}
+          {/* Dynamic Area Chart with Smooth Bezier Spline & Interactive Hover */}
           <div className="relative w-full h-64 sm:h-72">
             
-            {/* Y-Axis Labels */}
-            <div className="absolute left-0 top-0 bottom-6 w-10 flex flex-col justify-between text-[11px] text-slate-500 font-mono">
-              <span>₹6L</span>
-              <span>₹4L</span>
-              <span>₹2L</span>
-              <span>₹0</span>
+            {/* Dynamic Y-Axis Labels */}
+            <div className="absolute left-0 top-0 bottom-6 w-11 flex flex-col justify-between text-[11px] text-slate-400 font-mono">
+              {currentRevenueData.yLabels.map((lbl, idx) => (
+                <span key={idx}>{lbl}</span>
+              ))}
             </div>
 
             {/* SVG Chart Canvas */}
-            <div className="ml-11 mr-2 h-full flex flex-col justify-between relative">
+            <div className="ml-12 mr-2 h-full flex flex-col justify-between relative">
               
               {/* Horizontal Grid Lines */}
-              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none pb-7">
                 <div className="border-b border-white/[0.06] w-full" />
                 <div className="border-b border-white/[0.06] w-full" />
                 <div className="border-b border-white/[0.06] w-full" />
@@ -432,68 +535,133 @@ export default function BillingManagementPage() {
                 <defs>
                   <linearGradient id="revenueAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
-                    <stop offset="80%" stopColor="#a855f7" stopOpacity="0.05" />
+                    <stop offset="75%" stopColor="#a855f7" stopOpacity="0.08" />
                     <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
-                {/* Shaded Area */}
-                <path
-                  d="M 20,180 Q 75,175 130,145 T 250,140 T 370,130 T 490,65 T 580,75 L 580,210 L 20,210 Z"
-                  fill="url(#revenueAreaGrad)"
-                />
+                {/* Dynamic Shaded Area */}
+                {areaPath && (
+                  <path
+                    d={areaPath}
+                    fill="url(#revenueAreaGrad)"
+                    className="transition-all duration-500 ease-out"
+                  />
+                )}
 
-                {/* Glowing Stroke Curve */}
-                <path
-                  d="M 20,180 Q 75,175 130,145 T 250,140 T 370,130 T 490,65 T 580,75"
-                  fill="none"
-                  stroke="#c084fc"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  className="drop-shadow-[0_0_12px_rgba(192,132,252,0.8)]"
-                />
+                {/* Dynamic Glowing Stroke Curve */}
+                {strokePath && (
+                  <path
+                    d={strokePath}
+                    fill="none"
+                    stroke="#c084fc"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    className="drop-shadow-[0_0_12px_rgba(192,132,252,0.85)] transition-all duration-500 ease-out"
+                  />
+                )}
 
-                {/* Dotted Vertical Guide Line on May (X ~ 490) */}
-                <line x1="490" y1="65" x2="490" y2="210" stroke="#a855f7" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.8" />
+                {/* Dynamic Dotted Vertical Guide Line on Active Point */}
+                {activePoint && (
+                  <line
+                    x1={activePoint.x}
+                    y1={activePoint.y}
+                    x2={activePoint.x}
+                    y2={210}
+                    stroke="#a855f7"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                    opacity="0.85"
+                    className="transition-all duration-300"
+                  />
+                )}
 
                 {/* Normal Data Dots */}
-                <circle cx="20" cy="180" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="130" cy="145" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="250" cy="140" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="370" cy="130" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="580" cy="75" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
+                {chartCoords.map((coord, idx) => {
+                  if (idx === safeActiveIndex) return null;
+                  return (
+                    <circle
+                      key={`dot-${idx}`}
+                      cx={coord.x}
+                      cy={coord.y}
+                      r="4.5"
+                      fill="#ffffff"
+                      stroke="#a855f7"
+                      strokeWidth="2.5"
+                      className="cursor-pointer hover:scale-125 transition-transform"
+                      onClick={() => setActivePointIndex(idx)}
+                      onMouseEnter={() => setActivePointIndex(idx)}
+                    />
+                  );
+                })}
 
-                {/* Highlight Point on May */}
-                <circle cx="490" cy="65" r="8" fill="#a855f7" opacity="0.4" className="animate-ping" />
-                <circle cx="490" cy="65" r="6" fill="#ffffff" stroke="#7e22ce" strokeWidth="3" />
+                {/* Highlight Point on Active Selection */}
+                {activePoint && (
+                  <g className="transition-all duration-300 pointer-events-none">
+                    <circle cx={activePoint.x} cy={activePoint.y} r="8" fill="#a855f7" opacity="0.4" className="animate-ping" />
+                    <circle cx={activePoint.x} cy={activePoint.y} r="6" fill="#ffffff" stroke="#7e22ce" strokeWidth="3" />
+                  </g>
+                )}
+
+                {/* Full-height Hit Targets for effortless hover and touch */}
+                {chartCoords.map((coord, idx) => (
+                  <rect
+                    key={`hit-${idx}`}
+                    x={coord.x - 30}
+                    y={0}
+                    width={60}
+                    height={220}
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onClick={() => setActivePointIndex(idx)}
+                    onMouseEnter={() => setActivePointIndex(idx)}
+                  />
+                ))}
               </svg>
 
-              {/* Tooltip Badge on May */}
-              <div 
-                className="absolute text-center -translate-x-1/2 pointer-events-none"
-                style={{ left: '81.6%', top: '10%' }}
-              >
-                <div className="px-3 py-1 rounded-full bg-[#12072b] border border-purple-400 text-white font-mono font-bold text-xs shadow-[0_0_15px_rgba(168,85,247,0.6)]">
-                  ₹4,85,000
+              {/* Dynamic Tooltip Badge on Active Point */}
+              {activePoint && (
+                <div 
+                  className="absolute text-center -translate-x-1/2 pointer-events-none transition-all duration-300 z-10"
+                  style={{
+                    left: `${(activePoint.x / 600) * 100}%`,
+                    top: `${Math.max(0, ((activePoint.y - 42) / 220) * 100)}%`
+                  }}
+                >
+                  <div className="px-3.5 py-1 rounded-full bg-[#12072b] border border-purple-400 text-white font-mono font-bold text-xs shadow-[0_0_18px_rgba(168,85,247,0.7)] whitespace-nowrap">
+                    {activePoint.displayValue}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* X-Axis Labels */}
-              <div className="flex items-center justify-between text-xs text-slate-400 font-light pt-2">
-                <span>Jan</span>
-                <span>Feb</span>
-                <span>Mar</span>
-                <span>Apr</span>
-                <span className="text-white font-medium">May</span>
-                <span>Jun</span>
+              {/* Dynamic X-Axis Labels */}
+              <div className="flex items-center justify-between text-xs pt-2">
+                {chartCoords.map((coord, idx) => {
+                  const isActive = idx === safeActiveIndex;
+                  return (
+                    <button
+                      key={coord.label}
+                      type="button"
+                      onClick={() => setActivePointIndex(idx)}
+                      onMouseEnter={() => setActivePointIndex(idx)}
+                      className={`cursor-pointer transition-all ${
+                        isActive
+                          ? 'text-white font-medium drop-shadow-[0_0_8px_rgba(168,85,247,0.9)] underline underline-offset-4 decoration-purple-400'
+                          : 'text-slate-400 font-light hover:text-purple-300'
+                      }`}
+                    >
+                      {coord.label}
+                    </button>
+                  );
+                })}
               </div>
 
             </div>
           </div>
         </div>
 
-        {/* Right Card (approx 35% width = 4 cols): Plan Distribution Donut Chart */}
-        <div className="lg:col-span-4 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
+        {/* Right Card (Expanded to 5 cols): Plan Distribution Donut Chart */}
+        <div className="lg:col-span-5 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6.5 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
           
           {/* Card Header */}
           <div className="flex items-center justify-between mb-4">
@@ -501,7 +669,10 @@ export default function BillingManagementPage() {
               <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                 <Layers className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Plan Distribution</h2>
+              <div>
+                <h2 className="text-base font-semibold text-white tracking-tight">Plan Distribution</h2>
+                <p className="text-[11px] text-slate-400 font-light">Active subscriber volume breakdown</p>
+              </div>
             </div>
             
             <button
@@ -513,11 +684,11 @@ export default function BillingManagementPage() {
             </button>
           </div>
 
-          {/* Donut Chart & Legend Side by Side */}
-          <div className="flex items-center justify-around gap-4 my-auto py-2">
+          {/* Donut Chart & Legend Side by Side with Expanded Dimensions */}
+          <div className="flex flex-col sm:flex-row items-center justify-around gap-6 my-auto py-3">
             
-            {/* SVG Donut Chart */}
-            <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
+            {/* SVG Donut Chart (Expanded from w-36 to w-44 / w-48) */}
+            <div className="relative w-40 h-40 sm:w-44 sm:h-44 shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 {/* Background Ring */}
                 <circle cx="50" cy="50" r="38" fill="transparent" stroke="#17223b" strokeWidth="12" />
@@ -533,6 +704,7 @@ export default function BillingManagementPage() {
                   strokeDasharray="162.3 238.8"
                   strokeDashoffset="0"
                   strokeLinecap="round"
+                  className="transition-all duration-700 hover:opacity-90"
                 />
 
                 {/* Pro Plan Segment (22%) -> 52.5 */}
@@ -546,6 +718,7 @@ export default function BillingManagementPage() {
                   strokeDasharray="52.5 238.8"
                   strokeDashoffset="-164"
                   strokeLinecap="round"
+                  className="transition-all duration-700 hover:opacity-90"
                 />
 
                 {/* Business Plan Segment (10%) -> 23.8 */}
@@ -559,38 +732,39 @@ export default function BillingManagementPage() {
                   strokeDasharray="23.8 238.8"
                   strokeDashoffset="-218"
                   strokeLinecap="round"
+                  className="transition-all duration-700 hover:opacity-90"
                 />
               </svg>
 
               {/* Center Donut Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold text-white font-mono leading-none">68%</span>
-                <span className="text-[10px] text-slate-400 font-light mt-0.5">Total Users</span>
+                <span className="text-2xl sm:text-3xl font-bold text-white font-mono leading-none">68%</span>
+                <span className="text-xs text-slate-400 font-light mt-1">Total Users</span>
               </div>
             </div>
 
-            {/* Legend Labels */}
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#9333ea]" />
-                  <span className="text-slate-300 font-light">Basic Plan</span>
+            {/* Legend Labels Expanded */}
+            <div className="space-y-3.5 text-xs sm:text-sm w-full sm:w-auto min-w-[170px]">
+              <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-purple-500/40 transition">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3 h-3 rounded-full bg-[#9333ea] shadow-[0_0_8px_rgba(147,51,234,0.6)]" />
+                  <span className="text-slate-200 font-light">Basic Plan</span>
                 </div>
                 <span className="font-mono text-white font-semibold">68%</span>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" />
-                  <span className="text-slate-300 font-light">Pro Plan</span>
+              <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-cyan-500/40 transition">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3 h-3 rounded-full bg-[#06b6d4] shadow-[0_0_8px_rgba(6,182,212,0.6)]" />
+                  <span className="text-slate-200 font-light">Pro Plan</span>
                 </div>
                 <span className="font-mono text-white font-semibold">22%</span>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" />
-                  <span className="text-slate-300 font-light">Business Plan</span>
+              <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-orange-500/40 transition">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3 h-3 rounded-full bg-[#f97316] shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
+                  <span className="text-slate-200 font-light">Business Plan</span>
                 </div>
                 <span className="font-mono text-white font-semibold">10%</span>
               </div>
@@ -598,9 +772,9 @@ export default function BillingManagementPage() {
 
           </div>
 
-          {/* Bottom Banner Strip (Image 3) */}
-          <div className="mt-4 p-2.5 rounded-xl bg-[#081024] border border-amber-500/30 flex items-center justify-center gap-2 text-xs">
-            <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          {/* Bottom Banner Strip Expanded */}
+          <div className="mt-4 p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2.5 text-xs sm:text-sm shadow-inner">
+            <Crown className="w-4 h-4 text-amber-400 shrink-0 animate-pulse" />
             <span className="text-amber-300 font-medium">Pro Plan is the most popular plan!</span>
           </div>
 
