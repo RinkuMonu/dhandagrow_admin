@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const expectedOtp = process.env.ADMIN_2FA_CODE || '654321';
+      const expectedOtp = process.env.ADMIN_2FA_CODE || (process.env.NODE_ENV === 'production' ? '' : '654321');
       if (expectedOtp && otpCode !== expectedOtp) {
         const lockStatus = recordFailedAttempt(otpRateKey);
         logAuditEvent(
