@@ -989,113 +989,35 @@ export default function SupportManagementPage() {
         </div>
       )}
 
-      {/* Header Banner - 1:1 Image 2 with 3D Headset Artwork, Online Pill, and Glow */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#180a33] via-[#0d1633] to-[#0a1126] border border-purple-500/30 p-6 sm:p-7 shadow-[0_0_40px_rgba(125,54,250,0.2)] relative overflow-hidden">
-        {/* Ambient atmospheric glows */}
-        <div className="absolute -top-20 -left-10 w-72 h-72 bg-purple-600/25 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-
+      {/* Header Banner - Clean #081226 Background and No Logo per User Request */}
+      <div 
+        style={{ backgroundColor: '#081226' }}
+        className="rounded-3xl bg-[#081226] border border-purple-500/30 p-6 sm:p-7 shadow-[0_0_30px_rgba(125,54,250,0.12)] relative"
+      >
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-6">
-            {/* 3D Glowing Headset Artwork & Online Status Pill */}
-            <div className="relative flex flex-col items-center shrink-0">
-              <div className="relative w-24 h-22 flex items-center justify-center">
-                <div className="absolute inset-0 bg-purple-500/25 rounded-full blur-xl animate-pulse" />
-                <svg className="w-22 h-22 relative z-10 drop-shadow-[0_0_15px_rgba(192,132,252,0.6)]" viewBox="0 0 120 120" fill="none">
-                  <defs>
-                    <linearGradient id="headbandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#818cf8" />
-                      <stop offset="50%" stopColor="#c084fc" />
-                      <stop offset="100%" stopColor="#38bdf8" />
-                    </linearGradient>
-                    <radialGradient id="cupLeftGrad" cx="35%" cy="35%" r="65%">
-                      <stop offset="0%" stopColor="#f472b6" />
-                      <stop offset="60%" stopColor="#818cf8" />
-                      <stop offset="100%" stopColor="#1e1b4b" />
-                    </radialGradient>
-                    <radialGradient id="cupRightGrad" cx="35%" cy="35%" r="65%">
-                      <stop offset="0%" stopColor="#38bdf8" />
-                      <stop offset="60%" stopColor="#818cf8" />
-                      <stop offset="100%" stopColor="#1e1b4b" />
-                    </radialGradient>
-                    <filter id="headsetGlow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="2.5" result="blur" />
-                      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                    </filter>
-                  </defs>
-                  
-                  {/* Headband arch */}
-                  <path
-                    d="M 28 65 C 26 22, 94 22, 92 65"
-                    stroke="url(#headbandGrad)"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    fill="none"
-                    filter="url(#headsetGlow)"
-                  />
-                  {/* Inner cushioned headband */}
-                  <path
-                    d="M 33 60 C 33 30, 87 30, 87 60"
-                    stroke="#4338ca"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    fill="none"
-                    opacity="0.8"
-                  />
-                  
-                  {/* Left Earcup */}
-                  <rect x="18" y="52" width="18" height="34" rx="9" fill="url(#cupLeftGrad)" stroke="#c084fc" strokeWidth="2" filter="url(#headsetGlow)" />
-                  <circle cx="27" cy="69" r="4.5" fill="#38bdf8" opacity="0.9" />
-
-                  {/* Right Earcup */}
-                  <rect x="84" y="52" width="18" height="34" rx="9" fill="url(#cupRightGrad)" stroke="#38bdf8" strokeWidth="2" filter="url(#headsetGlow)" />
-                  <circle cx="93" cy="69" r="4.5" fill="#c084fc" opacity="0.9" />
-
-                  {/* Boom Microphone */}
-                  <path
-                    d="M 26 76 C 24 96, 52 104, 66 98"
-                    stroke="#38bdf8"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    fill="none"
-                    filter="url(#headsetGlow)"
-                  />
-                  <circle cx="67" cy="98" r="4.5" fill="#38bdf8" filter="url(#headsetGlow)" />
-                  <circle cx="67" cy="98" r="2" fill="#ffffff" />
-                </svg>
-              </div>
-
-              {/* Online indicator badge */}
-              <div className="mt-1 flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/60 border border-emerald-500/40 text-[11px] text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.35)] backdrop-blur-md">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-                <span style={{ fontWeight: 300 }} className="font-light">Online</span>
-              </div>
-            </div>
-
-            {/* Breadcrumb, Title & Subtitle */}
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <Home className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-slate-500">›</span>
-                <span style={{ fontWeight: 300 }} className="font-light text-slate-300">
-                  Support & Customer Management
-                </span>
-              </div>
-
-              <h1 
-                style={{ fontWeight: 300 }} 
-                className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
-              >
+          {/* Breadcrumb, Title & Subtitle */}
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <Home className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-slate-500">›</span>
+              <span style={{ fontWeight: 300 }} className="font-light text-slate-300">
                 Support & Customer Management
-              </h1>
-
-              <p 
-                style={{ fontWeight: 300 }} 
-                className="text-xs sm:text-sm text-slate-300 font-light !font-light max-w-xl leading-relaxed"
-              >
-                Resolve customer queries, manage support tickets and provide better assistance.
-              </p>
+              </span>
             </div>
+
+            <h1 
+              style={{ fontWeight: 300 }} 
+              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
+            >
+              Support & Customer Management
+            </h1>
+
+            <p 
+              style={{ fontWeight: 300 }} 
+              className="text-xs sm:text-sm text-slate-300 font-light !font-light max-w-2xl leading-relaxed"
+            >
+              Resolve customer queries, manage support tickets and provide better assistance.
+            </p>
           </div>
 
           {/* Action Button: Create Ticket with Send Icon & Purple Pill */}
