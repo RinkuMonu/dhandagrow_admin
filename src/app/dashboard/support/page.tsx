@@ -838,100 +838,109 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* KPI Cards: Horizontally Expanded & Compact Height */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Cards: Horizontally Expanded & Sleek Compact Height */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 w-full">
         {/* Card 1: Active Tickets */}
-        <div className="glass-card p-4 rounded-2xl border border-white/10 hover:border-purple-500/40 transition-all flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light !font-light block">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               ACTIVE TICKETS
             </span>
-            <div className="flex items-baseline gap-2">
-              <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
-                {totalActive}
-              </span>
-              <span className="text-xs text-purple-300 font-light !font-light">Open & Queued</span>
-            </div>
-            <div className="text-[11px] text-emerald-400 flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3" />
-              <span style={{ fontWeight: 300 }} className="font-light">98.4% SLA adherence</span>
+            <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <Headphones className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
-            <Headphones className="w-5 h-5" />
+          <div className="mt-1 flex items-baseline gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
+              {totalActive}
+            </span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
+              Open &amp; Queued
+            </span>
           </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>98.4% SLA adherence</span>
+          </p>
         </div>
 
         {/* Card 2: Critical Escalations */}
-        <div className="glass-card p-4 rounded-2xl border border-white/10 hover:border-rose-500/40 transition-all flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light !font-light block">
-              CRITICAL & AI ISSUES
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+              CRITICAL &amp; AI ISSUES
             </span>
-            <div className="flex items-baseline gap-2">
-              <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
-                {criticalCount}
-              </span>
-              <span className="text-xs text-rose-300 font-light !font-light">Escalated</span>
-            </div>
-            <div className="text-[11px] text-amber-400 flex items-center gap-1">
-              <AlertTriangle className="w-3 h-3" />
-              <span style={{ fontWeight: 300 }} className="font-light">Requires Priority Action</span>
+            <div className="w-7 h-7 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+              <AlertCircle className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
-            <AlertCircle className="w-5 h-5" />
+          <div className="mt-1 flex items-baseline gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
+              {criticalCount}
+            </span>
+            <span className="text-[11px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
+              Escalated
+            </span>
           </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
+            <span className="text-amber-400 font-light" style={{ fontWeight: 300 }}>Requires Priority Action</span>
+          </p>
         </div>
 
         {/* Card 3: Pending Refunds */}
-        <div className="glass-card p-4 rounded-2xl border border-white/10 hover:border-amber-500/40 transition-all flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light !font-light block">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               REFUND REQUESTS
             </span>
-            <div className="flex items-baseline gap-2">
-              <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
-                ₹{pendingRefundTotal.toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="text-[11px] text-amber-300 flex items-center gap-1">
-              <CreditCard className="w-3 h-3" />
-              <span style={{ fontWeight: 300 }} className="font-light">{pendingRefunds.length} awaiting approval</span>
+            <div className="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <DollarSign className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-            <DollarSign className="w-5 h-5" />
+          <div className="mt-1 flex items-baseline gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
+              ₹{pendingRefundTotal.toLocaleString('en-IN')}
+            </span>
+            <span className="text-[11px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
+              In Review
+            </span>
           </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <CreditCard className="w-3 h-3 text-amber-400 shrink-0" />
+            <span className="text-amber-300 font-light" style={{ fontWeight: 300 }}>{pendingRefunds.length} awaiting approval</span>
+          </p>
         </div>
 
         {/* Card 4: Avg Resolution Speed */}
-        <div className="glass-card p-4 rounded-2xl border border-white/10 hover:border-emerald-500/40 transition-all flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-400 font-light !font-light block">
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
               AVG. RESOLUTION SPEED
             </span>
-            <div className="flex items-baseline gap-2">
-              <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
-                1.8 hrs
-              </span>
-              <span className="text-xs text-emerald-300 font-light !font-light">Target &lt; 4h</span>
-            </div>
-            <div className="text-[11px] text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" />
-              <span style={{ fontWeight: 300 }} className="font-light">{resolvedCount} tickets resolved</span>
+            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-            <Clock className="w-5 h-5" />
+          <div className="mt-1 flex items-baseline gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
+              1.8 hrs
+            </span>
+            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
+              Target &lt; 4h
+            </span>
           </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>{resolvedCount} tickets resolved</span>
+          </p>
         </div>
       </div>
 
       {/* Control Bar: Filter Pills & Search */}
       <div className="glass-card p-4 rounded-2xl border border-white/10 space-y-4">
         {/* Category Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 purple-scrollbar">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
           {[
             { key: 'All', label: 'All Tickets', count: tickets.length },
             { key: 'Refund Requests', label: 'Refund Requests', count: tickets.filter(t => t.category === 'Refund Request').length },
@@ -1144,14 +1153,14 @@ export default function SupportManagementPage() {
                           <div className="flex items-center gap-1.5">
                             <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${
                               ticket.category === 'Refund Request'
-                                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                                ? 'bg-pink-500/15 border-pink-500/30 text-pink-300'
                                 : ticket.category === 'AI Generation Issue'
                                 ? 'bg-purple-500/15 border-purple-500/30 text-purple-300'
                                 : ticket.category === 'Payment & Billing'
-                                ? 'bg-blue-500/15 border-blue-500/30 text-blue-300'
+                                ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
                                 : ticket.category === 'Storefront & Domain'
-                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                                : 'bg-slate-500/15 border-slate-500/30 text-slate-300'
+                                ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300'
+                                : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'
                             }`}>
                               {ticket.category === 'Refund Request' && <CreditCard className="w-2.5 h-2.5" />}
                               {ticket.category === 'AI Generation Issue' && <Sparkles className="w-2.5 h-2.5" />}
@@ -1182,15 +1191,15 @@ export default function SupportManagementPage() {
                             ticket.priority === 'Critical'
                               ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse'
                               : ticket.priority === 'High'
-                              ? 'bg-orange-500/20 border-orange-500/30 text-orange-300'
+                              ? 'bg-purple-500/20 border-purple-500/30 text-purple-300'
                               : ticket.priority === 'Medium'
-                              ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                              : 'bg-slate-500/15 border-slate-500/30 text-slate-300'
+                              ? 'bg-blue-500/15 border-blue-500/30 text-blue-300'
+                              : 'bg-slate-700/40 border-slate-600/40 text-slate-300'
                           }`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${
                               ticket.priority === 'Critical' ? 'bg-rose-400' :
-                              ticket.priority === 'High' ? 'bg-orange-400' :
-                              ticket.priority === 'Medium' ? 'bg-amber-400' : 'bg-slate-400'
+                              ticket.priority === 'High' ? 'bg-purple-400' :
+                              ticket.priority === 'Medium' ? 'bg-blue-400' : 'bg-slate-400'
                             }`} />
                             <span style={{ fontWeight: 300 }} className="font-light">{ticket.priority}</span>
                           </span>
@@ -1217,7 +1226,7 @@ export default function SupportManagementPage() {
                                   ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
                                   : ticket.refund.status === 'Rejected'
                                   ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
-                                  : 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                                  : 'bg-purple-500/20 border-purple-500/40 text-purple-300'
                               }`}>
                                 {ticket.refund.status}
                               </span>
@@ -1235,28 +1244,37 @@ export default function SupportManagementPage() {
 
                       {/* Column 5: Status */}
                       <td className="py-3 px-3">
-                        <select
-                          value={ticket.status}
-                          onChange={(e) => handleUpdateStatus(ticket.id, e.target.value as any)}
-                          style={{ fontWeight: 300 }}
-                          className={`cursor-pointer text-[11px] rounded-lg px-2 py-1 font-light !font-light border focus:outline-none transition-all ${
-                            ticket.status === 'Open'
-                              ? 'bg-rose-500/15 border-rose-500/30 text-rose-300'
-                              : ticket.status === 'In Progress'
-                              ? 'bg-purple-500/15 border-purple-500/30 text-purple-300'
-                              : ticket.status === 'Pending Merchant'
-                              ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                              : ticket.status === 'Resolved'
-                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                              : 'bg-slate-700/40 border-slate-600/40 text-slate-400'
-                          }`}
-                        >
-                          <option value="Open" className="bg-[#0b162c] text-white">Open</option>
-                          <option value="In Progress" className="bg-[#0b162c] text-white">In Progress</option>
-                          <option value="Pending Merchant" className="bg-[#0b162c] text-white">Pending Merchant</option>
-                          <option value="Resolved" className="bg-[#0b162c] text-white">Resolved</option>
-                          <option value="Closed" className="bg-[#0b162c] text-white">Closed</option>
-                        </select>
+                        <div className="relative inline-flex items-center">
+                          <span className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full pointer-events-none ${
+                            ticket.status === 'Open' ? 'bg-purple-400 animate-pulse' :
+                            ticket.status === 'In Progress' ? 'bg-cyan-400 animate-pulse' :
+                            ticket.status === 'Pending Merchant' ? 'bg-amber-400' :
+                            ticket.status === 'Resolved' ? 'bg-emerald-400' : 'bg-slate-500'
+                          }`} />
+                          <select
+                            value={ticket.status}
+                            onChange={(e) => handleUpdateStatus(ticket.id, e.target.value as any)}
+                            style={{ fontWeight: 300 }}
+                            className={`appearance-none cursor-pointer pl-6 pr-6 py-1 rounded-full text-[11px] font-light !font-light border focus:outline-none transition-all ${
+                              ticket.status === 'Open'
+                                ? 'bg-purple-500/15 border-purple-500/40 text-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.15)]'
+                                : ticket.status === 'In Progress'
+                                ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.15)]'
+                                : ticket.status === 'Pending Merchant'
+                                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                                : ticket.status === 'Resolved'
+                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
+                                : 'bg-slate-800/80 border-slate-700/50 text-slate-400'
+                            }`}
+                          >
+                            <option value="Open" className="bg-[#0b162c] text-purple-300">Open</option>
+                            <option value="In Progress" className="bg-[#0b162c] text-cyan-300">In Progress</option>
+                            <option value="Pending Merchant" className="bg-[#0b162c] text-amber-300">Pending Merchant</option>
+                            <option value="Resolved" className="bg-[#0b162c] text-emerald-400">Resolved</option>
+                            <option value="Closed" className="bg-[#0b162c] text-slate-400">Closed</option>
+                          </select>
+                          <ChevronDown className="w-3 h-3 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
                       </td>
 
                       {/* Column 6: Assigned Agent */}
@@ -1371,9 +1389,18 @@ export default function SupportManagementPage() {
                   <span className="text-xs text-slate-300 font-light bg-white/5 px-2 py-0.5 rounded-full">
                     {selectedTicket.businessTier} Tier
                   </span>
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full border ${
+                    selectedTicket.status === 'Open' ? 'bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.2)]' :
+                    selectedTicket.status === 'In Progress' ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' :
+                    selectedTicket.status === 'Pending Merchant' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
+                    selectedTicket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' :
+                    'bg-slate-700/40 text-slate-400 border-slate-600/40'
+                  }`}>
+                    {selectedTicket.status}
+                  </span>
                   <span className={`text-xs px-2 py-0.5 rounded-full border ${
                     selectedTicket.priority === 'Critical' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' :
-                    selectedTicket.priority === 'High' ? 'bg-orange-500/20 text-orange-300 border-orange-500/30' :
+                    selectedTicket.priority === 'High' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' :
                     'bg-slate-500/20 text-slate-300 border-slate-500/30'
                   }`}>
                     {selectedTicket.priority} Priority
