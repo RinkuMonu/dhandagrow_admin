@@ -83,10 +83,12 @@ export const navSections: NavSection[] = [
         badge: null,
       },
       {
-        name: 'Plans & Revenue',
+        name: 'Payment & Billing Management',
         href: '/dashboard/billing',
         icon: CreditCard,
-        badge: null,
+        badge: 'Cashfree Live',
+        badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+        badgePulse: true,
       },
       {
         name: 'Credits Management',
@@ -208,10 +210,12 @@ export const navigationItems = [
     badge: null,
   },
   {
-    name: 'Plans & Revenue',
+    name: 'Payment & Billing Management',
     href: '/dashboard/billing',
     icon: CreditCard,
-    badge: null,
+    badge: 'Cashfree Live',
+    badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+    badgePulse: true,
   },
   {
     name: 'Credits Management',
