@@ -35,6 +35,7 @@ import {
   ChevronDown,
   Globe,
   Headphones,
+  Coins,
 } from 'lucide-react';
 
 export interface SubNavItem {
@@ -86,6 +87,14 @@ export const navSections: NavSection[] = [
         href: '/dashboard/billing',
         icon: CreditCard,
         badge: null,
+      },
+      {
+        name: 'Credits Management',
+        href: '/dashboard/credits',
+        icon: Coins,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgePulse: true,
       },
       {
         name: 'AI Tools & Engine',
