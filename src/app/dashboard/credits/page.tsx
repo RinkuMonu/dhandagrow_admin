@@ -948,9 +948,9 @@ export default function CreditsManagementPage() {
       </div>
 
       {/* Middle Section: Credits Overview Chart + Credit Distribution Donut */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
         {/* Left Card: Credits Overview (Multi-line Area Chart) */}
-        <div className="lg:col-span-2 rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl flex flex-col justify-between overflow-hidden">
           <div>
             {/* Chart Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1092,7 +1092,7 @@ export default function CreditsManagementPage() {
         </div>
 
         {/* Right Card: Plan Distribution Donut Chart (Matches Image 5 1:1) */}
-        <div className="rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-2xl bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl flex flex-col justify-between overflow-hidden">
           <div>
             {/* Card Header with Icon Box & Download Action */}
             <div className="flex items-center justify-between">
@@ -1119,9 +1119,9 @@ export default function CreditsManagementPage() {
             </div>
 
             {/* Donut Chart & Legend Stack */}
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5">
               {/* Donut SVG */}
-              <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
+              <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                   {/* Background Track */}
                   <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="12" />
@@ -1174,27 +1174,27 @@ export default function CreditsManagementPage() {
               </div>
 
               {/* Legends with Values */}
-              <div className="space-y-3 w-full sm:w-auto">
-                <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#090f22] border border-white/5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#a855f7]" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">Basic Plan</span>
+              <div className="space-y-2.5 w-full flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#a855f7] shrink-0" />
+                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Basic Plan</span>
                   </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono">68%</span>
+                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">68%</span>
                 </div>
-                <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#090f22] border border-white/5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">Pro Plan</span>
+                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shrink-0" />
+                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Pro Plan</span>
                   </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono">22%</span>
+                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">22%</span>
                 </div>
-                <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#090f22] border border-white/5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">Business Plan</span>
+                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shrink-0" />
+                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Business Plan</span>
                   </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono">10%</span>
+                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">10%</span>
                 </div>
               </div>
             </div>
