@@ -140,21 +140,19 @@ export default function SystemSettingsPage() {
       <div className="bg-[#081226] p-6 rounded-2xl border border-white/10 shadow-lg shadow-black/20 relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
-              isConnected
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${isConnected
                 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
                 : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
-            }`}>
+              }`}>
               <Server className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-medium text-white">SU AI Backend (FastAPI)</h2>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border flex items-center gap-1 ${
-                  isConnected
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border flex items-center gap-1 ${isConnected
                     ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                     : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                }`}>
+                  }`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-amber-400'}`} />
                   {isConnected ? 'ONLINE & CONNECTED' : 'STANDBY / RETRYING'}
                 </span>
@@ -216,11 +214,10 @@ export default function SystemSettingsPage() {
 
         {/* Test Result Display if ran */}
         {testResult && (
-          <div className={`mt-4 p-3.5 rounded-xl text-xs border ${
-            testResult.success
+          <div className={`mt-4 p-3.5 rounded-xl text-xs border ${testResult.success
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
               : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
-          }`}>
+            }`}>
             <div className="flex items-center justify-between font-semibold mb-1">
               <span>AI Gateway Test: {testResult.success ? 'Success' : 'Check Details'}</span>
               <span className="font-mono text-[11px]">{testResult.latency_ms ? `${testResult.latency_ms} ms` : ''}</span>
@@ -250,14 +247,12 @@ export default function SystemSettingsPage() {
             <button
               type="button"
               onClick={() => setMaintenanceMode(!maintenanceMode)}
-              className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
-                maintenanceMode ? 'bg-[#7d36fa]' : 'bg-slate-700'
-              }`}
+              className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${maintenanceMode ? 'bg-[#7d36fa]' : 'bg-slate-700'
+                }`}
             >
               <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  maintenanceMode ? 'translate-x-6' : 'translate-x-0'
-                }`}
+                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${maintenanceMode ? 'translate-x-6' : 'translate-x-0'
+                  }`}
               />
             </button>
           </div>
@@ -271,14 +266,12 @@ export default function SystemSettingsPage() {
             <button
               type="button"
               onClick={() => setEmailAlerts(!emailAlerts)}
-              className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
-                emailAlerts ? 'bg-emerald-500' : 'bg-slate-700'
-              }`}
+              className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${emailAlerts ? 'bg-emerald-500' : 'bg-slate-700'
+                }`}
             >
               <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  emailAlerts ? 'translate-x-6' : 'translate-x-0'
-                }`}
+                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${emailAlerts ? 'translate-x-6' : 'translate-x-0'
+                  }`}
               />
             </button>
           </div>
@@ -350,11 +343,10 @@ export default function SystemSettingsPage() {
                   </div>
 
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                      adm.role === 'SUPER_ADMIN'
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${adm.role === 'SUPER_ADMIN'
                         ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
                         : 'bg-white/10 text-slate-300'
-                    }`}
+                      }`}
                   >
                     {adm.role}
                   </span>
