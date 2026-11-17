@@ -48,7 +48,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     { title: 'AI Copywriter & WhatsApp Bot', category: 'AI Engine', href: '/dashboard/ai-engine', icon: Sparkles },
     { title: 'Active Marketing Campaigns', category: 'Marketing', href: '/dashboard/campaigns', icon: Megaphone },
     { title: 'Security Audit Logs & 2FA', category: 'Security', href: '/dashboard/security', icon: Shield },
-    { title: 'Reports  ', category: 'Analytics', href: '/dashboard/reports', icon: BarChart3 },
+    { title: 'Reports', category: 'Analytics', href: '/dashboard/reports', icon: BarChart3 },
     { title: 'Website Blog & Content CMS', category: 'CMS', href: '/dashboard/blog', icon: FileText },
   ];
 
