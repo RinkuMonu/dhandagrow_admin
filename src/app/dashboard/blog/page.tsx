@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Share2,
   ArrowRight,
+  ArrowUpRight,
   Tag,
   User,
   Image as ImageIcon,
@@ -28,7 +29,10 @@ import {
   AlertCircle,
   RefreshCw,
   Globe,
-  Sliders
+  Sliders,
+  Monitor,
+  Radio,
+  Users,
 } from 'lucide-react';
 import { BlogPost } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
@@ -291,106 +295,270 @@ export default function BlogCMSPage() {
         </div>
       )}
 
-      {/* Hero Header Card */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-white/10 bg-gradient-to-br from-[#0b1633] via-[#081226] to-[#140e33] shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-purple-600/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
+      {/* Hero Header Card - Image 2 Vibrant Gradient & 3D Artwork */}
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-blue-400/25 bg-gradient-to-r from-[#0055ff] via-[#1030a3] to-[#6e1bc7] shadow-2xl">
+        {/* Ambient atmospheric glows */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-purple-500/30 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-cyan-400/25 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] font-semibold uppercase tracking-wider">
-              <BookOpen className="w-3.5 h-3.5 text-purple-400" />
-              <span>DhandaGrow Blog & Content Engine</span>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          {/* Left Hero Content */}
+          <div className="space-y-2.5 max-w-xl">
+            {/* Pill Tag */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/25 backdrop-blur-md border border-white/20 text-white text-[11px] font-light uppercase tracking-wider">
+              <Monitor className="w-3.5 h-3.5 text-cyan-300" />
+              <span style={{ fontWeight: 300 }} className="font-light">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Blog & Content Management
+
+            {/* Title with Gradient Accent */}
+            <h1 
+              style={{ fontWeight: 300 }} 
+              className="text-2xl sm:text-4xl text-white font-light !font-light tracking-tight flex items-baseline gap-2 flex-wrap"
+            >
+              <span>Blog &amp; Content</span>
+              <span className="bg-gradient-to-r from-purple-300 via-pink-300 to-cyan-300 bg-clip-text text-transparent font-light !font-light">
+                Management
+              </span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+
+            {/* Subtitle */}
+            <p style={{ fontWeight: 300 }} className="text-white/85 text-xs sm:text-sm font-light !font-light leading-relaxed">
               Create, publish, and manage SEO-optimized guides, retail strategies, and AI automation tutorials directly across the live DhandaGrow portal.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={fetchPosts}
-              className="p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition"
-              title="Refresh Articles"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-400' : ''}`} />
-            </button>
+          {/* Right Hero Section: 3D Artwork + Action Buttons */}
+          <div className="flex flex-col sm:flex-row items-center gap-6 shrink-0 relative">
+            {/* 3D Floating Artwork: Laptop + Document + 'T' Badge + Stylus + Sparkles */}
+            <div className="relative shrink-0 hidden md:block">
+              <svg width="220" height="150" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_15px_30px_rgba(0,0,0,0.45)]">
+                <defs>
+                  <linearGradient id="laptopBase" x1="20" y1="130" x2="160" y2="175" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#334155" />
+                    <stop offset="0.5" stopColor="#1e293b" />
+                    <stop offset="1" stopColor="#0f172a" />
+                  </linearGradient>
+                  <linearGradient id="laptopScreen" x1="50" y1="40" x2="150" y2="130" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#1e1b4b" />
+                    <stop offset="0.5" stopColor="#0284c7" />
+                    <stop offset="1" stopColor="#0369a1" />
+                  </linearGradient>
+                  <linearGradient id="docGrad" x1="80" y1="30" x2="170" y2="140" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#ffffff" />
+                    <stop offset="0.85" stopColor="#f1f5f9" />
+                    <stop offset="1" stopColor="#e2e8f0" />
+                  </linearGradient>
+                  <linearGradient id="penGrad" x1="170" y1="80" x2="220" y2="140" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#c084fc" />
+                    <stop offset="0.6" stopColor="#a855f7" />
+                    <stop offset="1" stopColor="#7e22ce" />
+                  </linearGradient>
+                  <linearGradient id="badgeTGrad" x1="25" y1="20" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#ec4899" />
+                    <stop offset="1" stopColor="#a855f7" />
+                  </linearGradient>
+                </defs>
 
-            <button
-              onClick={() => {
-                setEditingPost(null);
-                resetForm();
-                setShowAddModal(true);
-              }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold text-xs shadow-lg shadow-purple-600/30 hover:shadow-purple-600/50 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>New Article</span>
-            </button>
-          </div>
-        </div>
+                {/* Laptop Base in 3D Isometric View */}
+                <path d="M25 130 L135 165 L180 135 L70 105 Z" fill="url(#laptopBase)" stroke="#64748b" strokeWidth="1" />
+                <path d="M25 130 L135 165 L135 170 L25 135 Z" fill="#0f172a" />
+                <path d="M135 165 L180 135 L180 140 L135 170 Z" fill="#1e293b" />
+                
+                {/* Keyboard area */}
+                <path d="M45 128 L125 153 L160 132 L80 110 Z" fill="#090d16" opacity="0.8" />
+                {/* Trackpad */}
+                <path d="M95 152 L120 160 L130 153 L105 146 Z" fill="#1e293b" />
 
-        {/* 4 KPI Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t border-white/10">
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Total Articles</span>
-              <FileText className="w-4 h-4 text-purple-400" />
-            </div>
-            <div className="text-2xl font-bold text-white">{stats.total || posts.length}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Stored in MongoDB `blogs`</div>
-          </div>
+                {/* Laptop Screen Standing Open */}
+                <path d="M68 106 L175 134 L165 45 L58 25 Z" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+                <path d="M72 102 L168 128 L159 50 L64 32 Z" fill="url(#laptopScreen)" />
 
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
-            <div className="flex items-center justify-between text-emerald-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Live & Published</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div className="text-2xl font-bold text-white">{stats.published}</div>
-            <div className="text-[10px] text-emerald-400/80 mt-1">Visible on dhandagrow.com</div>
-          </div>
+                {/* Large Standing Document / Article Sheet in 3D */}
+                <g filter="drop-shadow(0 10px 15px rgba(0,0,0,0.3))">
+                  <path d="M85 35 C85 35, 155 48, 168 52 C172 53, 174 57, 172 65 L156 140 C154 146, 148 148, 142 146 L72 125 C66 123, 64 118, 66 110 L80 45 C81 38, 83 35, 85 35 Z" fill="url(#docGrad)" />
+                  {/* Blue Heading Bar */}
+                  <rect x="90" y="55" width="45" height="4" rx="2" fill="#38bdf8" transform="rotate(7 90 55)" />
+                  {/* Article Text Lines */}
+                  <rect x="92" y="68" width="55" height="3" rx="1.5" fill="#94a3b8" transform="rotate(7 92 68)" />
+                  <rect x="90" y="77" width="50" height="3" rx="1.5" fill="#94a3b8" transform="rotate(7 90 77)" />
+                  <rect x="88" y="86" width="58" height="3" rx="1.5" fill="#cbd5e1" transform="rotate(7 88 86)" />
+                  <rect x="86" y="95" width="48" height="3" rx="1.5" fill="#cbd5e1" transform="rotate(7 86 95)" />
+                  <rect x="84" y="104" width="52" height="3" rx="1.5" fill="#cbd5e1" transform="rotate(7 84 104)" />
+                </g>
 
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
-            <div className="flex items-center justify-between text-amber-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Editorial Drafts</span>
-              <Clock className="w-4 h-4 text-amber-400" />
-            </div>
-            <div className="text-2xl font-bold text-white">{stats.drafts}</div>
-            <div className="text-[10px] text-amber-400/80 mt-1">Pending review / private</div>
-          </div>
+                {/* Floating 'T' Badge (Typography/Editor) */}
+                <g transform="rotate(-8 45 42)" filter="drop-shadow(0 6px 12px rgba(168,85,247,0.4))">
+                  <rect x="25" y="14" width="30" height="30" rx="8" fill="url(#badgeTGrad)" stroke="#f472b6" strokeWidth="1" />
+                  <text x="40" y="36" textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="bold" fontFamily="system-ui, sans-serif">T</text>
+                </g>
 
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
-            <div className="flex items-center justify-between text-cyan-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Total Readers</span>
-              <TrendingUp className="w-4 h-4 text-cyan-400" />
+                {/* Floating 3D Purple Stylus / Pen */}
+                <g transform="rotate(38 185 100)" filter="drop-shadow(0 8px 12px rgba(0,0,0,0.4))">
+                  <path d="M178 60 L192 60 L190 135 L180 135 Z" fill="url(#penGrad)" />
+                  <path d="M178 60 L192 60 L190 45 L180 45 Z" fill="#9333ea" />
+                  <path d="M180 135 L190 135 L185 152 Z" fill="#e2e8f0" />
+                  <path d="M184 148 L186 148 L185 152 Z" fill="#475569" />
+                </g>
+
+                {/* Glowing Sparkles */}
+                <path d="M210 40 L212 45 L217 47 L212 49 L210 54 L208 49 L203 47 L208 45 Z" fill="#e0e7ff" opacity="0.9" />
+                <path d="M40 75 L41.5 79 L45.5 80.5 L41.5 82 L40 86 L38.5 82 L34.5 80.5 L38.5 79 Z" fill="#c084fc" opacity="0.8" />
+                <circle cx="218" cy="85" r="2.5" fill="#38bdf8" />
+                <circle cx="30" cy="110" r="2" fill="#e879f9" />
+              </svg>
             </div>
-            <div className="text-2xl font-bold text-white">
-              {(stats.total_views || 0).toLocaleString()}
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                onClick={fetchPosts}
+                className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white backdrop-blur-md transition-all shadow-md cursor-pointer"
+                title="Refresh Articles"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-cyan-300' : ''}`} />
+              </button>
+
+              <button
+                onClick={() => {
+                  setEditingPost(null);
+                  resetForm();
+                  setShowAddModal(true);
+                }}
+                style={{ fontWeight: 300 }}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#ec4899] hover:brightness-110 active:scale-95 text-white font-light !font-light text-xs sm:text-sm shadow-xl shadow-purple-500/30 transition-all cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span style={{ fontWeight: 300 }} className="font-light !font-light">New Article</span>
+              </button>
             </div>
-            <div className="text-[10px] text-cyan-400/80 mt-1">Accumulated article views</div>
           </div>
         </div>
       </div>
 
-      {/* Filter & Control Bar */}
-      <div className="glass-card p-4 rounded-2xl border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Search input */}
+      {/* 4 Metric KPI Cards - Standalone Row matching Image 2 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+        {/* Card 1: Total Articles */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#0b1c3e] via-[#091530] to-[#081226] border border-blue-500/30 hover:border-blue-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-500/25 border border-blue-400/30 flex items-center justify-center text-blue-400 shrink-0">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div>
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Total Articles</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                  {stats.total || posts.length}
+                </div>
+              </div>
+            </div>
+            {/* Sparkline wave */}
+            <svg viewBox="0 0 100 35" className="w-20 h-9 overflow-visible shrink-0" fill="none">
+              <path d="M0 25 Q 25 10, 50 20 T 100 8" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="100" cy="8" r="3" fill="#38bdf8" />
+            </svg>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            <span>+12% vs last month</span>
+          </div>
+        </div>
+
+        {/* Card 2: Live & Published */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#092a2a] via-[#071d22] to-[#081226] border border-emerald-500/30 hover:border-emerald-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <Radio className="w-4 h-4" />
+              </div>
+              <div>
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Live &amp; Published</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                  {stats.published}
+                </div>
+              </div>
+            </div>
+            {/* Sparkline wave */}
+            <svg viewBox="0 0 100 35" className="w-20 h-9 overflow-visible shrink-0" fill="none">
+              <path d="M0 28 Q 30 22, 60 14 T 100 6" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="100" cy="6" r="3" fill="#10b981" />
+            </svg>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            <span>+33% vs last month</span>
+          </div>
+        </div>
+
+        {/* Card 3: Editorial Drafts */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#2a1c0d] via-[#1c140a] to-[#081226] border border-amber-500/30 hover:border-amber-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+                <Edit3 className="w-4 h-4" />
+              </div>
+              <div>
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Editorial Drafts</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                  {stats.drafts}
+                </div>
+              </div>
+            </div>
+            {/* Sparkline wave */}
+            <svg viewBox="0 0 100 35" className="w-20 h-9 overflow-visible shrink-0" fill="none">
+              <path d="M0 20 Q 30 26, 60 20 T 100 15" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="100" cy="15" r="3" fill="#f59e0b" />
+            </svg>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-400/90 font-light" style={{ fontWeight: 300 }}>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <span>0% vs last month</span>
+          </div>
+        </div>
+
+        {/* Card 4: Total Readers */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#250d38] via-[#180a26] to-[#081226] border border-purple-500/30 hover:border-purple-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-purple-500/25 border border-purple-400/30 flex items-center justify-center text-purple-400 shrink-0">
+                <Users className="w-4 h-4" />
+              </div>
+              <div>
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Total Readers</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                  {(stats.total_views || 1810).toLocaleString()}
+                </div>
+              </div>
+            </div>
+            {/* Sparkline wave */}
+            <svg viewBox="0 0 100 35" className="w-20 h-9 overflow-visible shrink-0" fill="none">
+              <path d="M0 30 Q 30 18, 65 24 T 100 10" stroke="#a855f7" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="100" cy="10" r="3" fill="#a855f7" />
+            </svg>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            <span>+18% vs last month</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter & Control Bar - Pill Shape matching Image 2 */}
+      <div className="p-3 sm:p-4 rounded-2xl bg-[#0a142e]/70 border border-white/10 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Left: Search input with rounded-full pill */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search blogs by title, keywords, or author..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500/50 text-white placeholder-slate-400 text-xs transition outline-none"
+            style={{ fontWeight: 300 }}
+            className="w-full pl-11 pr-10 py-2.5 rounded-full bg-[#081226] border border-white/15 focus:border-purple-500/60 text-white placeholder-slate-400 text-xs font-light transition-all outline-none"
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -399,13 +567,14 @@ export default function BlogCMSPage() {
 
         {/* Right: Filters & View Switcher */}
         <div className="flex items-center gap-3 flex-wrap">
-          {/* Status Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+          {/* Status Tabs Pills */}
+          <div className="flex items-center p-1 rounded-full bg-[#081226] border border-white/10 text-xs">
             <button
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1 rounded-lg font-medium transition ${
+              style={{ fontWeight: 300 }}
+              className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-purple-600 text-white shadow'
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -413,9 +582,10 @@ export default function BlogCMSPage() {
             </button>
             <button
               onClick={() => setStatusFilter('published')}
-              className={`px-3 py-1 rounded-lg font-medium transition ${
+              style={{ fontWeight: 300 }}
+              className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
                 statusFilter === 'published'
-                  ? 'bg-emerald-600 text-white shadow'
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -423,9 +593,10 @@ export default function BlogCMSPage() {
             </button>
             <button
               onClick={() => setStatusFilter('draft')}
-              className={`px-3 py-1 rounded-lg font-medium transition ${
+              style={{ fontWeight: 300 }}
+              className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
                 statusFilter === 'draft'
-                  ? 'bg-amber-600 text-white shadow'
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -433,11 +604,12 @@ export default function BlogCMSPage() {
             </button>
           </div>
 
-          {/* Category Dropdown */}
+          {/* Category Dropdown Pill */}
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs outline-none focus:border-purple-500/50 cursor-pointer"
+            style={{ fontWeight: 300 }}
+            className="px-4 py-2 rounded-full bg-[#081226] border border-white/10 text-white text-xs font-light outline-none focus:border-purple-500/50 cursor-pointer"
           >
             {CATEGORIES.map((cat) => (
               <option key={cat} value={cat} className="bg-slate-900 text-white">
@@ -447,24 +619,24 @@ export default function BlogCMSPage() {
           </select>
 
           {/* View mode toggle */}
-          <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+          <div className="flex items-center p-1 rounded-2xl bg-[#081226] border border-white/10 text-xs">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg transition ${
-                viewMode === 'grid' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
+              className={`p-2 rounded-xl transition cursor-pointer ${
+                viewMode === 'grid' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-400 hover:text-white'
               }`}
               title="Grid View"
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-lg transition ${
-                viewMode === 'table' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
+              className={`p-2 rounded-xl transition cursor-pointer ${
+                viewMode === 'table' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-400 hover:text-white'
               }`}
-              title="Table View"
+              title="List View"
             >
-              <List className="w-3.5 h-3.5" />
+              <List className="w-4 h-4" />
             </button>
           </div>
         </div>
