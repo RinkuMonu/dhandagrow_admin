@@ -214,6 +214,14 @@ export const navigationItems = [
     badge: null,
   },
   {
+    name: 'Credits Management',
+    href: '/dashboard/credits',
+    icon: Coins,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    badgePulse: true,
+  },
+  {
     name: 'AI Tools & Engine',
     href: '/dashboard/ai-engine',
     icon: Sparkles,
