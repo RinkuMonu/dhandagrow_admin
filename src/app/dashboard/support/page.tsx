@@ -821,18 +821,18 @@ export default function SupportManagementPage() {
             </p>
           </div>
 
-          {/* Action Button */}
-          <div className="flex items-center gap-3 self-start md:self-center shrink-0">
+          {/* Action Button with 4-Color Gradient from Image 4 */}
+          <div className="flex items-center gap-3 sm:self-center shrink-0">
             <button
               onClick={() => setIsCreateModalOpen(true)}
               style={{ 
                 background: SIGNATURE_GRADIENT,
                 fontWeight: 300
               }}
-              className="cursor-pointer px-5 py-2.5 rounded-xl text-white font-light !font-light text-sm shadow-[0_4px_20px_rgba(190,50,255,0.35)] hover:opacity-95 hover:shadow-[0_4px_25px_rgba(190,50,255,0.5)] transition-all flex items-center gap-2"
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
-              <span>Create / Log Ticket</span>
+              <span style={{ fontWeight: 300 }} className="font-light !font-light">Create / Log Ticket</span>
             </button>
           </div>
         </div>
@@ -937,8 +937,8 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Control Bar: Filter Pills & Search */}
-      <div className="glass-card p-4 rounded-2xl border border-white/10 space-y-4">
+      {/* Control Bar: Filter Pills & Search with #081226 Background from Image 2 */}
+      <div className="bg-[#081226] p-4 rounded-2xl border border-white/10 space-y-4 shadow-[0_0_20px_rgba(8,18,38,0.5)]">
         {/* Category Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
           {[
@@ -952,16 +952,16 @@ export default function SupportManagementPage() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key as any)}
-              style={{ fontWeight: 300 }}
+              style={activeTab === tab.key ? { background: SIGNATURE_GRADIENT, fontWeight: 300 } : { fontWeight: 300 }}
               className={`cursor-pointer shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-light !font-light transition-all flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'bg-gradient-to-r from-[#fc9a5d] to-[#be32ff] text-white shadow-lg shadow-purple-500/20'
-                  : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'
+                  ? 'text-white shadow-lg shadow-purple-500/25'
+                  : 'bg-[#081226] text-slate-300 hover:bg-[#0e1a33] hover:text-white border border-white/10'
               }`}
             >
               <span>{tab.label}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                activeTab === tab.key ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
+                activeTab === tab.key ? 'bg-black/30 text-white' : 'bg-white/5 text-slate-400 border border-white/5'
               }`}>
                 {tab.count}
               </span>
@@ -969,7 +969,7 @@ export default function SupportManagementPage() {
           ))}
         </div>
 
-        {/* Search & Select Filters */}
+        {/* Search & Select Filters with #081226 Color Code */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 border-t border-white/5">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
@@ -980,7 +980,7 @@ export default function SupportManagementPage() {
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search by Ticket ID, customer, business, subject..."
               style={{ fontWeight: 300 }}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0b162c] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
             />
             {searchQuery && (
               <button
@@ -995,7 +995,7 @@ export default function SupportManagementPage() {
           {/* Dropdown Filters */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Priority Filter */}
-            <div className="flex items-center gap-1.5 bg-[#0b162c] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
+            <div className="flex items-center gap-1.5 bg-[#081226] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
               <span style={{ fontWeight: 300 }} className="text-slate-500 font-light">Priority:</span>
               <select
                 value={priorityFilter}
@@ -1003,16 +1003,16 @@ export default function SupportManagementPage() {
                 style={{ fontWeight: 300 }}
                 className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
               >
-                <option value="All" className="bg-[#0b162c]">All Priorities</option>
-                <option value="Critical" className="bg-[#0b162c]">Critical</option>
-                <option value="High" className="bg-[#0b162c]">High</option>
-                <option value="Medium" className="bg-[#0b162c]">Medium</option>
-                <option value="Low" className="bg-[#0b162c]">Low</option>
+                <option value="All" className="bg-[#081226]">All Priorities</option>
+                <option value="Critical" className="bg-[#081226]">Critical</option>
+                <option value="High" className="bg-[#081226]">High</option>
+                <option value="Medium" className="bg-[#081226]">Medium</option>
+                <option value="Low" className="bg-[#081226]">Low</option>
               </select>
             </div>
 
             {/* Status Filter */}
-            <div className="flex items-center gap-1.5 bg-[#0b162c] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
+            <div className="flex items-center gap-1.5 bg-[#081226] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
               <span style={{ fontWeight: 300 }} className="text-slate-500 font-light">Status:</span>
               <select
                 value={statusFilter}
@@ -1020,17 +1020,17 @@ export default function SupportManagementPage() {
                 style={{ fontWeight: 300 }}
                 className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
               >
-                <option value="All" className="bg-[#0b162c]">All Statuses</option>
-                <option value="Open" className="bg-[#0b162c]">Open</option>
-                <option value="In Progress" className="bg-[#0b162c]">In Progress</option>
-                <option value="Pending Merchant" className="bg-[#0b162c]">Pending Merchant</option>
-                <option value="Resolved" className="bg-[#0b162c]">Resolved</option>
-                <option value="Closed" className="bg-[#0b162c]">Closed</option>
+                <option value="All" className="bg-[#081226]">All Statuses</option>
+                <option value="Open" className="bg-[#081226]">Open</option>
+                <option value="In Progress" className="bg-[#081226]">In Progress</option>
+                <option value="Pending Merchant" className="bg-[#081226]">Pending Merchant</option>
+                <option value="Resolved" className="bg-[#081226]">Resolved</option>
+                <option value="Closed" className="bg-[#081226]">Closed</option>
               </select>
             </div>
 
             {/* Assigned Staff Filter */}
-            <div className="flex items-center gap-1.5 bg-[#0b162c] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
+            <div className="flex items-center gap-1.5 bg-[#081226] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
               <span style={{ fontWeight: 300 }} className="text-slate-500 font-light">Assigned:</span>
               <select
                 value={agentFilter}
@@ -1038,11 +1038,11 @@ export default function SupportManagementPage() {
                 style={{ fontWeight: 300 }}
                 className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
               >
-                <option value="All" className="bg-[#0b162c]">All Agents</option>
+                <option value="All" className="bg-[#081226]">All Agents</option>
                 {SUPPORT_STAFF.map(s => (
-                  <option key={s.name} value={s.name} className="bg-[#0b162c]">{s.name}</option>
+                  <option key={s.name} value={s.name} className="bg-[#081226]">{s.name}</option>
                 ))}
-                <option value="Unassigned" className="bg-[#0b162c]">Unassigned</option>
+                <option value="Unassigned" className="bg-[#081226]">Unassigned</option>
               </select>
             </div>
 
@@ -1065,12 +1065,12 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Tickets Table */}
-      <div className="glass-card rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+      {/* Tickets Table with #081226 Background from Image 2 */}
+      <div className="bg-[#081226] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
         <div className="overflow-x-auto purple-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/10 bg-[#081226]/80 text-slate-400 uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-white/10 bg-[#081226] text-slate-400 uppercase tracking-wider text-[11px]">
                 <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Ticket &amp; Merchant</th>
                 <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Category &amp; Subject</th>
                 <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Priority &amp; SLA</th>
