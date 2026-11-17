@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -504,33 +503,30 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl p-1 shrink-0">
               <Link
                 href="/dashboard/photoshoot/avatar"
-                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${
-                  pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
                     ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                }`}
+                  }`}
               >
                 <User className="w-3.5 h-3.5 text-purple-300" />
                 <span style={{ fontWeight: 400 }}>Avatar Studio</span>
               </Link>
               <Link
                 href="/dashboard/photoshoot/product"
-                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${
-                  pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
                     ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                }`}
+                  }`}
               >
                 <Box className="w-3.5 h-3.5 text-pink-300" />
                 <span style={{ fontWeight: 400 }}>Product Studio</span>
               </Link>
               <Link
                 href="/dashboard/photoshoot"
-                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${
-                  pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
                     ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                }`}
+                  }`}
               >
                 <Camera className="w-3.5 h-3.5 text-emerald-300" />
                 <span style={{ fontWeight: 400 }}>All Studios</span>
@@ -646,11 +642,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       <div className="flex items-center gap-3 border-b border-white/[0.08] pb-1">
         <button
           onClick={() => setActiveTab('requests')}
-          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${
-            activeTab === 'requests'
+          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'requests'
               ? 'border-purple-400 text-white font-normal bg-purple-500/10'
               : 'border-transparent text-slate-400 hover:text-white'
-          }`}
+            }`}
         >
           <Camera className="w-4 h-4 text-purple-400" />
           <span style={{ fontWeight: 400 }}>Client Products & Model Selections ({filteredItems.length})</span>
@@ -658,11 +653,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
         <button
           onClick={() => setActiveTab('models')}
-          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${
-            activeTab === 'models'
+          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'models'
               ? 'border-purple-400 text-white font-normal bg-purple-500/10'
               : 'border-transparent text-slate-400 hover:text-white'
-          }`}
+            }`}
         >
           <User className="w-4 h-4 text-purple-400" />
           <span style={{ fontWeight: 400 }}>AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
@@ -704,19 +698,18 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     type === 'all'
                       ? '/dashboard/photoshoot'
                       : type === 'avatar'
-                      ? '/dashboard/photoshoot/avatar'
-                      : '/dashboard/photoshoot/product';
+                        ? '/dashboard/photoshoot/avatar'
+                        : '/dashboard/photoshoot/product';
 
                   return (
                     <Link
                       key={type}
                       href={targetHref}
                       onClick={() => setSelectedTypeFilter(type)}
-                      className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
-                        isSelected
+                      className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${isSelected
                           ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
                           : 'text-slate-400 hover:text-white'
-                      }`}
+                        }`}
                     >
                       <span style={{ fontWeight: 400 }}>
                         {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
@@ -877,13 +870,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       {/* Status */}
                       <td className="py-4 px-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-normal ${
-                            item.status === 'Completed'
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-normal ${item.status === 'Completed'
                               ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                               : item.status === 'Processing'
-                              ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 animate-pulse'
-                              : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                          }`}
+                                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 animate-pulse'
+                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                            }`}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-current" />
                           <span style={{ fontWeight: 400 }}>{item.status}</span>
@@ -1188,11 +1180,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                               selectedModelAvatar: m.avatarImg
                             });
                           }}
-                          className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${
-                            isSel
+                          className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${isSel
                               ? 'border-purple-400 bg-purple-600/30 text-white'
                               : 'border-white/5 bg-[#081226]/80 text-slate-300 hover:border-white/20'
-                          }`}
+                            }`}
                         >
                           <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0">
                             <Image src={m.avatarImg} alt={m.name} fill unoptimized className="object-cover" />
@@ -1225,11 +1216,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                               selectedModelAvatar: s.avatarImg
                             });
                           }}
-                          className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${
-                            isSel
+                          className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${isSel
                               ? 'border-purple-400 bg-purple-600/30 text-white'
                               : 'border-white/5 bg-[#081226]/80 text-slate-300 hover:border-white/20'
-                          }`}
+                            }`}
                         >
                           <div className="relative w-8 h-8 rounded-xl overflow-hidden shrink-0">
                             <Image src={s.avatarImg} alt={s.name} fill unoptimized className="object-cover" />

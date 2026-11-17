@@ -1,8 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Calendar, ArrowUpRight, TrendingUp, Workflow, Sparkles, Layers } from 'lucide-react';
-import { RevenueFlow } from './RevenueFlow';
+
+const RevenueFlow = dynamic(() => import('./RevenueFlow').then((mod) => mod.RevenueFlow), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 flex items-center justify-center text-slate-400 text-xs font-light">
+      Loading revenue flow analysis...
+    </div>
+  ),
+});
 
 interface MonthlyData {
   month: string;
