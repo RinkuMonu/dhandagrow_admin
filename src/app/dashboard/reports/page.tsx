@@ -814,7 +814,7 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Quick Actions (4 cols) */}
+        {/* Quick Actiobns cols) */}
         <div className="lg:col-span-4 bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/40 backdrop-blur-md flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-3.5">

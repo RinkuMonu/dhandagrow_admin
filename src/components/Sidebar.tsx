@@ -426,23 +426,21 @@ export function Sidebar({
               href={item.href}
               onClick={onCloseMobile}
               aria-label={item.name}
-              className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
-                active
+              className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
                   ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
                   : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
-              }`}
+                }`}
               style={
                 active
                   ? {
-                      background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                    }
+                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                  }
                   : undefined
               }
             >
               <Icon
-                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                  active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
-                }`}
+                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                  }`}
               />
 
               {/* Notification micro dot in collapsed mode */}
@@ -458,9 +456,8 @@ export function Sidebar({
               <span>{item.name}</span>
               {item.badge && (
                 <span
-                  className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
-                    item.badgeColor || 'bg-white/10 text-slate-300'
-                  }`}
+                  className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${item.badgeColor || 'bg-white/10 text-slate-300'
+                    }`}
                 >
                   {item.badge}
                 </span>
@@ -494,16 +491,15 @@ export function Sidebar({
             className="relative"
           >
             <div
-              className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${
-                active
+              className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${active
                   ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
                   : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
-              }`}
+                }`}
               style={
                 active
                   ? {
-                      background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                    }
+                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                  }
                   : undefined
               }
             >
@@ -513,14 +509,12 @@ export function Sidebar({
                 className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1"
               >
                 <Icon
-                  className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${
-                    active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
-                  }`}
+                  className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                    }`}
                 />
                 <span
-                  className={`truncate tracking-normal ${
-                    active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
-                  }`}
+                  className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
+                    }`}
                 >
                   {item.name}
                 </span>
@@ -529,9 +523,8 @@ export function Sidebar({
               <div className="relative z-10 flex items-center gap-1.5 shrink-0">
                 {item.badge && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                      item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10'
-                    }`}
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10'
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -542,9 +535,8 @@ export function Sidebar({
                   aria-label="Toggle submenu"
                 >
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      isExpanded ? 'rotate-180 text-white' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-white' : ''
+                      }`}
                   />
                 </button>
               </div>
@@ -569,11 +561,10 @@ export function Sidebar({
                       key={sub.href}
                       href={sub.href}
                       onClick={onCloseMobile}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 ${
-                        subActive
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 ${subActive
                           ? 'text-white bg-purple-500/20 border border-purple-500/40 font-semibold'
                           : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                      }`}
+                        }`}
                     >
                       {SubIcon && <SubIcon className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
                       <span className="truncate">{sub.name}</span>
@@ -602,30 +593,27 @@ export function Sidebar({
         <Link
           href={item.href}
           onClick={onCloseMobile}
-          className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${
-            active
+          className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${active
               ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
               : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
-          }`}
+            }`}
           style={
             active
               ? {
-                  background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                }
+                background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+              }
               : undefined
           }
         >
           {/* Left Side: Bare Icon & Title */}
           <div className="relative z-10 flex items-center gap-2.5 min-w-0">
             <Icon
-              className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${
-                active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
-              }`}
+              className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                }`}
             />
             <span
-              className={`truncate tracking-normal ${
-                active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
-              }`}
+              className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
+                }`}
             >
               {item.name}
             </span>
@@ -635,9 +623,8 @@ export function Sidebar({
           {item.badge && (
             <div className="relative z-10 flex items-center gap-1.5 shrink-0">
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-105 flex items-center gap-1 ${
-                  item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
-                }`}
+                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-105 flex items-center gap-1 ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
+                  }`}
               >
                 {item.badgePulse && (
                   <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse shrink-0" />
@@ -671,11 +658,10 @@ export function Sidebar({
 
       {/* Brand Header */}
       <div
-        className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${
-          collapsed
+        className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed
             ? 'h-16 lg:h-[68px] xl:h-[72px] p-2.5 xl:p-3 justify-center'
             : 'h-16 lg:h-[68px] xl:h-[72px] px-3 lg:px-3.5 xl:px-4 py-3 justify-between'
-        }`}
+          }`}
       >
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
@@ -729,14 +715,13 @@ export function Sidebar({
         style={
           !isMobile && !prefersReducedMotion && isSidebarHovered
             ? {
-                x: parallaxX,
-                y: parallaxY,
-              }
+              x: parallaxX,
+              y: parallaxY,
+            }
             : undefined
         }
-        className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2.5 transition-transform duration-75 ${
-          collapsed ? 'px-1.5 xl:px-2' : 'px-2 lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5'
-        }`}
+        className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2.5 transition-transform duration-75 ${collapsed ? 'px-1.5 xl:px-2' : 'px-2 lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5'
+          }`}
       >
         {navSections.map((section, idx) => (
           <div key={section.title} className="space-y-1">
@@ -920,11 +905,11 @@ export function Sidebar({
           prefersReducedMotion
             ? undefined
             : {
-                rotateX,
-                rotateY,
-                transformPerspective: 1000,
-                transformStyle: 'preserve-3d',
-              }
+              rotateX,
+              rotateY,
+              transformPerspective: 1000,
+              transformStyle: 'preserve-3d',
+            }
         }
         className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left
           ${isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''}
