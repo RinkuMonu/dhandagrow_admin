@@ -1,0 +1,1463 @@
+'use client';
+import React, { useState, useMemo, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Sparkles,
+  Camera,
+  User,
+  Box,
+  Upload,
+  Wand2,
+  MessageSquare,
+  Image as ImageIcon,
+  Folder,
+  RotateCcw,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  ChevronDown,
+  Layers,
+  Compass,
+  X,
+  Plus,
+  Coffee,
+  Utensils,
+  Home,
+  Gem,
+  Shirt,
+  ShoppingBag,
+  Smartphone,
+  Sliders,
+  Download,
+  Eye,
+  Trash2,
+  Edit3,
+  ExternalLink,
+  Share2,
+  Building2,
+  Tag,
+  Filter,
+  Search,
+  Zap,
+  Clock,
+  AlertCircle
+} from 'lucide-react';
+
+export type PhotoshootType = 'all' | 'avatar' | 'product';
+
+export interface AIPhotoshootStudioProps {
+  initialType?: PhotoshootType;
+}
+
+const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
+
+export interface ClientPhotoshootItem {
+  id: string;
+  businessName: string;
+  userName: string;
+  userAvatar?: string;
+  productName: string;
+  productCategory: string;
+  productRawImage: string;
+  photoshootType: 'avatar' | 'product';
+  // Which model was selected
+  selectedModelId: string;
+  selectedModelName: string;
+  selectedModelAvatar: string;
+  modelPoseOrBackdrop: string;
+  lightingOrEnvironment: string;
+  aspectRatio: string;
+  resolution: string;
+  promptDirectives: string;
+  renderedOutputImage: string;
+  status: 'Completed' | 'Processing' | 'Pending Review';
+  createdAt: string;
+  creditsUsed: number;
+}
+
+// Available AI Models for Avatar Photoshoots
+export const AVATAR_MODELS_LIST = [
+  {
+    id: 'priya_mumbai',
+    name: 'Priya (Mumbai)',
+    gender: 'Female',
+    age: '24-28 yrs',
+    style: 'Contemporary Fashion & Sarees',
+    avatarImg: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=400&auto=format&fit=crop&q=80',
+    tags: ['Silk Sarees', 'Indo-Western', 'Elegance']
+  },
+  {
+    id: 'ananya_delhi',
+    name: 'Ananya (Jaipur)',
+    gender: 'Female',
+    age: '22-26 yrs',
+    style: 'Festive & Bridal Kundan',
+    avatarImg: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+    tags: ['Bridal', 'Temple Jewelry', 'Traditional']
+  },
+  {
+    id: 'kabir_bangalore',
+    name: 'Kabir (Bangalore)',
+    gender: 'Male',
+    age: '26-30 yrs',
+    style: 'Executive & Designer Kurtas',
+    avatarImg: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    tags: ['Formal Suits', 'Nehru Jackets', 'Modern']
+  },
+  {
+    id: 'rohan_pune',
+    name: 'Rohan (Pune)',
+    gender: 'Male',
+    age: '21-25 yrs',
+    style: 'Streetwear & Casuals',
+    avatarImg: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+    tags: ['Sneakers', 'Streetwear', 'Athleisure']
+  },
+  {
+    id: 'meera_kolkata',
+    name: 'Meera (Kolkata)',
+    gender: 'Female',
+    age: '27-32 yrs',
+    style: 'Luxury Jewelry & Handloom',
+    avatarImg: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
+    tags: ['Chanderi', 'Gold Chokers', 'Royal']
+  },
+  {
+    id: 'vikram_ahmedabad',
+    name: 'Vikram (Surat)',
+    gender: 'Male',
+    age: '30-36 yrs',
+    style: 'Royal Sherwani & Ethnic Vyapar',
+    avatarImg: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    tags: ['Sherwani', 'Brooches', 'Heritage']
+  },
+];
+
+// Available 3D Product Styles
+export const PRODUCT_STYLES_LIST = [
+  {
+    id: 'minimal_podium',
+    name: 'Minimalist Studio Podium',
+    category: 'Studio',
+    avatarImg: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
+    desc: 'Geometric cylinders with soft diffused shadows and clean monochrome aesthetic.'
+  },
+  {
+    id: 'luxury_marble',
+    name: 'Luxury Marble & Gold Trim',
+    category: 'Luxury',
+    avatarImg: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&auto=format&fit=crop&q=80',
+    desc: 'Carrara Italian marble slab with warm brushed brass and subtle reflections.'
+  },
+  {
+    id: 'nature_botanical',
+    name: 'Botanical Garden & Sunlight',
+    category: 'Organic',
+    avatarImg: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
+    desc: 'Natural dappled sunlight through tropical monstera leaves on textured stone.'
+  },
+  {
+    id: 'cyberpunk_neon',
+    name: 'Cyberpunk Neon Dark Acrylic',
+    category: 'Tech',
+    avatarImg: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=400&auto=format&fit=crop&q=80',
+    desc: 'Vibrant neon edge glow, smoky atmospheric lighting and reflective black glass.'
+  },
+  {
+    id: 'festive_indian',
+    name: 'Festive Diwali & Marigold Setup',
+    category: 'Festive',
+    avatarImg: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=400&auto=format&fit=crop&q=80',
+    desc: 'Golden brass thali, fresh marigold flowers and warm diya bokeh lights.'
+  },
+  {
+    id: 'water_splash',
+    name: 'Dynamic Water Splash & Ripples',
+    category: 'Beverage & Beauty',
+    avatarImg: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&auto=format&fit=crop&q=80',
+    desc: 'High-speed frozen crystal droplets, liquid ripples and refreshing refraction.'
+  },
+];
+
+const INITIAL_CLIENT_PHOTOSHOOTS: ClientPhotoshootItem[] = [
+  {
+    id: 'ps-101',
+    businessName: 'Surat Textiles Hub',
+    userName: 'Rajesh Patel',
+    userAvatar: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=100&auto=format&fit=crop&q=80',
+    productName: 'Royal Crimson Banarasi Saree',
+    productCategory: 'Apparel & Clothing',
+    productRawImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'avatar',
+    selectedModelId: 'priya_mumbai',
+    selectedModelName: 'Priya (Mumbai)',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: '3/4 Dynamic Fashion Angle',
+    lightingOrEnvironment: 'Jaipur Heritage Royal Palace',
+    aspectRatio: '9:16 Vertical',
+    resolution: '4K Studio Master',
+    promptDirectives: 'Hyper-realistic Banarasi silk drape, delicate gold zari reflection, soft daylight courtyard',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&auto=format&fit=crop&q=80',
+    status: 'Completed',
+    createdAt: 'Today, 11:20 AM',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-102',
+    businessName: 'PXORA Official',
+    userName: 'Vikram Mehta',
+    userAvatar: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=100&auto=format&fit=crop&q=80',
+    productName: '24K Temple Gold Kundan Choker',
+    productCategory: 'Jewellery',
+    productRawImage: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'avatar',
+    selectedModelId: 'ananya_delhi',
+    selectedModelName: 'Ananya (Jaipur)',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Bust / Close-up Elegance',
+    lightingOrEnvironment: 'Royal Temple Golden Hour',
+    aspectRatio: '4:5 Portrait',
+    resolution: '4K Studio Master',
+    promptDirectives: 'High jewelry commercial focus, crisp uncut diamond faceting, velvet emerald collar backdrop',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&auto=format&fit=crop&q=80',
+    status: 'Completed',
+    createdAt: 'Today, 10:15 AM',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-103',
+    businessName: 'Dmart.Com',
+    userName: 'Radhakishan Damani',
+    userAvatar: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=100&auto=format&fit=crop&q=80',
+    productName: 'Artisan Organic Masala Chai Blend',
+    productCategory: 'Food & Spices',
+    productRawImage: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'product',
+    selectedModelId: 'minimal_podium',
+    selectedModelName: 'Minimalist Studio Podium',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Eye-level 45° Hero Angle',
+    lightingOrEnvironment: 'Softbox Diffused Studio Lighting',
+    aspectRatio: '1:1 Square',
+    resolution: '4K Studio Master',
+    promptDirectives: 'Clean commercial catalog shot, geometric matte cylinder pedestal, scattered cinnamon sticks & cardamom',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=800&auto=format&fit=crop&q=80',
+    status: 'Completed',
+    createdAt: 'Yesterday, 4:40 PM',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-104',
+    businessName: 'Royal Confectionery',
+    userName: 'Suresh Agrawal',
+    userAvatar: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=100&auto=format&fit=crop&q=80',
+    productName: 'Pure Desi Ghee Kaju Katli Gift Box',
+    productCategory: 'Food & Spices',
+    productRawImage: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'product',
+    selectedModelId: 'festive_indian',
+    selectedModelName: 'Festive Diwali & Marigold Setup',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Top-down 30° Festive Flatlay',
+    lightingOrEnvironment: 'Warm Golden Hour Bokeh & Diyas',
+    aspectRatio: '1:1 Square',
+    resolution: '4K Studio Master',
+    promptDirectives: 'Silver foil edible vark sheen, brass diya reflections, fresh marigold garland border',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=800&auto=format&fit=crop&q=80',
+    status: 'Completed',
+    createdAt: 'Yesterday, 2:10 PM',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-105',
+    businessName: 'Surat Textiles Hub',
+    userName: 'Rajesh Patel',
+    userAvatar: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=100&auto=format&fit=crop&q=80',
+    productName: 'Hand-Embroidered Raw Silk Sherwani',
+    productCategory: 'Apparel & Clothing',
+    productRawImage: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'avatar',
+    selectedModelId: 'vikram_ahmedabad',
+    selectedModelName: 'Vikram (Surat)',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Front Confident Standing',
+    lightingOrEnvironment: 'Udaipur Lake Palace Terrace',
+    aspectRatio: '9:16 Vertical',
+    resolution: '4K Studio Master',
+    promptDirectives: 'Royal groom sherwani look, emerald brooch highlight, high dynamic range sunset over Pichola lake',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&auto=format&fit=crop&q=80',
+    status: 'Processing',
+    createdAt: '1 hour ago',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-106',
+    businessName: 'PXORA Official',
+    userName: 'Vikram Mehta',
+    userAvatar: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=100&auto=format&fit=crop&q=80',
+    productName: 'Hydrating Rose Serum 50ml Dropper',
+    productCategory: 'Cosmetics & Beauty',
+    productRawImage: 'https://images.unsplash.com/photo-1608248597359-009765790c88?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'product',
+    selectedModelId: 'water_splash',
+    selectedModelName: 'Dynamic Water Splash & Ripples',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Front Centered Floating',
+    lightingOrEnvironment: 'High-speed Freeze Flash & Liquid Refraction',
+    aspectRatio: '1:1 Square',
+    resolution: '4K Studio Master',
+    promptDirectives: 'Crystal-clear glass dropper, frozen water droplets around amber bottle, fresh pink rose petals floating',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1608248597359-009765790c88?w=800&auto=format&fit=crop&q=80',
+    status: 'Completed',
+    createdAt: '2 days ago',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-107',
+    businessName: 'Urban Step Footwear',
+    userName: 'Neha Gupta',
+    userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    productName: 'Retro High-Top Streetwear Sneakers',
+    productCategory: 'Footwear & Bags',
+    productRawImage: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'avatar',
+    selectedModelId: 'rohan_pune',
+    selectedModelName: 'Rohan (Pune)',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Runway Walking Motion',
+    lightingOrEnvironment: 'Mumbai Bandra Street Art Alley',
+    aspectRatio: '9:16 Vertical',
+    resolution: '4K Studio Master',
+    promptDirectives: 'Low angle sneaker hero shot, asphalt texture, neon spray paint background bokeh, energetic stride',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=800&auto=format&fit=crop&q=80',
+    status: 'Completed',
+    createdAt: '3 days ago',
+    creditsUsed: 5
+  },
+  {
+    id: 'ps-108',
+    businessName: 'Modern Living Store',
+    userName: 'Amit Sharma',
+    userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    productName: 'Italian Leather Handbag',
+    productCategory: 'Footwear & Bags',
+    productRawImage: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&auto=format&fit=crop&q=80',
+    photoshootType: 'avatar',
+    selectedModelId: 'meera_kolkata',
+    selectedModelName: 'Meera (Kolkata)',
+    selectedModelAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
+    modelPoseOrBackdrop: 'Arm Shoulder Hold & Confident Stride',
+    lightingOrEnvironment: 'Modern Glass Penthouse Interior',
+    aspectRatio: '4:5 Portrait',
+    resolution: '4K Studio Master',
+    promptDirectives: 'High luxury leather grain texture, natural sunlit architectural lines, tailored beige trousers',
+    renderedOutputImage: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&auto=format&fit=crop&q=80',
+    status: 'Pending Review',
+    createdAt: '3 days ago',
+    creditsUsed: 5
+  }
+];
+
+export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioProps) {
+  const [items, setItems] = useState<ClientPhotoshootItem[]>(INITIAL_CLIENT_PHOTOSHOOTS);
+  const [activeTab, setActiveTab] = useState<'requests' | 'models'>(
+    initialType === 'avatar' ? 'requests' : 'requests'
+  );
+  const pathname = usePathname();
+  const [selectedTypeFilter, setSelectedTypeFilter] = useState<PhotoshootType>(initialType);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [businessFilter, setBusinessFilter] = useState<string>('All');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
+
+  useEffect(() => {
+    if (pathname === '/dashboard/photoshoot/avatar') {
+      setSelectedTypeFilter('avatar');
+    } else if (pathname === '/dashboard/photoshoot/product') {
+      setSelectedTypeFilter('product');
+    } else if (pathname === '/dashboard/photoshoot') {
+      setSelectedTypeFilter('all');
+    } else {
+      setSelectedTypeFilter(initialType);
+    }
+  }, [pathname, initialType]);
+
+  // Edit State
+  const [editingItem, setEditingItem] = useState<ClientPhotoshootItem | null>(null);
+
+  // View / Full Inspection State
+  const [viewingItem, setViewingItem] = useState<ClientPhotoshootItem | null>(null);
+
+  // Delete Confirm State
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Toast
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Filtered List
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      // Type filter
+      if (selectedTypeFilter !== 'all' && item.photoshootType !== selectedTypeFilter) {
+        return false;
+      }
+      // Business filter
+      if (businessFilter !== 'All' && item.businessName !== businessFilter) {
+        return false;
+      }
+      // Status filter
+      if (statusFilter !== 'All' && item.status !== statusFilter) {
+        return false;
+      }
+      // Search query
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesProduct = item.productName.toLowerCase().includes(q);
+        const matchesBusiness = item.businessName.toLowerCase().includes(q);
+        const matchesUser = item.userName.toLowerCase().includes(q);
+        const matchesModel = item.selectedModelName.toLowerCase().includes(q);
+        const matchesCat = item.productCategory.toLowerCase().includes(q);
+        if (!matchesProduct && !matchesBusiness && !matchesUser && !matchesModel && !matchesCat) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [items, selectedTypeFilter, businessFilter, statusFilter, searchQuery]);
+
+  // Unique businesses
+  const allBusinesses = useMemo(() => {
+    return Array.from(new Set(items.map((i) => i.businessName)));
+  }, [items]);
+
+  // KPI calculations
+  const totalCount = items.length;
+  const avatarCount = items.filter((i) => i.photoshootType === 'avatar').length;
+  const productCount = items.filter((i) => i.photoshootType === 'product').length;
+  const completedCount = items.filter((i) => i.status === 'Completed').length;
+
+  // Handle Save Edit
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+
+    setItems((prev) =>
+      prev.map((item) => (item.id === editingItem.id ? { ...editingItem } : item))
+    );
+    setToastMessage(`Updated photoshoot "${editingItem.productName}" & AI Model "${editingItem.selectedModelName}" successfully.`);
+    setEditingItem(null);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  // Handle Delete
+  const handleDeleteItem = (id: string) => {
+    const itemToDelete = items.find((i) => i.id === id);
+    setItems((prev) => prev.filter((i) => i.id !== id));
+    setDeletingId(null);
+    setToastMessage(`Deleted photoshoot session for "${itemToDelete?.productName || 'product'}".`);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  return (
+    <div className="space-y-6 max-w-7xl mx-auto pb-16 font-roboto">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          <span style={{ fontWeight: 400 }}>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Top Banner (Header matching user preference - font-light, no bold) */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#081226]/90 border border-purple-900/30 p-6 sm:p-7 shadow-xl backdrop-blur-md">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs">
+              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">AI Photoshoot Studio</span>
+              <span className="text-slate-600">›</span>
+              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
+                <Camera className="w-4 h-4 text-purple-400" />
+                Product & AI Model Management
+              </span>
+              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
+                SU AI CONTROL HUB
+              </span>
+            </div>
+            <h1
+              style={{ fontWeight: 300 }}
+              className="text-2xl sm:text-3xl text-white tracking-normal font-light !font-light flex items-center gap-3"
+            >
+              AI Photoshoot & Model Management
+            </h1>
+            <p
+              style={{ fontWeight: 300 }}
+              className="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed font-light !font-light"
+            >
+              Monitor client product photoshoot sessions, see exactly which AI model each user selected, edit model assignments, and delete or re-render photoshoot outputs.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            {/* 1-Click Studio Switcher Buttons */}
+            <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl p-1 shrink-0">
+              <Link
+                href="/dashboard/photoshoot/avatar"
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+              >
+                <User className="w-3.5 h-3.5 text-purple-300" />
+                <span style={{ fontWeight: 400 }}>Avatar Studio</span>
+              </Link>
+              <Link
+                href="/dashboard/photoshoot/product"
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+              >
+                <Box className="w-3.5 h-3.5 text-pink-300" />
+                <span style={{ fontWeight: 400 }}>Product Studio</span>
+              </Link>
+              <Link
+                href="/dashboard/photoshoot"
+                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+              >
+                <Camera className="w-3.5 h-3.5 text-emerald-300" />
+                <span style={{ fontWeight: 400 }}>All Studios</span>
+              </Link>
+            </div>
+
+            <button
+              onClick={() => {
+                setActiveTab('models');
+                setToastMessage('Switched to Virtual Models & 3D Backdrops Library.');
+                setTimeout(() => setToastMessage(null), 2500);
+              }}
+              className="px-4 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 text-slate-200 hover:text-white text-xs flex items-center gap-2 transition cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-purple-400" />
+              <span style={{ fontWeight: 400 }}>Models Library</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setSearchQuery('');
+                setBusinessFilter('All');
+                setStatusFilter('All');
+                setSelectedTypeFilter(initialType);
+                setToastMessage('Reset all photoshoot search and filters.');
+                setTimeout(() => setToastMessage(null), 2000);
+              }}
+              className="p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white text-xs transition cursor-pointer"
+              title="Reset Search and Filters"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Cards (Broad horizontally, short vertically per user preference) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* KPI 1 */}
+        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+              Total Client Shoots
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+              {totalCount}
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-emerald-400 font-normal block">
+              {completedCount} Completed 4K
+            </span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
+            <Camera className="w-5 h-5" />
+          </div>
+        </div>
+
+        {/* KPI 2 */}
+        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+              Avatar Model Shoots
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+              {avatarCount}
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-purple-300 font-normal block">
+              Apparel & Jewelry
+            </span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
+            <User className="w-5 h-5" />
+          </div>
+        </div>
+
+        {/* KPI 3 */}
+        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+              3D Product Shoots
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+              {productCount}
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-purple-300 font-normal block">
+              Pedestals & Backdrops
+            </span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
+            <Box className="w-5 h-5" />
+          </div>
+        </div>
+
+        {/* KPI 4 */}
+        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+              Virtual Models Library
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+              {AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length}
+            </span>
+            <span style={{ fontWeight: 400 }} className="text-[11px] text-emerald-400 font-normal block">
+              100% Active in Engine
+            </span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
+            <Sparkles className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex items-center gap-3 border-b border-white/[0.08] pb-1">
+        <button
+          onClick={() => setActiveTab('requests')}
+          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'requests'
+              ? 'border-purple-400 text-white font-normal bg-purple-500/10'
+              : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+        >
+          <Camera className="w-4 h-4 text-purple-400" />
+          <span style={{ fontWeight: 400 }}>Client Products & Model Selections ({filteredItems.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('models')}
+          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'models'
+              ? 'border-purple-400 text-white font-normal bg-purple-500/10'
+              : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+        >
+          <User className="w-4 h-4 text-purple-400" />
+          <span style={{ fontWeight: 400 }}>AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
+        </button>
+      </div>
+
+      {/* TAB 1: Client Products & Selected AI Models */}
+      {activeTab === 'requests' && (
+        <div className="space-y-4">
+          {/* Search, Filter & Quick Type Pills */}
+          <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-4 sm:p-5 shadow-xl flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
+            {/* Search Input */}
+            <div className="relative flex-1 min-w-[260px]">
+              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search product, client, user, or selected AI model..."
+                className="w-full bg-[#081226] border border-white/10 rounded-2xl pl-11 pr-10 py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 transition"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Filter controls in a single unified row */}
+            <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
+              {/* Type pills with 1-click page routing */}
+              <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1 shrink-0">
+                {(['all', 'avatar', 'product'] as const).map((type) => {
+                  const isSelected = selectedTypeFilter === type;
+                  const targetHref =
+                    type === 'all'
+                      ? '/dashboard/photoshoot'
+                      : type === 'avatar'
+                        ? '/dashboard/photoshoot/avatar'
+                        : '/dashboard/photoshoot/product';
+
+                  return (
+                    <Link
+                      key={type}
+                      href={targetHref}
+                      onClick={() => setSelectedTypeFilter(type)}
+                      className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${isSelected
+                          ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                          : 'text-slate-400 hover:text-white'
+                        }`}
+                    >
+                      <span style={{ fontWeight: 400 }}>
+                        {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Business filter */}
+              <div className="relative shrink-0">
+                <select
+                  value={businessFilter}
+                  onChange={(e) => setBusinessFilter(e.target.value)}
+                  className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+                >
+                  <option value="All">All Businesses</option>
+                  {allBusinesses.map((b) => (
+                    <option key={b} value={b} className="bg-[#081226] text-white">
+                      {b}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              {/* Status filter */}
+              <div className="relative shrink-0">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+                >
+                  <option value="All">All Status</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Pending Review">Pending Review</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+
+          {/* Table of Client Products & Model Selections */}
+          <div className="rounded-3xl bg-[#081226]/90 border border-purple-900/30 overflow-hidden shadow-xl">
+            <div className="overflow-x-auto purple-scrollbar">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-white/[0.08] bg-[#060c18]/60 text-slate-400">
+                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Product & Category</th>
+                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Client / User</th>
+                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Selected AI Model / Style</th>
+                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Pose & Environment</th>
+                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Output Preview</th>
+                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Status</th>
+                    <th className="py-3.5 px-4 font-normal text-right" style={{ fontWeight: 400 }}>Admin Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {filteredItems.map((item) => (
+                    <tr
+                      key={item.id}
+                      className="hover:bg-purple-950/20 transition-colors group"
+                    >
+                      {/* Product & Category */}
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-[#060c18]">
+                            <Image
+                              src={item.productRawImage}
+                              alt={item.productName}
+                              fill
+                              unoptimized
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 max-w-[190px]">
+                            <span style={{ fontWeight: 400 }} className="text-white font-normal block truncate">
+                              {item.productName}
+                            </span>
+                            <span className="text-[10px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block mt-0.5">
+                              {item.productCategory}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Client / User */}
+                      <td className="py-4 px-4">
+                        <div className="space-y-0.5">
+                          <span style={{ fontWeight: 400 }} className="text-slate-200 font-normal block">
+                            {item.businessName}
+                          </span>
+                          <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal block">
+                            User: {item.userName}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Selected AI Model (The key requirement: shows who selected which model!) */}
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="relative w-9 h-9 rounded-full overflow-hidden shrink-0 border border-purple-500/50 shadow-sm">
+                            <Image
+                              src={item.selectedModelAvatar}
+                              alt={item.selectedModelName}
+                              fill
+                              unoptimized
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span style={{ fontWeight: 400 }} className="text-white font-normal">
+                                {item.selectedModelName}
+                              </span>
+                              <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1.5 py-0.2 rounded uppercase">
+                                {item.photoshootType}
+                              </span>
+                            </div>
+                            <span style={{ fontWeight: 400 }} className="text-[10px] text-slate-400 font-normal block">
+                              ID: {item.selectedModelId}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Pose & Environment */}
+                      <td className="py-4 px-4 max-w-[180px]">
+                        <span style={{ fontWeight: 400 }} className="text-slate-300 font-normal block truncate">
+                          {item.modelPoseOrBackdrop}
+                        </span>
+                        <span style={{ fontWeight: 400 }} className="text-[10px] text-slate-400 font-normal block truncate">
+                          {item.lightingOrEnvironment}
+                        </span>
+                      </td>
+
+                      {/* Output Preview */}
+                      <td className="py-4 px-4">
+                        <button
+                          onClick={() => setViewingItem(item)}
+                          className="relative w-12 h-12 rounded-xl overflow-hidden border border-purple-500/40 bg-[#060c18] group-hover:scale-105 transition shadow cursor-pointer block"
+                          title="Click to view 4K render"
+                        >
+                          <Image
+                            src={item.renderedOutputImage}
+                            alt="Output"
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/30 group-hover:bg-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <Eye className="w-4 h-4 text-white" />
+                          </div>
+                        </button>
+                      </td>
+
+                      {/* Status */}
+                      <td className="py-4 px-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-normal ${item.status === 'Completed'
+                              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                              : item.status === 'Processing'
+                                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 animate-pulse'
+                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                            }`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          <span style={{ fontWeight: 400 }}>{item.status}</span>
+                        </span>
+                      </td>
+
+                      {/* Admin Actions: Edit & Delete buttons */}
+                      <td className="py-4 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Edit Model & Session */}
+                          <button
+                            onClick={() => setEditingItem({ ...item })}
+                            className="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 hover:text-white transition cursor-pointer"
+                            title="Edit AI Model & Shoot Parameters"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* View Full */}
+                          <button
+                            onClick={() => setViewingItem(item)}
+                            className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white transition cursor-pointer"
+                            title="View Photoshoot Details"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Delete Session */}
+                          <button
+                            onClick={() => setDeletingId(item.id)}
+                            className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 hover:text-rose-100 transition cursor-pointer"
+                            title="Delete Photoshoot"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {filteredItems.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center text-slate-400">
+                        <div className="flex flex-col items-center justify-center space-y-2">
+                          <AlertCircle className="w-8 h-8 text-slate-500" />
+                          <span style={{ fontWeight: 400 }} className="text-sm">
+                            No photoshoot sessions matched your search filters.
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: AI Avatar Models & Product Styles Library */}
+      {activeTab === 'models' && (
+        <div className="space-y-6">
+          <div className="space-y-1">
+            <h2 style={{ fontWeight: 400 }} className="text-lg text-white font-normal flex items-center gap-2">
+              <User className="w-5 h-5 text-purple-400" />
+              Indian Virtual AI Models (Avatar Studio)
+            </h2>
+            <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+              These models are selectable by client merchants for apparel, jewelry, and ethnic photoshoot campaigns.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {AVATAR_MODELS_LIST.map((model) => (
+              <div
+                key={model.id}
+                className="rounded-2xl border border-white/10 bg-[#081226]/90 p-4 space-y-3 shadow-md hover:border-purple-500/40 transition"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-purple-500/30">
+                    <Image
+                      src={model.avatarImg}
+                      alt={model.name}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-center justify-between">
+                      <span style={{ fontWeight: 400 }} className="text-sm text-white font-normal truncate">
+                        {model.name}
+                      </span>
+                      <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full">
+                        Active
+                      </span>
+                    </div>
+                    <span style={{ fontWeight: 400 }} className="text-xs text-purple-300 font-normal block truncate">
+                      {model.style}
+                    </span>
+                    <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal block">
+                      {model.gender} • {model.age}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {model.tags.map((t) => (
+                    <span key={t} className="text-[10px] bg-white/[0.05] text-slate-300 px-2 py-0.5 rounded-md">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
+                  <span style={{ fontWeight: 400 }} className="text-[10px] text-slate-400 font-normal">
+                    Model ID: {model.id}
+                  </span>
+                  <button
+                    onClick={() => {
+                      setToastMessage(`Model settings for ${model.name} are currently operational.`);
+                      setTimeout(() => setToastMessage(null), 2500);
+                    }}
+                    className="text-xs text-purple-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit3 className="w-3 h-3" />
+                    <span style={{ fontWeight: 400 }}>Edit Model</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-1 pt-4">
+            <h2 style={{ fontWeight: 400 }} className="text-lg text-white font-normal flex items-center gap-2">
+              <Box className="w-5 h-5 text-purple-400" />
+              Commercial 3D Product Backdrops & Pedestals
+            </h2>
+            <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+              Commercial studio scenes calibrated for e-commerce, packshots, and commercial advertising.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PRODUCT_STYLES_LIST.map((style) => (
+              <div
+                key={style.id}
+                className="rounded-2xl border border-white/10 bg-[#081226]/90 overflow-hidden shadow-md hover:border-purple-500/40 transition"
+              >
+                <div className="relative aspect-video w-full">
+                  <Image
+                    src={style.avatarImg}
+                    alt={style.name}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                  <span className="absolute top-2 left-2 text-[10px] bg-black/70 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
+                    {style.category}
+                  </span>
+                  <span className="absolute top-2 right-2 text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                    Active
+                  </span>
+                </div>
+                <div className="p-4 space-y-1.5">
+                  <span style={{ fontWeight: 400 }} className="text-sm text-white font-normal block">
+                    {style.name}
+                  </span>
+                  <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal leading-relaxed">
+                    {style.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* EDIT MODAL: Admin can change product info AND switch which AI Model is selected! */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-purple-900/50 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center">
+                  <Edit3 className="w-5 h-5 text-purple-300" />
+                </div>
+                <div>
+                  <h3 style={{ fontWeight: 400 }} className="text-lg text-white font-normal">
+                    Edit Photoshoot & AI Model Assignment
+                  </h3>
+                  <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+                    Modify client details, swap the assigned AI model, or adjust prompt directives.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditingItem(null)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              {/* Product Title & Business */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                    Product Name
+                  </label>
+                  <input
+                    type="text"
+                    value={editingItem.productName}
+                    onChange={(e) =>
+                      setEditingItem({ ...editingItem, productName: e.target.value })
+                    }
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                    Client Business Name
+                  </label>
+                  <input
+                    type="text"
+                    value={editingItem.businessName}
+                    onChange={(e) =>
+                      setEditingItem({ ...editingItem, businessName: e.target.value })
+                    }
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Category & Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                    Product Category
+                  </label>
+                  <select
+                    value={editingItem.productCategory}
+                    onChange={(e) =>
+                      setEditingItem({ ...editingItem, productCategory: e.target.value })
+                    }
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  >
+                    <option value="Apparel & Clothing">Apparel & Clothing</option>
+                    <option value="Jewellery">Jewellery</option>
+                    <option value="Food & Spices">Food & Spices</option>
+                    <option value="Cosmetics & Beauty">Cosmetics & Beauty</option>
+                    <option value="Footwear & Bags">Footwear & Bags</option>
+                    <option value="Furniture & Living">Furniture & Living</option>
+                    <option value="Electronics & Gadgets">Electronics & Gadgets</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                    Shoot Status
+                  </label>
+                  <select
+                    value={editingItem.status}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        status: e.target.value as ClientPhotoshootItem['status']
+                      })
+                    }
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  >
+                    <option value="Completed">Completed</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Pending Review">Pending Review</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* CRITICAL: Select Which AI Model is assigned! */}
+              <div className="space-y-2 pt-2 border-t border-white/[0.08]">
+                <label style={{ fontWeight: 400 }} className="text-xs text-purple-300 font-normal flex items-center justify-between">
+                  <span>Selected AI Model / 3D Style</span>
+                  <span className="text-[10px] text-slate-400">Click any model below to reassign</span>
+                </label>
+
+                {editingItem.photoshootType === 'avatar' ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-[#060c18] rounded-2xl border border-white/10">
+                    {AVATAR_MODELS_LIST.map((m) => {
+                      const isSel = editingItem.selectedModelId === m.id;
+                      return (
+                        <div
+                          key={m.id}
+                          onClick={() => {
+                            setEditingItem({
+                              ...editingItem,
+                              selectedModelId: m.id,
+                              selectedModelName: m.name,
+                              selectedModelAvatar: m.avatarImg
+                            });
+                          }}
+                          className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${isSel
+                              ? 'border-purple-400 bg-purple-600/30 text-white'
+                              : 'border-white/5 bg-[#081226]/80 text-slate-300 hover:border-white/20'
+                            }`}
+                        >
+                          <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0">
+                            <Image src={m.avatarImg} alt={m.name} fill unoptimized className="object-cover" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span style={{ fontWeight: 400 }} className="text-[11px] block truncate font-normal">
+                              {m.name}
+                            </span>
+                            <span style={{ fontWeight: 400 }} className="text-[9px] text-slate-400 block truncate font-normal">
+                              {m.style}
+                            </span>
+                          </div>
+                          {isSel && <Check className="w-3.5 h-3.5 text-purple-300 shrink-0" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-[#060c18] rounded-2xl border border-white/10">
+                    {PRODUCT_STYLES_LIST.map((s) => {
+                      const isSel = editingItem.selectedModelId === s.id;
+                      return (
+                        <div
+                          key={s.id}
+                          onClick={() => {
+                            setEditingItem({
+                              ...editingItem,
+                              selectedModelId: s.id,
+                              selectedModelName: s.name,
+                              selectedModelAvatar: s.avatarImg
+                            });
+                          }}
+                          className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${isSel
+                              ? 'border-purple-400 bg-purple-600/30 text-white'
+                              : 'border-white/5 bg-[#081226]/80 text-slate-300 hover:border-white/20'
+                            }`}
+                        >
+                          <div className="relative w-8 h-8 rounded-xl overflow-hidden shrink-0">
+                            <Image src={s.avatarImg} alt={s.name} fill unoptimized className="object-cover" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span style={{ fontWeight: 400 }} className="text-[11px] block truncate font-normal">
+                              {s.name}
+                            </span>
+                            <span style={{ fontWeight: 400 }} className="text-[9px] text-slate-400 block truncate font-normal">
+                              {s.category}
+                            </span>
+                          </div>
+                          {isSel && <Check className="w-3.5 h-3.5 text-purple-300 shrink-0" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Pose & Environment */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                    Model Pose / Camera Angle
+                  </label>
+                  <input
+                    type="text"
+                    value={editingItem.modelPoseOrBackdrop}
+                    onChange={(e) =>
+                      setEditingItem({ ...editingItem, modelPoseOrBackdrop: e.target.value })
+                    }
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                    Lighting / Backdrop Environment
+                  </label>
+                  <input
+                    type="text"
+                    value={editingItem.lightingOrEnvironment}
+                    onChange={(e) =>
+                      setEditingItem({ ...editingItem, lightingOrEnvironment: e.target.value })
+                    }
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  />
+                </div>
+              </div>
+
+              {/* Prompt Directives */}
+              <div className="space-y-1">
+                <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  AI Prompt & Raytracing Directives
+                </label>
+                <textarea
+                  rows={2}
+                  value={editingItem.promptDirectives}
+                  onChange={(e) =>
+                    setEditingItem({ ...editingItem, promptDirectives: e.target.value })
+                  }
+                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                />
+              </div>
+
+              {/* Modal footer buttons */}
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(null)}
+                  className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{ background: SIGNATURE_GRADIENT, fontWeight: 400 }}
+                  className="px-6 py-2 rounded-xl text-white text-xs hover:brightness-110 shadow-md"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW MODAL: Side-by-Side Product vs Rendered Output with Full Details */}
+      {viewingItem && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-purple-900/50 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <div>
+                <span className="text-[10px] text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full uppercase">
+                  {viewingItem.photoshootType} Session Inspection
+                </span>
+                <h3 style={{ fontWeight: 400 }} className="text-lg text-white font-normal mt-1">
+                  {viewingItem.productName}
+                </h3>
+              </div>
+              <button
+                onClick={() => setViewingItem(null)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Images: Raw Product vs Rendered Model Shoot */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <span style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+                  Original Raw Upload
+                </span>
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-white/10 bg-[#060c18]">
+                  <Image
+                    src={viewingItem.productRawImage}
+                    alt="Raw Product"
+                    fill
+                    unoptimized
+                    className="object-contain"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <span style={{ fontWeight: 400 }} className="text-xs text-purple-300 font-normal flex items-center justify-between">
+                  <span>Rendered 4K Output (with {viewingItem.selectedModelName})</span>
+                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 rounded">
+                    4K Ultra-HD
+                  </span>
+                </span>
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-purple-500/40 bg-[#060c18] shadow-lg">
+                  <Image
+                    src={viewingItem.renderedOutputImage}
+                    alt="Rendered 4K"
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Information Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#060c18] p-4 rounded-2xl border border-white/10 text-xs">
+              <div>
+                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Client Business</span>
+                <span style={{ fontWeight: 400 }} className="text-white block font-normal mt-0.5">{viewingItem.businessName}</span>
+              </div>
+              <div>
+                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Registered User</span>
+                <span style={{ fontWeight: 400 }} className="text-white block font-normal mt-0.5">{viewingItem.userName}</span>
+              </div>
+              <div>
+                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Selected Model</span>
+                <span style={{ fontWeight: 400 }} className="text-purple-300 block font-normal mt-0.5">{viewingItem.selectedModelName}</span>
+              </div>
+              <div>
+                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Resolution & Canvas</span>
+                <span style={{ fontWeight: 400 }} className="text-white block font-normal mt-0.5">{viewingItem.aspectRatio} • {viewingItem.resolution}</span>
+              </div>
+            </div>
+
+            {/* Prompt preview */}
+            <div className="space-y-1 bg-[#060c18]/80 p-3.5 rounded-2xl border border-white/10 text-xs">
+              <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">AI Prompt & Raytracing Instructions</span>
+              <p style={{ fontWeight: 400 }} className="text-slate-300 font-normal leading-relaxed mt-1">
+                {viewingItem.promptDirectives}
+              </p>
+            </div>
+
+            {/* Footer Buttons */}
+            <div className="flex items-center justify-between pt-2 border-t border-white/[0.08]">
+              <button
+                onClick={() => {
+                  setEditingItem({ ...viewingItem });
+                  setViewingItem(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span style={{ fontWeight: 400 }}>Edit Model or Details</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={viewingItem.renderedOutputImage}
+                  download={`${viewingItem.productName}.jpg`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: SIGNATURE_GRADIENT, fontWeight: 400 }}
+                  className="px-5 py-2 rounded-xl text-white text-xs flex items-center gap-2 shadow-md hover:brightness-110"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span style={{ fontWeight: 400 }}>Download High-Res 4K</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {deletingId && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+              <Trash2 className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1">
+              <h3 style={{ fontWeight: 400 }} className="text-lg text-white font-normal">
+                Delete Photoshoot Session?
+              </h3>
+              <p style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal leading-relaxed">
+                Are you sure you want to remove this client photoshoot and its assigned model data? This action cannot be undone.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-3">
+              <button
+                onClick={() => setDeletingId(null)}
+                className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDeleteItem(deletingId)}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-normal shadow-lg shadow-rose-600/30 cursor-pointer"
+              >
+                Delete Permanently
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,975 @@
+'use client';
+
+import React, { useState, useMemo, Suspense } from 'react';
+import Image from 'next/image';
+import {
+  Wand2,
+  Sparkles,
+  Search,
+  Plus,
+  Filter,
+  Copy,
+  Check,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  X,
+  RefreshCw,
+  Share2,
+  Layers,
+  MessageSquare,
+  FileText,
+  Video,
+  Send,
+  Building2,
+  User,
+  ExternalLink,
+  Sliders,
+  TrendingUp,
+  Tag,
+  ShieldCheck,
+  Trash2,
+  Edit3,
+  Calendar,
+  Zap,
+  Globe,
+  Instagram,
+  Smile
+} from 'lucide-react';
+
+export interface AIContentItem {
+  id: string;
+  businessName: string;
+  userName: string;
+  businessLogo?: string;
+  category: 'Festival & Greetings' | 'Promotions & Offers' | 'Reel & Video Scripts' | 'WhatsApp Broadcasts' | 'Vyapar Quotes & Tips';
+  platform: 'Instagram' | 'WhatsApp' | 'Facebook' | 'LinkedIn';
+  language: 'Hinglish' | 'Hindi' | 'English' | 'Gujarati';
+  topic: string;
+  copyText: string;
+  hashtags: string[];
+  tone: string;
+  aiModel: string;
+  wordCount: number;
+  status: 'Approved' | 'Pending Review' | 'Scheduled';
+  createdAt: string;
+  scheduledFor?: string;
+  aiAccuracyScore: number;
+}
+
+const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
+
+const INITIAL_AI_CONTENT: AIContentItem[] = [
+  {
+    id: 'aic-1',
+    businessName: 'Dmart.Com',
+    userName: 'Radhakishan Damani',
+    businessLogo: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
+    category: 'Promotions & Offers',
+    platform: 'WhatsApp',
+    language: 'Hinglish',
+    topic: 'Weekend Grocery Mahabachat Offer',
+    copyText: `🛒 *DMart Weekend Mahabachat Alert!* 🛒\n\nAapke parivaar ki har zaroorat ab wholesale se bhi saste daam par! 🥦🍚\n\n✨ *Iss Shanivaar aur Ravivaar Special:* \n• Basmati Chawal (5kg) par Flat 30% Off!\n• Fortune Refined Oil 5L Can sirf ₹549\n• Atta, Dal & Masale par Flat Buy 1 Get 1 Free offers!\n\n📍 Visit your nearest DMart branch or shop online on DMart Ready.\n⚡ *Stock limited hai, jaldi karein!*`,
+    hashtags: ['#DMartSavings', '#MahabachatOffer', '#GrocerySale', '#BachateRaho'],
+    tone: 'Helpful & Trustworthy (Hinglish)',
+    aiModel: 'SU AI Ultra v2.4',
+    wordCount: 78,
+    status: 'Approved',
+    createdAt: '15 mins ago',
+    aiAccuracyScore: 99
+  },
+  {
+    id: 'aic-2',
+    businessName: 'Surat Vyapar Kendra',
+    userName: 'Ghanshyam Patel',
+    businessLogo: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&auto=format&fit=crop&q=80',
+    category: 'Festival & Greetings',
+    platform: 'Instagram',
+    language: 'Hindi',
+    topic: 'Diwali & Wedding Season Designer Saree Collection',
+    copyText: `✨ त्योहारों और शादियों का सीज़न आ गया है, और सूरत का सबसे बड़ा कपड़ा बाज़ार आपके लिए लाया है नए रॉयल सिल्क और डिज़ाइनर लहंगे! 🪔👗\n\nसीधे सूरत फैक्ट्री से होलसेल रेट्स पर अपनी दूकान का स्टॉक पूरा करें।\n\n📦 ऑल इंडिया डोरस्टेप डिलीवरी उपलब्ध\n📲 कैटलॉग और होलसेल आर्डर के लिए बायो लिंक पर क्लिक करें या DM करें!`,
+    hashtags: ['#SuratTextiles', '#DiwaliCollection', '#SareeWholesale', '#SuratVyapar', '#EthnicFashion'],
+    tone: 'Festive & Promotional (Vyapari)',
+    aiModel: 'SU AI Ultra v2.4',
+    wordCount: 65,
+    status: 'Approved',
+    createdAt: '1 hour ago',
+    aiAccuracyScore: 98
+  },
+  {
+    id: 'aic-3',
+    businessName: 'PXORA',
+    userName: 'Pxora Official',
+    businessLogo: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=200&auto=format&fit=crop&q=80',
+    category: 'Reel & Video Scripts',
+    platform: 'Instagram',
+    language: 'Hinglish',
+    topic: '3 Must-Have Gadgets Under ₹999 for Work from Home',
+    copyText: `🎬 *Hook (0-3s):* "Agar aapka desk messy hai aur focus nahi ban raha, toh yeh 3 budget gadgets miss mat karna!"\n\n📦 *Body (3-15s):* \n1. 360° Magnetic Phone Stand — Zoom calls ke liye perfect angle!\n2. Cable Management Clips — Zero wires, 100% clean vibes.\n3. Desk Pad with Wireless Qi Charging.\n\n🔥 *CTA (15-20s):* "Comment 'DESK' and we'll DM you direct link with 15% discount code!"`,
+    hashtags: ['#WorkFromHome', '#BudgetGadgets', '#PXORA', '#DeskSetup', '#TechReels'],
+    tone: 'Bold & High-Energy (Youth/Trendy)',
+    aiModel: 'Gemini 1.5 Pro',
+    wordCount: 84,
+    status: 'Approved',
+    createdAt: '3 hours ago',
+    aiAccuracyScore: 97
+  },
+  {
+    id: 'aic-4',
+    businessName: 'Royal Sweets & Namkeen',
+    userName: 'Rajesh Bansal',
+    businessLogo: 'https://images.unsplash.com/photo-1599785209707-a456fc1337bb?w=200&auto=format&fit=crop&q=80',
+    category: 'Festival & Greetings',
+    platform: 'Instagram',
+    language: 'Hinglish',
+    topic: 'Pure Desi Ghee Kaju Katli & Sweet Gift Boxes',
+    copyText: `Mithaas jo rishton mein ghol de khushiyon ke rang! 🪔✨\n\nIs festive season, Royal Sweets ke 100% pure desi ghee se bane Kaju Katli, Rasgulle aur premium dry fruit hampers ke saath apno ka mooh meetha karayein.\n\n🎁 Custom corporate and family festive hampers ready.\n🚚 Fresh packaging with same-day express delivery!`,
+    hashtags: ['#RoyalSweets', '#PureDesiGhee', '#KajuKatli', '#FestiveMithaas', '#IndianSweets'],
+    tone: 'Warm & Festive (Cultural)',
+    aiModel: 'SU AI Ultra v2.4',
+    wordCount: 62,
+    status: 'Approved',
+    createdAt: '5 hours ago',
+    aiAccuracyScore: 99
+  },
+  {
+    id: 'aic-5',
+    businessName: 'Jaipur Heritage Silks',
+    userName: 'Meenakshi Rathore',
+    businessLogo: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=200&auto=format&fit=crop&q=80',
+    category: 'Promotions & Offers',
+    platform: 'Facebook',
+    language: 'English',
+    topic: 'Handcrafted Handloom Chanderi & Bandhani Sarees Showcase',
+    copyText: `Experience royal elegance draped in Rajasthan's finest handlooms. Each drape is handcrafted by 4th-generation master weavers using organic natural dyes and authentic zari work.\n\n✨ Exclusive Preview: Handloom Chanderi Silks & Royal Bandhani drapes.\n🌿 Sustainable fashion with GI-tagged craftsmanship.\n\nWorldwide shipping available. Tap link in bio to explore the Royal Heritage edit.`,
+    hashtags: ['#HandloomSarees', '#JaipurHeritage', '#Bandhani', '#SustainableFashion', '#IndianEthnic'],
+    tone: 'Elegant & Premium (Luxury)',
+    aiModel: 'Gemini 1.5 Pro',
+    wordCount: 68,
+    status: 'Approved',
+    createdAt: '1 day ago',
+    aiAccuracyScore: 98
+  },
+  {
+    id: 'aic-6',
+    businessName: 'Apna Kirana Mart',
+    userName: 'Suresh Kumar',
+    businessLogo: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=200&auto=format&fit=crop&q=80',
+    category: 'WhatsApp Broadcasts',
+    platform: 'WhatsApp',
+    language: 'Hinglish',
+    topic: 'Subah Ki Taaza Sabzi & Milk Delivery',
+    copyText: `Namaste padosi! 🌅\n\nApna Kirana par aaj subah taaza khet se aayi sabziyan aur pure amul/nandini milk pouch ready hain!\n\n🥦 Shimla Mirch, Tamatar, Dhaniya & Palak — wholesale rate se sasta!\n⚡ Order karne ke liye bus iss message par list bhej dijiye ya call karein. 30 minute mein aapke darwaze par free delivery!`,
+    hashtags: ['#ApnaKirana', '#LocalGrocery', '#FreshSabzi', '#QuickDelivery'],
+    tone: 'Friendly & Casual (Desi Neighborhood)',
+    aiModel: 'SU AI Ultra v2.4',
+    wordCount: 57,
+    status: 'Approved',
+    createdAt: '2 days ago',
+    aiAccuracyScore: 96
+  },
+  {
+    id: 'aic-7',
+    businessName: 'AyurShakti Organic & Herbs',
+    userName: 'Dr. Vivek Sharma',
+    businessLogo: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=200&auto=format&fit=crop&q=80',
+    category: 'Vyapar Quotes & Tips',
+    platform: 'LinkedIn',
+    language: 'Hinglish',
+    topic: 'Daily Health Tip: Natural Immunity Booster Morning Routine',
+    copyText: `🌿 "Prakriti hi asli aushadhi hai." \n\nAaj ke fast-paced lifestyle mein immunity maintain rakhne ke 3 golden Ayurvedic steps:\n1. Subah khali pet gungune paani ke sath Amla & Giloy juice.\n2. 15 minutes Surya Namaskar for circulation & vitality.\n3. Raat ko sone se pehle Haldi doodh (Golden Milk).\n\nHealth conscious banein, AyurShakti ke sath natural care choose karein.`,
+    hashtags: ['#AyurvedaTips', '#AyurShakti', '#NaturalHealth', '#ImmunityBoost', '#WellnessDaily'],
+    tone: 'Health & Science-Backed (Empathetic)',
+    aiModel: 'SU AI Ultra v2.4',
+    wordCount: 65,
+    status: 'Approved',
+    createdAt: '3 days ago',
+    aiAccuracyScore: 99
+  }
+];
+
+const CATEGORIES = [
+  'All Content',
+  'Festival & Greetings',
+  'Promotions & Offers',
+  'Reel & Video Scripts',
+  'WhatsApp Broadcasts',
+  'Vyapar Quotes & Tips'
+];
+
+const PLATFORMS = ['All Platforms', 'Instagram', 'WhatsApp', 'Facebook', 'LinkedIn'];
+const LANGUAGES = ['All Languages', 'Hinglish', 'Hindi', 'English', 'Gujarati'];
+
+function AIContentManagementContent() {
+  const [contentList, setContentList] = useState<AIContentItem[]>(INITIAL_AI_CONTENT);
+  const [selectedCategory, setSelectedCategory] = useState<string>('All Content');
+  const [selectedPlatform, setSelectedPlatform] = useState<string>('All Platforms');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('All Languages');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Modal State for Generating/Editing AI Content
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingContent, setEditingContent] = useState<AIContentItem | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [deletingItem, setDeletingItem] = useState<{ id: string; topic: string; businessName: string } | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const fallbackCopyText = (text: string) => {
+    try {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      textArea.style.top = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    } catch (e) {
+      console.error('Fallback clipboard copy failed:', e);
+    }
+  };
+
+  const copyToClipboard = (text: string, id: string) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    } catch {
+      fallbackCopyText(text);
+    }
+    setCopiedId(id);
+    showToast('Copied content to clipboard!');
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  // Filtered List
+  const filteredContent = useMemo(() => {
+    return contentList.filter((item) => {
+      const matchesSearch =
+        item.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.topic.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.copyText.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesCategory =
+        selectedCategory === 'All Content' || item.category === selectedCategory;
+
+      const matchesPlatform =
+        selectedPlatform === 'All Platforms' || item.platform === selectedPlatform;
+
+      const matchesLanguage =
+        selectedLanguage === 'All Languages' || item.language === selectedLanguage;
+
+      return matchesSearch && matchesCategory && matchesPlatform && matchesLanguage;
+    });
+  }, [contentList, searchQuery, selectedCategory, selectedPlatform, selectedLanguage]);
+
+  // Statistics
+  const totalGenerations = 14820 + contentList.length - INITIAL_AI_CONTENT.length;
+  const approvedCount = 12450;
+  const pendingCount = contentList.filter((c) => c.status === 'Pending Review').length + 34;
+  const avgLatency = '1.2s';
+
+  const handleOpenCreateModal = (item?: AIContentItem) => {
+    if (item) {
+      setEditingContent({ ...item });
+    } else {
+      setEditingContent({
+        id: `aic-${Date.now()}`,
+        businessName: 'Dmart.Com',
+        userName: 'Radhakishan Damani',
+        category: 'Promotions & Offers',
+        platform: 'Instagram',
+        language: 'Hinglish',
+        topic: 'Mega Flash Sale 40% Off',
+        copyText: '🔥 Mega Flash Sale Alert! Flat 40% Off on all grocery & essentials this weekend only! Shop now and save big! 🛒✨',
+        hashtags: ['#FlashSale', '#BestDeals', '#DhandaGrow'],
+        tone: 'Helpful & Trustworthy (Hinglish)',
+        aiModel: 'SU AI Ultra v2.4',
+        wordCount: 28,
+        status: 'Approved',
+        createdAt: 'Just now',
+        aiAccuracyScore: 98
+      });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleSaveContent = () => {
+    if (!editingContent) return;
+    if (!editingContent.topic.trim() || !editingContent.copyText.trim()) {
+      showToast('⚠️ Topic and Copy text cannot be empty');
+      return;
+    }
+
+    setContentList((prev) => {
+      const idx = prev.findIndex((i) => i.id === editingContent.id);
+      if (idx >= 0) {
+        const updated = [...prev];
+        updated[idx] = { ...editingContent, createdAt: 'Just now' };
+        return updated;
+      } else {
+        return [{ ...editingContent, createdAt: 'Just now' }, ...prev];
+      }
+    });
+
+    showToast(`✅ Content for "${editingContent.businessName}" saved successfully!`);
+    setIsModalOpen(false);
+  };
+
+  const handleDeleteContent = (id: string, topic: string) => {
+    if (confirm(`Are you sure you want to remove "${topic}"?`)) {
+      setContentList((prev) => prev.filter((i) => i.id !== id));
+      showToast(`🗑️ Content deleted.`);
+    }
+  };
+
+  const handleSimulatedAIGenerate = () => {
+    if (!editingContent) return;
+    setIsGenerating(true);
+    setTimeout(() => {
+      let generatedCopy = '';
+      if (editingContent.category === 'Festival & Greetings') {
+        generatedCopy = `🪔✨ Is tyohar ki shubhkaamnayein ${editingContent.businessName} ki taraf se! 🌸\n\nAapke aur aapke parivaar ke jeevan mein sukhi, samriddhi aur dher saari khushiyan aayein.\n\nSpecial festival discounts and festive hampers are now live! Visit us or shop online today. 🛍️`;
+      } else if (editingContent.category === 'WhatsApp Broadcasts') {
+        generatedCopy = `⚡ *Special Broadcast from ${editingContent.businessName}* ⚡\n\nNamaste! Aaj ka special offer:\n• ${editingContent.topic}\n• Same day fast delivery guaranteed.\n\nReply 'YES' to claim your exclusive discount coupon code! 📲`;
+      } else {
+        generatedCopy = `🚀 Supercharge your experience with ${editingContent.businessName}! 🌟\n\n${editingContent.topic} is now officially live. Grab the best quality at unbeatable prices!\n\n👇 Tap the link in bio or DM us to order now!`;
+      }
+
+      setEditingContent({
+        ...editingContent,
+        copyText: generatedCopy,
+        wordCount: generatedCopy.split(/\s+/).length,
+        aiAccuracyScore: 99
+      });
+      setIsGenerating(false);
+      showToast('✨ High-converting copy generated by SU AI Ultra!');
+    }, 800);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-8 font-normal space-y-6">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <Sparkles className="w-5 h-5 text-purple-400 shrink-0" />
+          <span className="text-sm font-normal">{toastMessage}</span>
+          <button
+            onClick={() => setToastMessage(null)}
+            className="p-1 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Header Banner - Upward Shifted & Sleek with Signature 4-Color Gradient Button */}
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs">
+              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">AI Engine</span>
+              <span className="text-slate-600">›</span>
+              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
+                <Wand2 className="w-4 h-4 text-purple-400" />
+                AI Content Management
+              </span>
+              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
+                SU AI GENERATION HUB
+              </span>
+            </div>
+            <h1
+              style={{ fontWeight: 300 }}
+              className="text-2xl sm:text-3xl lg:text-4xl font-light !font-light text-white tracking-normal flex items-center gap-3"
+            >
+              AI Content Management
+            </h1>
+            <p
+              style={{ fontWeight: 300 }}
+              className="text-slate-300 text-sm max-w-3xl leading-relaxed font-light !font-light"
+            >
+              Monitor, moderate, generate, and review AI-crafted marketing posts, festival greetings, reel scripts, and WhatsApp broadcast copies across all businesses.
+            </p>
+          </div>
+
+          {/* Right Action: Signature 4-Color Gradient Button */}
+          <div className="flex items-center gap-3 sm:self-center shrink-0">
+            <button
+              onClick={() => handleOpenCreateModal()}
+              style={{
+                background: SIGNATURE_GRADIENT,
+                fontWeight: 300,
+              }}
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span style={{ fontWeight: 300 }} className="font-light !font-light">Generate AI Content</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Stats Overview Cards (Horizontally Expanded, Sleek Compact Height, Purple Glow) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+        {/* Metric 1 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Total AI Copies</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{totalGenerations.toLocaleString()}</span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Generated</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span className="text-emerald-400 font-medium">+24% this week</span>
+          </p>
+        </div>
+
+        {/* Metric 2 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Published & Active</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{approvedCount.toLocaleString()}</span>
+            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Live Campaigns</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
+            Across WhatsApp, IG & Meta
+          </p>
+        </div>
+
+        {/* Metric 3 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Pending Review</span>
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{pendingCount}</span>
+            <span className="text-[11px] text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Awaiting Approval</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
+            High accuracy moderation filter
+          </p>
+        </div>
+
+        {/* Metric 4 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Avg. AI Latency</span>
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{avgLatency}</span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Ultra-Fast Engine</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <span>99.4% Generation Uptime</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Category Pills Navigation */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        {CATEGORIES.map((cat) => {
+          const isActive = selectedCategory === cat;
+          return (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-4 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer ${
+                isActive
+                  ? 'text-white shadow-md border border-purple-500/40'
+                  : 'bg-[#0b1528] text-slate-400 hover:text-white border border-white/5 hover:border-white/10'
+              }`}
+              style={
+                isActive
+                  ? {
+                      background: SIGNATURE_GRADIENT,
+                    }
+                  : undefined
+              }
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4">
+        {/* Search */}
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search AI copy by topic, business name, user, keywords..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
+          />
+        </div>
+
+        {/* Platform & Language Dropdowns */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 md:pb-0">
+          <select
+            value={selectedPlatform}
+            onChange={(e) => setSelectedPlatform(e.target.value)}
+            className="px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 cursor-pointer"
+          >
+            {PLATFORMS.map((p) => (
+              <option key={p} value={p} className="bg-[#081226]">
+                {p}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedLanguage}
+            onChange={(e) => setSelectedLanguage(e.target.value)}
+            className="px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 cursor-pointer"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l} value={l} className="bg-[#081226]">
+                {l}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* AI Content Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+        {filteredContent.map((item) => (
+          <div
+            key={item.id}
+            className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group"
+          >
+            {/* Header: Business Logo, Business Name, User Name, Category Badge */}
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div
+                  onClick={() => handleOpenCreateModal(item)}
+                  className="flex items-center gap-3 min-w-0 cursor-pointer group/title"
+                  title="Click to view & edit copy"
+                >
+                  <div className="w-11 h-11 rounded-xl overflow-hidden border border-white/15 bg-white/5 shrink-0 flex items-center justify-center group-hover/title:border-purple-500/50 transition">
+                    {item.businessLogo ? (
+                      <img src={item.businessLogo} alt={item.businessName} className="w-full h-full object-cover" />
+                    ) : (
+                      <Building2 className="w-5 h-5 text-purple-400" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base text-white truncate font-normal group-hover/title:text-purple-300 transition">
+                      {item.businessName}
+                    </h3>
+                    <p className="text-xs text-purple-300 truncate flex items-center gap-1">
+                      <User className="w-3 h-3 text-purple-400 shrink-0" />
+                      <span>User: <strong className="text-white font-normal">{item.userName}</strong></span>
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory(item.category)}
+                  className="text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 text-purple-300 font-medium shrink-0 cursor-pointer transition"
+                  title={`Filter by category: ${item.category}`}
+                >
+                  {item.category.split('&')[0]}
+                </button>
+              </div>
+
+              {/* Topic Title */}
+              <div
+                onClick={() => handleOpenCreateModal(item)}
+                className="flex items-center gap-2 cursor-pointer group/topic"
+                title="Click to edit topic"
+              >
+                <span className="text-xs text-slate-400 font-medium uppercase tracking-wider block">
+                  Topic:
+                </span>
+                <span className="text-xs text-slate-200 font-medium truncate group-hover/topic:text-purple-300 transition">
+                  {item.topic}
+                </span>
+              </div>
+
+              {/* Copy Preview Box - Fully Clickable to open editor */}
+              <div
+                onClick={() => handleOpenCreateModal(item)}
+                className="p-3.5 rounded-2xl bg-[#081226] border border-white/5 hover:border-purple-500/40 space-y-2 relative group/copy cursor-pointer transition shadow-inner"
+                title="Click to open and edit this copy"
+              >
+                <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed line-clamp-6">
+                  {item.copyText}
+                </pre>
+
+                {/* Hashtags - Clickable to copy */}
+                {item.hashtags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+                    {item.hashtags.map((h, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          copyToClipboard(h, `${item.id}-hash-${i}`);
+                          showToast(`Copied ${h} to clipboard!`);
+                        }}
+                        className="text-[10px] text-purple-400 hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/25 px-1.5 py-0.5 rounded-lg font-mono transition cursor-pointer"
+                        title="Click to copy hashtag"
+                      >
+                        {h}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="absolute top-2 right-2 opacity-0 group-hover/copy:opacity-100 transition text-[10px] text-purple-300 bg-purple-950/80 border border-purple-500/40 px-2 py-0.5 rounded-full pointer-events-none">
+                  Click to Edit ✏️
+                </div>
+              </div>
+
+              {/* Metadata row */}
+              <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlatform(item.platform)}
+                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  title={`Filter by platform: ${item.platform}`}
+                >
+                  <Globe className="w-3 h-3 text-purple-400" />
+                  <span className="truncate">Platform: <strong className="text-slate-200 font-normal">{item.platform}</strong></span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => showToast(`AI Model: ${item.aiModel}`)}
+                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  title={`AI Model: ${item.aiModel}`}
+                >
+                  <Sparkles className="w-3 h-3 text-purple-400" />
+                  <span className="truncate">Model: <strong className="text-slate-200 font-normal">{item.aiModel.split(' ')[0]}</strong></span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => showToast(`Brand Tone: ${item.tone}`)}
+                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  title={`Brand Tone: ${item.tone}`}
+                >
+                  <Smile className="w-3 h-3 text-purple-400" />
+                  <span className="truncate">Tone: <strong className="text-slate-200 font-normal truncate">{item.tone.split(' ')[0]}</strong></span>
+                </button>
+                <div className="flex items-center gap-1.5 text-slate-400">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                  <span className="truncate">Accuracy: <strong className="text-emerald-300 font-mono">{item.aiAccuracyScore}%</strong></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+              <span className="text-[10px] text-slate-500 font-mono">
+                {item.createdAt}
+              </span>
+
+              <div className="flex items-center gap-2">
+                {/* Copy Button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    copyToClipboard(item.copyText, item.id);
+                  }}
+                  title="Copy Full AI Copy Text"
+                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 hover:text-white transition cursor-pointer border border-white/5 hover:border-white/15"
+                >
+                  {copiedId === item.id ? (
+                    <Check className="w-4 h-4 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </button>
+
+                {/* Delete Button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeletingItem({ id: item.id, topic: item.topic, businessName: item.businessName });
+                  }}
+                  title="Delete Content Copy"
+                  className="p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 active:scale-95 text-slate-300 hover:text-rose-400 transition cursor-pointer border border-white/5 hover:border-rose-500/30"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+
+                {/* Edit / Rewrite Button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenCreateModal(item);
+                  }}
+                  style={{
+                    background: SIGNATURE_GRADIENT,
+                  }}
+                  className="px-4 py-2 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-2 transition cursor-pointer font-normal"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit / Rewrite</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Empty State */}
+      {filteredContent.length === 0 && (
+        <div className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 p-12 text-center space-y-3">
+          <Wand2 className="w-12 h-12 text-purple-400 mx-auto opacity-50" />
+          <h3 className="text-lg text-white font-normal">No AI content matches your filters</h3>
+          <p className="text-sm text-slate-400 max-w-md mx-auto">
+            Try resetting your search query or generate new customized content for your business clients.
+          </p>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedCategory('All Content');
+              setSelectedPlatform('All Platforms');
+              setSelectedLanguage('All Languages');
+            }}
+            className="px-4 py-2 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/40 transition cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+
+      {/* ------------------------------------------------------------- */}
+      {/* AI CONTENT GENERATOR / EDITOR MODAL */}
+      {/* ------------------------------------------------------------- */}
+      {isModalOpen && editingContent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+          <div className="relative w-full max-w-3xl max-h-[92vh] rounded-3xl bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
+            
+            {/* Modal Top Header */}
+            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] flex items-start justify-between gap-4 shrink-0">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-slate-400">AI Studio</span>
+                  <span className="text-slate-600">›</span>
+                  <span className="text-purple-300 font-medium">Generation Hub</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl text-white font-normal flex items-center gap-2">
+                  <span>{editingContent.businessName ? `${editingContent.businessName} - AI Marketing Studio` : 'Generate AI Content'}</span>
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Custom high-converting promotional copies, festival greetings, and reel scripts.
+                </p>
+              </div>
+
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-300 block mb-1.5">Business Name</label>
+                  <input
+                    type="text"
+                    value={editingContent.businessName}
+                    onChange={(e) => setEditingContent({ ...editingContent, businessName: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-300 block mb-1.5">User / Owner Name</label>
+                  <input
+                    type="text"
+                    value={editingContent.userName}
+                    onChange={(e) => setEditingContent({ ...editingContent, userName: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-300 block mb-1.5">Content Category</label>
+                  <select
+                    value={editingContent.category}
+                    onChange={(e) => setEditingContent({ ...editingContent, category: e.target.value as any })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                  >
+                    {CATEGORIES.filter((c) => c !== 'All Content').map((c) => (
+                      <option key={c} value={c} className="bg-[#081226]">
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-300 block mb-1.5">Target Platform</label>
+                  <select
+                    value={editingContent.platform}
+                    onChange={(e) => setEditingContent({ ...editingContent, platform: e.target.value as any })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                  >
+                    {PLATFORMS.filter((p) => p !== 'All Platforms').map((p) => (
+                      <option key={p} value={p} className="bg-[#081226]">
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="text-xs text-slate-300 block mb-1.5">Topic / Occasion / Offer</label>
+                  <input
+                    type="text"
+                    value={editingContent.topic}
+                    onChange={(e) => setEditingContent({ ...editingContent, topic: e.target.value })}
+                    placeholder="e.g. Diwali Dhamaka 50% Off or Weekend Morning Grocery Blast"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                  />
+                </div>
+              </div>
+
+              {/* Instant AI Generation Button */}
+              <div className="pt-1 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-400">Need fresh phrasing? Let SU AI craft your copy.</span>
+                <button
+                  type="button"
+                  onClick={handleSimulatedAIGenerate}
+                  disabled={isGenerating}
+                  className="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Sparkles className={`w-3.5 h-3.5 text-purple-400 ${isGenerating ? 'animate-spin' : ''}`} />
+                  <span>{isGenerating ? 'Generating Copy...' : 'Regenerate with SU AI'}</span>
+                </button>
+              </div>
+
+              {/* Copy Editor */}
+              <div>
+                <label className="text-xs text-slate-300 block mb-1.5">Generated Content / Copy</label>
+                <textarea
+                  rows={6}
+                  value={editingContent.copyText}
+                  onChange={(e) => setEditingContent({ ...editingContent, copyText: e.target.value })}
+                  className="w-full px-4 py-3 rounded-2xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 font-sans leading-relaxed resize-none"
+                />
+              </div>
+            </div>
+
+            {/* Modal Bottom Actions */}
+            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0a1429] flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="px-4 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveContent}
+                style={{
+                  background: SIGNATURE_GRADIENT,
+                }}
+                className="px-6 py-2.5 rounded-xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Save & Deploy Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingItem && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+              <Trash2 className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-lg text-white font-normal">
+                Delete AI Content Copy?
+              </h3>
+              <p className="text-xs text-slate-300 font-normal leading-relaxed">
+                Are you sure you want to remove &quot;{deletingItem.topic}&quot; for {deletingItem.businessName}? This copy will be permanently deleted from the admin panel.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeletingItem(null)}
+                className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300 cursor-pointer transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setContentList((prev) => prev.filter((i) => i.id !== deletingItem.id));
+                  showToast(`🗑️ Content for "${deletingItem.businessName}" deleted successfully.`);
+                  setDeletingItem(null);
+                }}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-normal shadow-lg shadow-rose-600/30 cursor-pointer transition"
+              >
+                Delete Permanently
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function AIContentManagementPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#081226] text-white p-8">Loading AI Content Studio...</div>}>
+      <AIContentManagementContent />
+    </Suspense>
+  );
+}
+

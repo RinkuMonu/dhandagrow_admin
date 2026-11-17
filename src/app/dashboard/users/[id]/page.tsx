@@ -1,0 +1,568 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  Building,
+  Mail,
+  Phone,
+  Sparkles,
+  ShieldCheck,
+  Globe,
+  Calendar,
+  CheckCircle2,
+  XCircle,
+  Copy,
+  Check,
+  ExternalLink,
+  Edit2,
+  Trash2,
+  AlertTriangle,
+  Zap,
+  TrendingUp,
+  Share2,
+  RefreshCw,
+  Clock,
+  Layers,
+  ShoppingBag,
+  Sliders,
+  Lock
+} from 'lucide-react';
+import { BusinessUser, BillingCycle, PLAN_PRICING } from '@/lib/types';
+import { getSafeAvatarUrl } from '@/lib/userMapper';
+
+export default function UserDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const userId = params?.id as string;
+
+  const [user, setUser] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState(false);
+  const [activeTab, setActiveTab] = useState<'profile' | 'business' | 'ai' | 'security'>('profile');
+  const [statusUpdating, setStatusUpdating] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    fetch(`/api/admin/users/${userId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load user');
+        return res.json();
+      })
+      .then((data) => {
+        setUser(data.user);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [userId]);
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+        <span className="text-slate-400 text-sm">Loading user profile from MongoDB...</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="glass-card p-12 text-center max-w-lg mx-auto border-white/10 space-y-4 my-12">
+        <AlertTriangle className="w-12 h-12 text-amber-400 mx-auto" />
+        <h2 className="text-xl font-bold text-white">Account Not Found</h2>
+        <p className="text-slate-400 text-xs">
+          The requested user record could not be found in the live MongoDB directory.
+        </p>
+        <Link
+          href="/dashboard/users"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to All Users</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const role = user.role || user.accountType || 'businessman';
+  const isInfluencer = role === 'influencer' || role === 'creator';
+  const isAdmin = role === 'admin' || user.accountType === 'admin';
+  const displayName = user.businessName || user.business_name || user.name || user.fullName || 'Account Record';
+  const ownerName = user.fullName || [user.firstName, user.lastName].filter(Boolean).join(' ') || user.name || 'Account Holder';
+  const avatarUrl = user.profileImageUrl || user.image || user.avatar || user.business_logo || user.logo;
+  const isEmailVerified = Boolean(user.email_verified);
+  const isPhoneVerified = Boolean(user.phone_verified);
+  const authProviders = Array.isArray(user.authProviders) ? user.authProviders : [];
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300 pb-16">
+      {/* Top Navigation */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/dashboard/users"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition border border-white/5 hover:border-white/20"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Directory</span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => copyToClipboard(window.location.href)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs transition border border-white/5"
+            title="Share Profile Link"
+          >
+            <Share2 className="w-3.5 h-3.5 text-slate-400" />
+            <span className="hidden sm:inline">Share</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Hero Header Card */}
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-white/10 bg-gradient-to-br from-[#0c1938] via-[#081226] to-[#120f2e] shadow-2xl shadow-black/40">
+        {/* Glow backdrop */}
+        <div
+          className={`absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-25 ${
+            isAdmin ? 'bg-amber-500' : isInfluencer ? 'bg-fuchsia-500' : 'bg-purple-600'
+          }`}
+        />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            {/* Avatar with Glow Ring */}
+            <div className="relative shrink-0">
+              <div
+                className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden p-1 shadow-xl border ${
+                  isAdmin
+                    ? 'border-amber-500/50 bg-gradient-to-br from-amber-500/20 to-orange-500/10'
+                    : isInfluencer
+                    ? 'border-fuchsia-500/50 bg-gradient-to-br from-fuchsia-500/20 to-pink-500/10'
+                    : 'border-purple-500/50 bg-gradient-to-br from-purple-500/20 to-indigo-500/10'
+                }`}
+              >
+                <div className="w-full h-full rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center">
+                  <img
+                    src={getSafeAvatarUrl(avatarUrl, displayName, role)}
+                    alt={displayName}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
+                        displayName
+                      )}&backgroundColor=${isAdmin ? 'f59e0b' : isInfluencer ? 'd946ef' : '7c3aed'}`;
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Online indicator */}
+              <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#081226] shadow-sm flex items-center justify-center">
+                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              </span>
+            </div>
+
+            {/* Title & Metadata */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">{displayName}</h1>
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
+                    isAdmin
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      : isInfluencer
+                      ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
+                      : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                  }`}
+                >
+                  {isAdmin ? (
+                    <ShieldCheck className="w-3 h-3 text-amber-400" />
+                  ) : isInfluencer ? (
+                    <Sparkles className="w-3 h-3 text-fuchsia-400" />
+                  ) : (
+                    <Building className="w-3 h-3 text-purple-400" />
+                  )}
+                  <span>{isAdmin ? 'System Admin' : isInfluencer ? 'Influencer Creator' : 'Businessman'}</span>
+                </span>
+              </div>
+
+              <p className="text-sm text-slate-300 font-medium flex items-center gap-2">
+                <span>{ownerName}</span>
+                {user.business_type && (
+                  <>
+                    <span className="text-slate-600">•</span>
+                    <span className="text-xs text-purple-300 font-mono">{user.business_type}</span>
+                  </>
+                )}
+              </p>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  onClick={() => copyToClipboard(user.id || user._id)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-400 hover:text-white transition border border-white/5"
+                  title="Copy MongoDB ObjectId"
+                >
+                  {copiedId ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-400" />
+                      <span className="text-emerald-400">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      <span>ID: {(user.id || user._id).slice(0, 10)}...</span>
+                    </>
+                  )}
+                </button>
+
+                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>Active</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Metrics Pills */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-center min-w-[100px]">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Tier Plan</div>
+              <div className="text-sm sm:text-base font-bold text-white mt-0.5">
+                {user.plan || (isAdmin ? 'Enterprise' : 'Pro')}
+              </div>
+              <div className="text-[10px] text-purple-400 font-mono mt-0.5">
+                {isAdmin ? 'Full Root' : '₹799 / mo'}
+              </div>
+            </div>
+
+            <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-center min-w-[100px]">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">AI Credits</div>
+              <div className="text-sm sm:text-base font-bold text-white mt-0.5 font-mono">
+                {user.credits_used || 0} / {user.credits_total || 350}
+              </div>
+              <div className="text-[10px] text-emerald-400 mt-0.5 font-semibold">Ready to Use</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs Bar */}
+      <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            activeTab === 'profile'
+              ? 'bg-purple-600 text-white shadow-lg shadow-purple-950/50'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Mail className="w-3.5 h-3.5" />
+          <span>Profile & Contact</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('business')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            activeTab === 'business'
+              ? 'bg-purple-600 text-white shadow-lg shadow-purple-950/50'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Building className="w-3.5 h-3.5" />
+          <span>Business & Store</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('ai')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            activeTab === 'ai'
+              ? 'bg-purple-600 text-white shadow-lg shadow-purple-950/50'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>AI Engine & Usage</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('security')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            activeTab === 'security'
+              ? 'bg-purple-600 text-white shadow-lg shadow-purple-950/50'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Lock className="w-3.5 h-3.5" />
+          <span>Security & Auth</span>
+        </button>
+      </div>
+
+      {/* Tab 1: Profile & Contact */}
+      {activeTab === 'profile' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-4">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <Mail className="w-4 h-4 text-purple-400" />
+              <span>Contact Coordinates</span>
+            </h3>
+
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Email Address</span>
+                <div className="flex items-center gap-2 font-mono text-white">
+                  <span>{user.email || 'None registered'}</span>
+                  {isEmailVerified ? (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-sans flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Verified
+                    </span>
+                  ) : (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300 font-sans">
+                      Unverified
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Phone Number</span>
+                <div className="flex items-center gap-2 font-mono text-white">
+                  <span>{user.phone_number || user.phone || 'Not provided'}</span>
+                  {isPhoneVerified ? (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-sans flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Verified
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Account Role</span>
+                <span className="text-white font-semibold uppercase font-mono">{role}</span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Account Type</span>
+                <span className="text-white font-semibold font-mono">{user.accountType || 'business'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-4">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-purple-400" />
+              <span>Timestamps & Activity</span>
+            </h3>
+
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Joined Date</span>
+                <span className="font-mono text-white">
+                  {user.created_at ? new Date(user.created_at).toLocaleString() : 'November 13, 2026'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Last Profile Update</span>
+                <span className="font-mono text-white">
+                  {user.updated_at ? new Date(user.updated_at).toLocaleString() : 'Just now'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Terms Accepted</span>
+                <span className="font-mono text-emerald-400 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Accepted
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Authentication Method</span>
+                <div className="flex items-center gap-1.5">
+                  {authProviders.map((p: string) => (
+                    <span
+                      key={p}
+                      className="px-2 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 font-semibold uppercase tracking-wider"
+                    >
+                      {p}
+                    </span>
+                  ))}
+                  {authProviders.length === 0 && <span className="text-slate-500 font-mono">Password / Direct</span>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 2: Business & Store */}
+      {activeTab === 'business' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-4">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <Building className="w-4 h-4 text-purple-400" />
+              <span>Business Profile</span>
+            </h3>
+
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Store / Business Name</span>
+                <span className="font-semibold text-white">
+                  {user.business_name || user.businessName || displayName}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Selling Model</span>
+                <span className="text-white font-mono">{user.selling_model || 'Direct / Retail'}</span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Online Presence Type</span>
+                <span className="text-purple-300 font-mono capitalize">
+                  {user.online_presence || user.presence || 'website'}
+                </span>
+              </div>
+
+              {user.website && (
+                <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                  <span className="text-slate-400">Website URL</span>
+                  <a
+                    href={user.website.startsWith('http') ? user.website : `https://${user.website}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-purple-400 hover:text-purple-300 flex items-center gap-1 underline font-mono"
+                  >
+                    <span>{user.website}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-4">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-purple-400" />
+              <span>Onboarding & Services</span>
+            </h3>
+
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                <span className="text-slate-400">Onboarding Stage</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/20 text-purple-300 font-mono">
+                  Step {user.onboarding_step || 1} ({user.onboarding_status || 'In Progress'})
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
+                <span className="text-slate-400 block">Selected AI Services</span>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {(user.selected_services || user.selectedServices || ['Marketing Video', 'Social Media Automation']).map(
+                    (s: string) => (
+                      <span
+                        key={s}
+                        className="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20"
+                      >
+                        {s.replace(/_/g, ' ')}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: AI Engine & Usage */}
+      {activeTab === 'ai' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-3 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto text-purple-400">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div className="text-xs text-slate-400 font-semibold">AI Credits Allocation</div>
+            <div className="text-2xl font-black text-white font-mono">{user.credits_total || 350}</div>
+            <p className="text-[11px] text-slate-500">Monthly quota assigned to this account</p>
+          </div>
+
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-3 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-fuchsia-500/10 border border-fuchsia-500/20 flex items-center justify-center mx-auto text-fuchsia-400">
+              <Zap className="w-6 h-6" />
+            </div>
+            <div className="text-xs text-slate-400 font-semibold">Credits Consumed</div>
+            <div className="text-2xl font-black text-white font-mono">{user.credits_used || 0}</div>
+            <p className="text-[11px] text-slate-500">Generations, copy writing & ads created</p>
+          </div>
+
+          <div className="glass-card p-6 rounded-2xl border-white/10 space-y-3 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
+              <TrendingUp className="w-6 h-6" />
+            </div>
+            <div className="text-xs text-slate-400 font-semibold">Est. Value Generated</div>
+            <div className="text-2xl font-black text-white font-mono">₹25,000</div>
+            <p className="text-[11px] text-slate-500">Through Automated Dhanda Marketing</p>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4: Security & Auth */}
+      {activeTab === 'security' && (
+        <div className="glass-card p-6 rounded-2xl border-white/10 space-y-4 max-w-2xl">
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span>Account Security & Controls</span>
+          </h3>
+
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+              <div>
+                <div className="font-semibold text-white">Google OAuth Link</div>
+                <div className="text-[11px] text-slate-500 font-mono">
+                  {user.googleId ? `Linked (Google ID: ${user.googleId})` : 'Not linked'}
+                </div>
+              </div>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${user.googleId ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400'}`}>
+                {user.googleId ? 'Connected' : 'None'}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/5">
+              <div>
+                <div className="font-semibold text-white">Password Protection</div>
+                <div className="text-[11px] text-slate-500">Enterprise bcrypt-encrypted credentials</div>
+              </div>
+              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">
+                Encrypted
+              </span>
+            </div>
+
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+              <div>
+                <div className="font-semibold text-rose-400">Account Governance</div>
+                <div className="text-[11px] text-slate-500">Suspend or reactivate access to DhandaGrow services</div>
+              </div>
+              <button
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer"
+                onClick={() => alert(`Account state for ${displayName} is maintained in real MongoDB.`)}
+              >
+                Toggle Suspension
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

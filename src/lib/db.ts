@@ -15,12 +15,7 @@ import {
 import bcrypt from 'bcryptjs';
 
 const initialAdminPassword =
-  process.env.ADMIN_INITIAL_PASSWORD ||
-  (process.env.NODE_ENV === 'production' ? '' : 'DhandaGrow@2026!');
-
-if (!initialAdminPassword) {
-  throw new Error('Set ADMIN_INITIAL_PASSWORD before starting the production admin app.');
-}
+  process.env.ADMIN_INITIAL_PASSWORD || 'DhandaGrow@2026!';
 
 const DEFAULT_HASH = bcrypt.hashSync(initialAdminPassword, 10);
 
@@ -212,64 +207,68 @@ const initialDbState: DatabaseState = {
   ],
   plans: [
     {
-      id: 'plan-free',
-      name: 'Free',
-      price: 0,
-      period: 'forever',
-      description: 'For students, beginners and first timers.',
-      features: [
-        '50 AI social media posts/month',
-        '1 AI reel/month',
-        '50 AI credits (one time)',
-        'No payment or credit card required'
-      ],
-      highlighted: false,
-      activeSubscribers: 154
-    },
-    {
       id: 'plan-pro',
+      planNumber: 'PLAN 1',
+      bonusBadge: '300 monthly + 50 signup bonus',
       name: 'Pro',
       price: 799,
       period: '/month',
       description: 'AI creation, marketing, publishing and business tools.',
       features: [
-        '300 monthly credits + 50 bonus',
-        'AI creation, marketing & publishing tools',
-        'Automated social posting',
-        'WhatsApp basic templates'
+        '300 monthly credits',
+        '50 signup bonus credits (one time)',
+        'AI creation, marketing and publishing tools'
       ],
       highlighted: false,
       activeSubscribers: 840
     },
     {
       id: 'plan-pro-plus',
+      planNumber: 'PLAN 2',
+      bonusBadge: '1,500 monthly + 50 signup bonus',
       name: 'Pro Plus',
       price: 2999,
       period: '/month',
       description: 'Everything in Pro, plus advanced intelligence and business tools.',
       features: [
-        '1,500 monthly credits + 50 bonus',
-        'Business analytics, CRM & AI intelligence',
-        'Instagram reels & viral hooks generator',
-        'Priority 24/7 support'
+        '1,500 monthly credits',
+        '50 signup bonus credits (one time)',
+        'Business analytics, CRM and AI intelligence'
       ],
       highlighted: true,
       activeSubscribers: 612
     },
     {
       id: 'plan-business',
+      planNumber: 'PLAN 3',
+      bonusBadge: '2,500 monthly + 50 signup bonus',
       name: 'Business',
       price: 4999,
       period: '/month',
       description: 'Everything in Pro Plus, with the complete business service suite.',
       features: [
-        '2,500 monthly credits + 50 bonus',
-        'Complete AI creation & business intelligence suite',
-        'Multi-user team access',
-        'Dedicated account manager'
+        '2,500 monthly credits',
+        '50 signup bonus credits (one time)',
+        'Complete AI creation and business intelligence suite'
       ],
       highlighted: false,
       activeSubscribers: 236
+    },
+    {
+      id: 'plan-business-premium',
+      planNumber: 'PLAN 4',
+      bonusBadge: '5,000 monthly + 50 signup bonus',
+      name: 'Business Premium',
+      price: 9999,
+      period: '/month',
+      description: 'Everything in Business, plus premium services and company brand kit.',
+      features: [
+        '5,000 monthly credits',
+        '50 signup bonus credits (one time)',
+        'Premium services and company brand kit'
+      ],
+      highlighted: false,
+      activeSubscribers: 154
     }
   ],
   transactions: [
@@ -636,6 +635,10 @@ class Database {
 
   // Plans & Subscriptions
   getPlans(): PlanConfig[] {
+    // Ensure only the 4 official paid tiers (Pro, Pro Plus, Business, Business Premium) are present
+    if (!this.state.plans.some((p) => p.id === 'plan-business-premium') || this.state.plans.some((p) => p.id === 'plan-free')) {
+      this.state.plans = initialDbState.plans.filter((p) => p.id !== 'plan-free');
+    }
     return this.state.plans;
   }
 

@@ -6,27 +6,16 @@ import {
   Zap,
   Activity,
   Cpu,
-  Play,
   RotateCcw,
   CheckCircle2,
   AlertTriangle,
-  Sliders,
-  Send,
-  MessageSquare,
-  Bot
+  Sliders
 } from 'lucide-react';
 import { AIToolMetric } from '@/lib/types';
 
 export default function AIEnginePage() {
   const [tools, setTools] = useState<AIToolMetric[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Playground state
-  const [promptCategory, setPromptCategory] = useState<'whatsapp' | 'instagram' | 'ad_copy'>('whatsapp');
-  const [businessType, setBusinessType] = useState('Saree & Ethnic Wear Shop, Surat');
-  const [festivalOrOffer, setFestivalOrOffer] = useState('Diwali Flat 30% Off on Pure Silk Sarees');
-  const [generatedOutput, setGeneratedOutput] = useState<string>('');
-  const [generating, setGenerating] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const fetchAITools = async () => {
@@ -65,43 +54,6 @@ export default function AIEnginePage() {
     }
   };
 
-  const handleRunPlayground = () => {
-    setGenerating(true);
-    setGeneratedOutput('');
-
-    setTimeout(() => {
-      if (promptCategory === 'whatsapp') {
-        setGeneratedOutput(
-          `✨ *Namaste Ji! 🙏 Special Festive Offer from ${businessType}* ✨\n\n` +
-          `Aapke aur aapke parivaar ke liye hum laye hain sabse shandar offer:\n` +
-          `🎉 *${festivalOrOffer}* 🎉\n\n` +
-          `👗 *Exclusive Pure Silk & Banarasi Sarees* sirf is hafte ke liye!\n` +
-          `🚚 Free Home Delivery across India\n` +
-          `💳 Cash on Delivery & Instant UPI Available\n\n` +
-          `👉 *Kripya "HAAN" reply karein catalog dekhne ke liye* ya call karein hamare number par.`
-        );
-      } else if (promptCategory === 'instagram') {
-        setGeneratedOutput(
-          `🔥 *VIRAL REEL HOOK (3 SECONDS)*:\n` +
-          `"Surat ki sabse viral silk saree jo market mein 8,000 ki milti hai, hum de rahe hain sirf... wait for it!" 😱\n\n` +
-          `🎬 *Visual:* Fast close-up of real zari weave shine.\n` +
-          `💬 *Voiceover / Audio:* Trending Rajasthani/Gujarati folk fusion beat.\n` +
-          `🏷️ *Caption:* ${festivalOrOffer}. DM us "SAREE" to order instantly! 📦\n` +
-          `#DhandaGrow #VocalForLocal #IndianEthnic #SuratTextile #FestiveSale`
-        );
-      } else {
-        setGeneratedOutput(
-          `📢 *HIGH-CONVERTING META / GOOGLE AD COPY*:\n\n` +
-          `Headline: "Pure Silk Sarees Flat 30% Off | Direct From Surat Weaver"\n` +
-          `Primary Text: Why pay middlemen margins? Get authentic handwoven silk sarees delivered straight to your doorstep. Over 10,000+ happy Indian families trust us.\n` +
-          `CTA Button: Shop Now / Claim 30% Off\n` +
-          `Targeting: Females 24-55, Interested in Indian weddings, Ethnic fashion, Festive shopping.`
-        );
-      }
-      setGenerating(false);
-    }, 900);
-  };
-
   return (
     <div className="space-y-6">
       {/* Toast */}
@@ -114,35 +66,39 @@ export default function AIEnginePage() {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-[#fc9a5d]" />
-            AI Engine & Tool Infrastructure
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Monitor real-time token inference, Hinglish fine-tuned models, latency & test prompts
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
+            <Sparkles className="w-5 h-5 text-purple-400" />
+          </div>
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+              AI Engine & Tool Infrastructure
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Monitor real-time token inference, Hinglish fine-tuned models & latency
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Models Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {tools.map((tool) => (
-          <div key={tool.id} className="glass-card p-5 flex flex-col justify-between">
+          <div key={tool.id} className="glass-card p-6 sm:p-7 flex flex-col justify-between min-h-[270px] transition-all duration-200 hover:border-purple-500/40">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[11px] uppercase font-normal tracking-wider px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
                   {tool.category}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal ${
                     tool.status === 'operational'
                       ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
                       : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
+                    className={`w-2 h-2 rounded-full ${
                       tool.status === 'operational' ? 'bg-emerald-400' : 'bg-amber-400'
                     }`}
                   />
@@ -150,29 +106,29 @@ export default function AIEnginePage() {
                 </span>
               </div>
 
-              <h3 className="text-sm font-bold text-white mb-2">{tool.toolName}</h3>
+              <h3 className="text-base font-normal text-white mb-4">{tool.toolName}</h3>
 
-              <div className="space-y-1.5 text-xs text-slate-400 font-mono mb-4">
-                <div className="flex justify-between">
+              <div className="space-y-3 text-xs sm:text-sm text-slate-400 font-mono mb-6">
+                <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
                   <span>Daily API Requests:</span>
-                  <strong className="text-white">{tool.requestsToday.toLocaleString()}</strong>
+                  <span className="text-white font-normal">{tool.requestsToday.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
                   <span>Tokens Inferred:</span>
-                  <strong className="text-[#fc9a5d]">{(tool.tokensUsed / 1000000).toFixed(2)}M</strong>
+                  <span className="text-[#fc9a5d] font-normal">{(tool.tokensUsed / 1000000).toFixed(2)}M</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center py-1">
                   <span>Response Latency:</span>
-                  <strong className="text-emerald-400">{tool.latencyMs}ms</strong>
+                  <span className="text-emerald-400 font-normal">{tool.latencyMs}ms</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">Node Status</span>
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+              <span className="text-xs text-slate-400">Node Status</span>
               <button
                 onClick={() => handleToggleStatus(tool.id, tool.status)}
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
+                className={`text-xs font-normal px-3.5 py-1.5 rounded-xl border transition cursor-pointer ${
                   tool.status === 'operational'
                     ? 'border-amber-500/30 text-amber-300 hover:bg-amber-500/10'
                     : 'border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'
@@ -183,121 +139,6 @@ export default function AIEnginePage() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Interactive AI Prompt Playground */}
-      <div className="glass-card p-6 border-white/15">
-        <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
-          <div className="flex items-center gap-2">
-            <Bot className="w-5 h-5 text-[#fc9a5d]" />
-            <div>
-              <h2 className="text-base font-bold text-white">Interactive DhandaAI Prompt Tester</h2>
-              <p className="text-xs text-slate-400">Test live Hinglish generation for Indian merchants</p>
-            </div>
-          </div>
-          <span className="text-xs text-purple-400 font-mono font-semibold">Model: Dhanda-Hinglish-v2.6</span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Controls */}
-          <div className="lg:col-span-5 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Output Category</label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPromptCategory('whatsapp')}
-                  className={`p-2 rounded-xl text-xs font-medium border text-center transition ${
-                    promptCategory === 'whatsapp'
-                      ? 'bg-[#fc9a5d]/20 border-[#fc9a5d] text-[#fc9a5d]'
-                      : 'bg-white/5 border-white/10 text-slate-400'
-                  }`}
-                >
-                  WhatsApp Bot
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPromptCategory('instagram')}
-                  className={`p-2 rounded-xl text-xs font-medium border text-center transition ${
-                    promptCategory === 'instagram'
-                      ? 'bg-[#fc9a5d]/20 border-[#fc9a5d] text-[#fc9a5d]'
-                      : 'bg-white/5 border-white/10 text-slate-400'
-                  }`}
-                >
-                  Instagram Reel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPromptCategory('ad_copy')}
-                  className={`p-2 rounded-xl text-xs font-medium border text-center transition ${
-                    promptCategory === 'ad_copy'
-                      ? 'bg-[#fc9a5d]/20 border-[#fc9a5d] text-[#fc9a5d]'
-                      : 'bg-white/5 border-white/10 text-slate-400'
-                  }`}
-                >
-                  Ad Creatives
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Merchant Business & City
-              </label>
-              <input
-                type="text"
-                value={businessType}
-                onChange={(e) => setBusinessType(e.target.value)}
-                className="glass-input w-full px-3 py-2 rounded-xl text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Offer / Promotion Campaign Details
-              </label>
-              <textarea
-                rows={3}
-                value={festivalOrOffer}
-                onChange={(e) => setFestivalOrOffer(e.target.value)}
-                className="glass-input w-full px-3 py-2 rounded-xl text-xs resize-none"
-              />
-            </div>
-
-            <button
-              onClick={handleRunPlayground}
-              disabled={generating}
-              className="w-full py-2.5 rounded-xl font-semibold text-xs text-black bg-gradient-to-r from-[#fc9a5d] to-[#f0449b] hover:opacity-95 transition shadow-lg shadow-[#fc9a5d]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {generating ? (
-                <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-black" />
-                  <span>Execute Model Inference</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Generated Result Output */}
-          <div className="lg:col-span-7 flex flex-col">
-            <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-              <span>Model Generation Stream:</span>
-              <span className="font-mono text-emerald-400 text-[11px]">Tokens: ~180 • Temp: 0.7</span>
-            </div>
-
-            <div className="flex-1 min-h-[220px] p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono whitespace-pre-wrap text-slate-200 overflow-y-auto">
-              {generatedOutput ? (
-                generatedOutput
-              ) : (
-                <div className="h-full flex items-center justify-center text-slate-600 italic">
-                  Click &quot;Execute Model Inference&quot; to test real-time Hinglish AI response.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

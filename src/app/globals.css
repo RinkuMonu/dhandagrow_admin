@@ -126,6 +126,11 @@ body {
 }
 
 /* Custom Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 85, 247, 0.4) rgba(10, 10, 15, 0.6);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -136,12 +141,51 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(168, 85, 247, 0.4);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(252, 154, 93, 0.5);
+  background: rgba(168, 85, 247, 0.8);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: #a855f7;
+}
+
+.purple-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 85, 247, 0.5) rgba(8, 18, 38, 0.8);
+}
+
+.purple-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.purple-scrollbar::-webkit-scrollbar-track {
+  background: rgba(8, 18, 38, 0.8);
+  border-radius: 9999px;
+}
+
+.purple-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.5);
+  border-radius: 9999px;
+}
+
+.purple-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.85);
+}
+
+.scrollbar-none {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* Glowing Badges */
@@ -178,7 +222,7 @@ body {
 /* Sidebar Custom Sleek Scrollbar */
 .sidebar-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+  scrollbar-color: rgba(168, 85, 247, 0.25) transparent;
 }
 
 .sidebar-scrollbar::-webkit-scrollbar {
@@ -190,12 +234,12 @@ body {
 }
 
 .sidebar-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(168, 85, 247, 0.25);
   border-radius: 9999px;
 }
 
 .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(252, 154, 93, 0.4);
+  background: rgba(168, 85, 247, 0.6);
 }
 
 @keyframes pulse-subtle {

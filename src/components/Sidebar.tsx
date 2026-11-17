@@ -7,10 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   motion,
   AnimatePresence,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  useMotionTemplate,
 } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -28,8 +24,30 @@ import {
   X,
   PanelLeftOpen,
   CheckCircle2,
+  ShieldCheck,
   ArrowUpRight,
+  Bell,
+  UserCheck,
+  Palette,
+  Wand2,
+  Camera,
+  User,
+  Box,
+  ChevronDown,
+  Globe,
+  Headphones,
+  Coins,
+  Crown,
+  Home,
+  Receipt,
 } from 'lucide-react';
+
+export interface SubNavItem {
+  name: string;
+  href: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  badge?: string | null;
+}
 
 export interface NavItem {
   name: string;
@@ -38,6 +56,7 @@ export interface NavItem {
   badge: string | null;
   badgeColor?: string;
   badgePulse?: boolean;
+  subItems?: SubNavItem[];
 }
 
 export interface NavSection {
@@ -47,7 +66,7 @@ export interface NavSection {
 
 export const navSections: NavSection[] = [
   {
-    title: 'Core Platform',
+    title: '',
     items: [
       {
         name: 'Dashboard',
@@ -59,19 +78,55 @@ export const navSections: NavSection[] = [
         name: 'Businesses & Users',
         href: '/dashboard/users',
         icon: Users,
-        badge: '1.8k',
+        badge: null,
       },
       {
-        name: 'Plans & Revenue',
+        name: 'Brand Kit Management',
+        href: '/dashboard/brandkit',
+        icon: Palette,
+        badge: null,
+      },
+      {
+        name: 'Payment & Billing',
         href: '/dashboard/billing',
         icon: CreditCard,
-        badge: '₹14.8L',
+        badge: null,
+        subItems: [
+          {
+            name: 'Billing Overview',
+            href: '/dashboard/billing',
+            icon: Home,
+          },
+          {
+            name: 'Transactions',
+            href: '/dashboard/billing/transactions',
+            icon: Receipt,
+          },
+          {
+            name: 'Subscription Plans',
+            href: '/dashboard/billing/plans',
+            icon: CreditCard,
+          },
+          {
+            name: 'Invoices & Receipts',
+            href: '/dashboard/billing/invoices',
+            icon: FileText,
+          },
+          {
+            name: 'Payment Settings',
+            href: '/dashboard/billing/settings',
+            icon: Settings,
+          },
+        ],
       },
-    ],
-  },
-  {
-    title: 'Growth & Intelligence',
-    items: [
+      {
+        name: 'Credits Management',
+        href: '/dashboard/credits',
+        icon: Coins,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgePulse: true,
+      },
       {
         name: 'AI Tools & Engine',
         href: '/dashboard/ai-engine',
@@ -81,9 +136,48 @@ export const navSections: NavSection[] = [
         badgePulse: true,
       },
       {
+        name: 'AI Photoshoot Studio',
+        href: '/dashboard/photoshoot',
+        icon: Camera,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        subItems: [
+          {
+            name: 'AI Avatar Photoshoot',
+            href: '/dashboard/photoshoot/avatar',
+            icon: User,
+          },
+          {
+            name: 'AI Product Photography',
+            href: '/dashboard/photoshoot/product',
+            icon: Box,
+          },
+        ],
+      },
+      {
+        name: 'AI Content Management',
+        href: '/dashboard/ai-content',
+        icon: Wand2,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+      },
+      {
+        name: 'Website Builder Management',
+        href: '/dashboard/website-builder',
+        icon: Globe,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+      },
+      {
         name: 'Marketing Campaigns',
         href: '/dashboard/campaigns',
         icon: Megaphone,
+        badge: null,
+      },
+      {
+        name: 'Influencers',
+        href: '/dashboard/influencers',
+        icon: UserCheck,
         badge: null,
       },
       {
@@ -95,16 +189,19 @@ export const navSections: NavSection[] = [
         badgePulse: true,
       },
       {
-        name: 'Content & CMS',
+        name: 'Support & Customer Management',
+        href: '/dashboard/support',
+        icon: Headphones,
+        badge: '5 Open',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgePulse: true,
+      },
+      {
+        name: 'Blog & Content',
         href: '/dashboard/blog',
         icon: FileText,
         badge: null,
       },
-    ],
-  },
-  {
-    title: 'Reports & Analytics',
-    items: [
       {
         name: 'Reports',
         href: '/dashboard/reports',
@@ -113,11 +210,12 @@ export const navSections: NavSection[] = [
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
       },
-    ],
-  },
-  {
-    title: 'System',
-    items: [
+      {
+        name: 'Notifications',
+        href: '/dashboard/notifications',
+        icon: Bell,
+        badge: null,
+      },
       {
         name: 'System Settings',
         href: '/dashboard/settings',
@@ -131,7 +229,7 @@ export const navSections: NavSection[] = [
 // Flat export of all navigation items to preserve 100% backwards compatibility
 export const navigationItems = [
   {
-    name: 'Overview',
+    name: 'Dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
     badge: null,
@@ -140,13 +238,54 @@ export const navigationItems = [
     name: 'Businesses & Users',
     href: '/dashboard/users',
     icon: Users,
-    badge: '1.8k',
+    badge: null,
   },
   {
-    name: 'Plans & Revenue',
+    name: 'Brand Kit Management',
+    href: '/dashboard/brandkit',
+    icon: Palette,
+    badge: null,
+  },
+  {
+    name: 'Payment & Billing',
     href: '/dashboard/billing',
     icon: CreditCard,
-    badge: '₹14.8L',
+    badge: null,
+    subItems: [
+      {
+        name: 'Billing Overview',
+        href: '/dashboard/billing',
+        icon: Home,
+      },
+      {
+        name: 'Transactions',
+        href: '/dashboard/billing/transactions',
+        icon: Receipt,
+      },
+      {
+        name: 'Subscription Plans',
+        href: '/dashboard/billing/plans',
+        icon: CreditCard,
+      },
+      {
+        name: 'Invoices & Receipts',
+        href: '/dashboard/billing/invoices',
+        icon: FileText,
+      },
+      {
+        name: 'Payment Settings',
+        href: '/dashboard/billing/settings',
+        icon: Settings,
+      },
+    ],
+  },
+  {
+    name: 'Credits Management',
+    href: '/dashboard/credits',
+    icon: Coins,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    badgePulse: true,
   },
   {
     name: 'AI Tools & Engine',
@@ -156,9 +295,48 @@ export const navigationItems = [
     badgeColor: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
   },
   {
+    name: 'AI Photoshoot Studio',
+    href: '/dashboard/photoshoot',
+    icon: Camera,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    subItems: [
+      {
+        name: 'AI Avatar Photoshoot',
+        href: '/dashboard/photoshoot/avatar',
+        icon: User,
+      },
+      {
+        name: 'AI Product Photography',
+        href: '/dashboard/photoshoot/product',
+        icon: Box,
+      },
+    ],
+  },
+  {
+    name: 'AI Content Management',
+    href: '/dashboard/ai-content',
+    icon: Wand2,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+  },
+  {
+    name: 'Website Builder Management',
+    href: '/dashboard/website-builder',
+    icon: Globe,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+  },
+  {
     name: 'Marketing Campaigns',
     href: '/dashboard/campaigns',
     icon: Megaphone,
+    badge: null,
+  },
+  {
+    name: 'Influencers',
+    href: '/dashboard/influencers',
+    icon: UserCheck,
     badge: null,
   },
   {
@@ -169,17 +347,33 @@ export const navigationItems = [
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
   {
-    name: 'Content & CMS',
+    name: 'Support & Customer Management',
+    href: '/dashboard/support',
+    icon: Headphones,
+    badge: '5 Open',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    badgePulse: true,
+  },
+  {
+    name: 'Blog & Content',
     href: '/dashboard/blog',
     icon: FileText,
     badge: null,
   },
+  {
   {
     name: 'Reports',
     href: '/dashboard/reports',
     icon: BarChart3,
     badge: 'Live +',
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+  },
+  {
+    name: 'Notifications',
+    href: '/dashboard/notifications',
+    icon: Bell,
+    badge: null,
+  },
   },
   {
     name: 'System Settings',
@@ -210,33 +404,7 @@ export function Sidebar({
   // Desktop Collapsible state with persistence
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  // Motion Values for Subtle 3D Tilt & Parallax
-  const mouseX = useMotionValue(130);
-  const mouseY = useMotionValue(200);
-  const normX = useMotionValue(0);
-  const normY = useMotionValue(0);
-
-  // Fast, responsive spring physics
-  const springConfig = { damping: 20, stiffness: 260, mass: 0.35 };
-  const smoothMouseX = useSpring(mouseX, springConfig);
-  const smoothMouseY = useSpring(mouseY, springConfig);
-
-  // Noticeable yet elegant 3D tilt angles (±3 degrees)
-  const rotateX = useSpring(useTransform(normY, [-0.5, 0.5], [3, -3]), springConfig);
-  const rotateY = useSpring(useTransform(normX, [-0.5, 0.5], [-3.2, 3.2]), springConfig);
-  const parallaxX = useSpring(useTransform(normX, [-0.5, 0.5], [-3.5, 3.5]), springConfig);
-  const parallaxY = useSpring(useTransform(normY, [-0.5, 0.5], [-3, 3]), springConfig);
-
-  // Dynamic Cursor-Following Spotlight Gradient
-  const spotlightBackground = useMotionTemplate`radial-gradient(
-    380px circle at ${smoothMouseX}px ${smoothMouseY}px,
-    rgba(125, 54, 250, 0.15) 0%,
-    rgba(190, 50, 255, 0.08) 35%,
-    transparent 75%
-  )`;
 
   useEffect(() => {
     setIsMounted(true);
@@ -292,6 +460,22 @@ export function Sidebar({
     }
   };
 
+  const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
+    '/dashboard/photoshoot': true,
+    '/dashboard/billing': true,
+  });
+
+  useEffect(() => {
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing'))) {
+      if (pathname.startsWith('/dashboard/photoshoot')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
+      }
+      if (pathname.startsWith('/dashboard/billing')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
+      }
+    }
+  }, [pathname]);
+
   const isItemActive = (href: string) => {
     if (!pathname) return false;
     if (href === '/dashboard') {
@@ -300,105 +484,183 @@ export function Sidebar({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  // Mouse Tracking Handlers
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
-
-    mouseX.set(px);
-    mouseY.set(py);
-
-    normX.set(px / rect.width - 0.5);
-    normY.set(py / rect.height - 0.5);
-  };
-
-  const handleMouseEnter = () => {
-    setIsSidebarHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsSidebarHovered(false);
-    normX.set(0);
-    normY.set(0);
-  };
-
-  // Render navigation item helper
+  // Render navigation item helper - 100% reliable instant click
   const renderNavItem = (item: NavItem, collapsed: boolean) => {
     const active = isItemActive(item.href);
     const Icon = item.icon;
+    const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
+    const isExpanded = expandedSubmenus[item.href] ?? (active || false);
 
     if (collapsed) {
       return (
         <div key={item.href} className="relative group flex justify-center py-1">
-          <motion.div
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-          >
-            <Link
-              href={item.href}
-              onClick={onCloseMobile}
-              aria-label={item.name}
-              className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
+          <Link
+            href={item.href}
+            onClick={onCloseMobile}
+            aria-label={item.name}
+            className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${active
                 ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
                 : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
+              }`}
+            style={
+              active
+                ? {
+                  background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                }
+                : undefined
+            }
+          >
+            <Icon
+              className={`w-5 h-5 shrink-0 transition-transform duration-150 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
                 }`}
-              style={
-                active
-                  ? {
-                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                  }
-                  : undefined
-              }
-            >
-              <Icon
-                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
-                  }`}
-              />
+            />
 
-              {/* Notification micro dot in collapsed mode */}
-              {item.badge && !active && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#c084fc] ring-2 ring-[#081226] animate-pulse" />
+            {/* Notification micro dot in collapsed mode */}
+            {item.badge && !active && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#c084fc] ring-2 ring-[#081226] animate-pulse" />
+            )}
+          </Link>
+
+          {/* Floating Tooltip with Name & Sub-items */}
+          <div className="absolute left-full ml-3 p-2.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-150 z-50 flex flex-col gap-1.5 min-w-[190px]">
+            <span className="font-semibold text-white px-2 py-0.5 border-b border-white/10 flex items-center justify-between">
+              <span>{item.name}</span>
+              {item.badge && (
+                <span
+                  className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${item.badgeColor || 'bg-white/10 text-slate-300'
+                    }`}
+                >
+                  {item.badge}
+                </span>
               )}
-            </Link>
-          </motion.div>
-
-          {/* Floating Tooltip with Name & Badge */}
-          <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
-            <span className="font-semibold">{item.name}</span>
-            {item.badge && (
-              <span
-                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${item.badgeColor || 'bg-white/10 text-slate-300'
-                  }`}
-              >
-                {item.badge}
-              </span>
+            </span>
+            {hasSubItems && (
+              <div className="flex flex-col gap-1 pt-0.5">
+                {item.subItems?.map((sub) => (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={onCloseMobile}
+                    className="px-2 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] transition text-left"
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
+              </div>
             )}
           </div>
         </div>
       );
     }
 
+    if (hasSubItems) {
+      return (
+        <div key={item.href} className="relative space-y-1">
+          <Link
+            href={item.href}
+            onClick={() => {
+              setExpandedSubmenus((prev) => ({ ...prev, [item.href]: true }));
+              onCloseMobile?.();
+            }}
+            className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${active
+                ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+                : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            style={
+              active
+                ? {
+                  background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                }
+                : undefined
+            }
+          >
+            {/* Left Side: Icon & Title */}
+            <div className="relative z-10 flex items-center gap-4 min-w-0">
+              <Icon
+                className={`w-5 h-5 shrink-0 transition-transform duration-150 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                  }`}
+              />
+              <span
+                className={`truncate tracking-wide text-[15px] font-normal ${active ? 'text-white' : 'text-[#F5F5F5]/85 group-hover:text-white'
+                  }`}
+              >
+                {item.name}
+              </span>
+            </div>
+
+            {/* Right Side: Badge & Expand Chevron */}
+            <div className="relative z-10 flex items-center gap-2 shrink-0">
+              {item.badge && (
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-150 group-hover:scale-105 flex items-center gap-1 ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
+                    }`}
+                >
+                  <span>{item.badge}</span>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setExpandedSubmenus((prev) => ({ ...prev, [item.href]: !isExpanded }));
+                }}
+                className="p-1 hover:bg-white/10 rounded-lg transition cursor-pointer"
+                title={isExpanded ? 'Collapse submenu' : 'Expand submenu'}
+              >
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-white' : ''
+                    }`}
+                />
+              </button>
+            </div>
+          </Link>
+
+          {/* Sub Items Accordion */}
+          {isExpanded && (
+            <div className="ml-5 pl-4 border-l border-purple-500/30 space-y-1 py-1">
+              {item.subItems?.map((sub) => {
+                const SubIcon = sub.icon || Sparkles;
+                const subActive = pathname === sub.href;
+
+                return (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={onCloseMobile}
+                    className={`flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] transition-all duration-150 cursor-pointer ${subActive
+                        ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.4)]'
+                        : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.04]'
+                      }`}
+                    style={
+                      subActive
+                        ? {
+                          background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
+                        }
+                        : undefined
+                    }
+                  >
+                    <SubIcon className={`w-4 h-4 shrink-0 ${subActive ? 'text-white' : 'text-[#F5F5F5]/60'}`} />
+                    <span className={`truncate font-normal ${subActive ? 'text-white' : 'text-[#F5F5F5]/80'}`}>
+                      {sub.name}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
-      <motion.div
-        key={item.href}
-        whileHover={
-          prefersReducedMotion
-            ? undefined
-            : { x: 5, scale: 1.01 }
-        }
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 450, damping: 24 }}
-        className="relative"
-      >
+      <div key={item.href} className="relative">
         <Link
           href={item.href}
           onClick={onCloseMobile}
-          className={`relative flex items-center justify-between px-2 lg:px-2.5 xl:px-3 py-2 lg:py-2.5 xl:py-2.5 rounded-xl text-[11px] lg:text-xs xl:text-sm  font-medium transition-all duration-200 group overflow-hidden ${active
-            ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-            : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+          className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${active
+              ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+              : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
             }`}
           style={
             active
@@ -409,13 +671,13 @@ export function Sidebar({
           }
         >
           {/* Left Side: Bare Icon & Title */}
-          <div className="relative z-10 flex items-center gap-2 lg:gap-2.5 xl:gap-3 min-w-0">
+          <div className="relative z-10 flex items-center gap-4 min-w-0">
             <Icon
-              className={`w-4 h-4 lg:w-4 lg:h-4 xl:w-[18px] xl:h-[18px]  shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+              className={`w-5 h-5 shrink-0 transition-transform duration-150 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
                 }`}
             />
             <span
-              className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
+              className={`truncate tracking-wide text-[15px] font-normal ${active ? 'text-white' : 'text-[#F5F5F5]/85 group-hover:text-white'
                 }`}
             >
               {item.name}
@@ -426,7 +688,7 @@ export function Sidebar({
           {item.badge && (
             <div className="relative z-10 flex items-center gap-1.5 shrink-0">
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-105 flex items-center gap-1 ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
+                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-150 group-hover:scale-105 flex items-center gap-1 ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
                   }`}
               >
                 {item.badgePulse && (
@@ -437,31 +699,16 @@ export function Sidebar({
             </div>
           )}
         </Link>
-      </motion.div>
+      </div>
     );
   };
 
   // Main Inner Content
   const renderSidebarBody = (collapsed: boolean, isMobile: boolean) => (
-    <div className="flex flex-col h-full min-h-0 w-full select-none relative overflow-hidden bg-[#081226] font-roboto">
-      {/* Subtle Ambient Background Mesh */}
-      <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.06),rgba(255,255,255,0))] pointer-events-none" />
-
-      {/* Dynamic Cursor-Following Spotlight Light Layer */}
-      {!isMobile && !prefersReducedMotion && (
-        <motion.div
-          className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500 ease-out"
-          style={{
-            background: spotlightBackground,
-            opacity: isSidebarHovered ? 1 : 0,
-          }}
-        />
-      )}
-
+    <div className="flex flex-col h-full select-none relative overflow-hidden bg-[#081226] font-roboto">
       {/* Brand Header */}
       <div
-        className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed ? 'h-16 lg:h-[68px] xl:h-[72px] p-2.5 xl:p-3  justify-center' : 'h-16 lg:h-[68px] xl:h-[72px] px-3 lg:px-3.5 xl:px-4  py-3 justify-between'
+        className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed ? 'h-18 p-3 justify-center' : 'h-18 px-4 py-4 justify-between'
           }`}
       >
         {collapsed ? (
@@ -494,7 +741,8 @@ export function Sidebar({
                 alt="DhandaGrow AI"
                 width={240}
                 height={52}
-                className="h-7 lg:h-8 xl:h-9 w-auto max-w-[160px] lg:max-w-[185px] xl:max-w-[220px] object-contain transition-transform duration-300  hover:scale-102"
+                className="h-9 w-auto max-w-[220px] object-contain transition-transform duration-300 hover:scale-102"
+                priority
               />
             </Link>
             {isMobile && (
@@ -510,214 +758,108 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Navigation Modules List with Cursor Parallax */}
-      <motion.div
-        style={
-          !isMobile && !prefersReducedMotion && isSidebarHovered
-            ? {
-              x: parallaxX,
-              y: parallaxY,
-            }
-            : undefined
-        }
-        className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2  xl:py-2.5 transition-transform duration-75 ${collapsed ? 'px-1.5 xl:px-2' : 'px-2  lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5 xl:space-y-3'
+      {/* Navigation Modules List */}
+      <div
+        className={`relative z-10 flex-1 overflow-y-auto sidebar-scrollbar py-3.5 ${collapsed ? 'px-2' : 'px-3'
           }`}
       >
-        {navSections.map((section, idx) => (
-          <div key={section.title} className="space-y-1">
-            {collapsed ? (
-              idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2.5" />
-            ) : (
-              <div className="px-2 lg:px-2 xl:px-2.5 pt-1 pb-1 text-[9px] xl:text-[10px] font-bold uppercase tracking-wider text-[#F5F5F5]/60 flex items-center justify-between">
-                <span>{section.title}</span>
-                <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
-              </div>
-            )}
+        <div className="space-y-1">
+          {navigationItems.map((item) => renderNavItem(item, collapsed))}
+        </div>
 
-            <div className={collapsed ? 'space-y-1' : 'space-y-1'}>
-              {section.items.map((item) => renderNavItem(item, collapsed))}
+        {/* Upgrade to Pro Card */}
+        {!collapsed && (
+          <div className="pt-3 pb-1">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-b from-[#24124a] to-[#12082b] border border-purple-500/35 relative overflow-hidden shadow-lg shadow-purple-950/40">
+              <div className="flex items-center gap-2 mb-1">
+                <Crown className="w-4 h-4 text-amber-400" />
+                <span className="text-xs font-bold text-white tracking-wide">Upgrade to Pro</span>
+              </div>
+              <p className="text-[11px] text-slate-300 leading-snug mb-3">
+                Unlock more features &amp; grow faster!
+              </p>
+              <button
+                onClick={() => { }}
+                className="w-full py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>Upgrade Now</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
-        ))}
+        )}
 
         {/* External Portal Link */}
         <div className="pt-2">
           {collapsed ? (
             <div className="relative group flex justify-center py-1">
-              <motion.div
-                whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+              <a
+                href="https://dhandagrow.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Live dhandagrow.com"
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
               >
-                <a
-                  href="https://dhandagrow.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Live dhandagrow.com"
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </motion.div>
-              <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
-                <span>Live dhandagrow.com</span>
-                <span className="text-[10px] text-purple-400 font-mono">External &rarr;</span>
-              </div>
+                <ExternalLink className="w-4 h-4" />
+              </a>
             </div>
           ) : (
-            <>
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                <span>External Access</span>
-                <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
+            <a
+              href="https://dhandagrow.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
+            >
+              <div className="flex items-center gap-3">
+                <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                <span className="font-medium">Live dhandagrow.com</span>
               </div>
-              <motion.div
-                whileHover={prefersReducedMotion ? undefined : { x: 3 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-              >
-                <a
-                  href="https://dhandagrow.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-2.5 lg:px-2.5  xl:px-3.5      py-2 rounded-xl text-[11px] xl:text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-1 rounded-lg text-slate-400 group-hover:text-purple-400 group-hover:scale-115 group-hover:rotate-[-4deg] transition-all">
-                      <ExternalLink className="w-4 h-4" />
-                    </div>
-                    <span className="font-medium group-hover:translate-x-1 transition-transform duration-200">
-                      Live dhandagrow.com
-                    </span>
-                  </div>
-                  <span className="flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 group-hover:scale-105 transition-all">
-                    Live{' '}
-                    <ArrowUpRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </span>
-                </a>
-              </motion.div>
-            </>
+              <ArrowUpRight className="w-3 h-3 text-purple-400" />
+            </a>
           )}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Expand Button When Collapsed (Pinned before profile) */}
-      {collapsed && (
-        <div className="relative z-10 p-2 border-t border-white/[0.06] flex justify-center">
-          <motion.button
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-            onClick={toggleCollapse}
-            title="Expand sidebar (Ctrl+B)"
-            aria-label="Expand sidebar"
-            className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 flex items-center justify-center transition-all cursor-pointer"
-          >
-            <PanelLeftOpen className="w-4 h-4" />
-          </motion.button>
-        </div>
-      )}
-
-      {/* Super Admin Profile & Session Box */}
-      <div className={`relative z-10 border-t border-white/[0.08] bg-[#081226]/95 backdrop-blur-md shrink-0 ${collapsed ? 'p-2 flex justify-center' : 'p-2 lg:p-2.5 '}`}>
+      {/* Pinned Bottom Section: Expand Toggle & Logout Button */}
+      <div
+        className={`relative z-10 border-t border-white/[0.08] bg-[#081226] ${collapsed ? 'p-2.5 flex flex-col items-center gap-2' : 'p-3'
+          }`}
+      >
         {collapsed ? (
-          <div className="relative group">
-            <motion.div
-              whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
+          <>
+            <motion.button
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+              onClick={toggleCollapse}
+              title="Expand sidebar (Ctrl+B)"
+              aria-label="Expand sidebar"
+              className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 flex items-center justify-center transition-all cursor-pointer"
             >
-              <Link
-                href="/dashboard/settings"
-                className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center hover:border-purple-500/40 transition-colors"
-              >
-                {adminAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="font-bold text-xs text-white">{adminName.charAt(0)}</span>
-                )}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d]" />
-              </Link>
-            </motion.div>
+              <PanelLeftOpen className="w-4 h-4" />
+            </motion.button>
 
-            {/* Profile Popover */}
-            <div className="absolute left-full bottom-0 ml-3 p-3 rounded-2xl bg-[#14141e]/98 backdrop-blur-xl border border-white/15 shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-200 z-50 w-52">
-              <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-white/10">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                  {adminName.charAt(0)}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-white truncate">{adminName}</div>
-                  <div className="text-[10px] text-emerald-400 font-mono">{adminRole}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/dashboard/settings"
-                  className="flex-1 text-center py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 transition-colors"
-                >
-                  Settings
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-3 h-3" />
-                  Exit
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <motion.div
-            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-            className="p-2 rounded-xl  bg-white/[0.03] hover:bg-white/[0.05] border border-white/[0.07] hover:border-white/15 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all duration-200 flex items-center justify-between gap-2 shadow-sm group"
-          >
-            <Link
-              href="/dashboard/settings"
-              className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none"
-            >
-              <div className="relative w-8 h-8 lg:w-8 lg:h-8 xl:w-9 xl:h-9 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md ">
-                {adminAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                    {adminName.charAt(0)}
-                  </div>
-                )}
-                {/* Live online green beacon */}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d] group-hover:scale-110 transition-transform" />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate group-hover:text-purple-300 group-hover:translate-x-0.5 transition-all duration-200">
-                    {adminName}
-                  </span>
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                </div>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase truncate">
-                    {adminRole}
-                  </span>
-                </div>
-              </div>
-            </Link>
-
-            <div className="flex items-center gap-1 shrink-0">
-              <Link
-                href="/dashboard/settings"
-                title="Settings"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 hover:scale-115 transition-all"
-              >
-                <Settings className="w-3.5 h-3.5" />
-              </Link>
+            <div className="relative group flex justify-center">
               <button
                 onClick={handleLogout}
-                title="End Session (Log Out)"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 hover:scale-115 transition-all cursor-pointer"
+                title="Logout"
+                aria-label="Logout"
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 border border-rose-500/25 hover:border-rose-500/40 transition-all cursor-pointer group"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" />
               </button>
+              <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-rose-300 text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50">
+                Logout
+              </div>
             </div>
-          </motion.div>
+          </>
+        ) : (
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-4 px-5 py-3 rounded-full text-[15px] font-normal text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/25 hover:border-rose-500/40 transition-all duration-150 cursor-pointer group select-none shadow-sm shadow-rose-950/20"
+          >
+            <LogOut className="w-5 h-5 shrink-0 text-rose-400 group-hover:scale-110 transition-transform" />
+            <span className="truncate tracking-wide font-normal">Logout</span>
+          </button>
         )}
       </div>
     </div>
@@ -725,27 +867,13 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar with Subtle 3D Tilt, Parallax & Dynamic Spotlight */}
-      <motion.aside
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        style={
-          prefersReducedMotion
-            ? undefined
-            : {
-              rotateX,
-              rotateY,
-              transformPerspective: 1000,
-              transformStyle: 'preserve-3d',
-            }
-        }
-        className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left
-          ${isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''
-          } ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]   ' : 'w-[210px] lg:w-[220px] xl:w-[240px] 2xl:w-[260x] '}`}
+      {/* Desktop Persistent Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 bg-[#081226] border-r border-white/[0.08] hover:border-purple-500/30 h-screen sticky top-0 z-30 transition-all duration-300 origin-left ${isMounted && isCollapsed ? 'w-[76px]' : 'w-[285px]'
+          }`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}
-      </motion.aside>
+      </aside>
 
       {/* Mobile Animated Drawer with Backdrop Blur */}
       <AnimatePresence>

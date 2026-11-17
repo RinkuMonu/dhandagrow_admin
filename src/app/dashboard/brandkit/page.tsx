@@ -1,0 +1,1705 @@
+'use client';
+
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import {
+  Palette,
+  Search,
+  Plus,
+  Filter,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  Building2,
+  Globe,
+  Phone,
+  Mail,
+  ExternalLink,
+  ChevronRight,
+  Copy,
+  Check,
+  X,
+  Layers,
+  Users,
+  Target,
+  FileCheck,
+  TrendingUp,
+  Tag,
+  ShieldCheck,
+  Save,
+  Trash2,
+  User,
+  Sliders
+} from 'lucide-react';
+
+export interface BrandKitRecord {
+  id: string;
+  businessName: string;
+  userName: string;
+  tradeName: string;
+  industry: string;
+  tagline: string;
+  description: string;
+  website: string;
+  contactEmail: string;
+  contactPhone: string;
+  socialHandle: string;
+  completionPercentage: number;
+  stepsCompleted: number;
+  status: 'Complete' | 'In Progress' | 'Draft';
+  lastUpdated: string;
+  aiSynced: boolean;
+  logoUrl: string;
+  logoDarkUrl?: string;
+  logoLightUrl?: string;
+  faviconUrl?: string;
+  watermarkOpacity: number;
+  colors: {
+    primary: string;
+    secondary: string;
+    accent: string;
+    darkNeutral: string;
+    lightNeutral: string;
+  };
+  typography: {
+    headingFont: string;
+    bodyFont: string;
+  };
+  slogans: string[];
+  toneOfVoice: string;
+  targetAudience: string;
+  language: string;
+  pricePosition: string;
+  coverage: string;
+}
+
+// 4-Color Signature Gradient from Image 4: #fc9a5d, #f0449b, #be32ff, #7d36fa
+const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
+
+const INITIAL_BRAND_KITS: BrandKitRecord[] = [
+  {
+    id: 'bk-dmart',
+    businessName: 'Dmart.Com',
+    userName: 'Radhakishan Damani',
+    tradeName: 'Avenue Supermarts Ltd.',
+    industry: 'Retail & Supermarket',
+    tagline: 'Daily Savings, Maximum Value for Every Family',
+    description: 'Leading hypermarket chain offering food, groceries, daily essentials, garments, and home appliances at wholesale-discounted prices.',
+    website: 'https://dmart.in',
+    contactEmail: 'branding@dmartindia.com',
+    contactPhone: '+91 98200 12345',
+    socialHandle: '@dmart_official',
+    completionPercentage: 100,
+    stepsCompleted: 5,
+    status: 'Complete',
+    lastUpdated: '10 mins ago',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 35,
+    colors: {
+      primary: '#0d7e48',
+      secondary: '#e1251b',
+      accent: '#fc9a5d',
+      darkNeutral: '#0f172a',
+      lightNeutral: '#f8fafc',
+    },
+    typography: {
+      headingFont: 'Outfit',
+      bodyFont: 'Inter',
+    },
+    slogans: [
+      'Daily Savings, Maximum Value',
+      'Bachate Raho, Muskurate Raho',
+      'Desh Ki Sabse Sasti Dukan'
+    ],
+    toneOfVoice: 'Helpful & Trustworthy (Hinglish)',
+    targetAudience: 'Homemakers, Families, Urban & Tier-2 Shoppers',
+    language: 'Hinglish (Hindi + English)',
+    pricePosition: 'Budget / Mass Market Value',
+    coverage: 'Pan-India (330+ Cities)'
+  },
+  {
+    id: 'bk-pxora',
+    businessName: 'PXORA',
+    userName: 'Pxora Official',
+    tradeName: 'Pxora Retail Technologies',
+    industry: 'Business & Retail',
+    tagline: 'Smart Shopping & Digital Commerce Redefined',
+    description: 'Modern lifestyle and retail brand bringing trendy accessories, electronics, and daily essentials with fast doorstep delivery.',
+    website: 'https://pxora.com',
+    contactEmail: 'pxoraofficial@gmail.com',
+    contactPhone: '+91 98711 22334',
+    socialHandle: '@pxora_shop',
+    completionPercentage: 100,
+    stepsCompleted: 5,
+    status: 'Complete',
+    lastUpdated: '25 mins ago',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 30,
+    colors: {
+      primary: '#7d36fa',
+      secondary: '#f0449b',
+      accent: '#fc9a5d',
+      darkNeutral: '#081226',
+      lightNeutral: '#f8fafc',
+    },
+    typography: {
+      headingFont: 'Outfit',
+      bodyFont: 'Plus Jakarta Sans',
+    },
+    slogans: [
+      'Smart Living, Smarter Choices',
+      'Quality You Trust, Prices You Love'
+    ],
+    toneOfVoice: 'Bold & High-Energy (Youth/Trendy)',
+    targetAudience: 'Gen-Z, Working Professionals, Online Shoppers',
+    language: 'English + Hinglish',
+    pricePosition: 'Mid-Tier Value',
+    coverage: 'Metro & Tier-1 Cities'
+  },
+  {
+    id: 'bk-surat-vyapar',
+    businessName: 'Surat Vyapar Kendra',
+    userName: 'Ghanshyam Patel',
+    tradeName: 'Surat Textile Hub Pvt Ltd',
+    industry: 'Textiles & Wholesale',
+    tagline: 'Surat Ka Sabse Bada Wholesaler & Textile Market',
+    description: 'Direct manufacturer and B2B textile hub supplying designer sarees, lehengas, kurtis, and unstitched fabrics to retail stores across India.',
+    website: 'https://suratvyapar.in',
+    contactEmail: 'contact@suratvyapar.in',
+    contactPhone: '+91 98251 99882',
+    socialHandle: '@surat_vyapar_hub',
+    completionPercentage: 100,
+    stepsCompleted: 5,
+    status: 'Complete',
+    lastUpdated: '2 hours ago',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 40,
+    colors: {
+      primary: '#7d36fa',
+      secondary: '#f0449b',
+      accent: '#ffd166',
+      darkNeutral: '#081226',
+      lightNeutral: '#f1f5f9',
+    },
+    typography: {
+      headingFont: 'Poppins',
+      bodyFont: 'Plus Jakarta Sans',
+    },
+    slogans: [
+      'Surat Ka Asli Rate, Seedhe Factory Se',
+      'Vyapar Badhao DhandaGrow Ke Sath',
+      'Har Dukandar Ka Bharosa'
+    ],
+    toneOfVoice: 'Festive & Promotional (Vyapari)',
+    targetAudience: 'Retail Cloth Merchants, Resellers, Boutiques',
+    language: 'Hindi & Gujarati',
+    pricePosition: 'Wholesale / B2B Competitive',
+    coverage: 'Gujarat, Maharashtra, Rajasthan & North India'
+  },
+  {
+    id: 'bk-royal-sweets',
+    businessName: 'Royal Sweets & Namkeen',
+    userName: 'Rajesh Bansal',
+    tradeName: 'Royal Confectioneries India',
+    industry: 'Food & Dining',
+    tagline: 'Shuddh Desi Ghee Ki Paramparik Mithaiyan',
+    description: 'Traditional Indian sweet and snack brand handcrafting premium Kaju Katli, Rasgulla, Bhujia, and gift hampers since 1984.',
+    website: 'https://royalsweets.co.in',
+    contactEmail: 'order@royalsweets.co.in',
+    contactPhone: '+91 99112 34455',
+    socialHandle: '@royalsweets_in',
+    completionPercentage: 80,
+    stepsCompleted: 4,
+    status: 'In Progress',
+    lastUpdated: '1 day ago',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1599785209707-a456fc1337bb?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 30,
+    colors: {
+      primary: '#d97706',
+      secondary: '#b45309',
+      accent: '#f59e0b',
+      darkNeutral: '#1c1917',
+      lightNeutral: '#fffbeb',
+    },
+    typography: {
+      headingFont: 'Playfair Display',
+      bodyFont: 'Inter',
+    },
+    slogans: [
+      'Mithaas Jo Rishte Banaye',
+      '100% Pure Desi Ghee Taste',
+      'Har Tyohar Royal Ke Sath'
+    ],
+    toneOfVoice: 'Warm & Festive (Cultural)',
+    targetAudience: 'Families, Corporate Gifting, Sweet Lovers',
+    language: 'Hindi + English',
+    pricePosition: 'Mid-to-Premium Quality',
+    coverage: 'Delhi NCR, UP, Haryana'
+  },
+  {
+    id: 'bk-jaipur-silks',
+    businessName: 'Jaipur Heritage Silks',
+    userName: 'Meenakshi Rathore',
+    tradeName: 'Heritage Crafts Rajasthan',
+    industry: 'Fashion & Apparel',
+    tagline: 'Royal Rajasthani Handloom & Block Print Fashion',
+    description: 'Authentic royal Rajasthani block prints, Chanderi silks, Bandhani sarees, and sustainable ethnic apparel curated for modern festive occasions.',
+    website: 'https://jaipurheritagesilks.com',
+    contactEmail: 'care@jaipurheritagesilks.com',
+    contactPhone: '+91 94140 88771',
+    socialHandle: '@jaipur_heritage_silks',
+    completionPercentage: 100,
+    stepsCompleted: 5,
+    status: 'Complete',
+    lastUpdated: '3 days ago',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 25,
+    colors: {
+      primary: '#be185d',
+      secondary: '#831843',
+      accent: '#fbcfe8',
+      darkNeutral: '#1f1319',
+      lightNeutral: '#fdf2f8',
+    },
+    typography: {
+      headingFont: 'Playfair Display',
+      bodyFont: 'Montserrat',
+    },
+    slogans: [
+      'Virasat Ki Khoobsurti',
+      'Draped in Royal Heritage',
+      'Asli Handloom Ka Sparsh'
+    ],
+    toneOfVoice: 'Elegant & Premium (Luxury)',
+    targetAudience: 'Women aged 22-55, NRI Shoppers, Wedding Shoppers',
+    language: 'English + Hindi',
+    pricePosition: 'Premium Luxury Handloom',
+    coverage: 'Pan-India & International Export'
+  },
+  {
+    id: 'bk-apna-kirana',
+    businessName: 'Apna Kirana Mart',
+    userName: 'Suresh Kumar',
+    tradeName: 'Apna Kirana Retailers',
+    industry: 'Retail & Supermarket',
+    tagline: 'Aapka Padosi Kirana, Ab Smart & Digital',
+    description: 'Neighborhood grocery network connecting local mom-and-pop stores with 30-minute delivery, zero surge fee, and fresh pantry staples.',
+    website: 'https://apnakirana.store',
+    contactEmail: 'support@apnakirana.store',
+    contactPhone: '+91 91234 56789',
+    socialHandle: '@apnakiranamart',
+    completionPercentage: 60,
+    stepsCompleted: 3,
+    status: 'In Progress',
+    lastUpdated: '4 days ago',
+    aiSynced: false,
+    logoUrl: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 30,
+    colors: {
+      primary: '#0284c7',
+      secondary: '#0369a1',
+      accent: '#38bdf8',
+      darkNeutral: '#0c4a6e',
+      lightNeutral: '#f0f9ff',
+    },
+    typography: {
+      headingFont: 'Inter',
+      bodyFont: 'Roboto',
+    },
+    slogans: [
+      'Ghar Ka Kirana, Sabse Sasta',
+      '30 Minute Mein Aapke Darwaze Par'
+    ],
+    toneOfVoice: 'Friendly & Casual (Desi Neighborhood)',
+    targetAudience: 'Apartment Residents, Working Couples, Local Families',
+    language: 'Hindi & Hinglish',
+    pricePosition: 'Budget Friendly',
+    coverage: 'Bengaluru & Hyderabad'
+  },
+  {
+    id: 'bk-fit-wellness',
+    businessName: 'AyurShakti Organic & Herbs',
+    userName: 'Dr. Vivek Sharma',
+    tradeName: 'AyurShakti Wellness Lab',
+    industry: 'Healthcare & Wellness',
+    tagline: '100% Ayurvedic Nutrition & Certified Herbal Care',
+    description: 'GMP-certified Ayurvedic supplements, Chyawanprash, herbal juices, and wellness blends crafted from pure Himalayan herbs.',
+    website: 'https://ayurshakti.in',
+    contactEmail: 'vaidya@ayurshakti.in',
+    contactPhone: '+91 97110 44556',
+    socialHandle: '@ayurshakti_wellness',
+    completionPercentage: 100,
+    stepsCompleted: 5,
+    status: 'Complete',
+    lastUpdated: 'Just now',
+    aiSynced: true,
+    logoUrl: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=200&auto=format&fit=crop&q=80',
+    watermarkOpacity: 30,
+    colors: {
+      primary: '#059669',
+      secondary: '#047857',
+      accent: '#a7f3d0',
+      darkNeutral: '#064e3b',
+      lightNeutral: '#ecfdf5',
+    },
+    typography: {
+      headingFont: 'Outfit',
+      bodyFont: 'Plus Jakarta Sans',
+    },
+    slogans: [
+      'Swasthya Hi Sampada Hai',
+      'Prakriti Ka Shuddh Vardaan',
+      'Tested by Science, Rooted in Ayurveda'
+    ],
+    toneOfVoice: 'Health & Science-Backed (Empathetic)',
+    targetAudience: 'Health conscious adults, Seniors, Fitness Enthusiasts',
+    language: 'English + Hindi',
+    pricePosition: 'Mid-Tier Affordable Wellness',
+    coverage: 'Pan-India E-commerce'
+  }
+];
+
+const INDUSTRIES = [
+  'All Industries',
+  'Retail & Supermarket',
+  'Textiles & Wholesale',
+  'Food & Dining',
+  'Fashion & Apparel',
+  'Healthcare & Wellness',
+  'Business & Retail'
+];
+
+const TONE_OPTIONS = [
+  'Helpful & Trustworthy (Hinglish)',
+  'Festive & Promotional (Vyapari)',
+  'Warm & Festive (Cultural)',
+  'Elegant & Premium (Luxury)',
+  'Friendly & Casual (Desi Neighborhood)',
+  'Health & Science-Backed (Empathetic)',
+  'Bold & High-Energy (Youth/Trendy)'
+];
+
+const FONT_OPTIONS = [
+  'Outfit',
+  'Inter',
+  'Poppins',
+  'Playfair Display',
+  'Plus Jakarta Sans',
+  'Montserrat',
+  'Roboto'
+];
+
+function BrandKitContent() {
+  const searchParams = useSearchParams();
+  const [brandKits, setBrandKits] = useState<BrandKitRecord[]>(INITIAL_BRAND_KITS);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedIndustry, setSelectedIndustry] = useState('All Industries');
+  const [selectedStatus, setSelectedStatus] = useState<'All' | 'Complete' | 'In Progress' | 'Draft'>('All');
+  const [copiedColorHex, setCopiedColorHex] = useState<string | null>(null);
+
+  // Active Brand Kit Modal (View / Edit / 5-Step Wizard)
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalStep, setModalStep] = useState<number>(1);
+  const [editingKit, setEditingKit] = useState<BrandKitRecord | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [newSloganInput, setNewSloganInput] = useState('');
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3000);
+  };
+
+  // If URL has ?business=... or ?user=..., automatically load/open or filter
+  useEffect(() => {
+    const businessParam = searchParams.get('business');
+    const userParam = searchParams.get('user');
+
+    if (businessParam) {
+      setSearchQuery(businessParam);
+      // Find matching kit
+      const match = brandKits.find(
+        (k) => k.businessName.toLowerCase() === businessParam.toLowerCase()
+      );
+      if (match) {
+        setEditingKit({ ...match });
+        setModalStep(1);
+        setIsModalOpen(true);
+        showToast(`Opening Brand Kit for ${match.businessName}`);
+      } else if (businessParam) {
+        // Create draft for this business if not existing
+        const newDraft: BrandKitRecord = {
+          id: `bk-${Date.now()}`,
+          businessName: businessParam,
+          userName: userParam || 'Account Owner',
+          tradeName: businessParam,
+          industry: 'Business & Retail',
+          tagline: 'Leading Business Partner',
+          description: `${businessParam} official brand identity profile.`,
+          website: '',
+          contactEmail: '',
+          contactPhone: '',
+          socialHandle: `@${businessParam.toLowerCase().replace(/\s+/g, '_')}`,
+          completionPercentage: 40,
+          stepsCompleted: 2,
+          status: 'In Progress',
+          lastUpdated: 'Just now',
+          aiSynced: true,
+          logoUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=200&auto=format&fit=crop&q=80',
+          watermarkOpacity: 30,
+          colors: {
+            primary: '#7d36fa',
+            secondary: '#f0449b',
+            accent: '#fc9a5d',
+            darkNeutral: '#081226',
+            lightNeutral: '#f8fafc',
+          },
+          typography: {
+            headingFont: 'Outfit',
+            bodyFont: 'Inter',
+          },
+          slogans: ['Digital Growth with DhandaGrow'],
+          toneOfVoice: 'Helpful & Trustworthy (Hinglish)',
+          targetAudience: 'Retail and online customers',
+          language: 'Hinglish (Hindi + English)',
+          pricePosition: 'Mid-Tier Value',
+          coverage: 'Pan-India'
+        };
+        setBrandKits((prev) => [newDraft, ...prev]);
+        setEditingKit(newDraft);
+        setModalStep(1);
+        setIsModalOpen(true);
+        showToast(`Created new Brand Kit for ${businessParam}`);
+      }
+    }
+  }, [searchParams]);
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedColorHex(text);
+    showToast(`Copied ${label} (${text}) to clipboard!`);
+    setTimeout(() => setCopiedColorHex(null), 2000);
+  };
+
+  // Filtered List
+  const filteredKits = useMemo(() => {
+    return brandKits.filter((kit) => {
+      const matchesSearch =
+        kit.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        kit.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        kit.tradeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        kit.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        kit.socialHandle.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesIndustry =
+        selectedIndustry === 'All Industries' || kit.industry === selectedIndustry;
+
+      const matchesStatus =
+        selectedStatus === 'All' || kit.status === selectedStatus;
+
+      return matchesSearch && matchesIndustry && matchesStatus;
+    });
+  }, [brandKits, searchQuery, selectedIndustry, selectedStatus]);
+
+  // Statistics
+  const totalKits = brandKits.length;
+  const completedKits = brandKits.filter((k) => k.completionPercentage === 100).length;
+  const inProgressKits = brandKits.filter((k) => k.completionPercentage < 100).length;
+  const aiSyncedCount = brandKits.filter((k) => k.aiSynced).length;
+
+  // Open Modal for Create or Edit
+  const handleOpenStudio = (kit?: BrandKitRecord) => {
+    if (kit) {
+      setEditingKit({ ...kit });
+      setModalStep(1);
+    } else {
+      const newDraft: BrandKitRecord = {
+        id: `bk-${Date.now()}`,
+        businessName: '',
+        userName: '',
+        tradeName: '',
+        industry: 'Retail & Supermarket',
+        tagline: '',
+        description: '',
+        website: '',
+        contactEmail: '',
+        contactPhone: '',
+        socialHandle: '',
+        completionPercentage: 20,
+        stepsCompleted: 1,
+        status: 'Draft',
+        lastUpdated: 'Just now',
+        aiSynced: false,
+        logoUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
+        watermarkOpacity: 30,
+        colors: {
+          primary: '#7d36fa',
+          secondary: '#f0449b',
+          accent: '#fc9a5d',
+          darkNeutral: '#081226',
+          lightNeutral: '#f8fafc',
+        },
+        typography: {
+          headingFont: 'Outfit',
+          bodyFont: 'Inter',
+        },
+        slogans: ['Growth Aur Vyapar Ka Smart Saathi'],
+        toneOfVoice: 'Helpful & Trustworthy (Hinglish)',
+        targetAudience: 'Local customers & retail buyers',
+        language: 'Hinglish (Hindi + English)',
+        pricePosition: 'Budget / Mass Market Value',
+        coverage: 'Local City'
+      };
+      setEditingKit(newDraft);
+      setModalStep(1);
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleSaveEditingKit = () => {
+    if (!editingKit) return;
+    if (!editingKit.businessName.trim()) {
+      showToast('⚠️ Please enter a Business Name to save');
+      return;
+    }
+
+    setBrandKits((prev) => {
+      const index = prev.findIndex((k) => k.id === editingKit.id);
+      if (index >= 0) {
+        const updated = [...prev];
+        updated[index] = {
+          ...editingKit,
+          lastUpdated: 'Just now',
+          completionPercentage: editingKit.stepsCompleted === 5 ? 100 : Math.min(100, editingKit.stepsCompleted * 20),
+          status: editingKit.stepsCompleted === 5 ? 'Complete' : 'In Progress'
+        };
+        return updated;
+      } else {
+        return [
+          {
+            ...editingKit,
+            lastUpdated: 'Just now',
+            completionPercentage: editingKit.stepsCompleted === 5 ? 100 : Math.min(100, editingKit.stepsCompleted * 20),
+            status: editingKit.stepsCompleted === 5 ? 'Complete' : 'In Progress'
+          },
+          ...prev
+        ];
+      }
+    });
+
+    showToast(`✅ Brand Kit for "${editingKit.businessName}" saved successfully!`);
+    setIsModalOpen(false);
+  };
+
+  const handleDeleteKit = (id: string, name: string) => {
+    if (confirm(`Are you sure you want to remove Brand Kit for "${name}"?`)) {
+      setBrandKits((prev) => prev.filter((k) => k.id !== id));
+      showToast(`🗑️ Brand Kit for "${name}" removed.`);
+    }
+  };
+
+  const handleAddSlogan = () => {
+    if (!newSloganInput.trim() || !editingKit) return;
+    setEditingKit({
+      ...editingKit,
+      slogans: [...editingKit.slogans, newSloganInput.trim()]
+    });
+    setNewSloganInput('');
+  };
+
+  const handleRemoveSlogan = (index: number) => {
+    if (!editingKit) return;
+    const updated = [...editingKit.slogans];
+    updated.splice(index, 1);
+    setEditingKit({ ...editingKit, slogans: updated });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-4 sm:px-6 lg:px-8 pb-8 font-normal space-y-6">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <Sparkles className="w-5 h-5 text-purple-400 shrink-0" />
+          <span className="text-sm font-normal">{toastMessage}</span>
+          <button
+            onClick={() => setToastMessage(null)}
+            className="p-1 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Header Banner mirroring User Panel Branding Breadcrumb - Shifted Upwards & Sleek */}
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-xs">
+              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">Branding</span>
+              <span className="text-slate-600">›</span>
+              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
+                <Palette className="w-4 h-4 text-purple-400" />
+                Brand Kit
+              </span>
+              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
+                Core Identity Engine
+              </span>
+            </div>
+            <h1
+              style={{ fontWeight: 300 }}
+              className="text-2xl sm:text-3xl lg:text-4xl font-light !font-light text-white tracking-normal flex items-center gap-3"
+            >
+              Brand Kit Management
+            </h1>
+            <p
+              style={{ fontWeight: 300 }}
+              className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed font-light !font-light"
+            >
+              Manage client brand logos, color palettes, typography, slogans & business tone of voice across all registered businesses on DhandaGrow.
+            </p>
+          </div>
+
+          {/* Right Action: Clean expanded button with 4-color gradient from Image 4 */}
+          <div className="flex items-center gap-3 sm:self-center shrink-0">
+            <button
+              onClick={() => handleOpenStudio()}
+              style={{
+                background: SIGNATURE_GRADIENT,
+                fontWeight: 300,
+              }}
+              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span style={{ fontWeight: 300 }} className="font-light !font-light">Add Brand Kit</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Stats Overview Cards (Horizontally Expanded, Sleek Compact Height, Purple Glow) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+        {/* Metric 1 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Total Brand Kits</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{totalKits}</span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Registered</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span className="text-emerald-400 font-medium">+100% Active coverage</span>
+          </p>
+        </div>
+
+        {/* Metric 2 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">100% Completed</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{completedKits}</span>
+            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Kits Ready</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
+            All 5 steps verified & AI ready
+          </p>
+        </div>
+
+        {/* Metric 3 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Pending Setup</span>
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{inProgressKits}</span>
+            <span className="text-[11px] text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Draft / Partial</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
+            Awaiting logo upload or palette
+          </p>
+        </div>
+
+        {/* Metric 4 */}
+        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">AI Engine Synced</span>
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl text-white font-normal">{aiSyncedCount}</span>
+            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">of {totalKits} Connected</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <span>Powering Posters & Reels</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        {/* Search */}
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search brand kit by business name, user name, handle, tagline..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
+          />
+        </div>
+
+        {/* Industry Filter */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 md:pb-0">
+          <select
+            value={selectedIndustry}
+            onChange={(e) => setSelectedIndustry(e.target.value)}
+            className="px-4 py-3 rounded-2xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+          >
+            {INDUSTRIES.map((ind) => (
+              <option key={ind} value={ind} className="bg-[#081226] text-white">
+                {ind}
+              </option>
+            ))}
+          </select>
+
+          {/* Status Filter */}
+          <div className="flex items-center gap-1 bg-[#081226] p-1 rounded-2xl border border-white/10 shrink-0">
+            {(['All', 'Complete', 'In Progress'] as const).map((status) => (
+              <button
+                key={status}
+                onClick={() => setSelectedStatus(status)}
+                className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
+                  selectedStatus === status
+                    ? 'bg-purple-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Brand Kits Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {filteredKits.map((kit) => (
+          <div
+            key={kit.id}
+            className="rounded-2xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-5 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group"
+          >
+            {/* Top row: Logo, Business Name, User Name, Industry, Status */}
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-white/15 bg-white/5 shrink-0 flex items-center justify-center">
+                    {kit.logoUrl ? (
+                      <img
+                        src={kit.logoUrl}
+                        alt={kit.businessName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    ) : (
+                      <Building2 className="w-6 h-6 text-purple-400" />
+                    )}
+                    <span
+                      className={`absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0b1528] ${
+                        kit.completionPercentage === 100 ? 'bg-emerald-400' : 'bg-amber-400'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-base text-white truncate font-normal">{kit.businessName}</h3>
+                      {kit.aiSynced && (
+                        <span title="Synced with AI Studio" className="shrink-0 text-purple-400">
+                          <Sparkles className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                    </div>
+                    {/* Explicit User Name Display */}
+                    <p className="text-xs text-purple-300 truncate flex items-center gap-1.5 mt-0.5">
+                      <User className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <span>User: <strong className="text-white font-normal">{kit.userName}</strong></span>
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate">{kit.tradeName}</p>
+                    <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-purple-300 border border-purple-500/20">
+                      {kit.industry}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <span
+                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border ${
+                      kit.completionPercentage === 100
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                        : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                    }`}
+                  >
+                    {kit.completionPercentage === 100 ? (
+                      <CheckCircle2 className="w-3 h-3" />
+                    ) : (
+                      <Clock className="w-3 h-3" />
+                    )}
+                    {kit.completionPercentage}% Done
+                  </span>
+                </div>
+              </div>
+
+              {/* Tagline */}
+              <p className="text-xs text-slate-300 mt-3 line-clamp-2 italic bg-white/[0.02] p-2.5 rounded-xl border border-white/5">
+                "{kit.tagline || 'No tagline configured yet.'}"
+              </p>
+
+              {/* Progress bar */}
+              <div className="mt-3.5 space-y-1">
+                <div className="flex justify-between text-[11px] text-slate-400">
+                  <span>Kit Completion ({kit.stepsCompleted} of 5 steps)</span>
+                  <span className="text-purple-300 font-mono">{kit.completionPercentage}%</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${kit.completionPercentage}%`,
+                      background: SIGNATURE_GRADIENT,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Brand Palette Swatches */}
+              <div className="mt-4 pt-3 border-t border-white/5">
+                <span className="text-[11px] text-slate-400 block mb-1.5 uppercase tracking-wider">
+                  Brand Color Palette
+                </span>
+                <div className="flex items-center gap-2">
+                  {[
+                    { label: 'Primary', color: kit.colors.primary },
+                    { label: 'Secondary', color: kit.colors.secondary },
+                    { label: 'Accent', color: kit.colors.accent },
+                    { label: 'Dark', color: kit.colors.darkNeutral },
+                    { label: 'Light', color: kit.colors.lightNeutral },
+                  ].map((c, i) => (
+                    <button
+                      key={i}
+                      title={`Click to copy ${c.label} (${c.color})`}
+                      onClick={() => copyToClipboard(c.color, c.label)}
+                      className="group/color relative w-8 h-8 rounded-lg border border-white/20 shadow-sm transition hover:scale-110 cursor-pointer flex items-center justify-center"
+                      style={{ backgroundColor: c.color }}
+                    >
+                      {copiedColorHex === c.color ? (
+                        <Check className="w-3.5 h-3.5 text-white drop-shadow" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-white opacity-0 group-hover/color:opacity-80 transition drop-shadow" />
+                      )}
+                    </button>
+                  ))}
+
+                  <span className="text-[10px] text-slate-500 font-mono ml-auto">
+                    {kit.colors.primary}
+                  </span>
+                </div>
+              </div>
+
+              {/* Typography & Tone */}
+              <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs">
+                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                  <span className="text-[10px] text-slate-400 block">Typography</span>
+                  <span className="text-slate-200 truncate block mt-0.5">
+                    {kit.typography.headingFont} / {kit.typography.bodyFont}
+                  </span>
+                </div>
+                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                  <span className="text-[10px] text-slate-400 block">Voice & Tone</span>
+                  <span className="text-slate-200 truncate block mt-0.5">
+                    {kit.toneOfVoice.split(' ')[0]}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+              <span className="text-[10px] text-slate-500 font-mono">
+                Updated {kit.lastUpdated}
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleDeleteKit(kit.id, kit.businessName)}
+                  title="Delete Brand Kit"
+                  className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+
+                <button
+                  onClick={() => handleOpenStudio(kit)}
+                  style={{
+                    background: SIGNATURE_GRADIENT,
+                  }}
+                  className="px-4 py-1.5 rounded-xl text-white text-xs hover:brightness-110 shadow-sm flex items-center gap-1.5 transition cursor-pointer font-normal"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  <span>Open Studio</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Empty State */}
+      {filteredKits.length === 0 && (
+        <div className="rounded-2xl bg-[#0b1528] border border-white/10 p-12 text-center space-y-3">
+          <Palette className="w-12 h-12 text-purple-400 mx-auto opacity-50" />
+          <h3 className="text-lg text-white font-normal">No Brand Kits match your search</h3>
+          <p className="text-sm text-slate-400 max-w-md mx-auto">
+            Try resetting your search query or industry filter, or add a new Brand Kit for a client.
+          </p>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedIndustry('All Industries');
+              setSelectedStatus('All');
+            }}
+            className="px-4 py-2 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/40 transition cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+
+      {/* ------------------------------------------------------------- */}
+      {/* 5-STEP BRAND KIT STUDIO MODAL (MIRRORING USER PANEL SCREENSHOT) */}
+      {/* ------------------------------------------------------------- */}
+      {isModalOpen && editingKit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl max-h-[92vh] rounded-3xl bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
+            
+            {/* Modal Top Header showing both Business Name & User Name */}
+            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] flex items-start justify-between gap-4 shrink-0">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-slate-400">Branding</span>
+                  <span className="text-slate-600">›</span>
+                  <span className="text-purple-300 font-medium">Brand Kit</span>
+                  <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-medium">
+                    CORE IDENTITY
+                  </span>
+                </div>
+                <h2 className="text-xl sm:text-2xl text-white font-normal flex items-center gap-2">
+                  <span>{editingKit.businessName || 'New Brand Kit Studio'}</span>
+                  {editingKit.userName && (
+                    <span className="text-xs text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full font-normal">
+                      User: {editingKit.userName}
+                    </span>
+                  )}
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Manage brand colors, logos, typography, slogans & business tone of voice.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveEditingKit}
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 transition cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Save Draft</span>
+                </button>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  title="Close Studio"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Stepper Header (1 Basics, 2 Logo Studio, 3 Brand Identity, 4 Audience & Model, 5 Review & Save) */}
+            <div className="px-5 sm:px-6 pt-4 pb-2 border-b border-white/5 bg-[#0a1429] shrink-0">
+              <div className="flex items-center justify-between text-xs mb-3">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider">
+                  BRAND KIT SETUP • Step {modalStep} of 5
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-slate-400">
+                    Completion: <strong className="text-purple-300 font-mono">{editingKit.stepsCompleted * 20}%</strong>
+                  </span>
+                  <span className="text-[11px] text-emerald-400 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {editingKit.stepsCompleted} of 5 completed
+                  </span>
+                </div>
+              </div>
+
+              {/* 5 Step Pills Tabs */}
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-none">
+                {[
+                  { step: 1, label: 'Basics', icon: Building2 },
+                  { step: 2, label: 'Logo Studio', icon: Layers },
+                  { step: 3, label: 'Brand Identity', icon: Palette },
+                  { step: 4, label: 'Audience & Model', icon: Target },
+                  { step: 5, label: 'Review & Save', icon: FileCheck },
+                ].map((s) => {
+                  const Icon = s.icon;
+                  const isActive = modalStep === s.step;
+                  const isCompleted = editingKit.stepsCompleted >= s.step;
+                  return (
+                    <button
+                      key={s.step}
+                      type="button"
+                      onClick={() => setModalStep(s.step)}
+                      className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer ${
+                        isActive
+                          ? 'text-white shadow-lg border border-purple-500/40'
+                          : isCompleted
+                          ? 'bg-white/[0.04] text-slate-300 hover:text-white border border-white/10'
+                          : 'text-slate-500 hover:text-slate-300 border border-transparent'
+                      }`}
+                      style={
+                        isActive
+                          ? {
+                              background: SIGNATURE_GRADIENT,
+                            }
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                          isActive
+                            ? 'bg-white text-purple-900'
+                            : isCompleted
+                            ? 'bg-purple-500/30 text-purple-200'
+                            : 'bg-white/10 text-slate-400'
+                        }`}
+                      >
+                        {s.step}
+                      </span>
+                      <span>{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Gradient Progress Bar */}
+              <div className="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${modalStep * 20}%`,
+                    background: SIGNATURE_GRADIENT,
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Modal Body / Tab Contents */}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+              
+              {/* ---------------- STEP 1: BASICS ---------------- */}
+              {modalStep === 1 && (
+                <div className="space-y-5 animate-in fade-in duration-150">
+                  <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                      <Building2 className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base text-white font-normal">Business Basics</h3>
+                      <p className="text-xs text-slate-400">
+                        Tell us about your brand and registered owner to customize AI-generated marketing content.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Business Name *</label>
+                      <input
+                        type="text"
+                        value={editingKit.businessName}
+                        onChange={(e) => setEditingKit({ ...editingKit, businessName: e.target.value })}
+                        placeholder="e.g. Dmart.Com or Surat Vyapar Hub"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">User / Owner Name *</label>
+                      <input
+                        type="text"
+                        value={editingKit.userName}
+                        onChange={(e) => setEditingKit({ ...editingKit, userName: e.target.value })}
+                        placeholder="e.g. Radhakishan Damani or Owner Name"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Legal / Trade Name</label>
+                      <input
+                        type="text"
+                        value={editingKit.tradeName}
+                        onChange={(e) => setEditingKit({ ...editingKit, tradeName: e.target.value })}
+                        placeholder="e.g. Avenue Supermarts Ltd."
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Industry Category</label>
+                      <select
+                        value={editingKit.industry}
+                        onChange={(e) => setEditingKit({ ...editingKit, industry: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                      >
+                        {INDUSTRIES.filter((i) => i !== 'All Industries').map((ind) => (
+                          <option key={ind} value={ind} className="bg-[#081226]">
+                            {ind}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Social Handle / Instagram</label>
+                      <input
+                        type="text"
+                        value={editingKit.socialHandle}
+                        onChange={(e) => setEditingKit({ ...editingKit, socialHandle: e.target.value })}
+                        placeholder="e.g. @dmart_india"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Official Website URL</label>
+                      <input
+                        type="text"
+                        value={editingKit.website}
+                        onChange={(e) => setEditingKit({ ...editingKit, website: e.target.value })}
+                        placeholder="https://brandname.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="text-xs text-slate-300 block mb-1.5">Brand Tagline / Slogan</label>
+                      <input
+                        type="text"
+                        value={editingKit.tagline}
+                        onChange={(e) => setEditingKit({ ...editingKit, tagline: e.target.value })}
+                        placeholder="e.g. Daily Savings, Maximum Value for Every Family"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="text-xs text-slate-300 block mb-1.5">Brand Story & Description</label>
+                      <textarea
+                        rows={3}
+                        value={editingKit.description}
+                        onChange={(e) => setEditingKit({ ...editingKit, description: e.target.value })}
+                        placeholder="Describe what makes this brand unique, core products, and customer promise..."
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Support WhatsApp / Phone</label>
+                      <input
+                        type="text"
+                        value={editingKit.contactPhone}
+                        onChange={(e) => setEditingKit({ ...editingKit, contactPhone: e.target.value })}
+                        placeholder="+91 98765 43210"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Contact Email</label>
+                      <input
+                        type="email"
+                        value={editingKit.contactEmail}
+                        onChange={(e) => setEditingKit({ ...editingKit, contactEmail: e.target.value })}
+                        placeholder="branding@brandname.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ---------------- STEP 2: LOGO STUDIO ---------------- */}
+              {modalStep === 2 && (
+                <div className="space-y-5 animate-in fade-in duration-150">
+                  <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base text-white font-normal">Logo Studio</h3>
+                      <p className="text-xs text-slate-400">
+                        Upload or specify logo assets used across AI image generators and festival greeting posts.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {/* Primary Logo */}
+                    <div className="p-4 rounded-2xl bg-[#0b1528] border border-white/10 space-y-3">
+                      <span className="text-xs text-slate-300 block font-medium">Primary Logo (Full Color)</span>
+                      <div className="flex items-center gap-4">
+                        <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/15 overflow-hidden flex items-center justify-center shrink-0">
+                          {editingKit.logoUrl ? (
+                            <img src={editingKit.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                          ) : (
+                            <Building2 className="w-8 h-8 text-purple-400" />
+                          )}
+                        </div>
+                        <div className="flex-1 space-y-2">
+                          <input
+                            type="text"
+                            value={editingKit.logoUrl}
+                            onChange={(e) => setEditingKit({ ...editingKit, logoUrl: e.target.value })}
+                            placeholder="Logo Image URL"
+                            className="w-full px-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white text-xs focus:outline-none focus:border-purple-500/60"
+                          />
+                          <p className="text-[10px] text-slate-400">Recommended: Transparent PNG, 512x512px or SVG</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Dark Variant */}
+                    <div className="p-4 rounded-2xl bg-[#0b1528] border border-white/10 space-y-3">
+                      <span className="text-xs text-slate-300 block font-medium">Dark Mode Variant (Light on Dark)</span>
+                      <div className="flex items-center gap-4">
+                        <div className="w-20 h-20 rounded-2xl bg-black border border-white/15 overflow-hidden flex items-center justify-center shrink-0">
+                          <img src={editingKit.logoUrl} alt="Dark Logo" className="w-full h-full object-contain p-2" />
+                        </div>
+                        <div className="flex-1 space-y-2">
+                          <span className="text-xs text-emerald-400 flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Auto-rendered on dark posters
+                          </span>
+                          <p className="text-[10px] text-slate-400">Used on night-mode themes and social flyers</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Watermark opacity */}
+                    <div className="md:col-span-2 p-4 rounded-2xl bg-[#0b1528] border border-white/10 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-300">Social Flyer Watermark Opacity</span>
+                        <span className="text-purple-300 font-mono">{editingKit.watermarkOpacity}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="10"
+                        max="80"
+                        value={editingKit.watermarkOpacity}
+                        onChange={(e) => setEditingKit({ ...editingKit, watermarkOpacity: Number(e.target.value) })}
+                        className="w-full accent-purple-500 cursor-pointer"
+                      />
+                      <p className="text-[10px] text-slate-400">
+                        Controls subtle watermark overlay on festival cards and reel end-cards.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ---------------- STEP 3: BRAND IDENTITY (COLORS & TYPOGRAPHY) ---------------- */}
+              {modalStep === 3 && (
+                <div className="space-y-5 animate-in fade-in duration-150">
+                  <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                      <Palette className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base text-white font-normal">Brand Identity & Color Studio</h3>
+                      <p className="text-xs text-slate-400">
+                        Define the primary hex codes, typography pairings, and official tone of voice.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Color Palette Grid */}
+                  <div className="space-y-3">
+                    <label className="text-xs text-slate-300 block font-medium">Core 5-Color Palette</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                      {[
+                        { key: 'primary', label: 'Primary Brand Color' },
+                        { key: 'secondary', label: 'Secondary Color' },
+                        { key: 'accent', label: 'Accent / Pop Color' },
+                        { key: 'darkNeutral', label: 'Dark Neutral' },
+                        { key: 'lightNeutral', label: 'Light Neutral' },
+                      ].map((c) => {
+                        const val = editingKit.colors[c.key as keyof typeof editingKit.colors];
+                        return (
+                          <div key={c.key} className="p-3 rounded-2xl bg-[#0b1528] border border-white/10 space-y-2">
+                            <span className="text-[10px] text-slate-400 block truncate">{c.label}</span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="color"
+                                value={val}
+                                onChange={(e) =>
+                                  setEditingKit({
+                                    ...editingKit,
+                                    colors: { ...editingKit.colors, [c.key]: e.target.value },
+                                  })
+                                }
+                                className="w-8 h-8 rounded-lg border-0 cursor-pointer bg-transparent"
+                              />
+                              <input
+                                type="text"
+                                value={val}
+                                onChange={(e) =>
+                                  setEditingKit({
+                                    ...editingKit,
+                                    colors: { ...editingKit.colors, [c.key]: e.target.value },
+                                  })
+                                }
+                                className="w-full px-2 py-1 rounded-lg bg-[#081226] border border-white/10 text-white font-mono text-[11px] focus:outline-none"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Typography & Tone */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Heading Typography</label>
+                      <select
+                        value={editingKit.typography.headingFont}
+                        onChange={(e) =>
+                          setEditingKit({
+                            ...editingKit,
+                            typography: { ...editingKit.typography, headingFont: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none cursor-pointer"
+                      >
+                        {FONT_OPTIONS.map((f) => (
+                          <option key={f} value={f} className="bg-[#081226]">
+                            {f}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Body Typography</label>
+                      <select
+                        value={editingKit.typography.bodyFont}
+                        onChange={(e) =>
+                          setEditingKit({
+                            ...editingKit,
+                            typography: { ...editingKit.typography, bodyFont: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none cursor-pointer"
+                      >
+                        {FONT_OPTIONS.map((f) => (
+                          <option key={f} value={f} className="bg-[#081226]">
+                            {f}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="text-xs text-slate-300 block mb-1.5">Brand Voice & Marketing Tone</label>
+                      <select
+                        value={editingKit.toneOfVoice}
+                        onChange={(e) => setEditingKit({ ...editingKit, toneOfVoice: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none cursor-pointer"
+                      >
+                        {TONE_OPTIONS.map((t) => (
+                          <option key={t} value={t} className="bg-[#081226]">
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Slogans List */}
+                  <div className="space-y-2">
+                    <label className="text-xs text-slate-300 block font-medium">Approved Marketing Slogans</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Add new slogan or punchline..."
+                        value={newSloganInput}
+                        onChange={(e) => setNewSloganInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleAddSlogan()}
+                        className="flex-1 px-3.5 py-2 rounded-xl bg-[#0b1528] border border-white/10 text-white text-xs focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddSlogan}
+                        className="px-3.5 py-2 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/50 transition cursor-pointer"
+                      >
+                        Add Slogan
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {editingKit.slogans.map((s, idx) => (
+                        <span
+                          key={idx}
+                          className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-2"
+                        >
+                          <span>"{s}"</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSlogan(idx)}
+                            className="text-slate-400 hover:text-rose-400"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ---------------- STEP 4: AUDIENCE & MODEL ---------------- */}
+              {modalStep === 4 && (
+                <div className="space-y-5 animate-in fade-in duration-150">
+                  <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                      <Target className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base text-white font-normal">Audience & Market Positioning</h3>
+                      <p className="text-xs text-slate-400">
+                        Define target customer segments, regional languages, and market pricing tier.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Target Audience Segment</label>
+                      <input
+                        type="text"
+                        value={editingKit.targetAudience}
+                        onChange={(e) => setEditingKit({ ...editingKit, targetAudience: e.target.value })}
+                        placeholder="e.g. Retail Customers, Homemakers, Families"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Primary Language Mode</label>
+                      <input
+                        type="text"
+                        value={editingKit.language}
+                        onChange={(e) => setEditingKit({ ...editingKit, language: e.target.value })}
+                        placeholder="e.g. Hinglish (Hindi + English)"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Price & Value Positioning</label>
+                      <input
+                        type="text"
+                        value={editingKit.pricePosition}
+                        onChange={(e) => setEditingKit({ ...editingKit, pricePosition: e.target.value })}
+                        placeholder="e.g. Budget / Mass Market Value"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-300 block mb-1.5">Market Coverage / Geography</label>
+                      <input
+                        type="text"
+                        value={editingKit.coverage}
+                        onChange={(e) => setEditingKit({ ...editingKit, coverage: e.target.value })}
+                        placeholder="e.g. Pan-India or State / Regional"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ---------------- STEP 5: REVIEW & SAVE ---------------- */}
+              {modalStep === 5 && (
+                <div className="space-y-6 animate-in fade-in duration-150">
+                  <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                      <FileCheck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base text-white font-normal">Review & AI Generation Readiness</h3>
+                      <p className="text-xs text-slate-400">
+                        Live preview of how your brand assets render inside DhandaGrow's AI Marketing Generator.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Live Rendered Card Mockup */}
+                  <div className="p-6 rounded-3xl border border-white/10 relative overflow-hidden shadow-2xl"
+                    style={{
+                      background: `linear-gradient(135deg, ${editingKit.colors.primary} 0%, #081226 60%, ${editingKit.colors.secondary} 100%)`
+                    }}
+                  >
+                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                      <div className="space-y-2 text-center md:text-left">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs text-white">
+                          <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+                          <span>AI Marketing Engine Live Preview</span>
+                        </div>
+                        <h2 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">
+                          {editingKit.businessName || 'Your Brand Name'}
+                        </h2>
+                        {editingKit.userName && (
+                          <p className="text-xs text-purple-200 flex items-center gap-1.5 justify-center md:justify-start">
+                            <User className="w-3.5 h-3.5 text-purple-300" />
+                            <span>Registered Owner: <strong>{editingKit.userName}</strong></span>
+                          </p>
+                        )}
+                        <p className="text-sm text-slate-200 max-w-md italic">
+                          "{editingKit.tagline || 'Your powerful brand slogan appears here.'}"
+                        </p>
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-black/40 text-[11px] text-white font-mono">
+                            Font: {editingKit.typography.headingFont}
+                          </span>
+                          <span className="px-2.5 py-1 rounded-lg bg-black/40 text-[11px] text-emerald-300 font-mono">
+                            Tone: {editingKit.toneOfVoice.split(' ')[0]}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="w-28 h-28 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-2 shadow-2xl flex items-center justify-center shrink-0">
+                        {editingKit.logoUrl ? (
+                          <img src={editingKit.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-xl" />
+                        ) : (
+                          <Building2 className="w-12 h-12 text-white" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Summary Checklist */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                      <span className="text-[10px] text-slate-400 block uppercase">Logos & Media</span>
+                      <span className="text-xs text-emerald-400 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Primary Logo Active
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                      <span className="text-[10px] text-slate-400 block uppercase">Color Swatches</span>
+                      <span className="text-xs text-emerald-400 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 5 Hex Codes Verified
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                      <span className="text-[10px] text-slate-400 block uppercase">AI Model Readiness</span>
+                      <span className="text-xs text-emerald-400 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 100% High Precision
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Bottom Navigation */}
+            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0a1429] flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setModalStep((prev) => Math.max(1, prev - 1))}
+                disabled={modalStep === 1}
+                className="px-4 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40 transition cursor-pointer"
+              >
+                Back
+              </button>
+
+              <div className="flex items-center gap-2">
+                {modalStep < 5 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingKit((prev) =>
+                        prev ? { ...prev, stepsCompleted: Math.max(prev.stepsCompleted, modalStep) } : null
+                      );
+                      setModalStep((prev) => Math.min(5, prev + 1));
+                    }}
+                    style={{
+                      background: SIGNATURE_GRADIENT,
+                    }}
+                    className="px-5 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer font-normal"
+                  >
+                    <span>Next Step</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSaveEditingKit}
+                    style={{
+                      background: SIGNATURE_GRADIENT,
+                    }}
+                    className="px-6 py-2.5 rounded-xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Save & Deploy Brand Kit</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function BrandKitManagementPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#081226] text-white p-8">Loading Brand Kit Studio...</div>}>
+      <BrandKitContent />
+    </Suspense>
+  );
+}

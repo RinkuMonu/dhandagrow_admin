@@ -35,6 +35,11 @@ export const PLAN_PRICING: Record<string, Record<BillingCycle, number>> = {
     Quarterly: 13497,
     Yearly: 47990,
   },
+  'Business Premium': {
+    Monthly: 9999,
+    Quarterly: 26997,
+    Yearly: 95990,
+  },
 };
 
 export const PLAN_CREDITS: Record<string, number> = {
@@ -42,6 +47,7 @@ export const PLAN_CREDITS: Record<string, number> = {
   Pro: 350, // 300 monthly + 50 signup bonus
   'Pro Plus': 1550, // 1500 monthly + 50 signup bonus
   Business: 2550, // 2500 monthly + 50 signup bonus
+  'Business Premium': 5050, // 5000 monthly + 50 signup bonus
 };
 
 export interface BusinessUser {
@@ -50,6 +56,24 @@ export interface BusinessUser {
   ownerName: string;
   email: string;
   phone: string;
+  role?: 'businessman' | 'influencer' | 'admin' | string;
+  avatar?: string;
+  profileImage?: string;
+  category?: string;
+  followerCount?: number;
+  website?: string;
+  lastActive?: string;
+  firstName?: string;
+  lastName?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  authProviders?: string[];
+  googleId?: string;
+  sellingModel?: string;
+  selectedServices?: string[];
+  onlinePresence?: string;
+  onboardingStep?: number;
+  onboardingStatus?: string;
   plan: 'Free' | 'Pro' | 'Pro Plus' | 'Business' | 'Starter' | 'Growth' | 'Enterprise' | string;
   billingCycle?: BillingCycle;
   planAmount?: number;
@@ -64,6 +88,8 @@ export interface BusinessUser {
 export interface PlanConfig {
   id: string;
   name: string;
+  planNumber?: string;
+  bonusBadge?: string;
   price: number;
   period: string;
   description: string;
@@ -129,10 +155,24 @@ export interface BlogPost {
   content: string;
   category: string;
   author: string;
+  authorRole?: string;
+  author_role?: string;
   readTime: string;
+  read_time?: string;
   published: boolean;
-  publishedAt: string;
+  publishedAt?: string;
+  created_at?: string;
+  updated_at?: string;
   views: number;
+  likes?: number;
+  coverImage?: string;
+  cover_image?: string;
+  tags?: string[];
+  featured?: boolean;
+  seoTitle?: string;
+  seo_title?: string;
+  seoDescription?: string;
+  seo_description?: string;
 }
 
 export interface AuditLog {
@@ -158,4 +198,32 @@ export interface ActiveSession {
   lastActive: string;
   current: boolean;
 }
+
+export interface SystemNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'alert';
+  category: 'System' | 'Billing' | 'Security' | 'AI Engine' | 'Leads' | 'Campaigns';
+  timestamp: string;
+  read: boolean;
+  actionUrl?: string;
+}
+
+export interface InfluencerRecord {
+  id: string;
+  name: string;
+  handle: string;
+  platform: 'Instagram' | 'YouTube' | 'LinkedIn' | 'WhatsApp';
+  category: 'Local Business' | 'Retail & Dukan' | 'E-commerce' | 'Food & Cafe' | 'Tech & AI';
+  followers: string;
+  engagementRate: string;
+  location: string;
+  status: 'Active' | 'Outreach' | 'Negotiation' | 'Completed';
+  dealsClosed: number;
+  revenueGenerated: string;
+  contactEmail: string;
+  contactPhone: string;
+}
+
 

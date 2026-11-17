@@ -20,12 +20,13 @@ import {
   EyeOff
 } from 'lucide-react';
 import { AuditLog, ActiveSession } from '@/lib/types';
+import { StatsCard } from '@/components/StatsCard';
 
 export default function SecurityCenterPage() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [securityStats, setSecurityStats] = useState<{
-    firewallStatus: string;
+    loginBlocklistStatus: string;
     totalAuditLogs: number;
     activeSessionsCount: number;
     twoFactorEnforcedRate: string;
@@ -232,43 +233,32 @@ export default function SecurityCenterPage() {
 
       {/* Security Health KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-card p-5">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-400 uppercase tracking-wider">Admin Login Blocks</span>
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-          </div>
-          <div className="text-xl font-bold text-emerald-400 font-mono">
-            {securityStats?.firewallStatus || 'Loading'}
-          </div>
-          <span className="text-[11px] text-slate-400 mt-1 inline-block">In-process sign-in blocklist</span>
-        </div>
 
-        <div className="glass-card p-5">
-          <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">Threat Level</span>
-          <div className="text-xl font-bold text-white font-mono">
-            {securityStats?.threatLevel || 'Loading'}
-          </div>
-          <span className="text-[11px] text-slate-400 mt-1 inline-block">Based on recent audit events</span>
-        </div>
+        <StatsCard
+          title="Admin Login Blocks"
+          value={String(securityStats?.blockedLoginIpsCount ?? 0)}
+          icon={Lock}
+          description="In-process sign-in blocklist"
+        />
+        <StatsCard
+          title="Threat Level"
+          value={securityStats?.threatLevel || 'Monitor'}
+          icon={AlertTriangle}
+          description="Based on recent audit events"
+        />
+        <StatsCard
+          title="Flagged Sign-ins (24h)"
+          value={String(securityStats?.blockedAttemptsLast24h ?? 0)}
+          icon={UserX}
+          description="Matched audit records"
+        />
+        <StatsCard
+          title="2FA Enforcement"
+          value={securityStats?.twoFactorEnforcedRate || '0%'}
+          icon={KeyRound}
+          description="Admin accounts protected"
+        />
 
-        <div className="glass-card p-5">
-          <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">Flagged Sign-ins (24h)</span>
-          <div className="text-xl font-bold text-[#fc9a5d] font-mono">
-            {securityStats?.blockedAttemptsLast24h ?? 0}
-          </div>
-          <span className="text-[11px] text-slate-400 mt-1 inline-block">Matched audit records</span>
-        </div>
-
-        <div className="glass-card p-5">
-          <span className="text-xs text-slate-400 uppercase tracking-wider block mb-1">2FA Enforcement</span>
-          <div className="text-xl font-bold text-purple-400 font-mono">
-            {securityStats?.twoFactorEnforcedRate || '0%'}
-          </div>
-          <span className="text-[11px] text-slate-400 mt-1 inline-block">Admin accounts protected</span>
-        </div>
       </div>
 
       {/* 2FA & Password Management Grid */}
@@ -277,8 +267,8 @@ export default function SecurityCenterPage() {
         <div className="lg:col-span-6 glass-card p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <KeyRound className="w-5 h-5 text-[#fc9a5d]" />
-              <h2 className="text-base font-bold text-white">Two-Factor Authentication (2FA)</h2>
+              <KeyRound className="w-5 h-5 text-purple-400" />
+              <h2 className="text-base font-normal text-white">Two-Factor Authentication (2FA)</h2>
             </div>
             <p className="text-xs text-slate-400 mb-4">
               Add a mandatory layer of defense by requiring an OTP security token alongside password on login.
@@ -287,17 +277,17 @@ export default function SecurityCenterPage() {
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-white block">Configured OTP check</span>
+                  <span className="text-xs font-normal text-white block">Configured OTP check</span>
                   <span className="text-[11px] text-slate-400">
                     Status:{' '}
-                    <strong className={twoFactorEnabled ? 'text-emerald-400' : 'text-amber-400'}>
+                    <span className={twoFactorEnabled ? 'text-emerald-400 font-normal' : 'text-amber-400 font-normal'}>
                       {twoFactorEnabled ? 'Enabled & Required' : 'Disabled'}
-                    </strong>
+                    </span>
                   </span>
                 </div>
                 <button
                   onClick={handleToggle2FA}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-normal border transition ${
                     twoFactorEnabled
                       ? 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
                       : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
@@ -308,7 +298,7 @@ export default function SecurityCenterPage() {
               </div>
 
               <div className="text-[11px] text-slate-400 pt-2 border-t border-white/5 space-y-1">
-                {process.env.NODE_ENV !== 'production' && <div>• Development OTP code: <code className="text-emerald-400 font-bold font-mono">654321</code></div>}
+                {process.env.NODE_ENV !== 'production' && <div>• Development OTP code: <code className="text-emerald-400 font-normal font-mono">654321</code></div>}
                 <div>• This scaffold uses a fixed code; connect a real TOTP or OTP provider before production.</div>
                 <div>• Login rate limit: 5 failed attempts locks the key for 15 minutes.</div>
               </div>
@@ -317,7 +307,7 @@ export default function SecurityCenterPage() {
 
           {/* Quick IP Firewall Block Form */}
           <div className="mt-6 pt-5 border-t border-white/10">
-            <span className="text-xs font-bold text-white uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+            <span className="text-xs font-normal text-white uppercase tracking-wider block mb-2 flex items-center gap-1.5">
               <Ban className="w-4 h-4 text-rose-400" />
               Block IP from admin sign-in
             </span>
@@ -331,7 +321,7 @@ export default function SecurityCenterPage() {
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/20 border border-rose-500/30 hover:bg-rose-500/30 transition"
+                className="px-3 py-1.5 rounded-xl text-xs font-normal text-rose-300 bg-rose-500/20 border border-rose-500/30 hover:bg-rose-500/30 transition"
               >
                 Block sign-in
               </button>
@@ -341,7 +331,7 @@ export default function SecurityCenterPage() {
                 {blockedLoginIps.map((ip) => (
                   <div key={ip} className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
                     <code className="text-[11px] font-mono text-slate-300">{ip}</code>
-                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-semibold text-emerald-300 hover:text-emerald-200">Unblock</button>
+                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-normal text-emerald-300 hover:text-emerald-200">Unblock</button>
                   </div>
                 ))}
                 <p className="text-[10px] text-slate-400">Blocks apply to admin sign-in only and reset when the server restarts.</p>
@@ -354,9 +344,9 @@ export default function SecurityCenterPage() {
         <div className="lg:col-span-6 glass-card p-6">
           <div className="flex items-center gap-2 mb-2">
             <Lock className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-base font-bold text-white">Update Admin Credentials</h2>
+            <h2 className="text-base font-normal text-white">Update Admin Credentials</h2>
           </div>
-          <p className="text-xs text-slate-400 mb-4">
+          <p className="text-xs text-slate-400 mb-5">
             Passwords must contain uppercase, numbers, symbols and minimum 8 characters.
           </p>
 
@@ -374,9 +364,9 @@ export default function SecurityCenterPage() {
             </div>
           )}
 
-          <form onSubmit={handleChangePassword} className="space-y-3">
+          <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Current Passcode</label>
+              <label className="block text-xs font-normal text-slate-300 mb-2.5">Current Passcode</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -396,9 +386,9 @@ export default function SecurityCenterPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">New Passcode</label>
+                <label className="block text-xs font-normal text-slate-300 mb-2.5">New Passcode</label>
                 <input
                   type="password"
                   required
@@ -409,7 +399,7 @@ export default function SecurityCenterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Confirm New</label>
+                <label className="block text-xs font-normal text-slate-300 mb-2.5">Confirm New</label>
                 <input
                   type="password"
                   required
@@ -439,12 +429,17 @@ export default function SecurityCenterPage() {
               </div>
             )}
 
-            <button
-              type="submit"
-              className="w-full mt-2 py-2 rounded-xl text-xs font-semibold text-black bg-[#fc9a5d] hover:bg-[#fc9a5d]/90 shadow-md transition"
-            >
-              Update Passcode & Re-encrypt
-            </button>
+            <div className="pt-3 flex justify-center">
+              <button
+                type="submit"
+                style={{
+                  background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
+                }}
+                className="px-6 py-2.5 rounded-xl text-xs font-normal text-white hover:brightness-110 transition shadow-lg shadow-[#fc9a5d]/20 cursor-pointer inline-flex items-center justify-center"
+              >
+                Update Passcode & Re-encrypt
+              </button>
+            </div>
           </form>
         </div>
       </div>
@@ -453,15 +448,15 @@ export default function SecurityCenterPage() {
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Laptop className="w-5 h-5 text-[#fc9a5d]" />
+            <Laptop className="w-5 h-5 text-purple-400" />
             <div>
-              <h2 className="text-base font-bold text-white">Active Device Sessions</h2>
+              <h2 className="text-base font-normal text-white">Active Device Sessions</h2>
               <p className="text-xs text-slate-400">
                 Seeded session records; JWT revocation is not connected in this demo.
               </p>
             </div>
           </div>
-          <span className="text-xs text-emerald-400 font-mono font-semibold">
+          <span className="text-xs text-emerald-400 font-mono font-normal">
             {sessions.length} Active Devices
           </span>
         </div>
@@ -474,9 +469,9 @@ export default function SecurityCenterPage() {
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-white">{sess.browser}</span>
+                  <span className="text-xs font-normal text-white">{sess.browser}</span>
                   {sess.current && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                       CURRENT DEVICE
                     </span>
                   )}
@@ -492,7 +487,7 @@ export default function SecurityCenterPage() {
               {!sess.current && (
                 <button
                   onClick={() => handleRevokeSession(sess.id)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition"
+                  className="px-2.5 py-1 rounded-lg text-xs font-normal text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition"
                 >
                   Revoke
                 </button>
@@ -507,7 +502,7 @@ export default function SecurityCenterPage() {
         <div className="p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-bold text-white">Security Audit Events</h2>
+            <h2 className="text-sm font-normal text-white">Security Audit Events</h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -541,15 +536,15 @@ export default function SecurityCenterPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-white/[0.02] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
-                <th className="py-3 px-4 font-semibold">Timestamp</th>
-                <th className="py-3 px-4 font-semibold">Administrator</th>
-                <th className="py-3 px-4 font-semibold">Action & Details</th>
-                <th className="py-3 px-4 font-semibold">Category</th>
-                <th className="py-3 px-4 font-semibold">Severity</th>
-                <th className="py-3 px-4 font-semibold">IP & Device</th>
+                <th className="py-3 px-4 font-normal">Timestamp</th>
+                <th className="py-3 px-4 font-normal">Administrator</th>
+                <th className="py-3 px-4 font-normal">Action & Details</th>
+                <th className="py-3 px-4 font-normal">Category</th>
+                <th className="py-3 px-4 font-normal">Severity</th>
+                <th className="py-3 px-4 font-normal">IP & Device</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 font-medium">
+            <tbody className="divide-y divide-white/5 font-normal">
               {filteredLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-white/[0.02] transition">
                   <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px] whitespace-nowrap">
@@ -562,11 +557,11 @@ export default function SecurityCenterPage() {
                     })}
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="text-white font-semibold">{log.adminName}</div>
+                    <div className="text-white font-normal">{log.adminName}</div>
                     <div className="text-[11px] text-slate-400 font-mono">{log.adminEmail}</div>
                   </td>
                   <td className="py-3.5 px-4 max-w-xs">
-                    <span className="text-white block font-semibold">{log.action}</span>
+                    <span className="text-white block font-normal">{log.action}</span>
                     {log.details && (
                       <span className="text-[11px] text-slate-400 font-normal line-clamp-2">{log.details}</span>
                     )}
@@ -578,7 +573,7 @@ export default function SecurityCenterPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-normal ${
                         log.severity === 'CRITICAL'
                           ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                           : log.severity === 'WARNING'

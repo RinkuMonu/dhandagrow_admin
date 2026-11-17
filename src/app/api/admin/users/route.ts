@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
-import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
-import { logAuditEvent } from '@/lib/security';
+import { AUTH_COOKIE_NAME } from '@/lib/auth';
+import { getBackendUsers, checkBackendHealth } from '@/lib/suAiBackend';
+import { getMongoDb } from '@/lib/mongo';
+import { BusinessUser } from '@/lib/types';
+import { mapMongoUserToBusinessUser } from '@/lib/userMapper';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
@@ -11,19 +15,70 @@ export async function GET(request: NextRequest) {
   const search = url.searchParams.get('search')?.toLowerCase() || '';
   const plan = url.searchParams.get('plan') || '';
   const status = url.searchParams.get('status') || '';
+  const roleFilter = url.searchParams.get('role')?.toLowerCase() || 'all';
 
-  let users = db.getUsers();
+  let rawUsers: any[] = [];
 
+  // 1. Fetch directly from MongoDB users collection (fastest, 100% direct)
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const mongoUsers = await mongoDb.collection('users').find({}).toArray();
+      if (Array.isArray(mongoUsers) && mongoUsers.length > 0) {
+        rawUsers = mongoUsers;
+      }
+    }
+  } catch (dbErr) {
+    console.error('Error fetching directly from MongoDB users:', dbErr);
+  }
+
+  // 2. Fallback to SU_AI_Backend FastAPI service
+  if (rawUsers.length === 0) {
+    try {
+      const health = await checkBackendHealth();
+      if (health.connected) {
+        const backendUsers = await getBackendUsers().catch(() => null);
+        if (Array.isArray(backendUsers) && backendUsers.length > 0) {
+          rawUsers = backendUsers;
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching from backend service:', err);
+    }
+  }
+
+  // Map to BusinessUser format strictly from db["users"]
+  let users: BusinessUser[] = rawUsers.map((u, idx) => mapMongoUserToBusinessUser(u, idx));
+
+  // Counts for tabs
+  const totalAll = users.length;
+  const totalBusinessmen = users.filter((u) => u.role === 'businessman' || u.role === 'admin').length;
+  const totalInfluencers = users.filter((u) => u.role === 'influencer').length;
+
+  // Filter by role
+  if (roleFilter && roleFilter !== 'all') {
+    if (roleFilter === 'businessman') {
+      users = users.filter((u) => u.role === 'businessman' || u.role === 'admin');
+    } else if (roleFilter === 'influencer') {
+      users = users.filter((u) => u.role === 'influencer');
+    } else {
+      users = users.filter((u) => (u.role || '').toLowerCase() === roleFilter);
+    }
+  }
+
+  // Filter by search
   if (search) {
     users = users.filter(
       (u) =>
         u.businessName.toLowerCase().includes(search) ||
         u.ownerName.toLowerCase().includes(search) ||
         u.email.toLowerCase().includes(search) ||
-        u.phone.includes(search)
+        u.phone.includes(search) ||
+        (u.category && u.category.toLowerCase().includes(search))
     );
   }
 
+  // Filter by plan
   if (plan && plan !== 'all') {
     const p = plan.toLowerCase();
     if (p === 'monthly' || p === 'quarterly' || p === 'yearly') {
@@ -37,111 +92,18 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Filter by status
   if (status && status !== 'all') {
     users = users.filter((u) => u.status === status);
   }
 
-  return NextResponse.json({ users, total: users.length });
-}
-
-export async function POST(request: NextRequest) {
-  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const admin = await verifyAdminToken(token);
-
-  const body = await request.json();
-  const { businessName, ownerName, email, phone, plan, billingCycle, planAmount, status, aiCreditsTotal, socialAccountsConnected } = body;
-
-  if (!businessName || !ownerName || !email || !phone) {
-    return NextResponse.json({ error: 'Business name, owner name, email and phone are required.' }, { status: 400 });
-  }
-
-  const newUser = db.addUser({
-    businessName,
-    ownerName,
-    email,
-    phone,
-    plan: plan || 'Pro',
-    billingCycle: billingCycle || 'Monthly',
-    planAmount: planAmount !== undefined ? Number(planAmount) : undefined,
-    status: status || 'active',
-    aiCreditsTotal: Number(aiCreditsTotal) || 350,
-    socialAccountsConnected: Number(socialAccountsConnected) || 1
+  return NextResponse.json({
+    users,
+    total: users.length,
+    counts: {
+      all: totalAll,
+      businessmen: totalBusinessmen,
+      influencers: totalInfluencers
+    }
   });
-
-  logAuditEvent(
-    admin?.name || 'Admin',
-    admin?.email || 'admin@dhandagrow.com',
-    `Created New Business Account: ${businessName}`,
-    'USER_MANAGEMENT',
-    'INFO',
-    request.headers.get('x-forwarded-for') || '127.0.0.1',
-    request.headers.get('user-agent') || 'Browser',
-    `Owner: ${ownerName}, Plan: ${plan}`
-  );
-
-  return NextResponse.json({ success: true, user: newUser }, { status: 201 });
 }
-
-export async function PATCH(request: NextRequest) {
-  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const admin = await verifyAdminToken(token);
-
-  const body = await request.json();
-  const { id, ...updates } = body;
-
-  if (!id) {
-    return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
-  }
-
-  const updated = db.updateUser(id, updates);
-  if (!updated) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  }
-
-  logAuditEvent(
-    admin?.name || 'Admin',
-    admin?.email || 'admin@dhandagrow.com',
-    `Updated Business User ${updated.businessName}`,
-    'USER_MANAGEMENT',
-    'INFO',
-    request.headers.get('x-forwarded-for') || '127.0.0.1',
-    request.headers.get('user-agent') || 'Browser',
-    `Fields updated: ${Object.keys(updates).join(', ')}`
-  );
-
-  return NextResponse.json({ success: true, user: updated });
-}
-
-export async function DELETE(request: NextRequest) {
-  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const admin = await verifyAdminToken(token);
-
-  const url = new URL(request.url);
-  const id = url.searchParams.get('id');
-
-  if (!id) {
-    return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
-  }
-
-  const ok = db.deleteUser(id);
-  if (!ok) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  }
-
-  logAuditEvent(
-    admin?.name || 'Admin',
-    admin?.email || 'admin@dhandagrow.com',
-    `Deleted User Account: ${id}`,
-    'USER_MANAGEMENT',
-    'WARNING',
-    request.headers.get('x-forwarded-for') || '127.0.0.1',
-    request.headers.get('user-agent') || 'Browser',
-    `User ID ${id} was deleted.`
-  );
-
-  return NextResponse.json({ success: true, message: 'User deleted' });
-}
-
