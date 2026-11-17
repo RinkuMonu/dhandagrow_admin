@@ -87,6 +87,60 @@ export default function InvoicesPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const handleExportGSTR1CSV = () => {
+    const headers = [
+      'GSTIN / UIN',
+      'Invoice Number',
+      'Invoice Date',
+      'Invoice Value (INR)',
+      'Place Of Supply',
+      'Reverse Charge',
+      'Invoice Type',
+      'Rate (%)',
+      'Taxable Value (INR)',
+      'Integrated Tax (IGST)',
+      'Central Tax (CGST)',
+      'State Tax (SGST)',
+      'Merchant Name',
+      'Business Name',
+      'Plan'
+    ];
+
+    const rows = invoices.map(inv => {
+      const cgst = inv.gstAmount / 2;
+      const sgst = inv.gstAmount / 2;
+      return [
+        '"24AAACD1234F1Z8"',
+        `"${inv.invoiceNo}"`,
+        `"${inv.date}"`,
+        inv.totalAmount,
+        '"24-Gujarat"',
+        '"N"',
+        '"Regular"',
+        18,
+        inv.taxableAmount,
+        0,
+        cgst,
+        sgst,
+        `"${inv.merchantName.replace(/"/g, '""')}"`,
+        `"${inv.businessName.replace(/"/g, '""')}"`,
+        `"${inv.plan}"`
+      ];
+    });
+
+    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `GSTR1_Report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded GSTR-1 CSV for ${invoices.length} invoices`);
+  };
+
   return (
     <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
       
@@ -123,8 +177,8 @@ export default function InvoicesPage() {
         </div>
 
         <button
-          onClick={() => showToast('Generated & Downloaded Govt GSTR-1 Excel for current month.')}
-          className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0"
+          onClick={handleExportGSTR1CSV}
+          className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0 transition-all hover:scale-[1.02]"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export GSTR-1 CSV</span>

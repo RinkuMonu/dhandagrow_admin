@@ -184,6 +184,58 @@ export default function TransactionsPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const handleExportCSV = () => {
+    const headers = [
+      'Order ID',
+      'Cashfree Payment ID',
+      'Date & Time',
+      'Merchant Name',
+      'Merchant Email',
+      'Business Name',
+      'Business Tier',
+      'Plan / Item',
+      'Amount (INR)',
+      'Gateway Fee (INR)',
+      'Net Payout (INR)',
+      'Payment Method',
+      'Method Detail',
+      'Status',
+      'Bank Ref Number',
+      'Invoice Number'
+    ];
+
+    const rows = (filtered.length > 0 ? filtered : transactions).map(t => [
+      `"${t.orderId}"`,
+      `"${t.cfPaymentId}"`,
+      `"${t.timestamp}"`,
+      `"${t.merchantName.replace(/"/g, '""')}"`,
+      `"${t.merchantEmail}"`,
+      `"${t.businessName.replace(/"/g, '""')}"`,
+      `"${t.businessTier}"`,
+      `"${t.planOrItem.replace(/"/g, '""')}"`,
+      t.amount,
+      t.gatewayFee,
+      t.netPayout,
+      `"${t.paymentMethod}"`,
+      `"${t.methodDetail.replace(/"/g, '""')}"`,
+      `"${t.status}"`,
+      `"${t.bankRefNumber || 'N/A'}"`,
+      `"${t.invoiceNumber}"`
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `DhandaGrow_Transactions_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${(filtered.length > 0 ? filtered : transactions).length} transactions as CSV`);
+  };
+
   const filtered = useMemo(() => {
     return transactions.filter(t => {
       if (statusFilter !== 'All' && t.status !== statusFilter) return false;
@@ -232,9 +284,9 @@ export default function TransactionsPage() {
         </div>
 
         <button
-          onClick={() => showToast('Exporting complete transaction records to CSV...')}
+          onClick={handleExportCSV}
           style={{ background: SIGNATURE_GRADIENT }}
-          className="px-5 py-2.5 rounded-xl text-white text-xs font-medium shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0"
+          className="px-5 py-2.5 rounded-xl text-white text-xs font-medium shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0 hover:opacity-95 transition-opacity"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export All Transactions</span>

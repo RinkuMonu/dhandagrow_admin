@@ -227,6 +227,25 @@ export default function BillingManagementPage() {
     showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
   };
 
+  const handleExportPlanDistributionCSV = () => {
+    const csvContent = [
+      'Plan Name,Share Percentage,Active Subscribers,Description',
+      'Basic Plan,68%,848,Essential AI & Credits',
+      'Pro Plan,22%,274,Full AI Studio & High Credits',
+      'Business Plan,10%,126,Enterprise Suite & GST B2B'
+    ].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `DhandaGrow_Plan_Distribution_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('Plan distribution data downloaded as CSV');
+  };
+
   // Dynamic Chart calculations based on cycle & active hover
   const currentRevenueData = REVENUE_DATASETS[revenueCycle];
   const safeActiveIndex = Math.min(activePointIndex, currentRevenueData.points.length - 1);
@@ -661,12 +680,12 @@ export default function BillingManagementPage() {
         </div>
 
         {/* Right Card (Expanded to 5 cols): Plan Distribution Donut Chart */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6.5 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5.5 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between overflow-hidden">
           
           {/* Card Header */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
               <div>
@@ -676,19 +695,19 @@ export default function BillingManagementPage() {
             </div>
             
             <button
-              onClick={() => showToast('Exporting Plan Breakdown PDF...')}
+              onClick={handleExportPlanDistributionCSV}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
-              title="Download Plan Distribution"
+              title="Download Plan Distribution CSV"
             >
               <Download className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Donut Chart & Legend Side by Side with Expanded Dimensions */}
-          <div className="flex flex-col sm:flex-row items-center justify-around gap-6 my-auto py-3">
+          {/* Donut Chart & Legend Side by Side with Guaranteed Zero-Overflow */}
+          <div className="flex items-center gap-3 sm:gap-4 xl:gap-5 justify-between w-full my-auto py-2">
             
-            {/* SVG Donut Chart (Expanded from w-36 to w-44 / w-48) */}
-            <div className="relative w-40 h-40 sm:w-44 sm:h-44 shrink-0 flex items-center justify-center">
+            {/* SVG Donut Chart */}
+            <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 {/* Background Ring */}
                 <circle cx="50" cy="50" r="38" fill="transparent" stroke="#17223b" strokeWidth="12" />
@@ -738,43 +757,43 @@ export default function BillingManagementPage() {
 
               {/* Center Donut Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-2xl sm:text-3xl font-bold text-white font-mono leading-none">68%</span>
-                <span className="text-xs text-slate-400 font-light mt-1">Total Users</span>
+                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none">68%</span>
+                <span className="text-[10px] sm:text-xs text-slate-400 font-light mt-1">Total Users</span>
               </div>
             </div>
 
-            {/* Legend Labels Expanded */}
-            <div className="space-y-3.5 text-xs sm:text-sm w-full sm:w-auto min-w-[170px]">
-              <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-purple-500/40 transition">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-[#9333ea] shadow-[0_0_8px_rgba(147,51,234,0.6)]" />
-                  <span className="text-slate-200 font-light">Basic Plan</span>
+            {/* Legend Labels: flex-1 min-w-0 ensures no clipping or overflow */}
+            <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5">
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/40 transition">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#9333ea] shadow-[0_0_6px_rgba(147,51,234,0.6)] shrink-0" />
+                  <span className="text-slate-200 text-xs font-light truncate">Basic Plan</span>
                 </div>
-                <span className="font-mono text-white font-semibold">68%</span>
+                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">68%</span>
               </div>
 
-              <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-cyan-500/40 transition">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-[#06b6d4] shadow-[0_0_8px_rgba(6,182,212,0.6)]" />
-                  <span className="text-slate-200 font-light">Pro Plan</span>
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-cyan-500/40 transition">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shadow-[0_0_6px_rgba(6,182,212,0.6)] shrink-0" />
+                  <span className="text-slate-200 text-xs font-light truncate">Pro Plan</span>
                 </div>
-                <span className="font-mono text-white font-semibold">22%</span>
+                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">22%</span>
               </div>
 
-              <div className="flex items-center justify-between gap-4 p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-orange-500/40 transition">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-[#f97316] shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
-                  <span className="text-slate-200 font-light">Business Plan</span>
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-orange-500/40 transition">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shadow-[0_0_6px_rgba(249,115,22,0.6)] shrink-0" />
+                  <span className="text-slate-200 text-xs font-light truncate">Business Plan</span>
                 </div>
-                <span className="font-mono text-white font-semibold">10%</span>
+                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">10%</span>
               </div>
             </div>
 
           </div>
 
-          {/* Bottom Banner Strip Expanded */}
-          <div className="mt-4 p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2.5 text-xs sm:text-sm shadow-inner">
-            <Crown className="w-4 h-4 text-amber-400 shrink-0 animate-pulse" />
+          {/* Bottom Banner Strip */}
+          <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2 text-xs shadow-inner">
+            <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />
             <span className="text-amber-300 font-medium">Pro Plan is the most popular plan!</span>
           </div>
 
