@@ -784,93 +784,46 @@ export default function CreditsManagementPage() {
       )}
 
             {/* Hero Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#170e30] via-[#0f142b] to-[#081226] border border-purple-500/30 p-6 sm:p-7 relative overflow-hidden shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-6">
-        {/* Ambient background glow */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex items-center gap-5 sm:gap-6 relative z-10">
-          {/* 3D Floating Artwork: Coins + Card */}
-          <div className="relative shrink-0 hidden sm:block">
-            <svg width="84" height="84" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_10px_20px_rgba(125,54,250,0.3)]">
-              <defs>
-                <linearGradient id="cardGrad" x1="12" y1="18" x2="84" y2="72" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#6366f1" />
-                  <stop offset="0.5" stopColor="#a855f7" />
-                  <stop offset="1" stopColor="#ec4899" />
-                </linearGradient>
-                <radialGradient id="goldCoin1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(34 60) rotate(90) scale(18 24)">
-                  <stop stopColor="#fef08a" />
-                  <stop offset="0.4" stopColor="#facc15" />
-                  <stop offset="0.8" stopColor="#ca8a04" />
-                  <stop offset="1" stopColor="#854d0e" />
-                </radialGradient>
-                <radialGradient id="goldCoin2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(38 68) rotate(90) scale(18 24)">
-                  <stop stopColor="#fef08a" />
-                  <stop offset="0.4" stopColor="#facc15" />
-                  <stop offset="0.8" stopColor="#ca8a04" />
-                  <stop offset="1" stopColor="#854d0e" />
-                </radialGradient>
-                <linearGradient id="chipGrad" x1="28" y1="36" x2="38" y2="44" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#fde047" />
-                  <stop offset="1" stopColor="#ca8a04" />
-                </linearGradient>
-              </defs>
-              {/* Tilted Credit Card */}
-              <g transform="rotate(-12 48 42)">
-                <rect x="18" y="20" width="56" height="36" rx="8" fill="url(#cardGrad)" stroke="#c084fc" strokeWidth="1.5" />
-                <rect x="18" y="27" width="56" height="7" fill="#1e1b4b" opacity="0.6" />
-                <rect x="25" y="38" width="11" height="8" rx="2" fill="url(#chipGrad)" />
-                {/* Crown Icon / Logo */}
-                <path d="M58 40L61 36L64 42L67 36L70 40H58Z" fill="#fde047" />
-              </g>
-              {/* Stacked 3D Golden Coins */}
-              <g filter="drop-shadow(0 4px 6px rgba(0,0,0,0.4))">
-                <ellipse cx="38" cy="74" rx="20" ry="7" fill="#854d0e" />
-                <ellipse cx="38" cy="71" rx="20" ry="7" fill="url(#goldCoin2)" />
-                <ellipse cx="38" cy="65" rx="20" ry="7" fill="#854d0e" />
-                <ellipse cx="38" cy="62" rx="20" ry="7" fill="url(#goldCoin1)" />
-                <text x="38" y="65" textAnchor="middle" fill="#713f12" fontSize="9" fontWeight="bold" fontFamily="sans-serif">₹</text>
-              </g>
-              {/* Sparkle */}
-              <path d="M72 16L74 21L79 23L74 25L72 30L70 25L65 23L70 21L72 16Z" fill="#fde047" />
-              <circle cx="20" cy="18" r="2.5" fill="#a855f7" />
-            </svg>
+      <div 
+        style={{ backgroundColor: '#081226' }}
+        className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
+      >
+        <div className="space-y-1.5 relative z-10">
+          {/* Pill Tag */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/30 text-purple-300">
+            <CreditCard className="w-3.5 h-3.5 text-purple-400" />
+            <span style={{ fontWeight: 300 }} className="font-light tracking-wide text-white">Credits Management</span>
           </div>
 
-          <div className="space-y-1.5">
-            {/* Pill Tag */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/30 text-purple-300">
-              <CreditCard className="w-3.5 h-3.5 text-purple-400" />
-              <span style={{ fontWeight: 300 }} className="font-light tracking-wide">Credits Management</span>
-            </div>
+          {/* Title - Pure White */}
+          <h1 
+            style={{ fontWeight: 300 }} 
+            className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
+          >
+            Credits Management
+          </h1>
 
-            {/* Title */}
-            <h1 
-              style={{ fontWeight: 300 }} 
-              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-tight flex items-baseline gap-2"
-            >
-              <span>Credits</span>
-              <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent font-light !font-light">
-                Management
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p style={{ fontWeight: 300 }} className="text-slate-400 text-xs sm:text-sm font-light">
-              Monitor credit usage, manage purchases and track transactions effortlessly.
-            </p>
-          </div>
+          {/* Subtitle - Clean White */}
+          <p 
+            style={{ fontWeight: 300 }} 
+            className="text-xs sm:text-sm text-white/90 font-light !font-light max-w-2xl leading-relaxed"
+          >
+            Monitor credit usage, manage purchases and track transactions effortlessly.
+          </p>
         </div>
 
-        {/* Action Button: Manual Credit Adjustment */}
-        <div className="relative z-10 shrink-0">
+        {/* Action Button: Manual Credit Adjustment with #081226 Background and Purple Border Line */}
+        <div className="flex items-center sm:self-center shrink-0 relative z-10">
           <button
             onClick={() => setIsAdjustModalOpen(true)}
-            style={{ fontWeight: 300 }}
-            className="px-6 py-3 rounded-full text-white text-xs sm:text-sm font-light !font-light bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#ec4899] hover:brightness-110 active:scale-[0.98] shadow-[0_0_20px_rgba(168,85,247,0.35)] border border-purple-400/40 flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+            style={{ 
+              backgroundColor: '#081226',
+              fontWeight: 300 
+            }}
+            className="px-6 py-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Wallet className="w-4 h-4" />
-            <span style={{ fontWeight: 300 }} className="font-light !font-light">Manual Credit Adjustment</span>
+            <Wallet className="w-4 h-4 text-purple-400" />
+            <span style={{ fontWeight: 300 }} className="font-light !font-light text-white">Manual Credit Adjustment</span>
           </button>
         </div>
       </div>
