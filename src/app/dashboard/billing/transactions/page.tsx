@@ -266,30 +266,37 @@ export default function TransactionsPage() {
       )}
 
       {/* Breadcrumb Navigation Bar */}
-      <div className="flex items-center gap-2 text-xs text-slate-400">
+      <div className="flex items-center gap-2 text-xs text-slate-400 font-light">
         <Link href="/dashboard/billing" className="hover:text-purple-300 transition">Payment &amp; Billing</Link>
         <span>›</span>
-        <span className="text-white font-medium">Transactions</span>
+        <span style={{ fontWeight: 300 }} className="text-white font-light">Transactions</span>
       </div>
 
-      {/* Header Banner */}
+      {/* Header Banner (Non-bold, Light Typography) */}
       <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#081226] border border-purple-500/35 p-6 shadow-[0_0_35px_rgba(125,54,250,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/30 text-purple-300 mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/30 text-purple-300 mb-2 font-light">
             <Receipt className="w-3.5 h-3.5 text-purple-400" />
-            <span>Cashfree Payment Gateway Integration</span>
+            <span style={{ fontWeight: 300 }} className="font-light">Cashfree Payment Gateway Integration</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">Payment Transactions Ledger</h1>
-          <p className="text-xs text-slate-300 mt-1 font-light">Real-time status of UPI Intent, NetBanking, Debit/Credit Cards and AutoPay debits.</p>
+          <h1 
+            style={{ fontWeight: 300 }} 
+            className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
+          >
+            Payment Transactions Ledger
+          </h1>
+          <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 mt-1 font-light">
+            Real-time status of UPI Intent, NetBanking, Debit/Credit Cards and AutoPay debits.
+          </p>
         </div>
 
         <button
           onClick={handleExportCSV}
-          style={{ background: SIGNATURE_GRADIENT }}
-          className="px-5 py-2.5 rounded-xl text-white text-xs font-medium shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0 hover:opacity-95 transition-opacity"
+          style={{ background: SIGNATURE_GRADIENT, fontWeight: 300 }}
+          className="px-5 py-2.5 rounded-xl text-white text-xs font-light shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0 hover:opacity-95 transition-opacity"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>Export All Transactions</span>
+          <span style={{ fontWeight: 300 }} className="font-light">Export All Transactions</span>
         </button>
       </div>
 
@@ -303,7 +310,8 @@ export default function TransactionsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by Order ID, CF ID, customer, business..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#081226] border border-purple-500/40 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-purple-400"
+            style={{ fontWeight: 300 }}
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#081226] border border-purple-500/40 text-white placeholder-slate-500 text-xs font-light focus:outline-none focus:border-purple-400"
           />
           {searchQuery && (
             <button onClick={() => setSearchQuery('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
@@ -319,7 +327,8 @@ export default function TransactionsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-transparent text-white text-xs focus:outline-none cursor-pointer"
+              style={{ fontWeight: 300 }}
+              className="bg-transparent text-white text-xs font-light focus:outline-none cursor-pointer"
             >
               <option value="All" className="bg-[#081226]">All Statuses</option>
               <option value="SUCCESS" className="bg-[#081226]">Success</option>
@@ -333,7 +342,8 @@ export default function TransactionsPage() {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="bg-transparent text-white text-xs focus:outline-none cursor-pointer"
+              style={{ fontWeight: 300 }}
+              className="bg-transparent text-white text-xs font-light focus:outline-none cursor-pointer"
             >
               <option value="All" className="bg-[#081226]">All Methods</option>
               <option value="UPI" className="bg-[#081226]">UPI</option>
@@ -345,19 +355,19 @@ export default function TransactionsPage() {
         </div>
       </div>
 
-      {/* Transactions Table */}
+      {/* Transactions Table (Non-bold, Light Typography throughout) */}
       <div className="bg-[#0c152b] rounded-2xl border border-purple-500/30 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-purple-500/20 bg-[#081024] text-slate-400 uppercase text-[11px] tracking-wider">
-                <th className="py-3 px-4 font-normal">Order &amp; CF Ref</th>
-                <th className="py-3 px-4 font-normal">Merchant &amp; Business</th>
-                <th className="py-3 px-4 font-normal">Plan / Item</th>
-                <th className="py-3 px-4 font-normal">Method</th>
-                <th className="py-3 px-4 font-normal">Amount</th>
-                <th className="py-3 px-4 font-normal">Status</th>
-                <th className="py-3 px-4 font-normal text-right">Actions</th>
+              <tr className="border-b border-purple-500/20 bg-[#081024] text-slate-400 uppercase text-[11px] tracking-wider font-light">
+                <th className="py-3 px-4 font-light" style={{ fontWeight: 300 }}>Order &amp; CF Ref</th>
+                <th className="py-3 px-4 font-light" style={{ fontWeight: 300 }}>Merchant &amp; Business</th>
+                <th className="py-3 px-4 font-light" style={{ fontWeight: 300 }}>Plan / Item</th>
+                <th className="py-3 px-4 font-light" style={{ fontWeight: 300 }}>Method</th>
+                <th className="py-3 px-4 font-light" style={{ fontWeight: 300 }}>Amount</th>
+                <th className="py-3 px-4 font-light" style={{ fontWeight: 300 }}>Status</th>
+                <th className="py-3 px-4 font-light text-right" style={{ fontWeight: 300 }}>Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-purple-500/10">
@@ -366,9 +376,9 @@ export default function TransactionsPage() {
                 const isPending = txn.status === 'PENDING';
                 return (
                   <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors cursor-pointer" onClick={() => setSelectedTxnDetails(txn)}>
-                    <td className="py-3.5 px-4 font-mono text-purple-300">
+                    <td className="py-3.5 px-4 font-mono text-purple-300 font-light" style={{ fontWeight: 300 }}>
                       {txn.orderId}
-                      <span className="block text-[11px] text-slate-500 font-sans">{txn.timestamp}</span>
+                      <span className="block text-[11px] text-slate-500 font-sans font-light">{txn.timestamp}</span>
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
@@ -376,22 +386,22 @@ export default function TransactionsPage() {
                           <Image src={txn.avatar} alt={txn.merchantName} fill sizes="28px" className="object-cover" />
                         </div>
                         <div>
-                          <span className="text-white font-medium block leading-tight">{txn.merchantName}</span>
-                          <span className="text-[10px] text-slate-400">{txn.businessName}</span>
+                          <span style={{ fontWeight: 300 }} className="text-white font-light block leading-tight">{txn.merchantName}</span>
+                          <span className="text-[10px] text-slate-400 font-light">{txn.businessName}</span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-300">{txn.planOrItem}</td>
+                    <td className="py-3.5 px-4 text-slate-300 font-light" style={{ fontWeight: 300 }}>{txn.planOrItem}</td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                      <span style={{ fontWeight: 300 }} className="px-2 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-300 border border-purple-500/30 font-light">
                         {txn.paymentMethod}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-semibold text-white">
+                    <td style={{ fontWeight: 300 }} className="py-3.5 px-4 font-mono font-light text-white">
                       ₹{txn.amount.toLocaleString('en-IN')}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                      <span style={{ fontWeight: 300 }} className={`px-2.5 py-0.5 rounded-full text-[10px] font-light ${
                         isSuccess ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : isPending ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                       }`}>
                         {txn.status}
@@ -403,7 +413,8 @@ export default function TransactionsPage() {
                           e.stopPropagation();
                           setSelectedTxnDetails(txn);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] transition-all"
+                        style={{ fontWeight: 300 }}
+                        className="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] transition-all font-light"
                       >
                         Inspect
                       </button>

@@ -130,24 +130,32 @@ export default function PlansPage() {
       )}
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-slate-400">
+      <div className="flex items-center gap-2 text-xs text-slate-400 font-light">
         <Link href="/dashboard/billing" className="hover:text-purple-300 transition">Payment &amp; Billing</Link>
         <span>›</span>
-        <span className="text-white font-medium">Subscription Plans</span>
+        <span style={{ fontWeight: 300 }} className="text-white font-light">Subscription Plans</span>
       </div>
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">Subscription Plans &amp; Tiers</h1>
-          <p className="text-xs text-slate-400 mt-1">Configure subscription pricing tiers, credit quotas, and payment periods.</p>
+          <h1 
+            style={{ fontWeight: 300 }} 
+            className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
+          >
+            Subscription Plans &amp; Tiers
+          </h1>
+          <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 mt-1 font-light">
+            Configure subscription pricing tiers, credit quotas, and payment periods.
+          </p>
         </div>
 
         {/* Cycle Toggles */}
-        <div className="flex items-center gap-1 p-1 bg-white/[0.04] rounded-full border border-white/10 self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 bg-white/[0.04] rounded-full border border-white/10 self-start sm:self-auto font-light">
           <button
             type="button"
             onClick={() => setSelectedCycle('Monthly')}
+            style={{ fontWeight: 300 }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-light transition cursor-pointer ${
               selectedCycle === 'Monthly'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-950/40'
@@ -159,14 +167,15 @@ export default function PlansPage() {
           <button
             type="button"
             onClick={() => setSelectedCycle('Quarterly')}
+            style={{ fontWeight: 300 }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-light transition cursor-pointer flex items-center gap-1.5 ${
               selectedCycle === 'Quarterly'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-950/40'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <span>Quarterly</span>
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+            <span style={{ fontWeight: 300 }} className="font-light">Quarterly</span>
+            <span style={{ fontWeight: 300 }} className={`text-[10px] font-light px-1.5 py-0.5 rounded-full ${
               selectedCycle === 'Quarterly' ? 'bg-white/20 text-emerald-300' : 'bg-emerald-500/20 text-emerald-400'
             }`}>
               10% OFF
@@ -175,14 +184,15 @@ export default function PlansPage() {
           <button
             type="button"
             onClick={() => setSelectedCycle('Yearly')}
+            style={{ fontWeight: 300 }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-light transition cursor-pointer flex items-center gap-1.5 ${
               selectedCycle === 'Yearly'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-950/40'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <span>Yearly</span>
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+            <span style={{ fontWeight: 300 }} className="font-light">Yearly</span>
+            <span style={{ fontWeight: 300 }} className={`text-[10px] font-light px-1.5 py-0.5 rounded-full ${
               selectedCycle === 'Yearly' ? 'bg-white/20 text-emerald-300' : 'bg-emerald-500/20 text-emerald-400'
             }`}>
               20% OFF
@@ -191,7 +201,7 @@ export default function PlansPage() {
         </div>
       </div>
 
-      {/* 4 Cards in One Row */}
+      {/* 4 Cards in One Row (Non-bold, Light Typography throughout) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {plans.map((plan) => (
           <div
@@ -203,25 +213,25 @@ export default function PlansPage() {
             }`}
           >
             {plan.highlighted && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white shadow-md">
+              <span style={{ fontWeight: 300 }} className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-light uppercase tracking-wider bg-purple-600 text-white shadow-md">
                 Most Popular
               </span>
             )}
 
             <div>
               <div className="flex items-start justify-between gap-2 mb-2">
-                <span className="text-[10px] font-bold text-purple-400 uppercase tracking-widest pt-0.5">
+                <span style={{ fontWeight: 300 }} className="text-[10px] font-light text-purple-400 uppercase tracking-widest pt-0.5">
                   {plan.planNumber || 'PLAN'}
                 </span>
                 {plan.bonusBadge && (
-                  <span className="text-[9px] px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10 font-medium text-right leading-tight max-w-[140px]">
+                  <span style={{ fontWeight: 300 }} className="text-[9px] px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10 font-light text-right leading-tight max-w-[140px]">
                     {plan.bonusBadge}
                   </span>
                 )}
               </div>
 
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-xl text-white font-bold tracking-tight">{plan.name}</h3>
+                <h3 style={{ fontWeight: 300 }} className="text-xl text-white font-light !font-light tracking-wide">{plan.name}</h3>
                 <button
                   onClick={() => {
                     setEditingPlan(plan);
@@ -237,18 +247,18 @@ export default function PlansPage() {
               <p className="text-xs text-slate-400 min-h-[34px] leading-relaxed mb-3 font-light">{plan.description}</p>
 
               <div className="flex items-baseline gap-1 my-3">
-                <span className="text-3xl text-white font-mono font-bold">
+                <span style={{ fontWeight: 300 }} className="text-3xl text-white font-mono font-light">
                   ₹{getCyclePrice(plan.name, plan.price).toLocaleString('en-IN')}
                 </span>
-                <span className="text-xs text-slate-400 font-mono">{getCyclePeriod()}</span>
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-mono font-light">{getCyclePeriod()}</span>
               </div>
 
               <div className="space-y-2 mb-5 border-t border-white/10 pt-3.5">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                <div style={{ fontWeight: 300 }} className="text-[10px] font-light text-slate-400 uppercase tracking-wider mb-2">
                   Key Highlights
                 </div>
                 {plan.features.map((feat, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs text-slate-300">
+                  <div key={i} className="flex items-start gap-2 text-xs text-slate-300 font-light">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                     <span className="leading-snug font-light">{feat}</span>
                   </div>
@@ -257,9 +267,9 @@ export default function PlansPage() {
             </div>
 
             <div>
-              <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Subscribers:</span>
-                <span className="font-mono text-white font-medium">{plan.activeSubscribers} merchants</span>
+              <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 font-light">
+                <span style={{ fontWeight: 300 }} className="font-light">Subscribers:</span>
+                <span style={{ fontWeight: 300 }} className="font-mono text-white font-light">{plan.activeSubscribers} merchants</span>
               </div>
             </div>
           </div>

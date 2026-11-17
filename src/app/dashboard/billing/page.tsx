@@ -324,8 +324,8 @@ export default function BillingManagementPage() {
             </p>
           </div>
 
-          {/* Right Side: Date Range Filter Bar Shifted Up */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0a061c]/80 border border-purple-500/30 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0 shadow-inner">
+          {/* Right Side: Date Range Filter Bar (Color: #081226 matching Image 2) */}
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#081226] border border-purple-500/40 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0 shadow-inner">
             {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
               const isSelected = timeRange === period;
               return (
@@ -335,13 +335,14 @@ export default function BillingManagementPage() {
                     setTimeRange(period);
                     showToast(`Showing billing data for ${period}`);
                   }}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
+                  style={{ fontWeight: 300 }}
+                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-light ${
                     isSelected
-                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-medium shadow-[0_0_15px_rgba(147,51,234,0.45)]'
+                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-light shadow-[0_0_15px_rgba(147,51,234,0.45)]'
                       : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
-                  <span>{period}</span>
+                  <span style={{ fontWeight: 300 }} className="font-light">{period}</span>
                   {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
                 </button>
               );
