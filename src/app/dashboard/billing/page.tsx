@@ -253,20 +253,20 @@ export default function BillingManagementPage() {
             </div>
 
             {/* Banner Titles */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-medium">
                 <CreditCard className="w-3.5 h-3.5 text-purple-300" />
                 <span>Payment &amp; Billing</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl text-white font-bold tracking-tight leading-tight whitespace-nowrap">
                 Payment &amp; Billing{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-300">
                   Management
                 </span>
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl font-light">
+              <p className="text-xs sm:text-sm text-slate-300 font-light whitespace-nowrap">
                 Manage payments, subscriptions and billing information effortlessly.
               </p>
             </div>
