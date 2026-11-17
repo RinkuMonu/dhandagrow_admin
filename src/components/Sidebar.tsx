@@ -39,6 +39,7 @@ import {
   Crown,
   Home,
   Receipt,
+  Ticket,
 } from 'lucide-react';
 
 export interface SubNavItem {
@@ -194,6 +195,13 @@ export const navSections: NavSection[] = [
         badge: '5 Open',
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
+        subItems: [
+          {
+            name: 'Support Tickets',
+            href: '/dashboard/support',
+            icon: Ticket,
+          },
+        ],
       },
       {
         name: 'Blog & Content',
@@ -344,6 +352,13 @@ export const navigationItems = [
     badge: '5 Open',
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
     badgePulse: true,
+    subItems: [
+      {
+        name: 'Support Tickets',
+        href: '/dashboard/support',
+        icon: Ticket,
+      },
+    ],
   },
   {
     name: 'Blog & Content',
@@ -445,15 +460,19 @@ export function Sidebar({
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
     '/dashboard/photoshoot': true,
     '/dashboard/billing': true,
+    '/dashboard/support': true,
   });
 
   useEffect(() => {
-    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing'))) {
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support'))) {
       if (pathname.startsWith('/dashboard/photoshoot')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
       }
       if (pathname.startsWith('/dashboard/billing')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
+      }
+      if (pathname.startsWith('/dashboard/support')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/support': true }));
       }
     }
   }, [pathname]);
