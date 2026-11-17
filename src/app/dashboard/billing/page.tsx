@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   CreditCard,
   IndianRupee,
@@ -689,13 +690,13 @@ export default function BillingManagementPage() {
               <h2 className="text-base font-semibold text-white tracking-tight">Recent Transactions</h2>
             </div>
 
-            <button
-              onClick={() => showToast('Navigating to full transactions ledger...')}
+            <Link
+              href="/dashboard/billing/transactions"
               className="text-xs text-purple-400 hover:text-purple-300 transition flex items-center gap-1 font-light cursor-pointer"
             >
               <span>View All</span>
               <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            </Link>
           </div>
 
           {/* Transactions Table */}
@@ -778,13 +779,13 @@ export default function BillingManagementPage() {
               Track payments, manage subscriptions and focus on what matters.
             </p>
 
-            <button
-              onClick={() => showToast('Opening comprehensive financial analytics...')}
+            <Link
+              href="/dashboard/billing/invoices"
               className="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/35 flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105"
             >
               <span>View Reports</span>
               <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            </Link>
           </div>
 
           {/* Right Visual 3D Graphic: Bar Chart + Golden Arrow + Rupee Coin */}

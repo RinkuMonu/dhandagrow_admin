@@ -1,0 +1,188 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import {
+  FileText,
+  Download,
+  IndianRupee,
+  CheckCircle2,
+  Search,
+  Filter,
+  ShieldCheck,
+  Receipt,
+  Calendar
+} from 'lucide-react';
+
+interface InvoiceItem {
+  id: string;
+  invoiceNo: string;
+  merchantName: string;
+  businessName: string;
+  plan: string;
+  taxableAmount: number;
+  gstAmount: number;
+  totalAmount: number;
+  date: string;
+  status: 'PAID' | 'REFUNDED';
+}
+
+const INVOICE_LIST: InvoiceItem[] = [
+  {
+    id: 'INV-1',
+    invoiceNo: 'INV-2026-0941',
+    merchantName: 'Rahul Sharma',
+    businessName: 'Sharma Sarees Hub',
+    plan: 'Pro Plan Monthly',
+    taxableAmount: 2541.53,
+    gstAmount: 457.47,
+    totalAmount: 2999,
+    date: '17 Nov 2026',
+    status: 'PAID'
+  },
+  {
+    id: 'INV-2',
+    invoiceNo: 'INV-2026-0940',
+    merchantName: 'Priya Verma',
+    businessName: 'Verma Handcrafts',
+    plan: 'Basic Plan Monthly',
+    taxableAmount: 677.12,
+    gstAmount: 121.88,
+    totalAmount: 799,
+    date: '17 Nov 2026',
+    status: 'PAID'
+  },
+  {
+    id: 'INV-3',
+    invoiceNo: 'INV-2026-0938',
+    merchantName: 'Sneha Patel',
+    businessName: 'Patel Jewelers',
+    plan: 'Pro Plan Monthly',
+    taxableAmount: 2541.53,
+    gstAmount: 457.47,
+    totalAmount: 2999,
+    date: '16 Nov 2026',
+    status: 'PAID'
+  },
+  {
+    id: 'INV-4',
+    invoiceNo: 'INV-2026-0937',
+    merchantName: 'Vikram Roy',
+    businessName: 'Roy Silks Emporium',
+    plan: 'Enterprise Plan Annual',
+    taxableAmount: 8473.73,
+    gstAmount: 1525.27,
+    totalAmount: 9999,
+    date: '16 Nov 2026',
+    status: 'PAID'
+  }
+];
+
+export default function InvoicesPage() {
+  const [invoices] = useState<InvoiceItem[]>(INVOICE_LIST);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
+      
+      {/* Toast */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs text-slate-400">
+        <Link href="/dashboard/billing" className="hover:text-purple-300 transition">Payment &amp; Billing</Link>
+        <span>›</span>
+        <span className="text-white font-medium">Invoices &amp; Receipts</span>
+      </div>
+
+      {/* GST Compliance Header Card */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#081226] border border-purple-500/35 p-6 shadow-[0_0_35px_rgba(125,54,250,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              GSTIN: 24AAACD1234F1Z8
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30">
+              SAC Code: 998314
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">Tax Invoices &amp; Receipts</h1>
+          <p className="text-xs text-slate-300 mt-1 font-light">
+            Automated Indian 18% GST invoices (9% CGST + 9% SGST / 18% IGST) with B2B Input Tax Credit.
+          </p>
+        </div>
+
+        <button
+          onClick={() => showToast('Generated & Downloaded Govt GSTR-1 Excel for current month.')}
+          className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Export GSTR-1 CSV</span>
+        </button>
+      </div>
+
+      {/* Invoices Table */}
+      <div className="bg-[#0c152b] rounded-2xl border border-purple-500/30 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-purple-500/20 bg-[#081024] text-slate-400 uppercase text-[11px] tracking-wider">
+                <th className="py-3 px-4 font-normal">Invoice No &amp; Date</th>
+                <th className="py-3 px-4 font-normal">Billed Merchant</th>
+                <th className="py-3 px-4 font-normal">Plan Description</th>
+                <th className="py-3 px-4 font-normal">Taxable Value</th>
+                <th className="py-3 px-4 font-normal">GST (18%)</th>
+                <th className="py-3 px-4 font-normal">Total Paid</th>
+                <th className="py-3 px-4 font-normal text-right">PDF Invoice</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-purple-500/10">
+              {invoices.map((inv) => (
+                <tr key={inv.id} className="hover:bg-purple-500/[0.04] transition-colors">
+                  <td className="py-3.5 px-4 font-mono text-purple-300">
+                    {inv.invoiceNo}
+                    <span className="block text-[11px] text-slate-500 font-sans">{inv.date}</span>
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <span className="text-white font-medium block">{inv.merchantName}</span>
+                    <span className="text-[10px] text-slate-400">{inv.businessName}</span>
+                  </td>
+                  <td className="py-3.5 px-4 text-slate-300">{inv.plan}</td>
+                  <td className="py-3.5 px-4 font-mono text-slate-200">
+                    ₹{inv.taxableAmount.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-purple-300">
+                    ₹{inv.gstAmount.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono font-bold text-white">
+                    ₹{inv.totalAmount.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => showToast(`Downloaded invoice ${inv.invoiceNo}.pdf`)}
+                      className="px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>Download</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  );
+}

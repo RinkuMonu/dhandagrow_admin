@@ -98,22 +98,22 @@ export const navSections: NavSection[] = [
           },
           {
             name: 'Transactions',
-            href: '/dashboard/billing?tab=transactions',
+            href: '/dashboard/billing/transactions',
             icon: Receipt,
           },
           {
             name: 'Subscription Plans',
-            href: '/dashboard/billing?tab=plans',
+            href: '/dashboard/billing/plans',
             icon: CreditCard,
           },
           {
             name: 'Invoices & Receipts',
-            href: '/dashboard/billing?tab=invoices',
+            href: '/dashboard/billing/invoices',
             icon: FileText,
           },
           {
             name: 'Payment Settings',
-            href: '/dashboard/billing?tab=settings',
+            href: '/dashboard/billing/settings',
             icon: Settings,
           },
         ],
@@ -250,22 +250,22 @@ export const navigationItems = [
       },
       {
         name: 'Transactions',
-        href: '/dashboard/billing?tab=transactions',
+        href: '/dashboard/billing/transactions',
         icon: Receipt,
       },
       {
         name: 'Subscription Plans',
-        href: '/dashboard/billing?tab=plans',
+        href: '/dashboard/billing/plans',
         icon: CreditCard,
       },
       {
         name: 'Invoices & Receipts',
-        href: '/dashboard/billing?tab=invoices',
+        href: '/dashboard/billing/invoices',
         icon: FileText,
       },
       {
         name: 'Payment Settings',
-        href: '/dashboard/billing?tab=settings',
+        href: '/dashboard/billing/settings',
         icon: Settings,
       },
     ],
