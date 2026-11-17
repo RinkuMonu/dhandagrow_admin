@@ -937,8 +937,8 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Control Bar: Filter Pills & Search with #081226 Background from Image 2 */}
-      <div className="bg-[#081226] p-4 rounded-2xl border border-white/10 space-y-4 shadow-[0_0_20px_rgba(8,18,38,0.5)]">
+      {/* Control Bar: Filter Pills & Search with #081226 Background and Purple Shade Border */}
+      <div className="bg-[#081226] p-4 rounded-2xl border border-purple-500/40 space-y-4 shadow-[0_0_20px_rgba(125,54,250,0.15)]">
         {/* Category Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
           {[
@@ -955,13 +955,13 @@ export default function SupportManagementPage() {
               style={activeTab === tab.key ? { background: SIGNATURE_GRADIENT, fontWeight: 300 } : { fontWeight: 300 }}
               className={`cursor-pointer shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-light !font-light transition-all flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'text-white shadow-lg shadow-purple-500/25'
-                  : 'bg-[#081226] text-slate-300 hover:bg-[#0e1a33] hover:text-white border border-white/10'
+                  ? 'text-white shadow-lg shadow-purple-500/30 border border-purple-400/60'
+                  : 'bg-[#081226] text-slate-300 hover:bg-purple-950/25 hover:text-white border border-purple-500/40 hover:border-purple-500/70 shadow-[0_0_10px_rgba(125,54,250,0.12)]'
               }`}
             >
               <span>{tab.label}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                activeTab === tab.key ? 'bg-black/30 text-white' : 'bg-white/5 text-slate-400 border border-white/5'
+                activeTab === tab.key ? 'bg-black/30 text-white' : 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
               }`}>
                 {tab.count}
               </span>
@@ -969,18 +969,18 @@ export default function SupportManagementPage() {
           ))}
         </div>
 
-        {/* Search & Select Filters with #081226 Color Code */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 border-t border-white/5">
+        {/* Search & Select Filters with #081226 Background and Purple Shade Border */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 border-t border-purple-500/20">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search by Ticket ID, customer, business, subject..."
               style={{ fontWeight: 300 }}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#081226] border border-purple-500/40 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500/80 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors"
             />
             {searchQuery && (
               <button
@@ -992,11 +992,11 @@ export default function SupportManagementPage() {
             )}
           </div>
 
-          {/* Dropdown Filters */}
+          {/* Dropdown Filters with Purple Shade Border */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Priority Filter */}
-            <div className="flex items-center gap-1.5 bg-[#081226] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
-              <span style={{ fontWeight: 300 }} className="text-slate-500 font-light">Priority:</span>
+            <div className="flex items-center gap-1.5 bg-[#081226] border border-purple-500/40 hover:border-purple-500/60 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
+              <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Priority:</span>
               <select
                 value={priorityFilter}
                 onChange={e => setPriorityFilter(e.target.value)}
@@ -1012,8 +1012,8 @@ export default function SupportManagementPage() {
             </div>
 
             {/* Status Filter */}
-            <div className="flex items-center gap-1.5 bg-[#081226] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
-              <span style={{ fontWeight: 300 }} className="text-slate-500 font-light">Status:</span>
+            <div className="flex items-center gap-1.5 bg-[#081226] border border-purple-500/40 hover:border-purple-500/60 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
+              <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Status:</span>
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
@@ -1030,8 +1030,8 @@ export default function SupportManagementPage() {
             </div>
 
             {/* Assigned Staff Filter */}
-            <div className="flex items-center gap-1.5 bg-[#081226] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
-              <span style={{ fontWeight: 300 }} className="text-slate-500 font-light">Assigned:</span>
+            <div className="flex items-center gap-1.5 bg-[#081226] border border-purple-500/40 hover:border-purple-500/60 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
+              <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Assigned:</span>
               <select
                 value={agentFilter}
                 onChange={e => setAgentFilter(e.target.value)}
