@@ -14,31 +14,71 @@ interface StatsCardProps {
   comparisonLabel?: string;
 }
 
+const accentMap = {
+  brand: {
+    iconBg: 'bg-[#fc9a5d]/10 border-[#fc9a5d]/30 text-[#fc9a5d]',
+    hoverBorder: 'hover:border-[#fc9a5d]/40',
+    pill: 'bg-[#fc9a5d]/10 text-[#fc9a5d] border-[#fc9a5d]/20',
+  },
+  purple: {
+    iconBg: 'bg-purple-500/10 border-purple-500/30 text-purple-300',
+    hoverBorder: 'hover:border-purple-500/40',
+    pill: 'bg-purple-500/10 text-purple-300 border-purple-500/20',
+  },
+  blue: {
+    iconBg: 'bg-sky-500/10 border-sky-500/30 text-sky-400',
+    hoverBorder: 'hover:border-sky-500/40',
+    pill: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+  },
+  green: {
+    iconBg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+    hoverBorder: 'hover:border-emerald-500/40',
+    pill: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  },
+};
+
 export function StatsCard({
   title,
   value,
+  change,
   icon: Icon,
   description,
+  accentColor = 'purple',
 }: StatsCardProps) {
+  const accent = accentMap[accentColor] || accentMap.purple;
+
   return (
-    <div className="rounded-2xl p-4 sm:p-4.5 flex flex-col justify-between transition-all duration-300 group border border-purple-500/20 hover:border-purple-500/60 bg-[#081226] shadow-lg shadow-black/30 hover:shadow-[0_0_25px_rgba(168,85,247,0.2)] min-h-[120px] cursor-pointer">
-      {/* Top Row: Big Purple Metric on Left, Icon on Right (Circle appears on Hover like Image 2) */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="text-2xl sm:text-3xl font-light text-[#c084fc] tracking-tight">
-          {value}
+    <div
+      className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-200 group border border-white/10 ${accent.hoverBorder} bg-[#081226] shadow-lg shadow-black/20 min-h-[124px]`}
+    >
+      {/* Top Row: Metric Value & Accent Icon Badge */}
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="min-w-0">
+          <div className="text-xl sm:text-2xl font-bold font-mono text-white tracking-tight truncate">
+            {value}
+          </div>
+          {change && (
+            <div className="mt-1 flex items-center gap-1.5">
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border font-mono ${accent.pill}`}>
+                {change}
+              </span>
+            </div>
+          )}
         </div>
-        <div className="w-8 h-8 rounded-full border border-transparent group-hover:border-purple-400/60 group-hover:bg-purple-500/20 flex items-center justify-center text-[#a855f7] group-hover:text-purple-300 transition-all duration-200">
-          <Icon className="w-4 h-4 shrink-0 stroke-[1.75]" />
+
+        {/* Compact styled icon badge */}
+        <div className={`p-2 rounded-xl border shrink-0 transition-transform duration-200 group-hover:scale-105 ${accent.iconBg}`}>
+          <Icon className="w-4 h-4 stroke-[1.8]" />
         </div>
       </div>
 
-      {/* Bottom Area: Title & Description */}
-      <div className="mt-2.5">
-        <div className="text-xs sm:text-sm font-medium text-white tracking-normal">
+      {/* Bottom Row: Title & Sub-description */}
+      <div className="mt-3 pt-2 border-t border-white/[0.04]">
+        <div className="text-xs sm:text-[13px] font-semibold text-slate-200 tracking-normal truncate">
           {title}
         </div>
         {description && (
-          <div className="text-[11px] text-slate-400 mt-0.5 font-normal">
+          <div className="text-[11px] text-slate-400 mt-0.5 font-normal truncate">
             {description}
           </div>
         )}
