@@ -164,7 +164,7 @@ function WaveSparkline({
   );
 }
 
-// Chart Data Points matching the screenshot
+// Chart Data Points matching the screenshot 
 interface ChartPoint {
   date: string;
   revenue: number;
