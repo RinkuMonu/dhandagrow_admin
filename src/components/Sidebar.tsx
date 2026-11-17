@@ -206,7 +206,7 @@ export const navSections: NavSection[] = [
         name: 'Reports',
         href: '/dashboard/reports',
         icon: BarChart3,
-        badge: 'Live +',
+        badge: 'New',
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
       },
@@ -497,8 +497,8 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-label={item.name}
             className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${active
-                ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
-                : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
+              ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
+              : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
               }`}
             style={
               active
@@ -561,8 +561,8 @@ export function Sidebar({
               onCloseMobile?.();
             }}
             className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${active
-                ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-                : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+              ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+              : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
               }`}
             style={
               active
@@ -627,8 +627,8 @@ export function Sidebar({
                     href={sub.href}
                     onClick={onCloseMobile}
                     className={`flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] transition-all duration-150 cursor-pointer ${subActive
-                        ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.4)]'
-                        : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.04]'
+                      ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.4)]'
+                      : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.04]'
                       }`}
                     style={
                       subActive
@@ -657,8 +657,8 @@ export function Sidebar({
           href={item.href}
           onClick={onCloseMobile}
           className={`relative flex items-center justify-between px-5 py-3.5 rounded-full text-[15px] transition-colors duration-150 group cursor-pointer select-none ${active
-              ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-              : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+            ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+            : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
             }`}
           style={
             active
@@ -704,7 +704,7 @@ export function Sidebar({
   // Main Inner Content
   const renderSidebarBody = (collapsed: boolean, isMobile: boolean) => (
     <div className="flex flex-col h-full select-none relative overflow-hidden bg-[#081226] font-roboto">
-      {/* Brand Header */}
+      {/* Brand Header  */}
       <div
         className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed ? 'h-18 p-3 justify-center' : 'h-18 px-4 py-4 justify-between'
           }`}
