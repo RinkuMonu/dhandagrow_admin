@@ -185,91 +185,27 @@ export default function BillingManagementPage() {
         </div>
       )}
 
-      {/* Top Banner Hero (Exact 1:1 Match to Image 3) */}
+      {/* Top Banner Hero (Logo Removed, Text Shifted to Left) */}
       <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#120a2e] border border-purple-500/35 p-5 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           
-          {/* Left Side: 3D Artwork + Headings */}
-          <div className="flex items-center gap-5 sm:gap-7">
-            
-            {/* 3D Illustration Graphic (Card + Coins + Invoice with Shield) */}
-            <div className="relative w-28 h-24 sm:w-36 sm:h-28 shrink-0 select-none">
-              <svg viewBox="0 0 160 120" className="w-full h-full drop-shadow-[0_10px_25px_rgba(125,54,250,0.5)]">
-                <defs>
-                  {/* Card Gradients */}
-                  <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#3b82f6" />
-                    <stop offset="50%" stopColor="#6366f1" />
-                    <stop offset="100%" stopColor="#8b5cf6" />
-                  </linearGradient>
-                  {/* Coin Gradients */}
-                  <linearGradient id="goldCoin" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#fef08a" />
-                    <stop offset="40%" stopColor="#eab308" />
-                    <stop offset="100%" stopColor="#ca8a04" />
-                  </linearGradient>
-                  {/* Shield Gradient */}
-                  <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#38bdf8" />
-                    <stop offset="100%" stopColor="#2563eb" />
-                  </linearGradient>
-                </defs>
-
-                {/* Credit Card (Tilted 3D style) */}
-                <g transform="translate(10, 15) rotate(-10)">
-                  <rect x="0" y="0" width="80" height="48" rx="8" fill="url(#cardGrad)" stroke="#60a5fa" strokeWidth="1.5" />
-                  <rect x="0" y="10" width="80" height="8" fill="#1e1b4b" opacity="0.6" />
-                  <rect x="10" y="24" width="14" height="10" rx="2" fill="#facc15" />
-                  <circle cx="65" cy="38" r="4" fill="#ef4444" opacity="0.8" />
-                  <circle cx="59" cy="38" r="4" fill="#f59e0b" opacity="0.8" />
-                </g>
-
-                {/* Stack of Golden Coins */}
-                <g transform="translate(18, 62)">
-                  <ellipse cx="22" cy="22" rx="16" ry="6" fill="#a16207" />
-                  <ellipse cx="22" cy="20" rx="16" ry="6" fill="url(#goldCoin)" stroke="#fef08a" strokeWidth="0.8" />
-                  <ellipse cx="22" cy="14" rx="16" ry="6" fill="#a16207" />
-                  <ellipse cx="22" cy="12" rx="16" ry="6" fill="url(#goldCoin)" stroke="#fef08a" strokeWidth="0.8" />
-                  <ellipse cx="22" cy="6" rx="16" ry="6" fill="#a16207" />
-                  <ellipse cx="22" cy="4" rx="16" ry="6" fill="url(#goldCoin)" stroke="#fef08a" strokeWidth="0.8" />
-                  <text x="22" y="7" fontSize="7" fontWeight="bold" fill="#78350f" textAnchor="middle" dominantBaseline="middle">₹</text>
-                </g>
-
-                {/* Floating Invoice Document */}
-                <g transform="translate(68, 22) rotate(6)">
-                  <path d="M 0,0 L 44,0 L 44,60 Q 33,56 22,60 Q 11,56 0,60 Z" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1.5" filter="drop-shadow(0 6px 12px rgba(0,0,0,0.25))" />
-                  <rect x="8" y="10" width="28" height="3" rx="1.5" fill="#3b82f6" />
-                  <rect x="8" y="18" width="22" height="2" rx="1" fill="#cbd5e1" />
-                  <rect x="8" y="24" width="26" height="2" rx="1" fill="#cbd5e1" />
-                  <rect x="8" y="30" width="18" height="2" rx="1" fill="#cbd5e1" />
-                  
-                  {/* Blue Security Shield on Invoice */}
-                  <g transform="translate(24, 38)">
-                    <path d="M 10,0 C 18,3 20,8 20,16 C 20,24 10,30 10,30 C 10,30 0,24 0,16 C 0,8 2,3 10,0 Z" fill="url(#shieldGrad)" />
-                    <path d="M 6,15 L 9,18 L 14,12" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </g>
-                </g>
-              </svg>
+          {/* Left Side: Headings Flush to Left */}
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-light">
+              <CreditCard className="w-3.5 h-3.5 text-purple-300" />
+              <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
             </div>
 
-            {/* Banner Titles */}
-            <div className="space-y-1.5 min-w-0">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-light">
-                <CreditCard className="w-3.5 h-3.5 text-purple-300" />
-                <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
-              </div>
+            <h1 
+              style={{ fontWeight: 300 }} 
+              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide whitespace-nowrap"
+            >
+              Payment &amp; Billing Management
+            </h1>
 
-              <h1 
-                style={{ fontWeight: 300 }} 
-                className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide whitespace-nowrap"
-              >
-                Payment &amp; Billing Management
-              </h1>
-
-              <p style={{ fontWeight: 300 }} className="text-xs sm:text-sm text-slate-300 font-light whitespace-nowrap">
-                Manage payments, subscriptions and billing information effortlessly.
-              </p>
-            </div>
+            <p style={{ fontWeight: 300 }} className="text-xs sm:text-sm text-slate-300 font-light whitespace-nowrap">
+              Manage payments, subscriptions and billing information effortlessly.
+            </p>
           </div>
 
           {/* Right Side: Date Range Filter Bar Shifted Up */}
@@ -299,142 +235,138 @@ export default function BillingManagementPage() {
         </div>
       </div>
 
-      {/* 4 KPI Cards with Realtime Sparkline Waves (Exact 1:1 Match to Image 3) */}
+      {/* 4 KPI Cards: Sleek, Horizontally Expanded & Elegant Neon Borders (Clean UI) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
         
         {/* Card 1: Total Revenue */}
-        <div className="rounded-2xl bg-[#0c152b] border border-emerald-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.12)] flex flex-col justify-between group hover:border-emerald-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold text-lg mb-3">
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+              TOTAL REVENUE
+            </span>
+            <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 group-hover:scale-110 transition-transform font-bold text-sm">
               ₹
             </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Total Revenue
-            </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
+          </div>
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
               ₹4,85,000
-            </div>
+            </span>
+            <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+              +12.5% MoM
+            </span>
           </div>
 
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-emerald-400">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span className="font-light">+12.5% from last month</span>
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[88%]" />
           </div>
 
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
-            <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="emeraldSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,55 Q 30,58 50,42 T 95,30 T 140,8 L 140,70 L 0,70 Z" fill="url(#emeraldSpark)" />
-              <path d="M 0,55 Q 30,58 50,42 T 95,30 T 140,8" fill="none" stroke="#10b981" strokeWidth="2.5" />
-            </svg>
+          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+12.5% from last month</span>
+            </p>
+            <span className="text-slate-500 font-light text-[10px]">Verified</span>
           </div>
         </div>
 
         {/* Card 2: Successful Payments */}
-        <div className="rounded-2xl bg-[#0c152b] border border-cyan-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(6,182,212,0.12)] flex flex-col justify-between group hover:border-cyan-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center mb-3">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Successful Payments
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-cyan-400/90 hover:shadow-[0_0_30px_rgba(6,182,212,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+              SUCCESSFUL PAYMENTS
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              1,248
+            <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0 group-hover:scale-110 transition-transform">
+              <CreditCard className="w-3.5 h-3.5" />
             </div>
           </div>
-
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-cyan-400">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span className="font-light">+8.2% from last month</span>
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+              1,248
+            </span>
+            <span className="text-[10px] text-cyan-200 bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+              98.4% Rate
+            </span>
           </div>
 
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
-            <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="cyanSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,60 Q 35,50 60,45 T 100,22 T 140,12 L 140,70 L 0,70 Z" fill="url(#cyanSpark)" />
-              <path d="M 0,60 Q 35,50 60,45 T 100,22 T 140,12" fill="none" stroke="#06b6d4" strokeWidth="2.5" />
-            </svg>
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-cyan-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 w-[94%]" />
+          </div>
+
+          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <ArrowUpRight className="w-3 h-3 text-cyan-400 shrink-0" />
+              <span className="text-cyan-400 font-light" style={{ fontWeight: 300 }}>+8.2% from last month</span>
+            </p>
+            <span className="text-slate-500 font-light text-[10px]">Instant Settled</span>
           </div>
         </div>
 
         {/* Card 3: Failed Payments */}
-        <div className="rounded-2xl bg-[#0c152b] border border-purple-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(168,85,247,0.12)] flex flex-col justify-between group hover:border-purple-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center mb-3">
-              <RotateCcw className="w-5 h-5" />
-            </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Failed Payments
+        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(168,85,247,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+              FAILED PAYMENTS
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              42
+            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 group-hover:scale-110 transition-transform">
+              <RotateCcw className="w-3.5 h-3.5" />
             </div>
           </div>
-
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-rose-400">
-            <ArrowDownRight className="w-3.5 h-3.5" />
-            <span className="font-light">-5.1% from last month</span>
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+              42
+            </span>
+            <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+              -5.1% Drop
+            </span>
           </div>
 
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
-            <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="purpleSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,25 Q 35,40 70,30 T 110,48 T 140,55 L 140,70 L 0,70 Z" fill="url(#purpleSpark)" />
-              <path d="M 0,25 Q 35,40 70,30 T 110,48 T 140,55" fill="none" stroke="#c084fc" strokeWidth="2.5" />
-            </svg>
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-400 w-[12%]" />
+          </div>
+
+          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+              <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>-5.1% from last month</span>
+            </p>
+            <span className="text-purple-400/80 font-light text-[10px]">Auto-Retry OK</span>
           </div>
         </div>
 
         {/* Card 4: Pending Payments */}
-        <div className="rounded-2xl bg-[#0c152b] border border-amber-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(245,158,11,0.12)] flex flex-col justify-between group hover:border-amber-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mb-3">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Pending Payments
+        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+              PENDING PAYMENTS
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              18
+            <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 group-hover:scale-110 transition-transform">
+              <Calendar className="w-3.5 h-3.5" />
             </div>
           </div>
-
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-emerald-400">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span className="font-light">+2.3% from last month</span>
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+              18
+            </span>
+            <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+              Queue Active
+            </span>
           </div>
 
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
-            <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="amberSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,55 Q 30,50 65,35 T 105,25 T 140,15 L 140,70 L 0,70 Z" fill="url(#amberSpark)" />
-              <path d="M 0,55 Q 30,50 65,35 T 105,25 T 140,15" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
-            </svg>
+          {/* Micro Progress Bar */}
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[6%]" />
+          </div>
+
+          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+              <ArrowUpRight className="w-3 h-3 text-amber-400 shrink-0" />
+              <span className="text-amber-400 font-light" style={{ fontWeight: 300 }}>+2.3% from last month</span>
+            </p>
+            <span className="text-amber-400/80 font-light text-[10px]">Under Review</span>
           </div>
         </div>
 
