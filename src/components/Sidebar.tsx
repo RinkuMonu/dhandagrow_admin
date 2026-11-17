@@ -36,6 +36,9 @@ import {
   Globe,
   Headphones,
   Coins,
+  Crown,
+  Home,
+  Receipt,
 } from 'lucide-react';
 
 export interface SubNavItem {
@@ -83,12 +86,37 @@ export const navSections: NavSection[] = [
         badge: null,
       },
       {
-        name: 'Payment & Billing Management',
+        name: 'Payment & Billing',
         href: '/dashboard/billing',
         icon: CreditCard,
-        badge: 'Cashfree Live',
-        badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-        badgePulse: true,
+        badge: null,
+        subItems: [
+          {
+            name: 'Billing Overview',
+            href: '/dashboard/billing',
+            icon: Home,
+          },
+          {
+            name: 'Transactions',
+            href: '/dashboard/billing?tab=transactions',
+            icon: Receipt,
+          },
+          {
+            name: 'Subscription Plans',
+            href: '/dashboard/billing?tab=plans',
+            icon: CreditCard,
+          },
+          {
+            name: 'Invoices & Receipts',
+            href: '/dashboard/billing?tab=invoices',
+            icon: FileText,
+          },
+          {
+            name: 'Payment Settings',
+            href: '/dashboard/billing?tab=settings',
+            icon: Settings,
+          },
+        ],
       },
       {
         name: 'Credits Management',
@@ -210,12 +238,37 @@ export const navigationItems = [
     badge: null,
   },
   {
-    name: 'Payment & Billing Management',
+    name: 'Payment & Billing',
     href: '/dashboard/billing',
     icon: CreditCard,
-    badge: 'Cashfree Live',
-    badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-    badgePulse: true,
+    badge: null,
+    subItems: [
+      {
+        name: 'Billing Overview',
+        href: '/dashboard/billing',
+        icon: Home,
+      },
+      {
+        name: 'Transactions',
+        href: '/dashboard/billing?tab=transactions',
+        icon: Receipt,
+      },
+      {
+        name: 'Subscription Plans',
+        href: '/dashboard/billing?tab=plans',
+        icon: CreditCard,
+      },
+      {
+        name: 'Invoices & Receipts',
+        href: '/dashboard/billing?tab=invoices',
+        icon: FileText,
+      },
+      {
+        name: 'Payment Settings',
+        href: '/dashboard/billing?tab=settings',
+        icon: Settings,
+      },
+    ],
   },
   {
     name: 'Credits Management',
@@ -391,11 +444,17 @@ export function Sidebar({
 
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
     '/dashboard/photoshoot': true,
+    '/dashboard/billing': true,
   });
 
   useEffect(() => {
-    if (pathname && pathname.startsWith('/dashboard/photoshoot')) {
-      setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing'))) {
+      if (pathname.startsWith('/dashboard/photoshoot')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
+      }
+      if (pathname.startsWith('/dashboard/billing')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
+      }
     }
   }, [pathname]);
 
@@ -704,6 +763,28 @@ export function Sidebar({
         <div className="space-y-1">
           {navigationItems.map((item) => renderNavItem(item, collapsed))}
         </div>
+
+        {/* Upgrade to Pro Card */}
+        {!collapsed && (
+          <div className="pt-3 pb-1">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-b from-[#24124a] to-[#12082b] border border-purple-500/35 relative overflow-hidden shadow-lg shadow-purple-950/40">
+              <div className="flex items-center gap-2 mb-1">
+                <Crown className="w-4 h-4 text-amber-400" />
+                <span className="text-xs font-bold text-white tracking-wide">Upgrade to Pro</span>
+              </div>
+              <p className="text-[11px] text-slate-300 leading-snug mb-3">
+                Unlock more features &amp; grow faster!
+              </p>
+              <button 
+                onClick={() => {}}
+                className="w-full py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>Upgrade Now</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* External Portal Link */}
         <div className="pt-2">
