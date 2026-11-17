@@ -25,7 +25,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   ArrowUpRight,
-  ArrowRight,
   Bell,
   UserCheck,
   Palette,
@@ -841,56 +840,6 @@ export function Sidebar({
         <div className="space-y-1">
           {navigationItems.map((item) => renderNavItem(item, collapsed))}
         </div>
-
-        {/* Upgrade to Pro Card matching Image 2 with 3D Rocket */}
-        {!collapsed && (
-          <div className="pt-3 pb-1">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-b from-[#1b103e] via-[#12082b] to-[#081226] border border-purple-500/35 relative overflow-hidden shadow-lg shadow-purple-950/40">
-              {/* Floating 3D Rocket SVG on right side matching Image 2 */}
-              <div className="absolute right-2 top-2 pointer-events-none drop-shadow-[0_8px_16px_rgba(168,85,247,0.4)]">
-                <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <g transform="rotate(-35 32 32)">
-                    {/* Rocket body */}
-                    <path d="M32 6 C24 16, 20 32, 22 46 L42 46 C44 32, 40 16, 32 6 Z" fill="url(#rocketBodyGrad)" stroke="#c084fc" strokeWidth="1" />
-                    {/* Rocket tip */}
-                    <path d="M32 6 C28 12, 26 18, 26 22 L38 22 C38 18, 36 12, 32 6 Z" fill="#ec4899" />
-                    {/* Rocket window */}
-                    <circle cx="32" cy="30" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
-                    <circle cx="33" cy="29" r="1.5" fill="#ffffff" />
-                    {/* Fins */}
-                    <path d="M22 36 L12 44 L22 46 Z" fill="#a855f7" />
-                    <path d="M42 36 L52 44 L42 46 Z" fill="#a855f7" />
-                    {/* Flame */}
-                    <path d="M26 46 Q 32 60, 38 46 Q 32 54, 26 46 Z" fill="#f59e0b" />
-                    <path d="M28 46 Q 32 55, 36 46 Z" fill="#fde047" />
-                  </g>
-                  <defs>
-                    <linearGradient id="rocketBodyGrad" x1="22" y1="6" x2="42" y2="46" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#f8fafc" />
-                      <stop offset="0.7" stopColor="#cbd5e1" />
-                      <stop offset="1" stopColor="#94a3b8" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-
-              <div className="flex items-center gap-1.5 mb-1 relative z-10">
-                <span className="text-sm">🚀</span>
-                <span className="text-xs font-semibold text-white tracking-wide">Upgrade to Pro</span>
-              </div>
-              <p className="text-[11px] text-slate-300 font-light leading-snug mb-3 max-w-[170px] relative z-10">
-                Unlock more features &amp; grow faster!
-              </p>
-              <button 
-                onClick={() => {}}
-                className="w-full py-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:brightness-110 active:scale-95 text-white text-xs font-medium shadow-md shadow-purple-500/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer relative z-10"
-              >
-                <span>Upgrade Now</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* External Portal Link */}
         <div className="pt-2">
