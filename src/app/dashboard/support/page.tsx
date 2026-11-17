@@ -1020,15 +1020,18 @@ export default function SupportManagementPage() {
             </p>
           </div>
 
-          {/* Action Button: Create Ticket with Send Icon & Purple Pill */}
+          {/* Action Button: Create Ticket with #081226 Background and Purple Border Line */}
           <div className="flex items-center sm:self-center shrink-0">
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              style={{ fontWeight: 300 }}
-              className="px-6 py-2.5 rounded-full bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:brightness-110 text-white text-sm font-light !font-light shadow-[0_0_20px_rgba(168,85,247,0.4)] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+              style={{ 
+                backgroundColor: '#081226',
+                fontWeight: 300 
+              }}
+              className="px-6 py-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Send className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">Create Ticket</span>
+              <Send className="w-4 h-4 text-purple-400" />
+              <span style={{ fontWeight: 300 }} className="font-light !font-light text-white">Create Ticket</span>
             </button>
           </div>
         </div>
