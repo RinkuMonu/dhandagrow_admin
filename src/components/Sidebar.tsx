@@ -34,6 +34,7 @@ import {
   Box,
   ChevronDown,
   Globe,
+  Headphones,
 } from 'lucide-react';
 
 export interface SubNavItem {
@@ -148,6 +149,14 @@ export const navSections: NavSection[] = [
         badgePulse: true,
       },
       {
+        name: 'Support & Customer Management',
+        href: '/dashboard/support',
+        icon: Headphones,
+        badge: '5 Open',
+        badgeColor: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+        badgePulse: true,
+      },
+      {
         name: 'Blog & Content',
         href: '/dashboard/blog',
         icon: FileText,
@@ -253,6 +262,14 @@ export const navigationItems = [
     icon: Inbox,
     badge: '4 New',
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+  },
+  {
+    name: 'Support & Customer Management',
+    href: '/dashboard/support',
+    icon: Headphones,
+    badge: '5 Open',
+    badgeColor: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+    badgePulse: true,
   },
   {
     name: 'Blog & Content',
