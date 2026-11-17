@@ -24,6 +24,7 @@ import {
   LogOut,
   ExternalLink,
   ChevronRight,
+  BarChart3,
   X,
   PanelLeftOpen,
   CheckCircle2,
@@ -102,6 +103,19 @@ export const navSections: NavSection[] = [
     ],
   },
   {
+    title: 'Reports & Analytics',
+    items: [
+      {
+        name: 'Reports',
+        href: '/dashboard/reports',
+        icon: BarChart3,
+        badge: 'Live +',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgePulse: true,
+      },
+    ],
+  },
+  {
     title: 'System',
     items: [
       {
@@ -159,6 +173,13 @@ export const navigationItems = [
     href: '/dashboard/blog',
     icon: FileText,
     badge: null,
+  },
+  {
+    name: 'Reports',
+    href: '/dashboard/reports',
+    icon: BarChart3,
+    badge: 'Live +',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
   },
   {
     name: 'System Settings',
