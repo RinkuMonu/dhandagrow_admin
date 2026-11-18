@@ -46,10 +46,11 @@ const SU_AI_JWT_SECRET =
 /**
  * Generate a signed system-level Admin JWT token for SU_AI_Backend API calls
  */
-export async function generateAdminBackendToken(adminId = '6adb0c8190731217c32a8009'): Promise<string> {
+export async function generateAdminBackendToken(adminId = '6afc2246d7fbb9a519beb1b2'): Promise<string> {
   const secretKey = new TextEncoder().encode(SU_AI_JWT_SECRET);
   return new SignJWT({
-    sub: adminId
+    sub: adminId,
+    system_admin: true
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
