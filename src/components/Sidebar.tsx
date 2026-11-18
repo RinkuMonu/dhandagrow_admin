@@ -35,6 +35,11 @@ import {
   ChevronDown,
   Globe,
   Headphones,
+  Coins,
+  Crown,
+  Home,
+  Receipt,
+  Ticket,
 } from 'lucide-react';
 
 export interface SubNavItem {
@@ -82,10 +87,72 @@ export const navSections: NavSection[] = [
         badge: null,
       },
       {
-        name: 'Plans & Revenue',
+        name: 'Payment & Billing',
         href: '/dashboard/billing',
         icon: CreditCard,
         badge: null,
+        subItems: [
+          {
+            name: 'Billing Overview',
+            href: '/dashboard/billing',
+            icon: Home,
+          },
+          {
+            name: 'Transactions',
+            href: '/dashboard/billing/transactions',
+            icon: Receipt,
+          },
+          {
+            name: 'Subscription Plans',
+            href: '/dashboard/billing/plans',
+            icon: CreditCard,
+          },
+          {
+            name: 'Invoices & Receipts',
+            href: '/dashboard/billing/invoices',
+            icon: FileText,
+          },
+          {
+            name: 'Payment Settings',
+            href: '/dashboard/billing/settings',
+            icon: Settings,
+          },
+        ],
+      },
+      {
+        name: 'Credits Management',
+        href: '/dashboard/credits',
+        icon: Coins,
+        badge: 'New',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgePulse: true,
+        subItems: [
+          {
+            name: 'Credits Overview',
+            href: '/dashboard/credits',
+            icon: Home,
+          },
+          {
+            name: 'Transactions',
+            href: '/dashboard/credits#transactions',
+            icon: Receipt,
+          },
+          {
+            name: 'Subscription Plans',
+            href: '/dashboard/billing/plans',
+            icon: CreditCard,
+          },
+          {
+            name: 'Invoices & Receipts',
+            href: '/dashboard/billing/invoices',
+            icon: FileText,
+          },
+          {
+            name: 'Payment Settings',
+            href: '/dashboard/billing/settings',
+            icon: Settings,
+          },
+        ],
       },
       {
         name: 'AI Tools & Engine',
@@ -155,6 +222,13 @@ export const navSections: NavSection[] = [
         badge: '5 Open',
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
+        subItems: [
+          {
+            name: 'Support Tickets',
+            href: '/dashboard/support',
+            icon: Ticket,
+          },
+        ],
       },
       {
         name: 'Blog & Content',
@@ -199,10 +273,72 @@ export const navigationItems = [
     badge: null,
   },
   {
-    name: 'Plans & Revenue',
+    name: 'Payment & Billing',
     href: '/dashboard/billing',
     icon: CreditCard,
     badge: null,
+    subItems: [
+      {
+        name: 'Billing Overview',
+        href: '/dashboard/billing',
+        icon: Home,
+      },
+      {
+        name: 'Transactions',
+        href: '/dashboard/billing/transactions',
+        icon: Receipt,
+      },
+      {
+        name: 'Subscription Plans',
+        href: '/dashboard/billing/plans',
+        icon: CreditCard,
+      },
+      {
+        name: 'Invoices & Receipts',
+        href: '/dashboard/billing/invoices',
+        icon: FileText,
+      },
+      {
+        name: 'Payment Settings',
+        href: '/dashboard/billing/settings',
+        icon: Settings,
+      },
+    ],
+  },
+  {
+    name: 'Credits Management',
+    href: '/dashboard/credits',
+    icon: Coins,
+    badge: 'New',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    badgePulse: true,
+    subItems: [
+      {
+        name: 'Credits Overview',
+        href: '/dashboard/credits',
+        icon: Home,
+      },
+      {
+        name: 'Transactions',
+        href: '/dashboard/credits#transactions',
+        icon: Receipt,
+      },
+      {
+        name: 'Subscription Plans',
+        href: '/dashboard/billing/plans',
+        icon: CreditCard,
+      },
+      {
+        name: 'Invoices & Receipts',
+        href: '/dashboard/billing/invoices',
+        icon: FileText,
+      },
+      {
+        name: 'Payment Settings',
+        href: '/dashboard/billing/settings',
+        icon: Settings,
+      },
+    ],
   },
   {
     name: 'AI Tools & Engine',
@@ -270,6 +406,13 @@ export const navigationItems = [
     badge: '5 Open',
     badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
     badgePulse: true,
+    subItems: [
+      {
+        name: 'Support Tickets',
+        href: '/dashboard/support',
+        icon: Ticket,
+      },
+    ],
   },
   {
     name: 'Blog & Content',
@@ -370,11 +513,25 @@ export function Sidebar({
 
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
     '/dashboard/photoshoot': true,
+    '/dashboard/billing': true,
+    '/dashboard/support': true,
+    '/dashboard/credits': true,
   });
 
   useEffect(() => {
-    if (pathname && pathname.startsWith('/dashboard/photoshoot')) {
-      setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support') || pathname.startsWith('/dashboard/credits'))) {
+      if (pathname.startsWith('/dashboard/photoshoot')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
+      }
+      if (pathname.startsWith('/dashboard/billing')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
+      }
+      if (pathname.startsWith('/dashboard/support')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/support': true }));
+      }
+      if (pathname.startsWith('/dashboard/credits')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/credits': true }));
+      }
     }
   }, [pathname]);
 
