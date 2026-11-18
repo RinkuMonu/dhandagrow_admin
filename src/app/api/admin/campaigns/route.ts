@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   const admin = await verifyAdminToken(token);
 
   const body = await request.json();
-  const { businessName, title, platform, status, spend, startDate, endDate } = body;
+  const { businessName, title, platform, status, spend, startDate, endDate, tag, thumbnail } = body;
 
   if (!businessName || !title || !platform) {
     return NextResponse.json({ error: 'Business name, title, and platform are required' }, { status: 400 });
@@ -44,7 +44,9 @@ export async function POST(request: NextRequest) {
     status: status || 'scheduled',
     spend: Number(spend) || 0,
     startDate: startDate || new Date().toISOString().split('T')[0],
-    endDate: endDate || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0]
+    endDate: endDate || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
+    tag: tag || 'Promotion',
+    thumbnail: thumbnail || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=160&auto=format&fit=crop&q=80'
   });
 
   logAuditEvent(
@@ -58,5 +60,35 @@ export async function POST(request: NextRequest) {
   );
 
   return NextResponse.json({ success: true, campaign }, { status: 201 });
+}
+
+export async function PATCH(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const admin = await verifyAdminToken(token);
+
+  const body = await request.json();
+  const { id, ...updates } = body;
+
+  if (!id) {
+    return NextResponse.json({ error: 'Campaign ID is required' }, { status: 400 });
+  }
+
+  const updated = db.updateCampaign(id, updates);
+  if (!updated) {
+    return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
+  }
+
+  logAuditEvent(
+    admin?.name || 'Admin',
+    admin?.email || 'admin@dhandagrow.com',
+    `Campaign Updated: ${updated.title}`,
+    'SETTINGS',
+    'INFO',
+    request.headers.get('x-forwarded-for') || '127.0.0.1',
+    request.headers.get('user-agent') || 'Browser'
+  );
+
+  return NextResponse.json({ success: true, campaign: updated });
 }
 

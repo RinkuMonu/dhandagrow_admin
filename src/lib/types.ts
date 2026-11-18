@@ -133,6 +133,9 @@ export interface Campaign {
   spend: number;
   startDate: string;
   endDate: string;
+  tag?: string;
+  tagColor?: string;
+  thumbnail?: string;
 }
 
 export interface LeadInquiry {

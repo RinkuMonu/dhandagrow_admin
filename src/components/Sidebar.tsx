@@ -530,6 +530,7 @@ export function Sidebar({
                   </span>
                 )}
                 <button
+                  suppressHydrationWarning
                   onClick={(e) => toggleSubmenu(item.href, e)}
                   className="p-1 rounded-md hover:bg-white/10 text-slate-400 hover:text-white transition"
                   aria-label="Toggle submenu"
@@ -699,6 +700,7 @@ export function Sidebar({
             </Link>
             {isMobile && (
               <button
+                suppressHydrationWarning
                 onClick={onCloseMobile}
                 aria-label="Close sidebar"
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0"
@@ -801,6 +803,7 @@ export function Sidebar({
       {collapsed && (
         <div className="relative z-10 p-2 border-t border-white/[0.06] flex justify-center">
           <motion.button
+            suppressHydrationWarning
             whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
             whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
             onClick={toggleCollapse}
@@ -881,6 +884,7 @@ export function Sidebar({
                 <Settings className="w-3.5 h-3.5" />
               </Link>
               <button
+                suppressHydrationWarning
                 onClick={handleLogout}
                 title="End Session (Log Out)"
                 className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all cursor-pointer"

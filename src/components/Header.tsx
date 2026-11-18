@@ -96,8 +96,10 @@ export function Header({
         {/* Left Side: Mobile Menu + Search bar */}
         <div className="flex items-center gap-2 lg:gap-3 min-w-0 flex-1">
           <button
+            type="button"
+            suppressHydrationWarning
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10"
+            className="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 cursor-pointer"
             aria-label="Toggle Navigation"
           >
             <Menu className="w-5 h-5" />
@@ -105,6 +107,8 @@ export function Header({
 
           {/* Quick Search Trigger */}
           <button
+            type="button"
+            suppressHydrationWarning
             onClick={() => setSearchOpen(true)}
             className="hidden sm:flex items-center gap-2 px-2.5 lg:px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 text-slate-400 hover:text-slate-200 transition text-xs w-full max-w-[220px] lg:max-w-[260px] xl:max-w-[320px] 2xl:max-w-[380px] min-w-0 md:w-80 group cursor-pointer"
           >
@@ -127,22 +131,16 @@ export function Header({
             </span>
           </div>
 
-          {/* Mobile search button */}
-          {/* <button
-            onClick={() => setSearchOpen(true)}
-            className="sm:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10"
-          >
-            <Search className="w-4 h-4" />
-          </button> */}
-
           {/* Notification Button & Popover */}
           <div className="relative">
             <button
+              type="button"
+              suppressHydrationWarning
               onClick={() => {
                 setNotificationsOpen(!notificationsOpen);
                 setProfileOpen(false);
               }}
-              className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition"
+              className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition cursor-pointer"
               aria-label="View notifications"
             >
               <Bell className="w-4 h-4" />
@@ -203,6 +201,8 @@ export function Header({
           {/* Admin User Profile Dropdown */}
           <div className="relative">
             <button
+              type="button"
+              suppressHydrationWarning
               onClick={() => {
                 setProfileOpen(!profileOpen);
                 setNotificationsOpen(false);
