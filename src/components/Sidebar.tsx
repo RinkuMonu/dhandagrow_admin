@@ -321,15 +321,23 @@ export function Sidebar({
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
     '/dashboard/photoshoot': true,
     '/dashboard/billing': true,
+    '/dashboard/support': true,
+    '/dashboard/credits': true,
   });
 
   useEffect(() => {
-    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing'))) {
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support') || pathname.startsWith('/dashboard/credits'))) {
       if (pathname.startsWith('/dashboard/photoshoot')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
       }
       if (pathname.startsWith('/dashboard/billing')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
+      }
+      if (pathname.startsWith('/dashboard/support')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/support': true }));
+      }
+      if (pathname.startsWith('/dashboard/credits')) {
+        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/credits': true }));
       }
     }
   }, [pathname]);
@@ -403,30 +411,6 @@ export function Sidebar({
       router.push('/login');
     }
   };
-
-  const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
-    '/dashboard/photoshoot': true,
-    '/dashboard/billing': true,
-    '/dashboard/support': true,
-    '/dashboard/credits': true,
-  });
-
-  useEffect(() => {
-    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support') || pathname.startsWith('/dashboard/credits'))) {
-      if (pathname.startsWith('/dashboard/photoshoot')) {
-        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
-      }
-      if (pathname.startsWith('/dashboard/billing')) {
-        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
-      }
-      if (pathname.startsWith('/dashboard/support')) {
-        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/support': true }));
-      }
-      if (pathname.startsWith('/dashboard/credits')) {
-        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/credits': true }));
-      }
-    }
-  }, [pathname]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (prefersReducedMotion) return;
