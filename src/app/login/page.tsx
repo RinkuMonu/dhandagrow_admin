@@ -28,6 +28,144 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [autoFilledToast, setAutoFilledToast] = useState(false);
 
+  // Background Interactive Canvas Animation
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animId: number;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const colors = ['#fc9a5d', '#f0449b', '#be32ff', '#7d36fa', '#38bdf8'];
+    const count = Math.min(Math.floor((width * height) / 18000), 55);
+
+    const particles: {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      radius: number;
+      color: string;
+      alpha: number;
+    }[] = [];
+
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        radius: Math.random() * 1.8 + 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.5 + 0.3,
+      });
+    }
+
+    const mouse = { x: -9999, y: -9999, radius: 150 };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+
+    const handleMouseLeave = () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    };
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mouseleave', handleMouseLeave);
+
+    const render = () => {
+      animId = requestAnimationFrame(render);
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0) {
+          p.x = 0;
+          p.vx *= -1;
+        } else if (p.x > width) {
+          p.x = width;
+          p.vx *= -1;
+        }
+
+        if (p.y < 0) {
+          p.y = 0;
+          p.vy *= -1;
+        } else if (p.y > height) {
+          p.y = height;
+          p.vy *= -1;
+        }
+
+        // Mouse interaction
+        const mdx = p.x - mouse.x;
+        const mdy = p.y - mouse.y;
+        const mdist = Math.hypot(mdx, mdy);
+        if (mdist < mouse.radius && mdist > 0) {
+          const force = (1 - mdist / mouse.radius) * 1.5;
+          p.x += (mdx / mdist) * force;
+          p.y += (mdy / mdist) * force;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+        ctx.restore();
+
+        // Connect nearby particles
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 105) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = (1 - dist / 105) * 0.18;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+    };
+
+    render();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, []);
+
   // Hydration-safe: set demo credentials only on the client after mount
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') {
@@ -92,9 +230,96 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center p-4 bg-[#081226] overflow-hidden">
-      {/* Subtle Ambient Background Orbs */}
-      <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] rounded-full bg-[#fc9a5d]/10 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/3 w-[500px] h-[500px] rounded-full bg-[#7d36fa]/15 blur-[150px] pointer-events-none" />
+      {/* 1. Fluid Floating Aurora Glow Blobs (Vivid Brand Palette Animations) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Blob 1: Sunset Amber / Orange (#fc9a5d) */}
+        <div
+          className="absolute -top-28 -left-28 w-[550px] h-[550px] rounded-full blur-[140px] opacity-45 mix-blend-screen animate-aurora-1"
+          style={{
+            background: 'radial-gradient(circle, #fc9a5d 0%, rgba(252,154,93,0.2) 50%, transparent 70%)',
+          }}
+        />
+
+        {/* Blob 2: Hot Neon Pink / Magenta (#f0449b) */}
+        <div
+          className="absolute -bottom-36 -right-36 w-[600px] h-[600px] rounded-full blur-[150px] opacity-45 mix-blend-screen animate-aurora-2"
+          style={{
+            background: 'radial-gradient(circle, #f0449b 0%, rgba(240,68,155,0.2) 50%, transparent 70%)',
+          }}
+        />
+
+        {/* Blob 3: Electric Purple (#be32ff) */}
+        <div
+          className="absolute top-1/4 -right-24 w-[500px] h-[500px] rounded-full blur-[140px] opacity-40 mix-blend-screen animate-aurora-3"
+          style={{
+            background: 'radial-gradient(circle, #be32ff 0%, rgba(190,50,255,0.2) 50%, transparent 70%)',
+          }}
+        />
+
+        {/* Blob 4: Deep Royal Violet (#7d36fa) */}
+        <div
+          className="absolute -bottom-28 left-1/4 w-[550px] h-[550px] rounded-full blur-[150px] opacity-50 mix-blend-screen animate-aurora-4"
+          style={{
+            background: 'radial-gradient(circle, #7d36fa 0%, rgba(125,54,250,0.2) 50%, transparent 70%)',
+          }}
+        />
+
+        {/* Blob 5: Ambient Cyan Glow in Center (#38bdf8) */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] rounded-full blur-[160px] opacity-25 mix-blend-screen animate-pulse-slow"
+          style={{
+            background: 'radial-gradient(ellipse, #38bdf8 0%, rgba(56,189,248,0.15) 50%, transparent 70%)',
+          }}
+        />
+      </div>
+
+      {/* 2. Cyber Tech Grid Pattern with Subtle Radial Mask */}
+      <div
+        className="absolute inset-0 opacity-[0.14] pointer-events-none"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px)
+          `,
+          backgroundSize: '44px 44px',
+          maskImage: 'radial-gradient(ellipse at 50% 50%, black 20%, transparent 80%)',
+          WebkitMaskImage: 'radial-gradient(ellipse at 50% 50%, black 20%, transparent 80%)',
+        }}
+      />
+
+      {/* 3. Interactive Constellation Canvas */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      />
+
+      {/* 4. Rising Twinkling Floating Particles */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {Array.from({ length: 14 }).map((_, i) => (
+          <span
+            key={i}
+            className="absolute rounded-full bg-white animate-float-particle"
+            style={{
+              width: `${(i % 3) + 2}px`,
+              height: `${(i % 3) + 2}px`,
+              left: `${(i * 7.1 + 4) % 100}%`,
+              bottom: '-20px',
+              opacity: (i % 5) * 0.15 + 0.25,
+              animationDuration: `${12 + (i % 6) * 2}s`,
+              animationDelay: `${(i * 1.3) % 7}s`,
+              boxShadow: `0 0 8px 1px ${['#fc9a5d', '#f0449b', '#be32ff', '#7d36fa', '#38bdf8'][i % 5]}`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* 5. Edge Vignette (Keeps focus crisp and readable on the central card) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at 50% 50%, transparent 35%, rgba(8, 18, 38, 0.75) 100%)',
+        }}
+      />
 
       {/* Centered Login Card */}
       <div className="relative z-10 w-full max-w-[460px] bg-[#0c1629]/95 border border-white/10 hover:border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-all">
@@ -199,21 +424,21 @@ export default function LoginPage() {
           </div>
 
           {/* Remember Me & Edge Shield */}
-          <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none group">
+          <div className="flex items-center justify-between gap-3 pt-2 pb-1 select-none">
+            <label className="flex items-center gap-2 cursor-pointer group">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
                 suppressHydrationWarning
-                className="w-4 h-4 rounded bg-[#081226] border-slate-700 text-[#fc9a5d] focus:ring-0 cursor-pointer accent-[#fc9a5d]"
+                className="w-4 h-4 rounded bg-[#081226] border border-slate-700 text-[#fc9a5d] focus:ring-0 cursor-pointer accent-[#fc9a5d]"
               />
               <span className="text-xs text-slate-300 group-hover:text-white transition-colors">
                 Keep session active (7 days)
               </span>
             </label>
-            <span className="text-xs text-slate-400 font-mono flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/5">
-              <Cpu className="w-3 h-3 text-[#fc9a5d]" /> Edge Shield
+            <span className="shrink-0 text-xs text-slate-400 font-mono flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+              <Cpu className="w-3.5 h-3.5 text-[#fc9a5d]" /> Edge Shield
             </span>
           </div>
 
@@ -225,13 +450,13 @@ export default function LoginPage() {
             style={{
               background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)'
             }}
-            className="w-full mt-3 py-3 px-5 rounded-xl font-bold text-sm text-white hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_4px_25px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_30px_rgba(240,68,155,0.5)] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer group"
+            className="w-full mt-2 h-12 py-3 px-6 rounded-xl font-bold text-sm tracking-wide text-white hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_4px_22px_rgba(240,68,155,0.4)] hover:shadow-[0_6px_30px_rgba(240,68,155,0.55)] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer group"
           >
             {loading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <span>Authenticate & Access Dashboard</span>
+                <span>Login</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </>
             )}

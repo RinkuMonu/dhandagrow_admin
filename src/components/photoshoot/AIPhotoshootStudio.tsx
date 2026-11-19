@@ -460,91 +460,102 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 font-roboto">
+    <div className="space-y-3.5 sm:space-y-4 max-w-7xl mx-auto pb-10 font-roboto">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span style={{ fontWeight: 400 }}>{toastMessage}</span>
+          <span >{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Banner (Header matching user preference - font-light, no bold) */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#081226]/90 border border-purple-900/30 p-6 sm:p-7 shadow-xl backdrop-blur-md">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">AI Photoshoot Studio</span>
-              <span className="text-slate-600">›</span>
-              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
-                <Camera className="w-4 h-4 text-purple-400" />
-                Product & AI Model Management
-              </span>
-              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
-                SU AI CONTROL HUB
-              </span>
-            </div>
-            <h1
-              style={{ fontWeight: 300 }}
-              className="text-2xl sm:text-3xl text-white tracking-normal font-light !font-light flex items-center gap-3"
-            >
+      {/* Top Hero Header Banner - Sleek, Compact, Zero Clipping Full Width */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-4 sm:px-5 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(125,54,250,0.15)] space-y-2.5">
+        {/* Ambient Glow */}
+        <div className="absolute top-0 right-1/4 w-[300px] h-[150px] bg-purple-600/[0.08] rounded-full blur-[80px] pointer-events-none -z-10" />
+
+        {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping, full banner clearance) */}
+        <div className="flex items-center gap-2 text-xs whitespace-nowrap overflow-x-auto scrollbar-none w-full">
+          <span className="text-slate-400 font-normal shrink-0">AI Photoshoot</span>
+          <span className="text-slate-600 shrink-0">›</span>
+          <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium whitespace-nowrap shrink-0">
+            <Camera className="w-3.5 h-3.5 text-purple-400" />
+            Product & AI Model Management
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 ml-1 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            SU AI Control Hub
+          </span>
+        </div>
+
+        {/* Row 2: Title & Subtitle on Left, Controls on Right */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+          {/* Left Text / Info Block */}
+          <div className="space-y-0.5 min-w-0">
+            {/* Title - Single line, crisp */}
+            <h1 className="text-xl sm:text-2xl text-white font-bold tracking-tight">
               AI Photoshoot & Model Management
             </h1>
-            <p
-              style={{ fontWeight: 300 }}
-              className="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed font-light !font-light"
-            >
-              Monitor client product photoshoot sessions, see exactly which AI model each user selected, edit model assignments, and delete or re-render photoshoot outputs.
+
+            {/* Subtitle - 1 concise line */}
+            <p className="text-slate-300 text-xs max-w-xl font-normal truncate">
+              Monitor client photoshoot sessions, see assigned AI models, edit assignments and manage renders.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-            {/* 1-Click Studio Switcher Buttons */}
-            <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl p-1 shrink-0">
+          {/* Right Controls: Studio Switcher + Models Library + Reset */}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            {/* Studio Switcher Buttons */}
+            <div className="flex items-center bg-[#060c18] border border-purple-500/30 rounded-xl p-0.5 shrink-0 shadow-inner">
               <Link
                 href="/dashboard/photoshoot/avatar"
-                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
-                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                  }`}
+                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium ${
+                  pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                }`}
               >
-                <User className="w-3.5 h-3.5 text-purple-300" />
-                <span style={{ fontWeight: 400 }}>Avatar Studio</span>
+                <User className="w-3 h-3 text-purple-300" />
+                <span>Avatar Studio</span>
               </Link>
               <Link
                 href="/dashboard/photoshoot/product"
-                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
-                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                  }`}
+                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium ${
+                  pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                }`}
               >
-                <Box className="w-3.5 h-3.5 text-pink-300" />
-                <span style={{ fontWeight: 400 }}>Product Studio</span>
+                <Box className="w-3 h-3 text-pink-300" />
+                <span>Product Studio</span>
               </Link>
               <Link
                 href="/dashboard/photoshoot"
-                className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer ${pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
-                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                  }`}
+                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium ${
+                  pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                }`}
               >
-                <Camera className="w-3.5 h-3.5 text-emerald-300" />
-                <span style={{ fontWeight: 400 }}>All Studios</span>
+                <Camera className="w-3 h-3 text-emerald-300" />
+                <span>All Studios</span>
               </Link>
             </div>
 
+            {/* Models Library CTA */}
             <button
               onClick={() => {
                 setActiveTab('models');
                 setToastMessage('Switched to Virtual Models & 3D Backdrops Library.');
                 setTimeout(() => setToastMessage(null), 2500);
               }}
-              className="px-4 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 text-slate-200 hover:text-white text-xs flex items-center gap-2 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 hover:border-purple-400/60 text-purple-200 hover:text-white text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium shadow-sm"
             >
-              <Sparkles className="w-4 h-4 text-purple-400" />
-              <span style={{ fontWeight: 400 }}>Models Library</span>
+              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+              <span>Models Library</span>
             </button>
 
+            {/* Reset Button */}
             <button
               onClick={() => {
                 setSearchQuery('');
@@ -554,92 +565,94 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 setToastMessage('Reset all photoshoot search and filters.');
                 setTimeout(() => setToastMessage(null), 2000);
               }}
-              className="p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white text-xs transition cursor-pointer"
+              className="p-1.5 rounded-xl bg-[#060c18] hover:bg-white/[0.08] border border-purple-500/30 hover:border-purple-400/50 text-slate-300 hover:text-white text-xs transition cursor-pointer shrink-0 shadow-sm"
               title="Reset Search and Filters"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Cards (Broad horizontally, short vertically per user preference) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Cards: Compact Height, Clean Glowing Theme Accents */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 w-full">
         {/* KPI 1 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+        <div className="rounded-xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-purple-400/90 transition-all">
+          <div className="min-w-0">
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Total Client Shoots
             </span>
-            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
               {totalCount}
             </span>
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-emerald-400 font-normal block">
+            <span className="text-[10px] text-emerald-400 font-medium block flex items-center gap-1 truncate">
+              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
               {completedCount} Completed 4K
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-            <Camera className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-105 transition-transform">
+            <Camera className="w-4 h-4" />
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+        <div className="rounded-xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-cyan-400/90 transition-all">
+          <div className="min-w-0">
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Avatar Model Shoots
             </span>
-            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
               {avatarCount}
             </span>
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-purple-300 font-normal block">
+            <span className="text-[10px] text-cyan-300 font-medium block truncate">
               Apparel & Jewelry
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-            <User className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shrink-0 group-hover:scale-105 transition-transform">
+            <User className="w-4 h-4" />
           </div>
         </div>
 
         {/* KPI 3 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+        <div className="rounded-xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-pink-400/90 transition-all">
+          <div className="min-w-0">
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
               3D Product Shoots
             </span>
-            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
               {productCount}
             </span>
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-purple-300 font-normal block">
+            <span className="text-[10px] text-pink-300 font-medium block truncate">
               Pedestals & Backdrops
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-            <Box className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-300 shrink-0 group-hover:scale-105 transition-transform">
+            <Box className="w-4 h-4" />
           </div>
         </div>
 
         {/* KPI 4 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal uppercase tracking-wider block">
+        <div className="rounded-xl bg-gradient-to-br from-[#122424]/90 via-[#0a1b24] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-emerald-400/90 transition-all">
+          <div className="min-w-0">
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Virtual Models Library
             </span>
-            <span style={{ fontWeight: 400 }} className="text-xl sm:text-2xl text-white font-normal block">
+            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
               {AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length}
             </span>
-            <span style={{ fontWeight: 400 }} className="text-[11px] text-emerald-400 font-normal block">
+            <span className="text-[10px] text-emerald-400 font-medium block flex items-center gap-1 truncate">
+              <Sparkles className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
               100% Active in Engine
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-            <Sparkles className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-105 transition-transform">
+            <Sparkles className="w-4 h-4" />
           </div>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-3 border-b border-white/[0.08] pb-1">
+      <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none pb-1 border-b border-purple-500/25">
         <button
           onClick={() => setActiveTab('requests')}
           className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'requests'
@@ -648,7 +661,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             }`}
         >
           <Camera className="w-4 h-4 text-purple-400" />
-          <span style={{ fontWeight: 400 }}>Client Products & Model Selections ({filteredItems.length})</span>
+          <span >Client Products & Model Selections ({filteredItems.length})</span>
         </button>
 
         <button
@@ -659,7 +672,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             }`}
         >
           <User className="w-4 h-4 text-purple-400" />
-          <span style={{ fontWeight: 400 }}>AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
+          <span >AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
         </button>
       </div>
 
@@ -667,16 +680,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {activeTab === 'requests' && (
         <div className="space-y-4">
           {/* Search, Filter & Quick Type Pills */}
-          <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-4 sm:p-5 shadow-xl flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
+          <div className="rounded-xl sm:rounded-2xl bg-[#0a1329] border border-purple-500/30 p-3 sm:p-3.5 shadow-lg flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-3.5">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[260px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-purple-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search product, client, user, or selected AI model..."
-                className="w-full bg-[#081226] border border-white/10 rounded-2xl pl-11 pr-10 py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 transition"
+                className="w-full bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl pl-11 pr-10 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 shadow-inner transition"
               />
               {searchQuery && (
                 <button
@@ -691,7 +704,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {/* Filter controls in a single unified row */}
             <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
               {/* Type pills with 1-click page routing */}
-              <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1 shrink-0">
+              <div className="flex items-center bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl p-1 shrink-0 shadow-inner">
                 {(['all', 'avatar', 'product'] as const).map((type) => {
                   const isSelected = selectedTypeFilter === type;
                   const targetHref =
@@ -711,7 +724,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           : 'text-slate-400 hover:text-white'
                         }`}
                     >
-                      <span style={{ fontWeight: 400 }}>
+                      <span >
                         {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
                       </span>
                     </Link>
@@ -724,7 +737,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <select
                   value={businessFilter}
                   onChange={(e) => setBusinessFilter(e.target.value)}
-                  className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+                  className="appearance-none bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
                 >
                   <option value="All">All Businesses</option>
                   {allBusinesses.map((b) => (
@@ -741,7 +754,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
+                  className="appearance-none bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
                 >
                   <option value="All">All Status</option>
                   <option value="Completed">Completed</option>
@@ -754,18 +767,18 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           </div>
 
           {/* Table of Client Products & Model Selections */}
-          <div className="rounded-3xl bg-[#081226]/90 border border-purple-900/30 overflow-hidden shadow-xl">
+          <div className="rounded-2xl sm:rounded-3xl bg-[#081226] border border-purple-500/35 overflow-hidden shadow-xl">
             <div className="overflow-x-auto purple-scrollbar">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full min-w-[850px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] bg-[#060c18]/60 text-slate-400">
-                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Product & Category</th>
-                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Client / User</th>
-                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Selected AI Model / Style</th>
-                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Pose & Environment</th>
-                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Output Preview</th>
-                    <th className="py-3.5 px-4 font-normal" style={{ fontWeight: 400 }}>Status</th>
-                    <th className="py-3.5 px-4 font-normal text-right" style={{ fontWeight: 400 }}>Admin Actions</th>
+                    <th className="py-3.5 px-4 font-normal" >Product & Category</th>
+                    <th className="py-3.5 px-4 font-normal" >Client / User</th>
+                    <th className="py-3.5 px-4 font-normal" >Selected AI Model / Style</th>
+                    <th className="py-3.5 px-4 font-normal" >Pose & Environment</th>
+                    <th className="py-3.5 px-4 font-normal" >Output Preview</th>
+                    <th className="py-3.5 px-4 font-normal" >Status</th>
+                    <th className="py-3.5 px-4 font-normal text-right" >Admin Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
@@ -787,7 +800,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             />
                           </div>
                           <div className="min-w-0 max-w-[190px]">
-                            <span style={{ fontWeight: 400 }} className="text-white font-normal block truncate">
+                            <span  className="text-white font-normal block truncate">
                               {item.productName}
                             </span>
                             <span className="text-[10px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block mt-0.5">
@@ -800,10 +813,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       {/* Client / User */}
                       <td className="py-4 px-4">
                         <div className="space-y-0.5">
-                          <span style={{ fontWeight: 400 }} className="text-slate-200 font-normal block">
+                          <span  className="text-slate-200 font-normal block">
                             {item.businessName}
                           </span>
-                          <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal block">
+                          <span  className="text-[11px] text-slate-400 font-normal block">
                             User: {item.userName}
                           </span>
                         </div>
@@ -823,14 +836,14 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span style={{ fontWeight: 400 }} className="text-white font-normal">
+                              <span  className="text-white font-normal">
                                 {item.selectedModelName}
                               </span>
                               <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1.5 py-0.2 rounded uppercase">
                                 {item.photoshootType}
                               </span>
                             </div>
-                            <span style={{ fontWeight: 400 }} className="text-[10px] text-slate-400 font-normal block">
+                            <span  className="text-[10px] text-slate-400 font-normal block">
                               ID: {item.selectedModelId}
                             </span>
                           </div>
@@ -839,10 +852,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
                       {/* Pose & Environment */}
                       <td className="py-4 px-4 max-w-[180px]">
-                        <span style={{ fontWeight: 400 }} className="text-slate-300 font-normal block truncate">
+                        <span  className="text-slate-300 font-normal block truncate">
                           {item.modelPoseOrBackdrop}
                         </span>
-                        <span style={{ fontWeight: 400 }} className="text-[10px] text-slate-400 font-normal block truncate">
+                        <span  className="text-[10px] text-slate-400 font-normal block truncate">
                           {item.lightingOrEnvironment}
                         </span>
                       </td>
@@ -878,7 +891,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             }`}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                          <span style={{ fontWeight: 400 }}>{item.status}</span>
+                          <span >{item.status}</span>
                         </span>
                       </td>
 
@@ -921,7 +934,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       <td colSpan={7} className="py-12 text-center text-slate-400">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <AlertCircle className="w-8 h-8 text-slate-500" />
-                          <span style={{ fontWeight: 400 }} className="text-sm">
+                          <span  className="text-sm">
                             No photoshoot sessions matched your search filters.
                           </span>
                         </div>
@@ -939,11 +952,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {activeTab === 'models' && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h2 style={{ fontWeight: 400 }} className="text-lg text-white font-normal flex items-center gap-2">
+            <h2  className="text-lg text-white font-normal flex items-center gap-2">
               <User className="w-5 h-5 text-purple-400" />
               Indian Virtual AI Models (Avatar Studio)
             </h2>
-            <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+            <p  className="text-xs text-slate-400 font-normal">
               These models are selectable by client merchants for apparel, jewelry, and ethnic photoshoot campaigns.
             </p>
           </div>
@@ -966,17 +979,17 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   </div>
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 400 }} className="text-sm text-white font-normal truncate">
+                      <span  className="text-sm text-white font-normal truncate">
                         {model.name}
                       </span>
                       <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full">
                         Active
                       </span>
                     </div>
-                    <span style={{ fontWeight: 400 }} className="text-xs text-purple-300 font-normal block truncate">
+                    <span  className="text-xs text-purple-300 font-normal block truncate">
                       {model.style}
                     </span>
-                    <span style={{ fontWeight: 400 }} className="text-[11px] text-slate-400 font-normal block">
+                    <span  className="text-[11px] text-slate-400 font-normal block">
                       {model.gender} • {model.age}
                     </span>
                   </div>
@@ -991,7 +1004,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 </div>
 
                 <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
-                  <span style={{ fontWeight: 400 }} className="text-[10px] text-slate-400 font-normal">
+                  <span  className="text-[10px] text-slate-400 font-normal">
                     Model ID: {model.id}
                   </span>
                   <button
@@ -1002,7 +1015,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     className="text-xs text-purple-300 hover:text-white flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3 h-3" />
-                    <span style={{ fontWeight: 400 }}>Edit Model</span>
+                    <span >Edit Model</span>
                   </button>
                 </div>
               </div>
@@ -1010,11 +1023,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           </div>
 
           <div className="space-y-1 pt-4">
-            <h2 style={{ fontWeight: 400 }} className="text-lg text-white font-normal flex items-center gap-2">
+            <h2  className="text-lg text-white font-normal flex items-center gap-2">
               <Box className="w-5 h-5 text-purple-400" />
               Commercial 3D Product Backdrops & Pedestals
             </h2>
-            <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+            <p  className="text-xs text-slate-400 font-normal">
               Commercial studio scenes calibrated for e-commerce, packshots, and commercial advertising.
             </p>
           </div>
@@ -1041,10 +1054,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   </span>
                 </div>
                 <div className="p-4 space-y-1.5">
-                  <span style={{ fontWeight: 400 }} className="text-sm text-white font-normal block">
+                  <span  className="text-sm text-white font-normal block">
                     {style.name}
                   </span>
-                  <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal leading-relaxed">
+                  <p  className="text-xs text-slate-400 font-normal leading-relaxed">
                     {style.desc}
                   </p>
                 </div>
@@ -1064,10 +1077,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   <Edit3 className="w-5 h-5 text-purple-300" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 400 }} className="text-lg text-white font-normal">
+                  <h3  className="text-lg text-white font-normal">
                     Edit Photoshoot & AI Model Assignment
                   </h3>
-                  <p style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+                  <p  className="text-xs text-slate-400 font-normal">
                     Modify client details, swap the assigned AI model, or adjust prompt directives.
                   </p>
                 </div>
@@ -1084,7 +1097,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               {/* Product Title & Business */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-300 font-normal">
                     Product Name
                   </label>
                   <input
@@ -1099,7 +1112,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 </div>
 
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-300 font-normal">
                     Client Business Name
                   </label>
                   <input
@@ -1117,7 +1130,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               {/* Category & Status */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-300 font-normal">
                     Product Category
                   </label>
                   <select
@@ -1138,7 +1151,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 </div>
 
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-300 font-normal">
                     Shoot Status
                   </label>
                   <select
@@ -1160,7 +1173,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
               {/* CRITICAL: Select Which AI Model is assigned! */}
               <div className="space-y-2 pt-2 border-t border-white/[0.08]">
-                <label style={{ fontWeight: 400 }} className="text-xs text-purple-300 font-normal flex items-center justify-between">
+                <label  className="text-xs text-purple-300 font-normal flex items-center justify-between">
                   <span>Selected AI Model / 3D Style</span>
                   <span className="text-[10px] text-slate-400">Click any model below to reassign</span>
                 </label>
@@ -1189,10 +1202,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             <Image src={m.avatarImg} alt={m.name} fill unoptimized className="object-cover" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span style={{ fontWeight: 400 }} className="text-[11px] block truncate font-normal">
+                            <span  className="text-[11px] block truncate font-normal">
                               {m.name}
                             </span>
-                            <span style={{ fontWeight: 400 }} className="text-[9px] text-slate-400 block truncate font-normal">
+                            <span  className="text-[9px] text-slate-400 block truncate font-normal">
                               {m.style}
                             </span>
                           </div>
@@ -1225,10 +1238,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             <Image src={s.avatarImg} alt={s.name} fill unoptimized className="object-cover" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span style={{ fontWeight: 400 }} className="text-[11px] block truncate font-normal">
+                            <span  className="text-[11px] block truncate font-normal">
                               {s.name}
                             </span>
-                            <span style={{ fontWeight: 400 }} className="text-[9px] text-slate-400 block truncate font-normal">
+                            <span  className="text-[9px] text-slate-400 block truncate font-normal">
                               {s.category}
                             </span>
                           </div>
@@ -1243,7 +1256,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               {/* Pose & Environment */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-300 font-normal">
                     Model Pose / Camera Angle
                   </label>
                   <input
@@ -1257,7 +1270,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 </div>
 
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-300 font-normal">
                     Lighting / Backdrop Environment
                   </label>
                   <input
@@ -1273,7 +1286,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
               {/* Prompt Directives */}
               <div className="space-y-1">
-                <label style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal">
+                <label  className="text-xs text-slate-300 font-normal">
                   AI Prompt & Raytracing Directives
                 </label>
                 <textarea
@@ -1317,7 +1330,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <span className="text-[10px] text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full uppercase">
                   {viewingItem.photoshootType} Session Inspection
                 </span>
-                <h3 style={{ fontWeight: 400 }} className="text-lg text-white font-normal mt-1">
+                <h3  className="text-lg text-white font-normal mt-1">
                   {viewingItem.productName}
                 </h3>
               </div>
@@ -1332,7 +1345,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {/* Images: Raw Product vs Rendered Model Shoot */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <span style={{ fontWeight: 400 }} className="text-xs text-slate-400 font-normal">
+                <span  className="text-xs text-slate-400 font-normal">
                   Original Raw Upload
                 </span>
                 <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-white/10 bg-[#060c18]">
@@ -1347,7 +1360,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </div>
 
               <div className="space-y-1.5">
-                <span style={{ fontWeight: 400 }} className="text-xs text-purple-300 font-normal flex items-center justify-between">
+                <span  className="text-xs text-purple-300 font-normal flex items-center justify-between">
                   <span>Rendered 4K Output (with {viewingItem.selectedModelName})</span>
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 rounded">
                     4K Ultra-HD
@@ -1368,27 +1381,27 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {/* Information Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#060c18] p-4 rounded-2xl border border-white/10 text-xs">
               <div>
-                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Client Business</span>
-                <span style={{ fontWeight: 400 }} className="text-white block font-normal mt-0.5">{viewingItem.businessName}</span>
+                <span  className="text-slate-400 block font-normal">Client Business</span>
+                <span  className="text-white block font-normal mt-0.5">{viewingItem.businessName}</span>
               </div>
               <div>
-                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Registered User</span>
-                <span style={{ fontWeight: 400 }} className="text-white block font-normal mt-0.5">{viewingItem.userName}</span>
+                <span  className="text-slate-400 block font-normal">Registered User</span>
+                <span  className="text-white block font-normal mt-0.5">{viewingItem.userName}</span>
               </div>
               <div>
-                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Selected Model</span>
-                <span style={{ fontWeight: 400 }} className="text-purple-300 block font-normal mt-0.5">{viewingItem.selectedModelName}</span>
+                <span  className="text-slate-400 block font-normal">Selected Model</span>
+                <span  className="text-purple-300 block font-normal mt-0.5">{viewingItem.selectedModelName}</span>
               </div>
               <div>
-                <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">Resolution & Canvas</span>
-                <span style={{ fontWeight: 400 }} className="text-white block font-normal mt-0.5">{viewingItem.aspectRatio} • {viewingItem.resolution}</span>
+                <span  className="text-slate-400 block font-normal">Resolution & Canvas</span>
+                <span  className="text-white block font-normal mt-0.5">{viewingItem.aspectRatio} • {viewingItem.resolution}</span>
               </div>
             </div>
 
             {/* Prompt preview */}
             <div className="space-y-1 bg-[#060c18]/80 p-3.5 rounded-2xl border border-white/10 text-xs">
-              <span style={{ fontWeight: 400 }} className="text-slate-400 block font-normal">AI Prompt & Raytracing Instructions</span>
-              <p style={{ fontWeight: 400 }} className="text-slate-300 font-normal leading-relaxed mt-1">
+              <span  className="text-slate-400 block font-normal">AI Prompt & Raytracing Instructions</span>
+              <p  className="text-slate-300 font-normal leading-relaxed mt-1">
                 {viewingItem.promptDirectives}
               </p>
             </div>
@@ -1403,7 +1416,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 className="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                <span style={{ fontWeight: 400 }}>Edit Model or Details</span>
+                <span >Edit Model or Details</span>
               </button>
 
               <div className="flex items-center gap-2">
@@ -1416,7 +1429,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   className="px-5 py-2 rounded-xl text-white text-xs flex items-center gap-2 shadow-md hover:brightness-110"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span style={{ fontWeight: 400 }}>Download High-Res 4K</span>
+                  <span >Download High-Res 4K</span>
                 </a>
               </div>
             </div>
@@ -1433,10 +1446,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             </div>
 
             <div className="space-y-1">
-              <h3 style={{ fontWeight: 400 }} className="text-lg text-white font-normal">
+              <h3  className="text-lg text-white font-normal">
                 Delete Photoshoot Session?
               </h3>
-              <p style={{ fontWeight: 400 }} className="text-xs text-slate-300 font-normal leading-relaxed">
+              <p  className="text-xs text-slate-300 font-normal leading-relaxed">
                 Are you sure you want to remove this client photoshoot and its assigned model data? This action cannot be undone.
               </p>
             </div>

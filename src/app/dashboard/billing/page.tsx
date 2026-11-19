@@ -156,6 +156,64 @@ export default function BillingManagementPage() {
   const [plans, setPlans] = useState<PlanConfig[]>(OFFICIAL_PLANS);
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
   const [priceInput, setPriceInput] = useState<number>(0);
+  const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
+
+  // Dynamic Revenue Chart Datasets for Weekly, Monthly, Yearly
+  const REVENUE_CHART_DATA = useMemo(() => {
+    switch (revenueCycle) {
+      case 'Weekly':
+        return {
+          yLabels: ['₹2.5L', '₹1.8L', '₹90K', '₹0'],
+          points: [
+            { label: 'Mon', val: '₹52,000', x: 30, y: 155.6 },
+            { label: 'Tue', val: '₹68,000', x: 120, y: 145.0 },
+            { label: 'Wed', val: '₹74,000', x: 210, y: 141.0 },
+            { label: 'Thu', val: '₹95,000', x: 300, y: 127.2 },
+            { label: 'Fri', val: '₹1,42,000', x: 390, y: 96.2 },
+            { label: 'Sat', val: '₹1,85,000', x: 480, y: 67.8, defaultActive: true },
+            { label: 'Sun', val: '₹1,60,000', x: 570, y: 84.3 },
+          ],
+          curve: 'M 30,155.6 C 55.2,152.6 69.6,149.1 120,145.0 C 170.4,140.9 159.6,146.0 210,141.0 C 260.4,136.0 249.6,139.7 300,127.2 C 350.4,114.7 339.6,112.8 390,96.2 C 440.4,79.6 429.6,71.1 480,67.8 C 530.4,64.5 544.8,79.7 570,84.3',
+          area: 'M 30,155.6 C 55.2,152.6 69.6,149.1 120,145.0 C 170.4,140.9 159.6,146.0 210,141.0 C 260.4,136.0 249.6,139.7 300,127.2 C 350.4,114.7 339.6,112.8 390,96.2 C 440.4,79.6 429.6,71.1 480,67.8 C 530.4,64.5 544.8,79.7 570,84.3 L 570,190 L 30,190 Z',
+          growth: '+14.2% vs last week',
+        };
+      case 'Yearly':
+        return {
+          yLabels: ['₹75L', '₹50L', '₹25L', '₹0'],
+          points: [
+            { label: '2021', val: '₹12.5L', x: 30, y: 162.5 },
+            { label: '2022', val: '₹21.8L', x: 138, y: 142.0 },
+            { label: '2023', val: '₹34.2L', x: 246, y: 114.7 },
+            { label: '2024', val: '₹48.5L', x: 354, y: 83.3 },
+            { label: '2025', val: '₹58.0L', x: 462, y: 62.4, defaultActive: true },
+            { label: '2026', val: '₹64.5L', x: 570, y: 48.1 },
+          ],
+          curve: 'M 30,162.5 C 60.2,156.8 77.5,155.4 138,142.0 C 198.5,128.6 185.5,131.1 246,114.7 C 306.5,98.3 293.5,97.9 354,83.3 C 414.5,68.7 401.5,72.3 462,62.4 C 522.5,52.5 539.8,52.1 570,48.1',
+          area: 'M 30,162.5 C 60.2,156.8 77.5,155.4 138,142.0 C 198.5,128.6 185.5,131.1 246,114.7 C 306.5,98.3 293.5,97.9 354,83.3 C 414.5,68.7 401.5,72.3 462,62.4 C 522.5,52.5 539.8,52.1 570,48.1 L 570,190 L 30,190 Z',
+          growth: '+28.6% Annual Growth',
+        };
+      case 'Monthly':
+      default:
+        return {
+          yLabels: ['₹6L', '₹4L', '₹2L', '₹0'],
+          points: [
+            { label: 'Jan', val: '₹1,25,000', x: 30, y: 155.6 },
+            { label: 'Feb', val: '₹2,10,000', x: 138, y: 132.3 },
+            { label: 'Mar', val: '₹2,45,000', x: 246, y: 122.6 },
+            { label: 'Apr', val: '₹3,20,000', x: 354, y: 102.0 },
+            { label: 'May', val: '₹4,85,000', x: 462, y: 56.6, defaultActive: true },
+            { label: 'Jun', val: '₹4,30,000', x: 570, y: 71.8 },
+          ],
+          curve: 'M 30,155.6 C 60.2,149.1 77.5,141.5 138,132.3 C 198.5,123.1 185.5,131.1 246,122.6 C 306.5,114.1 293.5,120.5 354,102.0 C 414.5,83.5 401.5,65.1 462,56.6 C 522.5,48.1 539.8,67.5 570,71.8',
+          area: 'M 30,155.6 C 60.2,149.1 77.5,141.5 138,132.3 C 198.5,123.1 185.5,131.1 246,122.6 C 306.5,114.1 293.5,120.5 354,102.0 C 414.5,83.5 401.5,65.1 462,56.6 C 522.5,48.1 539.8,67.5 570,71.8 L 570,190 L 30,190 Z',
+          growth: '+18.4% vs last period',
+        };
+    }
+  }, [revenueCycle]);
+
+  const activePoint = hoveredPointIdx !== null
+    ? REVENUE_CHART_DATA.points[hoveredPointIdx]
+    : (REVENUE_CHART_DATA.points.find(p => p.defaultActive) || REVENUE_CHART_DATA.points[REVENUE_CHART_DATA.points.length - 2]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -171,30 +229,30 @@ export default function BillingManagementPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5 overflow-hidden">
-      
+    <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 px-3 sm:px-4 lg:px-6 pb-12 font-normal space-y-3.5 sm:space-y-4 lg:space-y-5 overflow-x-hidden">
+
       {/* Background Ambient Glow Accents */}
       <div className="absolute top-0 left-1/4 w-[550px] h-[380px] bg-purple-600/[0.08] rounded-full blur-[140px] pointer-events-none -z-10" />
       <div className="absolute top-52 right-1/4 w-[500px] h-[380px] bg-blue-600/[0.07] rounded-full blur-[140px] pointer-events-none -z-10" />
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Banner Hero (Exact 1:1 Match to Image 3) */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#120a2e] border border-purple-500/35 p-5 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          
+      {/* Top Banner Hero: Sleek, Compact & Fully Responsive */}
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#120a2e] border border-purple-500/35 p-3.5 sm:p-4.5 lg:p-5 relative overflow-hidden shadow-[0_0_35px_rgba(125,54,250,0.18)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4">
+
           {/* Left Side: 3D Artwork + Headings */}
-          <div className="flex items-center gap-5 sm:gap-7">
-            
+          <div className="flex items-center gap-3.5 sm:gap-5 flex-1 min-w-0">
+
             {/* 3D Illustration Graphic (Card + Coins + Invoice with Shield) */}
-            <div className="relative w-28 h-24 sm:w-36 sm:h-28 shrink-0 select-none">
-              <svg viewBox="0 0 160 120" className="w-full h-full drop-shadow-[0_10px_25px_rgba(125,54,250,0.5)]">
+            <div className="relative w-16 h-14 sm:w-20 sm:h-18 lg:w-24 lg:h-20 shrink-0 select-none">
+              <svg viewBox="0 0 160 120" className="w-full h-full drop-shadow-[0_8px_18px_rgba(125,54,250,0.4)]">
                 <defs>
                   {/* Card Gradients */}
                   <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -242,7 +300,7 @@ export default function BillingManagementPage() {
                   <rect x="8" y="18" width="22" height="2" rx="1" fill="#cbd5e1" />
                   <rect x="8" y="24" width="26" height="2" rx="1" fill="#cbd5e1" />
                   <rect x="8" y="30" width="18" height="2" rx="1" fill="#cbd5e1" />
-                  
+
                   {/* Blue Security Shield on Invoice */}
                   <g transform="translate(24, 38)">
                     <path d="M 10,0 C 18,3 20,8 20,16 C 20,24 10,30 10,30 C 10,30 0,24 0,16 C 0,8 2,3 10,0 Z" fill="url(#shieldGrad)" />
@@ -252,28 +310,28 @@ export default function BillingManagementPage() {
               </svg>
             </div>
 
-            {/* Banner Titles */}
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-medium">
-                <CreditCard className="w-3.5 h-3.5 text-purple-300" />
+            {/* Banner Titles: Compact & Elegant */}
+            <div className="space-y-1 min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-purple-900/50 border border-purple-600/30 text-purple-300 text-[10px] sm:text-[11px] font-medium tracking-wide">
+                <CreditCard className="w-3 h-3 text-purple-300" />
                 <span>Payment &amp; Billing</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight leading-tight">
-                Payment &amp; Billing{' '}
+              <h1 className="text-lg sm:text-xl lg:text-2xl text-white font-bold tracking-tight leading-tight">
+                <span className="whitespace-nowrap">Payment &amp; Billing</span>{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-300">
                   Management
                 </span>
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl font-light">
+              <p className="text-[11px] sm:text-xs text-slate-300/90 font-light truncate max-w-lg">
                 Manage payments, subscriptions and billing information effortlessly.
               </p>
             </div>
           </div>
 
-          {/* Right Side: Date Range Filter Bar (Exact Match to Image 3) */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0a061c]/80 border border-purple-500/30 self-start lg:self-auto shrink-0 shadow-inner">
+          {/* Right Side: Date Range Filter Bar (Responsive Pills) */}
+          <div className="flex items-center gap-1 p-1 rounded-xl sm:rounded-full bg-[#0a061c]/80 border border-purple-500/25 self-start md:self-auto shrink-0 shadow-inner overflow-x-auto max-w-full scrollbar-none">
             {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
               const isSelected = timeRange === period;
               return (
@@ -283,11 +341,10 @@ export default function BillingManagementPage() {
                     setTimeRange(period);
                     showToast(`Showing billing data for ${period}`);
                   }}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-medium shadow-[0_0_15px_rgba(147,51,234,0.45)]'
+                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-full text-[11px] sm:text-xs transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap ${isSelected
+                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-medium shadow-[0_0_12px_rgba(147,51,234,0.45)]'
                       : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                  }`}
+                    }`}
                 >
                   <span>{period}</span>
                   {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
@@ -299,171 +356,231 @@ export default function BillingManagementPage() {
         </div>
       </div>
 
-      {/* 4 KPI Cards with Realtime Sparkline Waves (Exact 1:1 Match to Image 3) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-        
+      {/* 4 KPI Cards: Responsive Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+
         {/* Card 1: Total Revenue */}
-        <div className="rounded-2xl bg-[#0c152b] border border-emerald-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.12)] flex flex-col justify-between group hover:border-emerald-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold text-lg mb-3">
-              ₹
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 p-4 sm:p-4.5 relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.14)] flex flex-col justify-between group hover:border-emerald-400 transition-all">
+          <div>
+            {/* Top Row: Category Title + Growth Badge */}
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+                Total Revenue
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+                <ArrowUpRight className="w-3 h-3 text-emerald-400" />
+                +12.5%
+              </span>
             </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Total Revenue
+
+            {/* Metric Value Row: Big Number + Glowing Icon */}
+            <div className="my-2.5 flex items-center justify-between gap-2">
+              <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+                ₹4,85,000
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+                <IndianRupee className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* Micro Progress Bar */}
+            <div className="w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden mb-2.5">
+              <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[84%]" />
+            </div>
+          </div>
+
+          {/* Audit / Telemetry Footer */}
+          <div className="flex items-center justify-between text-xs text-slate-400 font-light pt-1 border-t border-white/[0.04] relative z-10">
+            <span className="text-[11px] text-slate-400 truncate">vs. last month (₹4.31L)</span>
+            <span className="text-[11px] text-emerald-400 font-medium shrink-0 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
+              Live Volume
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              ₹4,85,000
-            </div>
           </div>
 
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-emerald-400">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span className="font-light">+12.5% from last month</span>
-          </div>
-
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
+          {/* Ambient Corner Sparkline Watermark (Non-colliding) */}
+          <div className="absolute -right-2 -bottom-2 w-24 h-14 pointer-events-none opacity-10 group-hover:opacity-20 transition-opacity -z-0">
             <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="emeraldSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,55 Q 30,58 50,42 T 95,30 T 140,8 L 140,70 L 0,70 Z" fill="url(#emeraldSpark)" />
-              <path d="M 0,55 Q 30,58 50,42 T 95,30 T 140,8" fill="none" stroke="#10b981" strokeWidth="2.5" />
+              <path d="M 0,55 Q 30,58 50,42 T 95,30 T 140,8" fill="none" stroke="#10b981" strokeWidth="3" />
             </svg>
           </div>
         </div>
 
         {/* Card 2: Successful Payments */}
-        <div className="rounded-2xl bg-[#0c152b] border border-cyan-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(6,182,212,0.12)] flex flex-col justify-between group hover:border-cyan-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center mb-3">
-              <CreditCard className="w-5 h-5" />
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c233c]/90 via-[#0a182c] to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 p-4 sm:p-4.5 relative overflow-hidden shadow-[0_0_20px_rgba(6,182,212,0.14)] flex flex-col justify-between group hover:border-cyan-400 transition-all">
+          <div>
+            {/* Top Row: Category Title + Growth Badge */}
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+                Successful Payments
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+                <ArrowUpRight className="w-3 h-3 text-cyan-400" />
+                +8.2%
+              </span>
             </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Successful Payments
+
+            {/* Metric Value Row: Big Number + Glowing Icon */}
+            <div className="my-2.5 flex items-center justify-between gap-2">
+              <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+                1,248
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(6,182,212,0.3)]">
+                <CreditCard className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* Micro Progress Bar */}
+            <div className="w-full h-1.5 rounded-full bg-cyan-950/60 overflow-hidden mb-2.5">
+              <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 w-[96.8%]" />
+            </div>
+          </div>
+
+          {/* Audit / Telemetry Footer */}
+          <div className="flex items-center justify-between text-xs text-slate-400 font-light pt-1 border-t border-white/[0.04] relative z-10">
+            <span className="text-[11px] text-slate-400 truncate">96.8% Success Rate</span>
+            <span className="text-[11px] text-cyan-400 font-medium shrink-0 flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3 text-cyan-400" />
+              Automated
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              1,248
-            </div>
           </div>
 
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-cyan-400">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span className="font-light">+8.2% from last month</span>
-          </div>
-
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
+          {/* Ambient Corner Sparkline Watermark (Non-colliding) */}
+          <div className="absolute -right-2 -bottom-2 w-24 h-14 pointer-events-none opacity-10 group-hover:opacity-20 transition-opacity -z-0">
             <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="cyanSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,60 Q 35,50 60,45 T 100,22 T 140,12 L 140,70 L 0,70 Z" fill="url(#cyanSpark)" />
-              <path d="M 0,60 Q 35,50 60,45 T 100,22 T 140,12" fill="none" stroke="#06b6d4" strokeWidth="2.5" />
+              <path d="M 0,60 Q 35,50 60,45 T 100,22 T 140,12" fill="none" stroke="#06b6d4" strokeWidth="3" />
             </svg>
           </div>
         </div>
 
         {/* Card 3: Failed Payments */}
-        <div className="rounded-2xl bg-[#0c152b] border border-purple-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(168,85,247,0.12)] flex flex-col justify-between group hover:border-purple-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center mb-3">
-              <RotateCcw className="w-5 h-5" />
+        <div className="rounded-2xl bg-gradient-to-br from-[#2a0e28]/90 via-[#180a22] to-[#081226] border border-rose-500/40 border-t-2 border-t-rose-400 p-4 sm:p-4.5 relative overflow-hidden shadow-[0_0_20px_rgba(244,63,94,0.14)] flex flex-col justify-between group hover:border-rose-400 transition-all">
+          <div>
+            {/* Top Row: Category Title + Growth Badge */}
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+                Failed Payments
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+                <ArrowDownRight className="w-3 h-3 text-rose-400" />
+                -5.1%
+              </span>
             </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Failed Payments
+
+            {/* Metric Value Row: Big Number + Glowing Icon */}
+            <div className="my-2.5 flex items-center justify-between gap-2">
+              <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+                42
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(244,63,94,0.3)]">
+                <RotateCcw className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* Micro Progress Bar */}
+            <div className="w-full h-1.5 rounded-full bg-rose-950/60 overflow-hidden mb-2.5">
+              <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-purple-500 w-[3.2%]" />
+            </div>
+          </div>
+
+          {/* Audit / Telemetry Footer */}
+          <div className="flex items-center justify-between text-xs text-slate-400 font-light pt-1 border-t border-white/[0.04] relative z-10">
+            <span className="text-[11px] text-slate-400 truncate">Auto-retry queue</span>
+            <span className="text-[11px] text-rose-400 font-medium shrink-0">
+              38 Recovered
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              42
-            </div>
           </div>
 
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-rose-400">
-            <ArrowDownRight className="w-3.5 h-3.5" />
-            <span className="font-light">-5.1% from last month</span>
-          </div>
-
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
+          {/* Ambient Corner Sparkline Watermark (Non-colliding) */}
+          <div className="absolute -right-2 -bottom-2 w-24 h-14 pointer-events-none opacity-10 group-hover:opacity-20 transition-opacity -z-0">
             <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="purpleSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,25 Q 35,40 70,30 T 110,48 T 140,55 L 140,70 L 0,70 Z" fill="url(#purpleSpark)" />
-              <path d="M 0,25 Q 35,40 70,30 T 110,48 T 140,55" fill="none" stroke="#c084fc" strokeWidth="2.5" />
+              <path d="M 0,52 C 25,50 35,24 60,24 C 85,24 95,46 115,46 C 125,46 135,54 140,58" fill="none" stroke="#f43f5e" strokeWidth="3" />
             </svg>
           </div>
         </div>
 
         {/* Card 4: Pending Payments */}
-        <div className="rounded-2xl bg-[#0c152b] border border-amber-500/30 p-5 relative overflow-hidden shadow-[0_0_20px_rgba(245,158,11,0.12)] flex flex-col justify-between group hover:border-amber-400/80 transition-all">
-          <div className="relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mb-3">
-              <Calendar className="w-5 h-5" />
+        <div className="rounded-2xl bg-gradient-to-br from-[#2b1e0c]/90 via-[#1c150a] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 p-4 sm:p-4.5 relative overflow-hidden shadow-[0_0_20px_rgba(245,158,11,0.14)] flex flex-col justify-between group hover:border-amber-400 transition-all">
+          <div>
+            {/* Top Row: Category Title + Growth Badge */}
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+                Pending Payments
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+                <ArrowUpRight className="w-3 h-3 text-amber-400" />
+                +2.3%
+              </span>
             </div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-light block mb-1">
-              Pending Payments
+
+            {/* Metric Value Row: Big Number + Glowing Icon */}
+            <div className="my-2.5 flex items-center justify-between gap-2">
+              <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+                18
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(245,158,11,0.3)]">
+                <Calendar className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* Micro Progress Bar */}
+            <div className="w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden mb-2.5">
+              <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[1.4%]" />
+            </div>
+          </div>
+
+          {/* Audit / Telemetry Footer */}
+          <div className="flex items-center justify-between text-xs text-slate-400 font-light pt-1 border-t border-white/[0.04] relative z-10">
+            <span className="text-[11px] text-slate-400 truncate">UPI & Gateway Queue</span>
+            <span className="text-[11px] text-amber-400 font-medium shrink-0">
+              Awaiting Auth
             </span>
-            <div className="text-2xl sm:text-3xl text-white font-bold font-mono tracking-tight">
-              18
-            </div>
           </div>
 
-          <div className="relative z-10 mt-3 pt-2 flex items-center gap-1.5 text-xs text-emerald-400">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span className="font-light">+2.3% from last month</span>
-          </div>
-
-          {/* SVG Sparkline Neon Wave on Right */}
-          <div className="absolute right-0 bottom-0 w-36 h-20 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
+          {/* Ambient Corner Sparkline Watermark (Non-colliding) */}
+          <div className="absolute -right-2 -bottom-2 w-24 h-14 pointer-events-none opacity-10 group-hover:opacity-20 transition-opacity -z-0">
             <svg viewBox="0 0 140 70" className="w-full h-full">
-              <defs>
-                <linearGradient id="amberSpark" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path d="M 0,55 Q 30,50 65,35 T 105,25 T 140,15 L 140,70 L 0,70 Z" fill="url(#amberSpark)" />
-              <path d="M 0,55 Q 30,50 65,35 T 105,25 T 140,15" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+              <path d="M 0,55 Q 30,50 65,35 T 105,25 T 140,15" fill="none" stroke="#f59e0b" strokeWidth="3" />
             </svg>
           </div>
         </div>
 
       </div>
-
       {/* Middle Row: Revenue Overview Area Chart (Left) & Plan Distribution Donut Chart (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
-        
-        {/* Left Card (approx 65% width = 8 cols): Revenue Overview */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
-          
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-5 w-full">
+
+        {/* Left Card (8 cols): Revenue Overview */}
+        <div className="lg:col-span-8 rounded-2xl bg-gradient-to-br from-[#0c1838]/90 via-[#0a1329] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.14)] flex flex-col justify-between group overflow-hidden">
+
           {/* Card Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center shadow-[0_0_12px_rgba(168,85,247,0.3)]">
                 <BarChart2 className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Revenue Overview</h2>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight">Revenue Overview</h2>
+                  <span className="text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">
+                    {REVENUE_CHART_DATA.growth}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 font-light">Gross platform earnings & transaction cashflow</p>
+              </div>
             </div>
 
             {/* Cycle Switchers */}
-            <div className="flex items-center gap-1 p-1 rounded-full bg-[#060a17] border border-white/10 self-start sm:self-auto">
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[#060a17]/90 border border-white/10 self-start sm:self-auto shadow-inner">
               {(['Weekly', 'Monthly', 'Yearly'] as const).map((cycle) => (
                 <button
                   key={cycle}
-                  onClick={() => setRevenueCycle(cycle)}
-                  className={`px-3 py-1 rounded-full text-xs transition cursor-pointer ${
+                  onClick={() => {
+                    setRevenueCycle(cycle);
+                    setHoveredPointIdx(null);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs transition cursor-pointer font-medium ${
                     revenueCycle === cycle
-                      ? 'bg-purple-600 text-white font-medium shadow-md shadow-purple-600/40'
+                      ? 'bg-purple-600 text-white shadow-md shadow-purple-600/40'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -473,105 +590,162 @@ export default function BillingManagementPage() {
             </div>
           </div>
 
-          {/* Area Chart with Custom SVG Wave, Dotted Grid & Active Point Tooltip */}
-          <div className="relative w-full h-64 sm:h-72">
-            
-            {/* Y-Axis Labels */}
-            <div className="absolute left-0 top-0 bottom-6 w-10 flex flex-col justify-between text-[11px] text-slate-500 font-mono">
-              <span>₹6L</span>
-              <span>₹4L</span>
-              <span>₹2L</span>
-              <span>₹0</span>
+          {/* Area Chart Canvas with SVG */}
+          <div className="relative w-full h-60 sm:h-64 lg:h-72">
+
+            {/* Y-Axis Labels Column */}
+            <div
+              className="absolute left-0 w-9 sm:w-10 flex flex-col justify-between text-[10px] sm:text-[11px] text-slate-400 font-mono select-none pointer-events-none"
+              style={{ top: '11.6%', height: '76.8%' }}
+            >
+              {REVENUE_CHART_DATA.yLabels.map((lbl, idx) => (
+                <span key={idx} className="leading-none">{lbl}</span>
+              ))}
             </div>
 
-            {/* SVG Chart Canvas */}
-            <div className="ml-11 mr-2 h-full flex flex-col justify-between relative">
-              
-              {/* Horizontal Grid Lines */}
-              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
-                <div className="border-b border-white/[0.06] w-full" />
-                <div className="border-b border-white/[0.06] w-full" />
-                <div className="border-b border-white/[0.06] w-full" />
-                <div className="border-b border-white/[0.06] w-full" />
-              </div>
+            {/* SVG Canvas Container */}
+            <div className="ml-10 sm:ml-12 mr-2 sm:mr-3 h-full relative">
+
+              {/* Tooltip Badge on Active Point */}
+              {activePoint && (
+                <div
+                  className="absolute pointer-events-none transition-all duration-150 z-30 flex flex-col items-center"
+                  style={{
+                    left: `${(activePoint.x / 600) * 100}%`,
+                    top: `${(activePoint.y / 215) * 100}%`,
+                    transform: 'translate(-50%, -100%)',
+                    marginTop: '-12px',
+                  }}
+                >
+                  <div className="px-3 py-1 rounded-full bg-[#12072b]/95 border border-purple-400 text-white font-mono font-bold text-[11px] sm:text-xs shadow-[0_0_20px_rgba(168,85,247,0.7)] whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                    <span>{activePoint.val}</span>
+                  </div>
+                  {/* Micro downward caret */}
+                  <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[5px] border-t-purple-400 -mt-[1px]" />
+                </div>
+              )}
 
               {/* Area SVG */}
-              <svg viewBox="0 0 600 220" className="w-full h-full overflow-visible" preserveAspectRatio="none">
+              <svg
+                viewBox="0 0 600 215"
+                className="w-full h-[88%]"
+                preserveAspectRatio="none"
+              >
                 <defs>
                   <linearGradient id="revenueAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
-                    <stop offset="80%" stopColor="#a855f7" stopOpacity="0.05" />
-                    <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#c084fc" stopOpacity="0.40" />
+                    <stop offset="50%" stopColor="#a855f7" stopOpacity="0.18" />
+                    <stop offset="85%" stopColor="#7e22ce" stopOpacity="0.04" />
+                    <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
-                {/* Shaded Area */}
+                {/* Horizontal Grid Lines */}
+                <line x1="20" y1="25" x2="580" y2="25" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                <line x1="20" y1="80" x2="580" y2="80" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                <line x1="20" y1="135" x2="580" y2="135" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                <line x1="20" y1="190" x2="580" y2="190" stroke="rgba(255,255,255,0.12)" />
+
+                {/* Shaded Area Fill */}
                 <path
-                  d="M 20,180 Q 75,175 130,145 T 250,140 T 370,130 T 490,65 T 580,75 L 580,210 L 20,210 Z"
+                  d={REVENUE_CHART_DATA.area}
                   fill="url(#revenueAreaGrad)"
                 />
 
                 {/* Glowing Stroke Curve */}
                 <path
-                  d="M 20,180 Q 75,175 130,145 T 250,140 T 370,130 T 490,65 T 580,75"
+                  d={REVENUE_CHART_DATA.curve}
                   fill="none"
                   stroke="#c084fc"
-                  strokeWidth="3.5"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
-                  className="drop-shadow-[0_0_12px_rgba(192,132,252,0.8)]"
+                  strokeLinejoin="round"
+                  className="drop-shadow-[0_0_8px_rgba(192,132,252,0.7)]"
                 />
 
-                {/* Dotted Vertical Guide Line on May (X ~ 490) */}
-                <line x1="490" y1="65" x2="490" y2="210" stroke="#a855f7" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.8" />
+                {/* Dotted Vertical Guide Line on Active Point */}
+                {activePoint && (
+                  <line
+                    x1={activePoint.x}
+                    y1={activePoint.y}
+                    x2={activePoint.x}
+                    y2="190"
+                    stroke="#c084fc"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                    opacity="0.8"
+                  />
+                )}
 
-                {/* Normal Data Dots */}
-                <circle cx="20" cy="180" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="130" cy="145" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="250" cy="140" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="370" cy="130" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
-                <circle cx="580" cy="75" r="4.5" fill="#ffffff" stroke="#a855f7" strokeWidth="2.5" />
+                {/* Data Points */}
+                {REVENUE_CHART_DATA.points.map((pt, idx) => {
+                  const isActive = activePoint && activePoint.label === pt.label;
+                  return (
+                    <g
+                      key={pt.label}
+                      className="cursor-pointer"
+                      onClick={() => setHoveredPointIdx(idx)}
+                      onMouseEnter={() => setHoveredPointIdx(idx)}
+                      onMouseLeave={() => setHoveredPointIdx(null)}
+                    >
+                      {/* Transparent hit target */}
+                      <circle cx={pt.x} cy={pt.y} r="14" fill="none" pointerEvents="all" />
 
-                {/* Highlight Point on May */}
-                <circle cx="490" cy="65" r="8" fill="#a855f7" opacity="0.4" className="animate-ping" />
-                <circle cx="490" cy="65" r="6" fill="#ffffff" stroke="#7e22ce" strokeWidth="3" />
+                      {/* Visible Circle Dot */}
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isActive ? 5.5 : 4}
+                        fill="#0c152b"
+                        stroke="#c084fc"
+                        strokeWidth={isActive ? 3 : 2}
+                        className={`transition-all duration-150 ${
+                          isActive ? 'drop-shadow-[0_0_8px_rgba(192,132,252,0.95)]' : ''
+                        }`}
+                      />
+                    </g>
+                  );
+                })}
               </svg>
 
-              {/* Tooltip Badge on May */}
-              <div 
-                className="absolute text-center -translate-x-1/2 pointer-events-none"
-                style={{ left: '81.6%', top: '10%' }}
-              >
-                <div className="px-3 py-1 rounded-full bg-[#12072b] border border-purple-400 text-white font-mono font-bold text-xs shadow-[0_0_15px_rgba(168,85,247,0.6)]">
-                  ₹4,85,000
-                </div>
-              </div>
-
-              {/* X-Axis Labels */}
-              <div className="flex items-center justify-between text-xs text-slate-400 font-light pt-2">
-                <span>Jan</span>
-                <span>Feb</span>
-                <span>Mar</span>
-                <span>Apr</span>
-                <span className="text-white font-medium">May</span>
-                <span>Jun</span>
+              {/* X-Axis Labels (Exact alignment beneath points) */}
+              <div className="absolute bottom-0 left-0 right-0 h-6">
+                {REVENUE_CHART_DATA.points.map((pt, idx) => {
+                  const isActive = activePoint && activePoint.label === pt.label;
+                  return (
+                    <button
+                      key={pt.label}
+                      type="button"
+                      onClick={() => setHoveredPointIdx(idx)}
+                      onMouseEnter={() => setHoveredPointIdx(idx)}
+                      onMouseLeave={() => setHoveredPointIdx(null)}
+                      className={`absolute -translate-x-1/2 text-[11px] sm:text-xs transition-colors cursor-pointer select-none ${
+                        isActive ? 'text-white font-bold' : 'text-slate-400 font-light hover:text-slate-200'
+                      }`}
+                      style={{ left: `${(pt.x / 600) * 100}%` }}
+                    >
+                      {pt.label}
+                    </button>
+                  );
+                })}
               </div>
 
             </div>
           </div>
         </div>
 
-        {/* Right Card (approx 35% width = 4 cols): Plan Distribution Donut Chart */}
-        <div className="lg:col-span-4 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
-          
+        {/* Right Card (4 cols): Plan Distribution Donut Chart */}
+        <div className="lg:col-span-4 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between overflow-hidden">
+
           {/* Card Header */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                 <Layers className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Plan Distribution</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight">Plan Distribution</h2>
             </div>
-            
+
             <button
               onClick={() => showToast('Exporting Plan Breakdown PDF...')}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
@@ -581,95 +755,95 @@ export default function BillingManagementPage() {
             </button>
           </div>
 
-          {/* Donut Chart & Legend Side by Side */}
-          <div className="flex items-center justify-around gap-4 my-auto py-2">
-            
-            {/* SVG Donut Chart */}
-            <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
+          {/* Donut Chart & Legend: Responsive flex layout with zero overlap & clean gaps */}
+          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-around gap-4 my-auto py-2">
+
+            {/* SVG Donut Chart with Floating Rounded Segments */}
+            <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 {/* Background Ring */}
-                <circle cx="50" cy="50" r="38" fill="transparent" stroke="#17223b" strokeWidth="12" />
+                <circle cx="50" cy="50" r="38" fill="transparent" stroke="#131e36" strokeWidth="10" />
 
-                {/* Basic Plan Segment (68%) -> circumference ~ 238.76 -> 68% = 162.35 */}
+                {/* Basic Plan Segment (68% with clean gap & rounded caps) */}
                 <circle
                   cx="50"
                   cy="50"
                   r="38"
                   fill="transparent"
                   stroke="#9333ea"
-                  strokeWidth="12"
-                  strokeDasharray="162.3 238.8"
-                  strokeDashoffset="0"
+                  strokeWidth="10"
+                  strokeDasharray="138 238.8"
+                  strokeDashoffset="-5"
                   strokeLinecap="round"
                 />
 
-                {/* Pro Plan Segment (22%) -> 52.5 */}
+                {/* Pro Plan Segment (22% with clean gap & rounded caps) */}
                 <circle
                   cx="50"
                   cy="50"
                   r="38"
                   fill="transparent"
                   stroke="#06b6d4"
-                  strokeWidth="12"
-                  strokeDasharray="52.5 238.8"
-                  strokeDashoffset="-164"
+                  strokeWidth="10"
+                  strokeDasharray="38 238.8"
+                  strokeDashoffset="-160"
                   strokeLinecap="round"
                 />
 
-                {/* Business Plan Segment (10%) -> 23.8 */}
+                {/* Business Plan Segment (10% with clean gap & rounded caps, no overlap) */}
                 <circle
                   cx="50"
                   cy="50"
                   r="38"
                   fill="transparent"
                   stroke="#f97316"
-                  strokeWidth="12"
-                  strokeDasharray="23.8 238.8"
-                  strokeDashoffset="-218"
+                  strokeWidth="10"
+                  strokeDasharray="12 238.8"
+                  strokeDashoffset="-215"
                   strokeLinecap="round"
                 />
               </svg>
 
               {/* Center Donut Text */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold text-white font-mono leading-none">68%</span>
-                <span className="text-[10px] text-slate-400 font-light mt-0.5">Total Users</span>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none pointer-events-none">
+                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none tracking-tight">68%</span>
+                <span className="text-[10px] text-purple-300 font-medium mt-1 uppercase tracking-wider">Basic Plan</span>
               </div>
             </div>
 
-            {/* Legend Labels */}
-            <div className="space-y-3 text-xs">
+            {/* Legend Labels: whitespace-nowrap prevents broken multi-line words */}
+            <div className="space-y-3 text-xs w-full min-w-[130px] max-w-[210px] shrink-0">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#9333ea]" />
-                  <span className="text-slate-300 font-light">Basic Plan</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#9333ea] shrink-0 shadow-[0_0_6px_rgba(147,51,234,0.6)]" />
+                  <span className="text-slate-300 font-light whitespace-nowrap">Basic Plan</span>
                 </div>
-                <span className="font-mono text-white font-semibold">68%</span>
+                <span className="font-mono text-white font-semibold text-xs sm:text-sm shrink-0">68%</span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" />
-                  <span className="text-slate-300 font-light">Pro Plan</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shrink-0 shadow-[0_0_6px_rgba(6,182,212,0.6)]" />
+                  <span className="text-slate-300 font-light whitespace-nowrap">Pro Plan</span>
                 </div>
-                <span className="font-mono text-white font-semibold">22%</span>
+                <span className="font-mono text-white font-semibold text-xs sm:text-sm shrink-0">22%</span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" />
-                  <span className="text-slate-300 font-light">Business Plan</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shrink-0 shadow-[0_0_6px_rgba(249,115,22,0.6)]" />
+                  <span className="text-slate-300 font-light whitespace-nowrap">Business Plan</span>
                 </div>
-                <span className="font-mono text-white font-semibold">10%</span>
+                <span className="font-mono text-white font-semibold text-xs sm:text-sm shrink-0">10%</span>
               </div>
             </div>
 
           </div>
 
-          {/* Bottom Banner Strip (Image 3) */}
-          <div className="mt-4 p-2.5 rounded-xl bg-[#081024] border border-amber-500/30 flex items-center justify-center gap-2 text-xs">
+          {/* Bottom Banner Strip: Matches 68% Basic Plan data */}
+          <div className="mt-3 sm:mt-4 p-2 sm:p-2.5 rounded-xl bg-[#081024] border border-amber-500/30 flex items-center justify-center gap-2 text-[11px] sm:text-xs">
             <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="text-amber-300 font-medium">Pro Plan is the most popular plan!</span>
+            <span className="text-amber-300 font-medium">Basic Plan is the most popular plan!</span>
           </div>
 
         </div>
@@ -677,17 +851,17 @@ export default function BillingManagementPage() {
       </div>
 
       {/* Bottom Row: Recent Transactions Table (Left) & Grow Your Business Banner (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-5 w-full">
+
         {/* Left Card (8 cols): Recent Transactions */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)]">
-          
-          <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)]">
+
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                 <Receipt className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Recent Transactions</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight">Recent Transactions</h2>
             </div>
 
             <Link
@@ -699,16 +873,16 @@ export default function BillingManagementPage() {
             </Link>
           </div>
 
-          {/* Transactions Table */}
-          <div className="overflow-x-auto">
+          {/* Transactions Table with Responsive Horizontal Scroll */}
+          <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/20 text-slate-400 text-[11px] uppercase tracking-wider">
-                  <th className="py-2.5 px-3 font-normal">User</th>
-                  <th className="py-2.5 px-3 font-normal">Plan</th>
-                  <th className="py-2.5 px-3 font-normal">Amount</th>
-                  <th className="py-2.5 px-3 font-normal">Status</th>
-                  <th className="py-2.5 px-3 font-normal text-right">Date</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">User</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Plan</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Amount</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Status</th>
+                  <th className="py-2.5 px-3 font-normal text-right whitespace-nowrap">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-500/10">
@@ -717,7 +891,7 @@ export default function BillingManagementPage() {
                   return (
                     <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors">
                       {/* User with Avatar */}
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
                           <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
                             <Image src={txn.avatar} alt={txn.user} fill sizes="28px" className="object-cover" />
@@ -730,22 +904,21 @@ export default function BillingManagementPage() {
                       </td>
 
                       {/* Plan */}
-                      <td className="py-3 px-3 text-slate-300 font-light">
+                      <td className="py-3 px-3 text-slate-300 font-light whitespace-nowrap">
                         {txn.plan}
                       </td>
 
                       {/* Amount */}
-                      <td className="py-3 px-3 font-mono text-white font-semibold">
+                      <td className="py-3 px-3 font-mono text-white font-semibold whitespace-nowrap">
                         ₹{txn.amount.toLocaleString('en-IN')}
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-3">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
-                          isPaid
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${isPaid
                             ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                             : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                        }`}>
+                          }`}>
                           {txn.status}
                         </span>
                       </td>
@@ -763,83 +936,96 @@ export default function BillingManagementPage() {
 
         </div>
 
-        {/* Right Card (4 cols): Grow Your Business with DhandaGrow Banner (Image 3) */}
-        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#120a2e] via-[#0d1633] to-[#081226] border border-purple-500/40 p-6 relative shadow-[0_0_30px_rgba(125,54,250,0.18)] flex items-center justify-between overflow-hidden">
-          
-          {/* Left Text & CTA Button */}
-          <div className="space-y-2 relative z-10 max-w-[200px]">
+        {/* Right Card (4 cols): Grow Your Business with DhandaGrow Banner */}
+        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#120a2e] via-[#0d1633] to-[#081226] border border-purple-500/40 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_30px_rgba(125,54,250,0.18)] flex flex-col justify-between overflow-hidden group">
+
+          {/* Ambient Glow in Background */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-purple-600/15 rounded-full blur-2xl pointer-events-none" />
+
+          {/* Top: Header & Text */}
+          <div className="relative z-10 space-y-1.5 sm:space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px] font-medium w-fit">
+              <Sparkles className="w-3 h-3 text-purple-400" />
+              <span>Growth Suite</span>
+            </div>
+
             <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
               Grow Your Business with{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-300">
                 DhandaGrow
               </span>
             </h3>
 
             <p className="text-xs text-slate-300 leading-relaxed font-light">
-              Track payments, manage subscriptions and focus on what matters.
+              Track payments, manage subscriptions and scale your business effortlessly.
             </p>
-
-            <Link
-              href="/dashboard/billing/invoices"
-              className="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/35 flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105"
-            >
-              <span>View Reports</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
 
-          {/* Right Visual 3D Graphic: Bar Chart + Golden Arrow + Rupee Coin */}
-          <div className="relative w-32 h-32 shrink-0 select-none">
-            <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-[0_8px_20px_rgba(147,51,234,0.45)]">
-              <defs>
-                <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#0284c7" />
-                </linearGradient>
-                <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#818cf8" />
-                  <stop offset="100%" stopColor="#4f46e5" />
-                </linearGradient>
-                <linearGradient id="barGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#c084fc" />
-                  <stop offset="100%" stopColor="#7e22ce" />
-                </linearGradient>
-                <linearGradient id="goldCoinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#fef08a" />
-                  <stop offset="50%" stopColor="#eab308" />
-                  <stop offset="100%" stopColor="#a16207" />
-                </linearGradient>
-              </defs>
+          {/* Center: 3D Visual Artwork */}
+          <div className="relative my-auto py-3 flex items-center justify-center select-none z-10">
+            <div className="relative w-28 h-28 sm:w-32 sm:h-32 group-hover:scale-105 transition-transform duration-300">
+              <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-[0_10px_25px_rgba(147,51,234,0.5)]">
+                <defs>
+                  <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#38bdf8" />
+                    <stop offset="100%" stopColor="#0284c7" />
+                  </linearGradient>
+                  <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#818cf8" />
+                    <stop offset="100%" stopColor="#4f46e5" />
+                  </linearGradient>
+                  <linearGradient id="barGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#c084fc" />
+                    <stop offset="100%" stopColor="#7e22ce" />
+                  </linearGradient>
+                  <linearGradient id="goldCoinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fef08a" />
+                    <stop offset="50%" stopColor="#eab308" />
+                    <stop offset="100%" stopColor="#a16207" />
+                  </linearGradient>
+                </defs>
 
-              {/* Bar 1 (Short) */}
-              <rect x="20" y="70" width="14" height="35" rx="3" fill="url(#barGrad1)" />
-              {/* Bar 2 (Medium) */}
-              <rect x="40" y="50" width="14" height="55" rx="3" fill="url(#barGrad2)" />
-              {/* Bar 3 (Tall) */}
-              <rect x="60" y="30" width="14" height="75" rx="3" fill="url(#barGrad3)" />
+                {/* Bar 1 (Short) */}
+                <rect x="20" y="70" width="14" height="35" rx="3" fill="url(#barGrad1)" />
+                {/* Bar 2 (Medium) */}
+                <rect x="40" y="50" width="14" height="55" rx="3" fill="url(#barGrad2)" />
+                {/* Bar 3 (Tall) */}
+                <rect x="60" y="30" width="14" height="75" rx="3" fill="url(#barGrad3)" />
 
-              {/* Upward Golden Arrow */}
-              <path
-                d="M 22,78 Q 45,55 85,22"
-                fill="none"
-                stroke="#facc15"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <polygon points="92,16 80,24 88,32" fill="#facc15" />
+                {/* Upward Golden Arrow */}
+                <path
+                  d="M 22,78 Q 45,55 85,22"
+                  fill="none"
+                  stroke="#facc15"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <polygon points="92,16 80,24 88,32" fill="#facc15" />
 
-              {/* Sparkles */}
-              <path d="M 85,8 L 87,14 L 93,16 L 87,18 L 85,24 L 83,18 L 77,16 L 83,14 Z" fill="#ffffff" opacity="0.9" />
-              <path d="M 18,48 L 19,52 L 23,53 L 19,54 L 18,58 L 17,54 L 13,53 L 17,52 Z" fill="#ffffff" opacity="0.8" />
+                {/* Sparkles */}
+                <path d="M 85,8 L 87,14 L 93,16 L 87,18 L 85,24 L 83,18 L 77,16 L 83,14 Z" fill="#ffffff" opacity="0.9" />
+                <path d="M 18,48 L 19,52 L 23,53 L 19,54 L 18,58 L 17,54 L 13,53 L 17,52 Z" fill="#ffffff" opacity="0.8" />
 
-              {/* Big Golden Rupee Coin in Foreground */}
-              <g transform="translate(68, 70)">
-                <circle cx="18" cy="18" r="16" fill="#78350f" />
-                <circle cx="18" cy="16" r="16" fill="url(#goldCoinGrad)" stroke="#fef08a" strokeWidth="1.2" />
-                <circle cx="18" cy="16" r="12" fill="none" stroke="#ca8a04" strokeWidth="1" strokeDasharray="3 2" />
-                <text x="18" y="21" fontSize="13" fontWeight="bold" fill="#78350f" textAnchor="middle">₹</text>
-              </g>
-            </svg>
+                {/* Big Golden Rupee Coin in Foreground */}
+                <g transform="translate(68, 70)">
+                  <circle cx="18" cy="18" r="16" fill="#78350f" />
+                  <circle cx="18" cy="16" r="16" fill="url(#goldCoinGrad)" stroke="#fef08a" strokeWidth="1.2" />
+                  <circle cx="18" cy="16" r="12" fill="none" stroke="#ca8a04" strokeWidth="1" strokeDasharray="3 2" />
+                  <text x="18" y="21" fontSize="13" fontWeight="bold" fill="#78350f" textAnchor="middle">₹</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          {/* Bottom: Clean CTA Button */}
+          <div className="relative z-10 pt-2">
+            <Link
+              href="/dashboard/billing/invoices"
+              className="w-full py-2 sm:py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/35 flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02]"
+            >
+              <span className="whitespace-nowrap">View Financial Reports</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
           </div>
 
         </div>

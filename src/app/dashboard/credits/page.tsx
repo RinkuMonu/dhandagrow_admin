@@ -473,42 +473,6 @@ export default function CreditsManagementPage() {
   const [tierFilter, setTierFilter] = useState<string>('All');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Category Tabs Horizontal Scrolling & Middle Sliding Bar
-  const categoryTabsRef = useRef<HTMLDivElement>(null);
-  const [canScrollTabs, setCanScrollTabs] = useState(false);
-  const [tabsScrollRatio, setTabsScrollRatio] = useState(0);
-
-  const handleTabsScroll = () => {
-    if (!categoryTabsRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = categoryTabsRef.current;
-    const maxScroll = scrollWidth - clientWidth;
-    if (maxScroll > 1) {
-      setCanScrollTabs(true);
-      setTabsScrollRatio(Math.min(1, Math.max(0, scrollLeft / maxScroll)));
-    } else {
-      setCanScrollTabs(false);
-      setTabsScrollRatio(0);
-    }
-  };
-
-  useEffect(() => {
-    handleTabsScroll();
-    window.addEventListener('resize', handleTabsScroll);
-    return () => window.removeEventListener('resize', handleTabsScroll);
-  }, []);
-
-  const slideTabsLeft = () => {
-    if (categoryTabsRef.current) {
-      categoryTabsRef.current.scrollBy({ left: -220, behavior: 'smooth' });
-    }
-  };
-
-  const slideTabsRight = () => {
-    if (categoryTabsRef.current) {
-      categoryTabsRef.current.scrollBy({ left: 220, behavior: 'smooth' });
-    }
-  };
-
   // Modals
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
   const [isEditServiceModalOpen, setIsEditServiceModalOpen] = useState(false);
@@ -659,229 +623,234 @@ export default function CreditsManagementPage() {
 
   return (
     <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5 overflow-hidden">
-      
+
       {/* Background Ambient Glow Accents */}
       <div className="absolute top-0 left-1/4 w-[500px] h-[350px] bg-purple-600/[0.07] rounded-full blur-[140px] pointer-events-none -z-10" />
       <div className="absolute top-48 right-1/4 w-[450px] h-[350px] bg-blue-600/[0.06] rounded-full blur-[140px] pointer-events-none -z-10" />
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light !font-light animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light  animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span style={{ fontWeight: 300 }}>{toastMessage}</span>
+          <span >{toastMessage}</span>
         </div>
       )}
 
       {/* Hero Header Banner */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-5 sm:px-8 py-4 sm:py-5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-4 sm:px-6 lg:px-7 py-4 sm:py-5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2 min-w-0">
+            {/* Top Badges */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">
+              <span className="text-slate-400 font-light">
                 Customer Monetization
               </span>
               <span className="text-slate-600">›</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-purple-500/15 border border-purple-500/30 text-purple-300">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-purple-500/15 border border-purple-500/30 text-purple-300 font-medium">
                 <Coins className="w-3 h-3 text-purple-400" />
-                <span style={{ fontWeight: 300 }} className="font-light !font-light">CREDITS &amp; BALANCE ENGINE</span>
+                <span>CREDITS & BALANCE ENGINE</span>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span style={{ fontWeight: 300 }} className="font-light">Live Sync v2.4</span>
+                <span>Live Sync v2.4</span>
               </span>
             </div>
 
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h1 
-                style={{ fontWeight: 300 }} 
-                className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide flex items-center gap-3"
-              >
+            {/* Title & Subtitle */}
+            <div className="space-y-0.5">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl text-white font-bold tracking-tight">
                 Credits Management
               </h1>
-              <span style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light hidden sm:inline">
-                • Real-time allocation, consumption &amp; ledger control
-              </span>
+              <p className="text-xs text-slate-400 font-light">
+                Real-time allocation, consumption & ledger control across all AI services.
+              </p>
             </div>
 
             {/* Quick Live Telemetry Chips */}
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-0.5">
-              <span className="flex items-center gap-1.5 font-light">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-                <span>Reserve Value: <strong style={{ fontWeight: 400 }} className="text-slate-200">₹10.7 Lakhs</strong></span>
-              </span>
-              <span className="text-slate-700 hidden sm:inline">•</span>
-              <span className="flex items-center gap-1.5 font-light">
-                <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Avg Daily Burn: <strong style={{ fontWeight: 400 }} className="text-emerald-300">34,500 credits</strong></span>
-              </span>
-              <span className="text-slate-700 hidden sm:inline">•</span>
-              <span className="flex items-center gap-1.5 font-light">
-                <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                <span>Auto-Refund SLA: <strong style={{ fontWeight: 400 }} className="text-amber-300">&lt; 1.2s</strong></span>
-              </span>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs pt-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#081024] border border-purple-500/25 text-slate-300 font-light">
+                <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span>Reserve: <strong className="text-white font-medium">₹10.7 Lakhs</strong></span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#081024] border border-emerald-500/25 text-slate-300 font-light">
+                <Zap className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Daily Burn: <strong className="text-emerald-300 font-medium">34,500 credits</strong></span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#081024] border border-amber-500/25 text-slate-300 font-light">
+                <RotateCcw className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Auto-Refund SLA: <strong className="text-amber-300 font-medium">&lt; 1.2s</strong></span>
+              </div>
             </div>
           </div>
 
-          {/* Action Button: Manual Credit Adjustment with 4-Color Signature Gradient */}
-          <div className="flex items-center gap-3 sm:self-center shrink-0">
+          {/* Action Button: Manual Credit Adjustment */}
+          <div className="flex items-center shrink-0">
             <button
               onClick={() => setIsAdjustModalOpen(true)}
-              style={{ 
-                background: SIGNATURE_GRADIENT,
-                fontWeight: 300
-              }}
-              className="px-7 py-3.5 rounded-2xl text-white text-xs sm:text-sm font-light !font-light hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-white text-xs sm:text-sm font-semibold hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 border border-purple-400/30"
             >
               <Coins className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">Manual Credit Adjustment</span>
+              <span>Manual Credit Adjustment</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Cards: Horizontally Expanded & Beautiful Glowing Theme Accents */}
+      {/* KPI Cards: Responsive Grid, Perfectly Aligned, Zero Clipping */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
         {/* Card 1: Credits Issued */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(125,54,250,0.14)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(125,54,250,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              TOTAL CREDITS ISSUED
+        <div className="rounded-2xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(125,54,250,0.14)] p-4 sm:p-4.5 lg:p-5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(125,54,250,0.25)] w-full min-w-0 group">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Total Credits Issued
             </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Coins className="w-3.5 h-3.5" />
-            </div>
+            <span className="text-[10px] text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+              Lifetime
+            </span>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
               {totalIssuedLifetime.toLocaleString()}
             </span>
-            <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              Lifetime Grants
-            </span>
+            <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(168,85,247,0.3)]">
+              <Coins className="w-4 h-4" />
+            </div>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 w-full" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+18.4% grants this month</span>
-            </p>
-            <span className="text-slate-500 font-light text-[10px]">Verified</span>
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="text-emerald-400 font-medium truncate">+18.4% this month</span>
+            </div>
+            <span className="text-slate-500 text-[10px] whitespace-nowrap shrink-0 ml-2">Verified</span>
           </div>
         </div>
 
         {/* Card 2: Credits Consumed */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              CREDITS CONSUMED
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 lg:p-5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Credits Consumed
             </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Zap className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              {totalConsumed.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
               83.1% Used
             </span>
           </div>
 
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+              {totalConsumed.toLocaleString()}
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+              <Zap className="w-4 h-4" />
+            </div>
+          </div>
+
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[83.1%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-slate-300 font-light" style={{ fontWeight: 300 }}>Across 10 AI services</span>
-            </p>
-            <span className="text-emerald-400/80 font-light text-[10px]">High Velocity</span>
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="text-slate-300 font-medium truncate">10 AI Services</span>
+            </div>
+            <span className="text-emerald-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">High Velocity</span>
           </div>
         </div>
 
-        {/* Card 3: In Circulation (Available) */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              AVAILABLE IN CIRCULATION
+        {/* Card 3: In Circulation */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 lg:p-5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              In Circulation
             </span>
-            <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Wallet className="w-3.5 h-3.5" />
-            </div>
+            <span className="text-[10px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+              Active
+            </span>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
               {totalInCirculation.toLocaleString()}
             </span>
-            <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              Active Balances
-            </span>
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(245,158,11,0.3)]">
+              <Wallet className="w-4 h-4" />
+            </div>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[15.3%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ShieldCheck className="w-3 h-3 text-amber-400 shrink-0" />
-              <span className="text-amber-300 font-light" style={{ fontWeight: 300 }}>₹10.7 Lakhs reserve</span>
-            </p>
-            <span className="text-amber-400/80 font-light text-[10px]">15.3% Reserve</span>
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="text-amber-300 font-medium truncate">₹10.7L Reserve</span>
+            </div>
+            <span className="text-amber-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">15.3% Pool</span>
           </div>
         </div>
 
-        {/* Card 4: Expired / Reclaimed */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-rose-500/40 border-t-2 border-t-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-rose-400/90 hover:shadow-[0_0_30px_rgba(244,63,94,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              EXPIRED &amp; RECLAIMED
+        {/* Card 4: Expired & Reclaimed */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-rose-500/40 border-t-2 border-t-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.12)] p-4 sm:p-4.5 lg:p-5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-rose-400/90 hover:shadow-[0_0_30px_rgba(244,63,94,0.25)] w-full min-w-0 group">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Expired & Reclaimed
             </span>
-            <div className="w-7 h-7 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300 shrink-0 group-hover:scale-110 transition-transform">
-              <Clock className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              {totalExpired.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-rose-200 bg-rose-500/20 border border-rose-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
               1.6% Expired
             </span>
           </div>
 
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+              {totalExpired.toLocaleString()}
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(244,63,94,0.3)]">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-rose-950/60 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-rose-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500 w-[1.6%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <RotateCcw className="w-3 h-3 text-rose-400 shrink-0" />
-              <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>Trial &amp; lapse reclaims</span>
-            </p>
-            <span className="text-rose-400/80 font-light text-[10px]">Auto-reclaimed</span>
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <RotateCcw className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              <span className="text-rose-400 font-medium truncate">Trial & lapse</span>
+            </div>
+            <span className="text-rose-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Auto-reclaimed</span>
           </div>
         </div>
       </div>
 
-      {/* Control Box: Category Tabs, Middle Sliding Bar, & Modern Filter Row */}
-      <div className="bg-[#081226] p-4 sm:p-5 rounded-2xl border border-purple-500/40 space-y-3.5 shadow-[0_0_25px_rgba(125,54,250,0.15)]">
-        {/* Category Tabs: Sleek Pill Style matching Tickets Panel */}
-        <div 
-          ref={categoryTabsRef}
-          onScroll={handleTabsScroll}
-          className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto scroll-smooth scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1"
-        >
+      {/* Control Box: Category Tabs & Modern Filter Row */}
+      <div className="bg-[#0a1329] p-3.5 sm:p-5 rounded-2xl border border-purple-500/30 space-y-3.5 shadow-[0_0_25px_rgba(125,54,250,0.12)]">
+        {/* Category Tabs: Clean horizontal scrollable pills with zero clunky slider */}
+        <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none pb-1">
           {[
             { key: 'ledger', label: 'Credit Ledger & History', count: transactions.length },
             { key: 'pricing', label: 'Service-Wise Pricing', count: services.length },
@@ -894,19 +863,16 @@ export default function CreditsManagementPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key as any)}
-                style={{ fontWeight: 300 }}
-                className={`cursor-pointer shrink-0 px-4 py-2 rounded-xl text-xs font-light !font-light transition-all flex items-center gap-2.5 ${
-                  isSelected
-                    ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-[0_0_18px_rgba(37,99,235,0.45)] border border-blue-400/50'
-                    : 'bg-[#081226] text-slate-300 hover:text-white border border-purple-500/40 hover:border-purple-400 shadow-[0_0_10px_rgba(125,54,250,0.1)] hover:bg-[#0c1a36]'
-                }`}
+                className={`cursor-pointer shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-2 whitespace-nowrap ${isSelected
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/40 border border-purple-400/40 font-semibold'
+                  : 'bg-[#081226] text-slate-300 hover:text-white border border-purple-500/25 hover:border-purple-400/50 hover:bg-[#0c1836] font-normal'
+                  }`}
               >
                 <span>{tab.label}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                  isSelected 
-                    ? 'bg-white/25 text-white font-normal' 
-                    : 'bg-purple-950/70 text-purple-300 border border-purple-800/50'
-                }`}>
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${isSelected
+                  ? 'bg-white/20 text-white font-medium'
+                  : 'bg-purple-950/70 text-purple-300 border border-purple-800/50'
+                  }`}>
                   {tab.count}
                 </span>
               </button>
@@ -914,115 +880,67 @@ export default function CreditsManagementPage() {
           })}
         </div>
 
-        {/* Middle Sliding Bar (Scroll / Slide bar with elegant glowing gradient) */}
-        <div className="flex items-center gap-2 px-1 w-full select-none pt-0.5">
-          <button
-            type="button"
-            onClick={slideTabsLeft}
-            title="Slide left"
-            aria-label="Slide Left"
-            className="w-5 h-5 rounded-full bg-[#081226] border border-purple-500/40 hover:border-purple-400 flex items-center justify-center text-purple-400 hover:text-purple-200 transition-colors shrink-0 cursor-pointer shadow-sm"
-          >
-            <ChevronLeft className="w-3 h-3" />
-          </button>
-          
-          <div
-            className="flex-1 h-1.5 rounded-full bg-[#040915] border border-purple-500/30 relative cursor-pointer overflow-hidden"
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-              if (categoryTabsRef.current) {
-                const maxScroll = categoryTabsRef.current.scrollWidth - categoryTabsRef.current.clientWidth;
-                categoryTabsRef.current.scrollTo({ left: clickRatio * maxScroll, behavior: 'smooth' });
-              }
-            }}
-          >
-            <div
-              className="h-full rounded-full transition-all duration-150"
-              style={{
-                width: canScrollTabs ? `${Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100)}%` : '100%',
-                marginLeft: canScrollTabs ? `${tabsScrollRatio * (100 - Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100))}%` : '0%',
-                background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #7d36fa 100%)',
-                boxShadow: '0 0 10px rgba(125,54,250,0.6)',
-              }}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={slideTabsRight}
-            title="Slide right"
-            aria-label="Slide Right"
-            className="w-5 h-5 rounded-full bg-[#081226] border border-purple-500/40 hover:border-purple-400 flex items-center justify-center text-purple-400 hover:text-purple-200 transition-colors shrink-0 cursor-pointer shadow-sm"
-          >
-            <ChevronRight className="w-3 h-3" />
-          </button>
-        </div>
-
-        {/* Subtle Horizontal Divider */}
-        <div className="h-px bg-purple-500/20 w-full" />
-
-        {/* Search & Select Filters (Styled like the User Reference Image 1) */}
+        {/* Search & Select Filters */}
         {(activeTab === 'ledger' || activeTab === 'adjustments') && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-            {/* Search Box */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by Txn ID, customer, business, service..."
-                style={{ fontWeight: 300 }}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#081226] border border-purple-500/40 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-400 shadow-[0_0_12px_rgba(125,54,250,0.1)] transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Dropdown Filters with Dark Blue Background & Purple Labels */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Type Filter */}
-              <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-400 rounded-xl px-3.5 py-2 text-xs shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-                <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Type:</span>
-                <select
-                  value={typeFilter}
-                  onChange={e => setTypeFilter(e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-                >
-                  <option value="All" className="bg-[#081226]">All Transactions</option>
-                  <option value="AI Generation" className="bg-[#081226]">AI Deductions</option>
-                  <option value="Refunds" className="bg-[#081226]">Refund Reversals</option>
-                  <option value="Manual" className="bg-[#081226]">Manual Adjustments</option>
-                  <option value="Purchases" className="bg-[#081226]">Packs &amp; Plans</option>
-                  <option value="Expired" className="bg-[#081226]">Expiries</option>
-                </select>
+          <>
+            <div className="h-px bg-purple-500/20 w-full" />
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-0.5">
+              {/* Search Box */}
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search by Txn ID, customer, business, service..."
+                  className="w-full pl-10 pr-9 py-2 rounded-xl bg-[#081226] border border-purple-500/30 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-purple-400 shadow-inner transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
-              {/* Tier Filter */}
-              <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-400 rounded-xl px-3.5 py-2 text-xs shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-                <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Tier:</span>
-                <select
-                  value={tierFilter}
-                  onChange={e => setTierFilter(e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-                >
-                  <option value="All" className="bg-[#081226]">All Tiers</option>
-                  <option value="Enterprise" className="bg-[#081226]">Enterprise</option>
-                  <option value="Growth" className="bg-[#081226]">Growth</option>
-                  <option value="Starter" className="bg-[#081226]">Starter</option>
-                </select>
+              {/* Dropdown Filters with Dark Blue Background & Purple Labels */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Type Filter */}
+                <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/30 rounded-xl px-3 py-2 text-xs shadow-inner">
+                  <span className="text-purple-400 font-medium">Type:</span>
+                  <select
+                    value={typeFilter}
+                    onChange={e => setTypeFilter(e.target.value)}
+                    className="bg-transparent text-white text-xs focus:outline-none cursor-pointer"
+                  >
+                    <option value="All" className="bg-[#081226]">All Transactions</option>
+                    <option value="AI Generation" className="bg-[#081226]">AI Deductions</option>
+                    <option value="Refunds" className="bg-[#081226]">Refund Reversals</option>
+                    <option value="Manual" className="bg-[#081226]">Manual Adjustments</option>
+                    <option value="Purchases" className="bg-[#081226]">Packs & Plans</option>
+                    <option value="Expired" className="bg-[#081226]">Expiries</option>
+                  </select>
+                </div>
+
+                {/* Tier Filter */}
+                <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/30 rounded-xl px-3 py-2 text-xs shadow-inner">
+                  <span className="text-purple-400 font-medium">Tier:</span>
+                  <select
+                    value={tierFilter}
+                    onChange={e => setTierFilter(e.target.value)}
+                    className="bg-transparent text-white text-xs focus:outline-none cursor-pointer"
+                  >
+                    <option value="All" className="bg-[#081226]">All Tiers</option>
+                    <option value="Enterprise" className="bg-[#081226]">Enterprise</option>
+                    <option value="Growth" className="bg-[#081226]">Growth</option>
+                    <option value="Starter" className="bg-[#081226]">Starter</option>
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
       </div>
 
@@ -1030,15 +948,15 @@ export default function CreditsManagementPage() {
       {activeTab === 'ledger' && (
         <div className="bg-[#081226] rounded-2xl border border-purple-500/35 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[760px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/20 bg-[#060e20] text-slate-400 uppercase tracking-wider text-[11px]">
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">TXN ID &amp; TIME</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">MERCHANT &amp; BUSINESS</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">TYPE &amp; DETAILS</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">CREDIT DELTA</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">BALANCE (BEFORE → AFTER)</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light text-right">AUDIT / ACTIONS</th>
+                  <th className="py-3.5 px-4 font-light">TXN ID & TIME</th>
+                  <th className="py-3.5 px-4 font-light">MERCHANT & BUSINESS</th>
+                  <th className="py-3.5 px-4 font-light">TYPE & DETAILS</th>
+                  <th className="py-3.5 px-4 font-light">CREDIT DELTA</th>
+                  <th className="py-3.5 px-4 font-light">BALANCE (BEFORE → AFTER)</th>
+                  <th className="py-3.5 px-4 font-light text-right">AUDIT / ACTIONS</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-500/10">
@@ -1052,17 +970,17 @@ export default function CreditsManagementPage() {
                   filteredTransactions.map(txn => {
                     const isCreditAdd = txn.credits > 0;
                     return (
-                      <tr 
+                      <tr
                         key={txn.id}
                         className="hover:bg-purple-500/[0.05] transition-colors cursor-pointer group"
                         onClick={() => setSelectedTxnDetails(txn)}
                       >
                         {/* ID & Time */}
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span style={{ fontWeight: 300 }} className="font-mono text-purple-300 font-light block">
+                          <span className="font-mono text-purple-300 font-light block">
                             {txn.id}
                           </span>
-                          <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 font-light">
+                          <span className="text-[11px] text-slate-500 font-light">
                             {txn.timestamp}
                           </span>
                         </td>
@@ -1071,27 +989,26 @@ export default function CreditsManagementPage() {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
-                              <Image 
-                                src={txn.avatar} 
-                                alt={txn.merchantName} 
-                                fill 
-                                sizes="32px" 
-                                className="object-cover" 
+                              <Image
+                                src={txn.avatar}
+                                alt={txn.merchantName}
+                                fill
+                                sizes="32px"
+                                className="object-cover"
                               />
                             </div>
                             <div className="min-w-0">
-                              <p style={{ fontWeight: 300 }} className="text-white font-light truncate">
+                              <p className="text-white font-light truncate">
                                 {txn.merchantName}
                               </p>
                               <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                                 <span className="truncate">{txn.businessName}</span>
-                                <span className={`px-1.5 py-0.2 rounded text-[10px] ${
-                                  txn.businessTier === 'Enterprise'
-                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                                    : txn.businessTier === 'Growth'
+                                <span className={`px-1.5 py-0.2 rounded text-[10px] ${txn.businessTier === 'Enterprise'
+                                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                  : txn.businessTier === 'Growth'
                                     ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
                                     : 'bg-slate-700/40 text-slate-300'
-                                }`}>
+                                  }`}>
                                   {txn.businessTier}
                                 </span>
                               </div>
@@ -1102,19 +1019,18 @@ export default function CreditsManagementPage() {
                         {/* Type & Details with Micro-Icon Pills */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-1.5">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] ${
-                              txn.type === 'AI Generation'
-                                ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
-                                : txn.type === 'Failed Job Refund'
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] ${txn.type === 'AI Generation'
+                              ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
+                              : txn.type === 'Failed Job Refund'
                                 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                                 : txn.type === 'Manual Grant'
-                                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                                : txn.type === 'Manual Deduction'
-                                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                                : txn.type === 'Pack Purchase'
-                                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                                : 'bg-slate-800 text-slate-400'
-                            }`}>
+                                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                                  : txn.type === 'Manual Deduction'
+                                    ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                                    : txn.type === 'Pack Purchase'
+                                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                                      : 'bg-slate-800 text-slate-400'
+                              }`}>
                               {txn.type === 'AI Generation' && <Wand2 className="w-2.5 h-2.5" />}
                               {txn.type === 'Failed Job Refund' && <RotateCcw className="w-2.5 h-2.5" />}
                               {txn.type === 'Manual Grant' && <Coins className="w-2.5 h-2.5" />}
@@ -1128,24 +1044,23 @@ export default function CreditsManagementPage() {
                               </span>
                             )}
                           </div>
-                          <p style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light truncate max-w-xs mt-1">
+                          <p className="text-[11px] text-slate-400 font-light truncate max-w-xs mt-1">
                             {txn.serviceName || txn.reason}
                           </p>
                         </td>
 
                         {/* Credit Delta with Glowing Badge */}
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs ${
-                            isCreditAdd 
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' 
-                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
-                          }`}>
+                          <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs ${isCreditAdd
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                            : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
+                            }`}>
                             {isCreditAdd ? (
                               <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
                             ) : (
                               <ArrowDownRight className="w-3.5 h-3.5 text-rose-400" />
                             )}
-                            <span style={{ fontWeight: 300 }} className="font-light">
+                            <span className="font-light">
                               {isCreditAdd ? `+${txn.credits.toLocaleString()}` : `${txn.credits.toLocaleString()}`}
                             </span>
                           </div>
@@ -1155,7 +1070,7 @@ export default function CreditsManagementPage() {
                         <td className="py-3.5 px-4 whitespace-nowrap text-slate-300 font-mono text-[11px]">
                           <span className="text-slate-500">{txn.balanceBefore.toLocaleString()}</span>
                           <span className="text-slate-600 mx-1.5">→</span>
-                          <span style={{ fontWeight: 300 }} className="text-white font-light">
+                          <span className="text-white font-light">
                             {txn.balanceAfter.toLocaleString()}
                           </span>
                         </td>
@@ -1167,7 +1082,7 @@ export default function CreditsManagementPage() {
                               e.stopPropagation();
                               setSelectedTxnDetails(txn);
                             }}
-                            style={{ fontWeight: 300 }}
+
                             className="px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-[11px] font-light transition-all hover:scale-105"
                           >
                             Inspect Audit
@@ -1187,7 +1102,7 @@ export default function CreditsManagementPage() {
       {activeTab === 'pricing' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+            <p className="text-xs text-slate-300 font-light">
               Configure real-time credit consumption rates across AI engines. Changes deploy to merchant storefronts instantly.
             </p>
             <span className="text-xs text-purple-400 font-light flex items-center gap-1.5 shrink-0">
@@ -1198,7 +1113,7 @@ export default function CreditsManagementPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {services.map(srv => (
-              <div 
+              <div
                 key={srv.id}
                 className="rounded-2xl bg-[#0b1528] border border-purple-500/30 p-4.5 space-y-4 hover:border-purple-500/70 transition shadow-[0_0_20px_rgba(125,54,250,0.1)] relative group flex flex-col justify-between"
               >
@@ -1214,7 +1129,7 @@ export default function CreditsManagementPage() {
                         {srv.iconType === 'search' && <Search className="w-4 h-4" />}
                       </div>
                       <div>
-                        <h4 style={{ fontWeight: 300 }} className="text-sm text-white font-light !font-light">
+                        <h4 className="text-sm text-white font-light ">
                           {srv.name}
                         </h4>
                         <span className="text-[10px] text-slate-400 font-light">
@@ -1225,11 +1140,10 @@ export default function CreditsManagementPage() {
 
                     <button
                       onClick={() => handleToggleService(srv.id)}
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer transition ${
-                        srv.isActive 
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' 
-                          : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                      }`}
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer transition ${srv.isActive
+                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                        }`}
                     >
                       {srv.isActive ? 'Active' : 'Disabled'}
                     </button>
@@ -1237,14 +1151,14 @@ export default function CreditsManagementPage() {
 
                   <div className="mt-3.5 p-3 rounded-xl bg-[#081226] border border-white/5 space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Underlying Model:</span>
-                      <span style={{ fontWeight: 300 }} className="text-purple-300 font-mono text-[11px] font-light">
+                      <span className="text-slate-400 font-light">Underlying Model:</span>
+                      <span className="text-purple-300 font-mono text-[11px] font-light">
                         {srv.model}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Daily Avg Calls:</span>
-                      <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">
+                      <span className="text-slate-400 font-light">Daily Avg Calls:</span>
+                      <span className="text-slate-200 font-light">
                         {srv.dailyUsageAvg.toLocaleString()}
                       </span>
                     </div>
@@ -1253,9 +1167,9 @@ export default function CreditsManagementPage() {
 
                 <div className="pt-3 border-t border-white/5 flex items-center justify-between">
                   <div>
-                    <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-500 uppercase tracking-wider block">CREDIT CHARGE</span>
+                    <span className="text-[10px] text-slate-500 uppercase tracking-wider block">CREDIT CHARGE</span>
                     <div className="flex items-baseline gap-1.5">
-                      <span style={{ fontWeight: 300 }} className="text-lg text-white font-light font-mono">
+                      <span className="text-lg text-white font-light font-mono">
                         {srv.creditCost} Credits
                       </span>
                       <span className="text-[10px] text-slate-400 font-light">/ {srv.costUnit}</span>
@@ -1267,7 +1181,7 @@ export default function CreditsManagementPage() {
                       setSelectedServiceToEdit(srv);
                       setIsEditServiceModalOpen(true);
                     }}
-                    style={{ fontWeight: 300 }}
+
                     className="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-xs font-light transition-all flex items-center gap-1.5"
                   >
                     <Sliders className="w-3 h-3" />
@@ -1284,12 +1198,12 @@ export default function CreditsManagementPage() {
       {activeTab === 'packages' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
+            <p className="text-xs text-slate-300 font-light">
               Credit packages available to merchants when their monthly subscription allocation runs low.
             </p>
             <button
               onClick={() => setIsAddPackageModalOpen(true)}
-              style={{ fontWeight: 300 }}
+
               className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-light flex items-center gap-1.5 cursor-pointer shadow-lg shadow-purple-600/30"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -1299,7 +1213,7 @@ export default function CreditsManagementPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {packages.map(pkg => (
-              <div 
+              <div
                 key={pkg.id}
                 className="rounded-2xl bg-[#0b1528] border border-purple-500/30 p-5 space-y-4 hover:border-purple-500/70 transition shadow-[0_0_20px_rgba(125,54,250,0.12)] relative flex flex-col justify-between group"
               >
@@ -1311,18 +1225,18 @@ export default function CreditsManagementPage() {
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-xs font-mono text-purple-400 font-light">{pkg.id}</span>
+                    <span className="text-xs font-mono text-purple-400 font-light">{pkg.id}</span>
                     <span className="text-[10px] text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full font-light">
                       Active Pack
                     </span>
                   </div>
 
-                  <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light !font-light mt-1">
+                  <h3 className="text-base text-white font-light  mt-1">
                     {pkg.name}
                   </h3>
 
                   <div className="mt-4 p-4 rounded-xl bg-[#081226] border border-white/5 space-y-2 text-center">
-                    <span style={{ fontWeight: 300 }} className="text-2xl text-purple-300 font-light font-mono block">
+                    <span className="text-2xl text-purple-300 font-light font-mono block">
                       {pkg.credits.toLocaleString()} Credits
                     </span>
                     {pkg.bonusCredits > 0 && (
@@ -1334,20 +1248,20 @@ export default function CreditsManagementPage() {
 
                   <div className="mt-4 space-y-2 text-xs text-slate-300">
                     <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Validity:</span>
-                      <span style={{ fontWeight: 300 }} className="font-light">{pkg.validityDays} Days</span>
+                      <span className="text-slate-400 font-light">Validity:</span>
+                      <span className="font-light">{pkg.validityDays} Days</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Total Purchased:</span>
-                      <span style={{ fontWeight: 300 }} className="font-light">{pkg.totalSold} Merchants</span>
+                      <span className="text-slate-400 font-light">Total Purchased:</span>
+                      <span className="font-light">{pkg.totalSold} Merchants</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                   <div>
-                    <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-500 uppercase block">PRICE</span>
-                    <span style={{ fontWeight: 300 }} className="text-xl text-white font-light font-mono">
+                    <span className="text-[10px] text-slate-500 uppercase block">PRICE</span>
+                    <span className="text-xl text-white font-light font-mono">
                       ₹{pkg.priceINR.toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -1364,14 +1278,14 @@ export default function CreditsManagementPage() {
         <div className="space-y-4">
           <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-start gap-3 text-xs">
             <Info className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-            <p style={{ fontWeight: 300 }} className="text-slate-300 font-light leading-relaxed">
+            <p className="text-slate-300 font-light leading-relaxed">
               These automatic rollback rules protect merchant satisfaction. If an AI engine error, timeout, or moderation glitch occurs, the system reverses the deducted credits and logs an automatic audit transaction without requiring manual support tickets.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {refundRules.map(rule => (
-              <div 
+              <div
                 key={rule.id}
                 className="rounded-2xl bg-[#0b1528] border border-purple-500/30 p-5 space-y-3.5 hover:border-purple-500/70 transition shadow-[0_0_20px_rgba(125,54,250,0.1)] flex flex-col justify-between"
               >
@@ -1382,44 +1296,43 @@ export default function CreditsManagementPage() {
                     </span>
                     <button
                       onClick={() => handleToggleRule(rule.id)}
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] cursor-pointer transition ${
-                        rule.isActive
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-slate-700/40 text-slate-400 border border-white/10'
-                      }`}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] cursor-pointer transition ${rule.isActive
+                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-slate-700/40 text-slate-400 border border-white/10'
+                        }`}
                     >
                       {rule.isActive ? 'Active Rule' : 'Paused'}
                     </button>
                   </div>
 
-                  <h4 style={{ fontWeight: 300 }} className="text-sm text-white font-light !font-light mt-2 flex items-center gap-2">
+                  <h4 className="text-sm text-white font-light  mt-2 flex items-center gap-2">
                     <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
                     <span>{rule.triggerEvent}</span>
                   </h4>
 
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light leading-relaxed mt-1">
+                  <p className="text-xs text-slate-400 font-light leading-relaxed mt-1">
                     {rule.description}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#081226] border border-white/5 space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Credit Reversal:</span>
-                    <span style={{ fontWeight: 300 }} className="text-emerald-400 font-light font-mono">
+                    <span className="text-slate-400 font-light">Credit Reversal:</span>
+                    <span className="text-emerald-400 font-light font-mono">
                       {rule.refundPercentage}% Instant Refund
                     </span>
                   </div>
                   {rule.bonusCompensation > 0 && (
                     <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Goodwill Bonus:</span>
-                      <span style={{ fontWeight: 300 }} className="text-purple-300 font-light font-mono">
+                      <span className="text-slate-400 font-light">Goodwill Bonus:</span>
+                      <span className="text-purple-300 font-light font-mono">
                         +{rule.bonusCompensation} Credits
                       </span>
                     </div>
                   )}
                   <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Dispatch Mode:</span>
-                    <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">
+                    <span className="text-slate-400 font-light">Dispatch Mode:</span>
+                    <span className="text-slate-200 font-light">
                       {rule.autoApprove ? 'Automated (Zero Human Intervention)' : 'Requires Admin Review'}
                     </span>
                   </div>
@@ -1434,14 +1347,14 @@ export default function CreditsManagementPage() {
       {activeTab === 'adjustments' && (
         <div className="bg-[#081226] rounded-2xl border border-purple-500/35 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[760px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/20 bg-[#060e20] text-slate-400 uppercase tracking-wider text-[11px]">
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">LOG ID &amp; TIME</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">ADMIN IDENTITY</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">TARGET MERCHANT</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">ADJUSTMENT</th>
-                  <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light">RECORDED REASON &amp; TICKET REF</th>
+                  <th className="py-3.5 px-4 font-light">LOG ID & TIME</th>
+                  <th className="py-3.5 px-4 font-light">ADMIN IDENTITY</th>
+                  <th className="py-3.5 px-4 font-light">TARGET MERCHANT</th>
+                  <th className="py-3.5 px-4 font-light">ADJUSTMENT</th>
+                  <th className="py-3.5 px-4 font-light">RECORDED REASON & TICKET REF</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-500/10">
@@ -1458,18 +1371,17 @@ export default function CreditsManagementPage() {
                         <span>{adj.adminActor || 'Super Admin'}</span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span style={{ fontWeight: 300 }} className="text-white font-light block">{adj.businessName}</span>
-                        <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light">{adj.merchantEmail}</span>
+                        <span className="text-white font-light block">{adj.businessName}</span>
+                        <span className="text-[11px] text-slate-400 font-light">{adj.merchantEmail}</span>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap font-mono">
-                        <span className={`inline-flex items-center gap-1 text-sm font-light ${
-                          isGrant ? 'text-emerald-400' : 'text-rose-400'
-                        }`}>
+                        <span className={`inline-flex items-center gap-1 text-sm font-light ${isGrant ? 'text-emerald-400' : 'text-rose-400'
+                          }`}>
                           {isGrant ? `+${adj.credits.toLocaleString()}` : `${adj.credits.toLocaleString()}`} Credits
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <p style={{ fontWeight: 300 }} className="text-slate-300 font-light leading-relaxed">
+                        <p className="text-slate-300 font-light leading-relaxed">
                           {adj.reason}
                         </p>
                         {adj.ticketRef && (
@@ -1498,10 +1410,10 @@ export default function CreditsManagementPage() {
                   <Coins className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light !font-light">
+                  <h3 className="text-lg text-white font-light ">
                     Manual Credit Adjustment
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                  <p className="text-xs text-slate-400 font-light">
                     Grant or deduct credits with an immutable admin audit record
                   </p>
                 </div>
@@ -1518,14 +1430,14 @@ export default function CreditsManagementPage() {
             <form onSubmit={handleExecuteAdjustment} className="p-6 space-y-5">
               {/* Target Merchant */}
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                <label className="block text-xs text-slate-300 font-light mb-1.5">
                   Select Target Merchant / Business *
                 </label>
                 <select
                   value={adjustMerchant}
                   onChange={e => setAdjustMerchant(e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light  focus:outline-none cursor-pointer"
                 >
                   <option value="Roy Silk Emporium (vikram@roysilkfabrics.com)">Roy Silk Emporium (Vikramaditya Roy)</option>
                   <option value="Spice Haven Organics (kavita@spicehaven.in)">Spice Haven Organics (Kavita Menon)</option>
@@ -1539,19 +1451,18 @@ export default function CreditsManagementPage() {
               {/* Action Type & Amount */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Adjustment Action *
                   </label>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setAdjustAction('Grant')}
-                      style={{ fontWeight: 300 }}
-                      className={`flex-1 py-2 rounded-xl text-xs font-light transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                        adjustAction === 'Grant'
-                          ? 'bg-emerald-500/20 text-emerald-300 border-2 border-emerald-500/60 shadow-lg shadow-emerald-500/20'
-                          : 'bg-[#081226] text-slate-400 border border-white/10 hover:text-white'
-                      }`}
+
+                      className={`flex-1 py-2 rounded-xl text-xs font-light transition-all flex items-center justify-center gap-1.5 cursor-pointer ${adjustAction === 'Grant'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-2 border-emerald-500/60 shadow-lg shadow-emerald-500/20'
+                        : 'bg-[#081226] text-slate-400 border border-white/10 hover:text-white'
+                        }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Credits (+)</span>
@@ -1559,12 +1470,11 @@ export default function CreditsManagementPage() {
                     <button
                       type="button"
                       onClick={() => setAdjustAction('Deduct')}
-                      style={{ fontWeight: 300 }}
-                      className={`flex-1 py-2 rounded-xl text-xs font-light transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                        adjustAction === 'Deduct'
-                          ? 'bg-rose-500/20 text-rose-300 border-2 border-rose-500/60 shadow-lg shadow-rose-500/20'
-                          : 'bg-[#081226] text-slate-400 border border-white/10 hover:text-white'
-                      }`}
+
+                      className={`flex-1 py-2 rounded-xl text-xs font-light transition-all flex items-center justify-center gap-1.5 cursor-pointer ${adjustAction === 'Deduct'
+                        ? 'bg-rose-500/20 text-rose-300 border-2 border-rose-500/60 shadow-lg shadow-rose-500/20'
+                        : 'bg-[#081226] text-slate-400 border border-white/10 hover:text-white'
+                        }`}
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Deduct (-)</span>
@@ -1573,7 +1483,7 @@ export default function CreditsManagementPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Credit Amount *
                   </label>
                   <input
@@ -1582,8 +1492,8 @@ export default function CreditsManagementPage() {
                     value={adjustAmount}
                     onChange={e => setAdjustAmount(parseInt(e.target.value) || 0)}
                     placeholder="e.g. 500"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light  focus:outline-none focus:border-purple-500"
                   />
                 </div>
               </div>
@@ -1591,14 +1501,14 @@ export default function CreditsManagementPage() {
               {/* Reason Category & Ticket Reference */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Reason Category *
                   </label>
                   <select
                     value={adjustReasonType}
                     onChange={e => setAdjustReasonType(e.target.value)}
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light  focus:outline-none cursor-pointer"
                   >
                     <option value="Customer Support Goodwill">Customer Support Goodwill</option>
                     <option value="Failed AI Job Compensation">Failed AI Job Compensation</option>
@@ -1610,7 +1520,7 @@ export default function CreditsManagementPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Linked Support Ticket Ref (Optional)
                   </label>
                   <input
@@ -1618,15 +1528,15 @@ export default function CreditsManagementPage() {
                     value={adjustTicketRef}
                     onChange={e => setAdjustTicketRef(e.target.value)}
                     placeholder="e.g. TKT-8908"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500"
+
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light  focus:outline-none focus:border-purple-500"
                   />
                 </div>
               </div>
 
               {/* Detailed Justification */}
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                <label className="block text-xs text-slate-300 font-light mb-1.5">
                   Detailed Justification / Internal Note *
                 </label>
                 <textarea
@@ -1635,15 +1545,15 @@ export default function CreditsManagementPage() {
                   value={adjustDescription}
                   onChange={e => setAdjustDescription(e.target.value)}
                   placeholder="Explain why this adjustment is granted or deducted for audit compliance..."
-                  style={{ fontWeight: 300 }}
-                  className="w-full p-3.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 leading-relaxed"
+
+                  className="w-full p-3.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light  focus:outline-none focus:border-purple-500 leading-relaxed"
                 />
               </div>
 
               {/* Admin Signoff Footnote */}
               <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-200 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-purple-400 shrink-0" />
-                <span style={{ fontWeight: 300 }} className="font-light">
+                <span className="font-light">
                   Executing as <strong>Super Admin (You)</strong>. This action is permanently committed to the immutable credit audit ledger.
                 </span>
               </div>
@@ -1653,18 +1563,18 @@ export default function CreditsManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIsAdjustModalOpen(false)}
-                  style={{ fontWeight: 300 }}
+
                   className="cursor-pointer px-4 py-2 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs font-light"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ 
+                  style={{
                     background: SIGNATURE_GRADIENT,
                     fontWeight: 300
                   }}
-                  className="cursor-pointer px-6 py-2.5 rounded-xl text-white text-xs font-light !font-light shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-1.5"
+                  className="cursor-pointer px-6 py-2.5 rounded-xl text-white text-xs font-light  shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-1.5"
                 >
                   <Coins className="w-3.5 h-3.5" />
                   <span>Execute Credit Adjustment</span>
@@ -1682,7 +1592,7 @@ export default function CreditsManagementPage() {
             <div className="p-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <Sliders className="w-4 h-4 text-purple-400" />
-                <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light">
+                <h3 className="text-base text-white font-light">
                   Configure Credit Pricing Rate
                 </h3>
               </div>
@@ -1697,13 +1607,13 @@ export default function CreditsManagementPage() {
             <form onSubmit={handleSaveServiceRate} className="p-6 space-y-4">
               <div className="space-y-1.5">
                 <span className="text-xs text-slate-400 font-light block">Service Name</span>
-                <span style={{ fontWeight: 300 }} className="text-sm text-white font-light block">
+                <span className="text-sm text-white font-light block">
                   {selectedServiceToEdit.name}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                <label className="block text-xs text-slate-300 font-light mb-1.5">
                   Credit Cost *
                 </label>
                 <input
@@ -1714,13 +1624,13 @@ export default function CreditsManagementPage() {
                     ...selectedServiceToEdit,
                     creditCost: parseInt(e.target.value) || 1
                   })}
-                  style={{ fontWeight: 300 }}
+
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                <label className="block text-xs text-slate-300 font-light mb-1.5">
                   Charging Unit
                 </label>
                 <input
@@ -1730,7 +1640,7 @@ export default function CreditsManagementPage() {
                     ...selectedServiceToEdit,
                     costUnit: e.target.value
                   })}
-                  style={{ fontWeight: 300 }}
+
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light focus:outline-none focus:border-purple-500"
                 />
               </div>
@@ -1739,14 +1649,14 @@ export default function CreditsManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIsEditServiceModalOpen(false)}
-                  style={{ fontWeight: 300 }}
+
                   className="cursor-pointer px-4 py-2 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs font-light"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ 
+                  style={{
                     background: SIGNATURE_GRADIENT,
                     fontWeight: 300
                   }}
@@ -1767,7 +1677,7 @@ export default function CreditsManagementPage() {
             <div className="p-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <Wallet className="w-4 h-4 text-purple-400" />
-                <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light">
+                <h3 className="text-base text-white font-light">
                   Publish New Top-Up Credit Package
                 </h3>
               </div>
@@ -1781,7 +1691,7 @@ export default function CreditsManagementPage() {
 
             <form onSubmit={handleCreatePackage} className="p-6 space-y-4">
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                <label className="block text-xs text-slate-300 font-light mb-1.5">
                   Package Name *
                 </label>
                 <input
@@ -1790,14 +1700,14 @@ export default function CreditsManagementPage() {
                   value={newPkgName}
                   onChange={e => setNewPkgName(e.target.value)}
                   placeholder="e.g. Festival Super Saver Pack"
-                  style={{ fontWeight: 300 }}
+
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Credits Allotment *
                   </label>
                   <input
@@ -1805,13 +1715,13 @@ export default function CreditsManagementPage() {
                     min={100}
                     value={newPkgCredits}
                     onChange={e => setNewPkgCredits(parseInt(e.target.value) || 0)}
-                    style={{ fontWeight: 300 }}
+
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light focus:outline-none focus:border-purple-500"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Bonus Extra Credits
                   </label>
                   <input
@@ -1819,7 +1729,7 @@ export default function CreditsManagementPage() {
                     min={0}
                     value={newPkgBonus}
                     onChange={e => setNewPkgBonus(parseInt(e.target.value) || 0)}
-                    style={{ fontWeight: 300 }}
+
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light focus:outline-none focus:border-purple-500"
                   />
                 </div>
@@ -1827,7 +1737,7 @@ export default function CreditsManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Price in INR (₹) *
                   </label>
                   <input
@@ -1835,13 +1745,13 @@ export default function CreditsManagementPage() {
                     min={1}
                     value={newPkgPrice}
                     onChange={e => setNewPkgPrice(parseInt(e.target.value) || 0)}
-                    style={{ fontWeight: 300 }}
+
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light focus:outline-none focus:border-purple-500"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  <label className="block text-xs text-slate-300 font-light mb-1.5">
                     Validity (Days) *
                   </label>
                   <input
@@ -1849,7 +1759,7 @@ export default function CreditsManagementPage() {
                     min={1}
                     value={newPkgValidity}
                     onChange={e => setNewPkgValidity(parseInt(e.target.value) || 30)}
-                    style={{ fontWeight: 300 }}
+
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light focus:outline-none focus:border-purple-500"
                   />
                 </div>
@@ -1859,14 +1769,14 @@ export default function CreditsManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddPackageModalOpen(false)}
-                  style={{ fontWeight: 300 }}
+
                   className="cursor-pointer px-4 py-2 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs font-light"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ 
+                  style={{
                     background: SIGNATURE_GRADIENT,
                     fontWeight: 300
                   }}
@@ -1887,7 +1797,7 @@ export default function CreditsManagementPage() {
             <div className="p-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <History className="w-4 h-4 text-purple-400" />
-                <h3 style={{ fontWeight: 300 }} className="text-base text-white font-light">
+                <h3 className="text-base text-white font-light">
                   Credit Audit Record • {selectedTxnDetails.id}
                 </h3>
               </div>
@@ -1902,53 +1812,52 @@ export default function CreditsManagementPage() {
             <div className="p-6 space-y-4 text-xs">
               <div className="p-4 rounded-2xl bg-[#081226] border border-white/5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Timestamp:</span>
-                  <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">{selectedTxnDetails.timestamp}</span>
+                  <span className="text-slate-400 font-light">Timestamp:</span>
+                  <span className="text-slate-200 font-light">{selectedTxnDetails.timestamp}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Target Merchant:</span>
-                  <span style={{ fontWeight: 300 }} className="text-white font-light">{selectedTxnDetails.merchantName} ({selectedTxnDetails.businessName})</span>
+                  <span className="text-slate-400 font-light">Target Merchant:</span>
+                  <span className="text-white font-light">{selectedTxnDetails.merchantName} ({selectedTxnDetails.businessName})</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Transaction Type:</span>
-                  <span style={{ fontWeight: 300 }} className="text-purple-300 font-light">{selectedTxnDetails.type}</span>
+                  <span className="text-slate-400 font-light">Transaction Type:</span>
+                  <span className="text-purple-300 font-light">{selectedTxnDetails.type}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Service / Context:</span>
-                  <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">{selectedTxnDetails.serviceName || 'Direct Adjustment'}</span>
+                  <span className="text-slate-400 font-light">Service / Context:</span>
+                  <span className="text-slate-200 font-light">{selectedTxnDetails.serviceName || 'Direct Adjustment'}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Delta Amount:</span>
-                  <span style={{ fontWeight: 300 }} className={`font-mono text-sm font-light ${
-                    selectedTxnDetails.credits > 0 ? 'text-emerald-400' : 'text-rose-400'
-                  }`}>
+                  <span className="text-slate-400 font-light">Delta Amount:</span>
+                  <span className={`font-mono text-sm font-light ${selectedTxnDetails.credits > 0 ? 'text-emerald-400' : 'text-rose-400'
+                    }`}>
                     {selectedTxnDetails.credits > 0 ? `+${selectedTxnDetails.credits.toLocaleString()}` : `${selectedTxnDetails.credits.toLocaleString()}`} Credits
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Ledger Balance Impact:</span>
-                  <span style={{ fontWeight: 300 }} className="text-white font-mono font-light">
+                  <span className="text-slate-400 font-light">Ledger Balance Impact:</span>
+                  <span className="text-white font-mono font-light">
                     {selectedTxnDetails.balanceBefore.toLocaleString()} → {selectedTxnDetails.balanceAfter.toLocaleString()}
                   </span>
                 </div>
                 {selectedTxnDetails.adminActor && (
                   <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Dispatched By:</span>
-                    <span style={{ fontWeight: 300 }} className="text-purple-300 font-light">{selectedTxnDetails.adminActor}</span>
+                    <span className="text-slate-400 font-light">Dispatched By:</span>
+                    <span className="text-purple-300 font-light">{selectedTxnDetails.adminActor}</span>
                   </div>
                 )}
                 {selectedTxnDetails.ticketRef && (
                   <div className="flex items-center justify-between">
-                    <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Associated Ticket:</span>
-                    <span style={{ fontWeight: 300 }} className="text-purple-400 font-mono font-light">#{selectedTxnDetails.ticketRef}</span>
+                    <span className="text-slate-400 font-light">Associated Ticket:</span>
+                    <span className="text-purple-400 font-mono font-light">#{selectedTxnDetails.ticketRef}</span>
                   </div>
                 )}
               </div>
 
               {selectedTxnDetails.reason && (
                 <div className="space-y-1">
-                  <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Recorded Reason / Description:</span>
-                  <p style={{ fontWeight: 300 }} className="p-3 rounded-xl bg-[#081226] border border-white/5 text-slate-300 font-light leading-relaxed">
+                  <span className="text-slate-400 font-light">Recorded Reason / Description:</span>
+                  <p className="p-3 rounded-xl bg-[#081226] border border-white/5 text-slate-300 font-light leading-relaxed">
                     {selectedTxnDetails.reason}
                   </p>
                 </div>
@@ -1957,7 +1866,7 @@ export default function CreditsManagementPage() {
               <div className="flex justify-end pt-2">
                 <button
                   onClick={() => setSelectedTxnDetails(null)}
-                  style={{ fontWeight: 300 }}
+
                   className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-light"
                 >
                   Close Record
