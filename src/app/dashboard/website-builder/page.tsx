@@ -49,15 +49,16 @@ export interface ClientWebsite {
   subdomain: string;
   customDomain?: string;
   hasSSL: boolean;
-  industry: 'Retail & Grocery' | 'Fashion & Apparel' | 'Food & Dining' | 'Jewellery & Luxury' | 'Electronics' | 'Services';
+  industry: 'Retail & Grocery' | 'Organic & Grocery' | 'Fashion & Apparel' | 'Food & Dining' | 'Jewellery & Luxury' | 'Electronics' | 'Services';
   templateName: string;
   themeColor: string;
   thumbnailUrl: string;
+  isAvatarThumb?: boolean;
   pagesCount: number;
   monthlyVisitors: string;
   totalOrders: number;
   whatsAppNumber: string;
-  status: 'Live' | 'Draft' | 'Maintenance' | 'Suspended';
+  status: 'Live' | 'Draft' | 'Maintenance' | 'Suspended' | 'Deploying';
   createdAt: string;
   lastUpdated: string;
 }
@@ -65,7 +66,7 @@ export interface ClientWebsite {
 const INITIAL_WEBSITES: ClientWebsite[] = [
   {
     id: 'ws-101',
-    businessName: 'Dmart.Com',
+    businessName: 'dmart.com',
     userName: 'Radhakishan Damani',
     userAvatar: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=100&auto=format&fit=crop&q=80',
     storeTitle: 'DMart Ready Express Storefront',
@@ -79,7 +80,7 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
     thumbnailUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80',
     pagesCount: 8,
     monthlyVisitors: '64.5K',
-    totalOrders: 1420,
+    totalOrders: 10,
     whatsAppNumber: '+91 98201 12345',
     status: 'Live',
     createdAt: '12 days ago',
@@ -87,21 +88,21 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
   },
   {
     id: 'ws-102',
-    businessName: 'Surat Textiles Hub',
-    userName: 'Rajesh Patel',
-    userAvatar: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'Surat Silk Saree & Lehenga Boutique',
-    tagline: 'Direct Wholesale Banarasi & Designer Bridal Sarees',
-    subdomain: 'surattextiles.dhandagrow.site',
-    customDomain: 'surattextileshub.in',
+    businessName: 'organicfresh.com',
+    userName: 'Anita Patel',
+    userAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
+    storeTitle: 'Organic Fresh Storefront',
+    tagline: 'Farm-Fresh Certified Organic Fruits & Veggies',
+    subdomain: 'organic-fresh.dhandagrow.site',
     hasSSL: true,
-    industry: 'Fashion & Apparel',
-    templateName: 'Royal Ethnic Saree Boutique',
-    themeColor: '#7d36fa',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 6,
-    monthlyVisitors: '42.1K',
-    totalOrders: 890,
+    industry: 'Organic & Grocery',
+    templateName: 'GreenFresh Theme',
+    themeColor: '#10b981',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
+    isAvatarThumb: true,
+    pagesCount: 5,
+    monthlyVisitors: '21.2K',
+    totalOrders: 340,
     whatsAppNumber: '+91 98791 22334',
     status: 'Live',
     createdAt: '18 days ago',
@@ -109,29 +110,28 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
   },
   {
     id: 'ws-103',
-    businessName: 'PXORA Official',
-    userName: 'Vikram Mehta',
-    userAvatar: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'PXORA Heritage Kundan & Gold Jewels',
-    tagline: 'Certified 24K Temple Gold & Polki Chokers',
-    subdomain: 'pxorajewels.dhandagrow.site',
-    customDomain: 'pxorafashion.com',
+    businessName: 'electrohub.com',
+    userName: 'Kabir Sen',
+    userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    storeTitle: 'Electro Hub Storefront',
+    tagline: 'Next-Gen Smartwatches, Audio & Gadgets',
+    subdomain: 'electro-hub.dhandagrow.site',
     hasSSL: true,
-    industry: 'Jewellery & Luxury',
-    templateName: 'Luxury Kundan & Gold Studio',
-    themeColor: '#be32ff',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 7,
-    monthlyVisitors: '38.4K',
-    totalOrders: 512,
+    industry: 'Electronics',
+    templateName: 'CyberStore V2',
+    themeColor: '#3b82f6',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
+    pagesCount: 12,
+    monthlyVisitors: '0',
+    totalOrders: 0,
     whatsAppNumber: '+91 98210 99887',
-    status: 'Live',
+    status: 'Deploying',
     createdAt: '22 days ago',
-    lastUpdated: 'Yesterday'
+    lastUpdated: 'Just now'
   },
   {
     id: 'ws-104',
-    businessName: 'Royal Confectionery',
+    businessName: 'royalsweets.com',
     userName: 'Suresh Agrawal',
     userAvatar: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=100&auto=format&fit=crop&q=80',
     storeTitle: 'Royal Sweets & Pure Ghee Mithai Box',
@@ -153,12 +153,13 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
   },
   {
     id: 'ws-105',
-    businessName: 'Urban Step Footwear',
+    businessName: 'urbanstep.com',
     userName: 'Neha Gupta',
     userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     storeTitle: 'Urban Step Streetwear & Sneaker Club',
     tagline: 'Limited Edition High-Tops & Casual Footwear',
     subdomain: 'urbanstep.dhandagrow.site',
+    customDomain: 'urbanstepfootwear.in',
     hasSSL: true,
     industry: 'Fashion & Apparel',
     templateName: 'Modern Streetwear Store',
@@ -174,7 +175,7 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
   },
   {
     id: 'ws-106',
-    businessName: 'Modern Living Store',
+    businessName: 'modernliving.com',
     userName: 'Amit Sharma',
     userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     storeTitle: 'Modern Living Teak Furnishings',
@@ -190,7 +191,7 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
     monthlyVisitors: '9.2K',
     totalOrders: 64,
     whatsAppNumber: '+91 98330 44556',
-    status: 'Maintenance',
+    status: 'Live',
     createdAt: '2 months ago',
     lastUpdated: '5 days ago'
   }
@@ -221,8 +222,27 @@ export default function WebsiteBuilderManagementPage() {
   // Delete State
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  // Selected Websites (Checkbox) & Options Menu
+  const [selectedWebsites, setSelectedWebsites] = useState<string[]>([]);
+  const [openOptionsId, setOpenOptionsId] = useState<string | null>(null);
+
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Toggle selection
+  const toggleSelectAll = () => {
+    if (selectedWebsites.length === filteredWebsites.length) {
+      setSelectedWebsites([]);
+    } else {
+      setSelectedWebsites(filteredWebsites.map((w) => w.id));
+    }
+  };
+
+  const toggleSelectWebsite = (id: string) => {
+    setSelectedWebsites((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   // Filtered Websites
   const filteredWebsites = useMemo(() => {
@@ -320,151 +340,155 @@ export default function WebsiteBuilderManagementPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 font-roboto">
+    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-16 font-roboto px-3 sm:px-4 lg:px-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-4 sm:px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span style={{ fontWeight: 300 }} className="font-light">{toastMessage}</span>
         </div>
       )}
 
-      {/* Header Banner - Strict font-light (fontWeight: 300) per user specification */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">
-                Digital Storefronts
+      {/* Top Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs flex-wrap">
+            <span className="text-slate-400 font-light whitespace-nowrap">Digital Storefronts</span>
+            <span className="text-slate-600">›</span>
+            <span className="text-purple-300 font-light flex items-center gap-1.5 whitespace-nowrap">
+              <Globe className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              Website Builder Management
+            </span>
+            <span className="bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-2.5 py-0.5 rounded-full text-[10px] tracking-wider uppercase font-medium whitespace-nowrap">
+              AI SITE ENGINE
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight break-words">
+            Website Builder Management
+          </h1>
+          <p className="text-slate-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
+            Deploy, customize, monitor, and manage responsive AI-powered e-commerce storefronts, custom domains, and digital product catalogs for all registered merchants on DhandaGrow.
+          </p>
+        </div>
+      </div>
+
+      {/* KPI Overview Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Card 1: Total Client Stores */}
+        <div className="rounded-2xl bg-[#0c1222] border border-purple-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
+          <div className="space-y-1">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-wider uppercase block">
+              TOTAL CLIENT STORES
+            </span>
+            <span className="text-2xl sm:text-3xl text-white font-semibold block">
+              {websites.length}
+            </span>
+            <div className="pt-1.5 space-y-0.5">
+              <span className="text-xs text-emerald-400 font-medium block">
+                +12.5% This Month
               </span>
-              <span className="text-slate-600">›</span>
-              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-purple-400" />
-                Website Builder Management
-              </span>
-              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
-                AI SITE ENGINE
+              <span className="text-[10px] sm:text-[11px] text-slate-400 block">
+                (100% Mobile Responsive)
               </span>
             </div>
-            <h1
-              style={{ fontWeight: 300 }}
-              className="text-2xl sm:text-3xl lg:text-4xl font-light !font-light text-white tracking-normal flex items-center gap-3"
-            >
-              Website Builder Management
-            </h1>
-            <p
-              style={{ fontWeight: 300 }}
-              className="text-slate-300 text-sm max-w-3xl leading-relaxed font-light !font-light"
-            >
-              Deploy, customize, monitor, and manage responsive AI-powered e-commerce storefronts, custom domains, and digital product catalogs for all registered merchants on DhandaGrow.
-            </p>
           </div>
-
-          {/* Right Action Button with Signature 4-Color Gradient */}
-          <div className="flex items-center gap-3 sm:self-center shrink-0">
-            <button
-              onClick={() => setIsDeployModalOpen(true)}
-              style={{
-                background: SIGNATURE_GRADIENT,
-                fontWeight: 300,
-              }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">
-                Deploy New Website
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* KPI Overview Cards (Broad horizontally, short vertically per user preference) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light uppercase tracking-wider block">
-              Total Client Stores
-            </span>
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light block">
-              {totalCount}
-            </span>
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-emerald-400 font-light block">
-              100% Mobile Responsive
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-            <Store className="w-5 h-5" />
+          <div className="flex flex-col items-end shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shadow-sm">
+              <Store className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-purple-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
+              <path d="M 2 18 Q 18 22 30 14 T 50 12 T 68 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
         </div>
 
-        {/* Metric 2 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light uppercase tracking-wider block">
-              Live & Published
+        {/* Card 2: Live & Published */}
+        <div className="rounded-2xl bg-[#0c1222] border border-teal-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
+          <div className="space-y-1">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-wider uppercase block">
+              LIVE & PUBLISHED
             </span>
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light block">
+            <span className="text-2xl sm:text-3xl text-white font-semibold block">
               {liveCount}
             </span>
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-emerald-400 font-light block">
-              99.98% Global Uptime
-            </span>
+            <div className="pt-2 sm:pt-3">
+              <span className="text-xs text-teal-400 font-medium block">
+                98.98% Global Uptime
+              </span>
+            </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
+          <div className="flex flex-col items-end shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 shadow-sm">
+              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-teal-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
+              <path d="M 2 16 Q 16 19 32 15 T 52 14 T 68 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
         </div>
 
-        {/* Metric 3 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light uppercase tracking-wider block">
-              Custom Domains
+        {/* Card 3: Custom Domains */}
+        <div className="rounded-2xl bg-[#0c1222] border border-purple-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
+          <div className="space-y-1">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-wider uppercase block">
+              CUSTOM DOMAINS
             </span>
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light block">
+            <span className="text-2xl sm:text-3xl text-white font-semibold block">
               {customDomainCount}
             </span>
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-purple-300 font-light block">
-              Auto SSL & DNS Verified
-            </span>
+            <div className="pt-2 sm:pt-3">
+              <span className="text-xs text-purple-300 font-medium block">
+                Auto SSL & DNS Verified
+              </span>
+            </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-            <Globe className="w-5 h-5" />
+          <div className="flex flex-col items-end shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shadow-sm">
+              <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-purple-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
+              <path d="M 2 18 Q 20 22 35 16 T 52 16 T 68 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
         </div>
 
-        {/* Metric 4 */}
-        <div className="rounded-2xl bg-[#081226]/85 border border-purple-900/30 py-3.5 px-5 sm:px-6 shadow-md flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light uppercase tracking-wider block">
-              Store Traffic
+        {/* Card 4: Store Traffic */}
+        <div className="rounded-2xl bg-[#0c1222] border border-amber-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
+          <div className="space-y-1">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-wider uppercase block">
+              STORE TRAFFIC
             </span>
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light block">
+            <span className="text-2xl sm:text-3xl text-white font-semibold block">
               184.2K
             </span>
-            <span style={{ fontWeight: 300 }} className="text-[11px] text-emerald-400 font-light block">
-              +18.4% This Month
-            </span>
+            <div className="pt-2 sm:pt-3">
+              <span className="text-xs text-[#fc9a5d] font-medium block">
+                -18.4% This Month
+              </span>
+            </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white">
-            <Sparkles className="w-5 h-5" />
+          <div className="flex flex-col items-end shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#fc9a5d] shadow-sm">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-orange-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
+              <path d="M 2 20 Q 18 16 32 18 T 52 12 T 68 15" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
         </div>
       </div>
 
-      {/* Filter and Search Bar (Single Row, No Wrapping) */}
-      <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-4 sm:p-5 shadow-xl flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
+      {/* Filter and Search Bar (Responsive Layout) */}
+      <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-4">
         {/* Search Input */}
-        <div className="relative flex-1 min-w-[260px]">
+        <div className="relative flex-1 min-w-0 w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search website name, business, user, or domain..."
-            className="w-full bg-[#081226] border border-white/10 rounded-2xl pl-11 pr-10 py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 transition"
+            className="w-full bg-[#0c1222] border border-white/10 rounded-full pl-11 pr-10 py-2.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-500/50 transition shadow-inner"
           />
           {searchQuery && (
             <button
@@ -477,226 +501,305 @@ export default function WebsiteBuilderManagementPage() {
         </div>
 
         {/* Filter Controls Row */}
-        <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
           {/* Type Pills */}
-          <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1 shrink-0">
+          <div className="flex items-center bg-[#0c1222] border border-white/10 rounded-full p-1 overflow-x-auto purple-scrollbar shrink-0 justify-start sm:justify-center">
             {(['All', 'Live', 'Draft'] as const).map((t) => {
               const isSelected = typeFilter === t;
               return (
                 <button
                   key={t}
                   onClick={() => setTypeFilter(t)}
-                  className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
-                    isSelected
+                  className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-normal whitespace-nowrap transition cursor-pointer shrink-0 ${isSelected
                       ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
                       : 'text-slate-400 hover:text-white'
-                  }`}
+                    }`}
                 >
-                  <span style={{ fontWeight: 300 }} className="font-light">
-                    {t === 'All' ? `All Stores (${websites.length})` : t === 'Live' ? `Live (${liveCount})` : 'Drafts'}
-                  </span>
+                  {t === 'All' ? `All Stores (${websites.length})` : t === 'Live' ? `Live (${liveCount})` : 'Drafts'}
                 </button>
               );
             })}
           </div>
 
-          {/* Industry Filter */}
-          <div className="relative shrink-0">
-            <select
-              value={industryFilter}
-              onChange={(e) => setIndustryFilter(e.target.value)}
-              className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
-            >
-              <option value="All">All Industries</option>
-              {allIndustries.map((ind) => (
-                <option key={ind} value={ind} className="bg-[#081226] text-white">
-                  {ind}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          {/* Dropdown Filters (Split 50-50 on mobile) */}
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            {/* Industry Filter */}
+            <div className="relative flex-1 sm:flex-initial sm:w-auto">
+              <select
+                value={industryFilter}
+                onChange={(e) => setIndustryFilter(e.target.value)}
+                className="w-full appearance-none bg-[#0c1222] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2 pr-8 rounded-full focus:outline-none transition cursor-pointer"
+              >
+                <option value="All">All Industries</option>
+                {allIndustries.map((ind) => (
+                  <option key={ind} value={ind} className="bg-[#0c1222] text-white">
+                    {ind}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
 
-          {/* Status Filter */}
-          <div className="relative shrink-0">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="appearance-none bg-[#081226] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2.5 pr-8 rounded-2xl focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
-            >
-              <option value="All">All Status</option>
-              <option value="Live">Live & Active</option>
-              <option value="Draft">Draft</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Suspended">Suspended</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            {/* Status Filter */}
+            <div className="relative flex-1 sm:flex-initial sm:w-auto">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full appearance-none bg-[#0c1222] border border-white/10 hover:border-purple-500/40 text-slate-300 text-xs px-4 py-2 pr-8 rounded-full focus:outline-none transition cursor-pointer"
+              >
+                <option value="All">All Status</option>
+                <option value="Live">Live</option>
+                <option value="Draft">Draft</option>
+                <option value="Deploying">Deploying</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Client Websites Directory Table */}
-      <div className="rounded-3xl bg-[#081226]/90 border border-purple-900/30 overflow-hidden shadow-xl">
-        <div className="overflow-x-auto purple-scrollbar">
-          <table className="w-full text-left text-xs border-collapse">
+      <div className="rounded-2xl sm:rounded-3xl bg-[#0c1222] border border-white/10 overflow-hidden shadow-2xl">
+        <div className="overflow-x-auto purple-scrollbar w-full">
+          <table className="min-w-[880px] w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.08] bg-[#060c18]/60 text-slate-400">
-                <th className="py-3.5 px-4 font-light" style={{ fontWeight: 300 }}>Storefront & Thumbnail</th>
-                <th className="py-3.5 px-4 font-light" style={{ fontWeight: 300 }}>Merchant & Owner</th>
-                <th className="py-3.5 px-4 font-light" style={{ fontWeight: 300 }}>Live Domain & SSL</th>
-                <th className="py-3.5 px-4 font-light" style={{ fontWeight: 300 }}>AI Template & Pages</th>
-                <th className="py-3.5 px-4 font-light" style={{ fontWeight: 300 }}>Traffic & Orders</th>
-                <th className="py-3.5 px-4 font-light" style={{ fontWeight: 300 }}>Status</th>
-                <th className="py-3.5 px-4 font-light text-right" style={{ fontWeight: 300 }}>Admin Actions</th>
+              <tr className="border-b border-white/10 bg-[#080d19]/80 text-slate-400 font-normal">
+                <th className="w-12 py-3.5 px-4 text-center">
+                  <input
+                    type="checkbox"
+                    checked={filteredWebsites.length > 0 && selectedWebsites.length === filteredWebsites.length}
+                    onChange={toggleSelectAll}
+                    className="w-4 h-4 rounded bg-[#08101e] border-slate-700 text-purple-600 focus:ring-0 cursor-pointer"
+                  />
+                </th>
+                <th className="py-3.5 px-4 font-normal">Storefront & Thumbnail</th>
+                <th className="py-3.5 px-4 font-normal">Merchant & Owner</th>
+                <th className="py-3.5 px-4 font-normal">Live Domain & SSL</th>
+                <th className="py-3.5 px-4 font-normal">AI Template & Pages</th>
+                <th className="py-3.5 px-4 font-normal">Traffic & Orders</th>
+                <th className="py-3.5 px-4 font-normal">Status</th>
+                <th className="py-3.5 px-4 font-normal text-right pr-6">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
-              {filteredWebsites.map((site) => (
-                <tr key={site.id} className="hover:bg-purple-950/20 transition-colors group">
-                  {/* Storefront & Thumbnail */}
-                  <td className="py-4 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="relative w-14 h-12 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-[#060c18]">
-                        <Image
-                          src={site.thumbnailUrl}
-                          alt={site.storeTitle}
-                          fill
-                          unoptimized
-                          className="object-cover group-hover:scale-105 transition-transform"
-                        />
-                      </div>
-                      <div className="min-w-0 max-w-[200px]">
-                        <span style={{ fontWeight: 300 }} className="text-white font-light block truncate text-xs sm:text-sm">
-                          {site.storeTitle}
-                        </span>
-                        <span className="text-[10px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block mt-0.5">
-                          {site.industry}
-                        </span>
-                      </div>
-                    </div>
-                  </td>
+              {filteredWebsites.map((site) => {
+                const isSelected = selectedWebsites.includes(site.id);
+                return (
+                  <tr key={site.id} className="hover:bg-white/[0.02] transition-colors group">
+                    {/* Checkbox */}
+                    <td className="py-4 px-4 text-center">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectWebsite(site.id)}
+                        className="w-4 h-4 rounded bg-[#08101e] border-slate-700 text-purple-600 focus:ring-0 cursor-pointer"
+                      />
+                    </td>
 
-                  {/* Merchant & Owner */}
-                  <td className="py-4 px-4">
-                    <div className="space-y-0.5">
-                      <span style={{ fontWeight: 300 }} className="text-slate-200 font-light block">
-                        {site.businessName}
-                      </span>
-                      <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light block">
-                        User: {site.userName}
-                      </span>
-                    </div>
-                  </td>
-
-                  {/* Live Domain & SSL */}
-                  <td className="py-4 px-4 max-w-[200px]">
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
-                        <span style={{ fontWeight: 300 }} className="text-purple-300 font-light truncate block">
-                          {site.subdomain}
-                        </span>
-                      </div>
-                      {site.customDomain && (
-                        <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                          <Globe className="w-3 h-3 text-purple-400 shrink-0" />
-                          <span className="truncate">{site.customDomain}</span>
+                    {/* Storefront & Thumbnail */}
+                    <td className="py-4 px-4">
+                      <div className="flex items-center gap-3">
+                        {site.isAvatarThumb ? (
+                          <div className="relative w-11 h-11 rounded-full overflow-hidden shrink-0 border border-white/10 bg-[#08101e]">
+                            <Image
+                              src={site.thumbnailUrl}
+                              alt={site.storeTitle}
+                              fill
+                              unoptimized
+                              className="object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <div className="relative w-14 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-[#08101e]">
+                            <Image
+                              src={site.thumbnailUrl}
+                              alt={site.storeTitle}
+                              fill
+                              unoptimized
+                              className="object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="space-y-1 min-w-0 max-w-[220px]">
+                          <span className="text-white font-medium text-xs sm:text-sm block truncate">
+                            {site.storeTitle}
+                          </span>
+                          {site.industry === 'Retail & Grocery' && (
+                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-purple-900/40 text-purple-300 border border-purple-500/30">
+                              {site.industry}
+                            </span>
+                          )}
+                          {site.industry === 'Organic & Grocery' && (
+                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
+                              {site.industry}
+                            </span>
+                          )}
+                          {site.industry === 'Electronics' && (
+                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-blue-950/60 text-blue-300 border border-blue-500/30">
+                              {site.industry}
+                            </span>
+                          )}
+                          {!['Retail & Grocery', 'Organic & Grocery', 'Electronics'].includes(site.industry) && (
+                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                              {site.industry}
+                            </span>
+                          )}
                         </div>
+                      </div>
+                    </td>
+
+                    {/* Merchant & Owner */}
+                    <td className="py-4 px-4">
+                      <div className="space-y-0.5">
+                        <span className="text-white font-medium block text-xs">
+                          {site.businessName}
+                        </span>
+                        <span className="text-slate-400 block text-[11px]">
+                          {site.userName}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Live Domain & SSL */}
+                    <td className="py-4 px-4 max-w-[200px]">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-xs text-white">
+                          {site.hasSSL ? (
+                            <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          ) : (
+                            <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          )}
+                          <span className="truncate">{site.subdomain}</span>
+                        </div>
+                        {site.customDomain && (
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                            <Globe className="w-3 h-3 text-purple-400 shrink-0" />
+                            <span className="truncate">{site.customDomain}</span>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* AI Template & Pages */}
+                    <td className="py-4 px-4">
+                      <div className="space-y-0.5">
+                        <span className="text-white font-medium block text-xs">
+                          {site.templateName}
+                        </span>
+                        <span className="text-slate-400 block text-[11px]">
+                          {site.pagesCount} Active Pages
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Traffic & Orders */}
+                    <td className="py-4 px-4">
+                      <div className="space-y-0.5">
+                        <span className="text-white font-medium block text-xs">
+                          {site.monthlyVisitors} visits
+                        </span>
+                        {site.totalOrders > 0 ? (
+                          <span className="text-emerald-400 text-[11px] font-medium block">
+                            +{site.totalOrders} WhatsApp Orders
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+
+                    {/* Status */}
+                    <td className="py-4 px-4">
+                      {site.status === 'Live' && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          Live
+                        </span>
                       )}
-                    </div>
-                  </td>
+                      {site.status === 'Deploying' && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                          Deploying
+                        </span>
+                      )}
+                      {site.status === 'Draft' && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-500/10 text-slate-300 border border-slate-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                          Draft
+                        </span>
+                      )}
+                      {site.status !== 'Live' && site.status !== 'Deploying' && site.status !== 'Draft' && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                          {site.status}
+                        </span>
+                      )}
+                    </td>
 
-                  {/* AI Template & Pages */}
-                  <td className="py-4 px-4">
-                    <div className="space-y-0.5">
-                      <span style={{ fontWeight: 300 }} className="text-slate-300 font-light block">
-                        {site.templateName}
-                      </span>
-                      <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-400 font-light block">
-                        {site.pagesCount} Active Pages
-                      </span>
-                    </div>
-                  </td>
+                    {/* Actions (Stacked: Edit Site / Options) */}
+                    <td className="py-4 px-4 text-right">
+                      <div className="flex flex-col gap-1.5 w-24 ml-auto relative">
+                        <button
+                          onClick={() => setEditingSite({ ...site })}
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#121a30] hover:bg-[#1a2544] text-slate-200 hover:text-white border border-white/10 text-xs font-normal transition text-center cursor-pointer"
+                        >
+                          Edit Site
+                        </button>
+                        <div className="relative">
+                          <button
+                            onClick={() => setOpenOptionsId(openOptionsId === site.id ? null : site.id)}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#121a30] hover:bg-[#1a2544] text-slate-200 hover:text-white border border-white/10 text-xs font-normal transition text-center cursor-pointer"
+                          >
+                            Options
+                          </button>
 
-                  {/* Traffic & Orders */}
-                  <td className="py-4 px-4">
-                    <div className="space-y-0.5">
-                      <span style={{ fontWeight: 300 }} className="text-white font-light block">
-                        {site.monthlyVisitors} visits
-                      </span>
-                      <span style={{ fontWeight: 300 }} className="text-[10px] text-emerald-400 font-light block">
-                        {site.totalOrders} WhatsApp Orders
-                      </span>
-                    </div>
-                  </td>
-
-                  {/* Status */}
-                  <td className="py-4 px-4">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-light ${
-                        site.status === 'Live'
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                          : site.status === 'Draft'
-                          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                          : 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                      }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                      <span style={{ fontWeight: 300 }}>{site.status}</span>
-                    </span>
-                  </td>
-
-                  {/* Admin Actions */}
-                  <td className="py-4 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {/* Live Preview Button */}
-                      <button
-                        onClick={() => setPreviewingSite(site)}
-                        className="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 hover:text-white transition cursor-pointer"
-                        title="Interactive Live Storefront Preview"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-
-                      {/* Edit Website Config */}
-                      <button
-                        onClick={() => setEditingSite({ ...site })}
-                        className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white transition cursor-pointer"
-                        title="Edit Website Settings"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-
-                      {/* External Link */}
-                      <a
-                        href={`https://${site.customDomain || site.subdomain}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white transition cursor-pointer"
-                        title="Open Live Website"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-
-                      {/* Delete */}
-                      <button
-                        onClick={() => setDeletingId(site.id)}
-                        className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 hover:text-rose-100 transition cursor-pointer"
-                        title="Delete Website"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                          {openOptionsId === site.id && (
+                            <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-[#0c1427] border border-purple-500/30 shadow-2xl z-40 py-1.5 backdrop-blur-md">
+                              <button
+                                onClick={() => {
+                                  setPreviewingSite(site);
+                                  setOpenOptionsId(null);
+                                }}
+                                className="w-full px-3 py-1.5 text-left text-xs text-slate-300 hover:text-white hover:bg-purple-500/20 flex items-center gap-2 transition cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5 text-purple-400" />
+                                Live Preview
+                              </button>
+                              <a
+                                href={`https://${site.customDomain || site.subdomain}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpenOptionsId(null)}
+                                className="w-full px-3 py-1.5 text-left text-xs text-slate-300 hover:text-white hover:bg-purple-500/20 flex items-center gap-2 transition cursor-pointer"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                                Open Live Store
+                              </a>
+                              <button
+                                onClick={() => {
+                                  setDeletingId(site.id);
+                                  setOpenOptionsId(null);
+                                }}
+                                className="w-full px-3 py-1.5 text-left text-xs text-rose-300 hover:text-rose-100 hover:bg-rose-500/20 flex items-center gap-2 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                                Delete Store
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
 
               {filteredWebsites.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
+                  <td colSpan={8} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center space-y-2">
                       <AlertCircle className="w-8 h-8 text-slate-500" />
-                      <span style={{ fontWeight: 300 }} className="text-sm font-light">
+                      <span className="text-sm font-light">
                         No storefronts found matching your search filters.
                       </span>
                     </div>
@@ -713,28 +816,28 @@ export default function WebsiteBuilderManagementPage() {
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex justify-end animate-in fade-in">
           <div className="w-full max-w-5xl bg-[#081226] border-l border-purple-900/40 h-full flex flex-col shadow-2xl">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-white/[0.08] flex items-center justify-between bg-[#060c18]">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <Globe className="w-5 h-5 text-purple-400" />
-                  <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-white font-light">
+            <div className="p-4 sm:p-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#060c18]">
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400 shrink-0" />
+                  <h3 style={{ fontWeight: 300 }} className="text-sm sm:text-base lg:text-lg text-white font-light truncate">
                     {previewingSite.storeTitle}
                   </h3>
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full uppercase">
                     {previewingSite.status}
                   </span>
                 </div>
-                <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light truncate">
                   https://{previewingSite.customDomain || previewingSite.subdomain}
                 </p>
               </div>
 
               {/* Device Selector Switcher */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1">
+              <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto">
+                <div className="flex items-center bg-[#081226] border border-white/10 rounded-2xl p-1 shrink-0">
                   <button
                     onClick={() => setPreviewDevice('desktop')}
-                    className={`px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       previewDevice === 'desktop'
                         ? 'bg-[#7d36fa] text-white shadow'
                         : 'text-slate-400 hover:text-white'
@@ -745,7 +848,7 @@ export default function WebsiteBuilderManagementPage() {
                   </button>
                   <button
                     onClick={() => setPreviewDevice('tablet')}
-                    className={`px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       previewDevice === 'tablet'
                         ? 'bg-[#7d36fa] text-white shadow'
                         : 'text-slate-400 hover:text-white'
@@ -756,7 +859,7 @@ export default function WebsiteBuilderManagementPage() {
                   </button>
                   <button
                     onClick={() => setPreviewDevice('mobile')}
-                    className={`px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       previewDevice === 'mobile'
                         ? 'bg-[#7d36fa] text-white shadow'
                         : 'text-slate-400 hover:text-white'
@@ -769,7 +872,7 @@ export default function WebsiteBuilderManagementPage() {
 
                 <button
                   onClick={() => setPreviewingSite(null)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition"
+                  className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -777,14 +880,14 @@ export default function WebsiteBuilderManagementPage() {
             </div>
 
             {/* Live Rendered Store Simulator Canvas */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#040812] flex items-start justify-center">
+            <div className="flex-1 overflow-y-auto overflow-x-auto p-3 sm:p-6 bg-[#040812] flex items-start justify-center">
               <div
-                className={`transition-all duration-300 rounded-3xl overflow-hidden border border-white/15 bg-white text-slate-900 shadow-2xl ${
+                className={`transition-all duration-300 rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-white text-slate-900 shadow-2xl w-full ${
                   previewDevice === 'desktop'
-                    ? 'w-full max-w-4xl'
+                    ? 'max-w-4xl'
                     : previewDevice === 'tablet'
-                    ? 'w-[720px]'
-                    : 'w-[360px]'
+                    ? 'max-w-[720px]'
+                    : 'max-w-[360px]'
                 }`}
               >
                 {/* Store Header Navigation */}
@@ -886,31 +989,31 @@ export default function WebsiteBuilderManagementPage() {
 
       {/* EDIT STOREFRONT CONFIGURATION MODAL */}
       {editingSite && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-purple-900/50 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-purple-900/50 rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center">
-                  <Edit3 className="w-5 h-5 text-purple-300" />
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0">
+                  <Edit3 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-300" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light">
+                  <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-white font-light">
                     Edit Storefront Configuration
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                  <p style={{ fontWeight: 300 }} className="text-[11px] sm:text-xs text-slate-400 font-light">
                     Modify domain, AI template, brand theme colors, and publication status.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setEditingSite(null)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+                className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="space-y-4">
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 sm:space-y-4">
               {/* Title & Tagline */}
               <div className="space-y-1">
                 <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
@@ -920,7 +1023,7 @@ export default function WebsiteBuilderManagementPage() {
                   type="text"
                   value={editingSite.storeTitle}
                   onChange={(e) => setEditingSite({ ...editingSite, storeTitle: e.target.value })}
-                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
                   required
                 />
               </div>
@@ -933,12 +1036,12 @@ export default function WebsiteBuilderManagementPage() {
                   type="text"
                   value={editingSite.tagline}
                   onChange={(e) => setEditingSite({ ...editingSite, tagline: e.target.value })}
-                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
                 />
               </div>
 
               {/* Subdomain & Custom Domain */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1">
                   <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
                     DhandaGrow Subdomain
@@ -947,7 +1050,7 @@ export default function WebsiteBuilderManagementPage() {
                     type="text"
                     value={editingSite.subdomain}
                     onChange={(e) => setEditingSite({ ...editingSite, subdomain: e.target.value })}
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
                     required
                   />
                 </div>
@@ -961,13 +1064,13 @@ export default function WebsiteBuilderManagementPage() {
                     value={editingSite.customDomain || ''}
                     placeholder="e.g. yourbrand.com"
                     onChange={(e) => setEditingSite({ ...editingSite, customDomain: e.target.value })}
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
                   />
                 </div>
               </div>
 
               {/* Template & Status */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1">
                   <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
                     AI Storefront Template
@@ -975,7 +1078,7 @@ export default function WebsiteBuilderManagementPage() {
                   <select
                     value={editingSite.templateName}
                     onChange={(e) => setEditingSite({ ...editingSite, templateName: e.target.value })}
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
                   >
                     <option value="Vyapar Supermarket Pro">Vyapar Supermarket Pro</option>
                     <option value="Royal Ethnic Saree Boutique">Royal Ethnic Saree Boutique</option>
@@ -998,7 +1101,7 @@ export default function WebsiteBuilderManagementPage() {
                         status: e.target.value as ClientWebsite['status']
                       })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
                   >
                     <option value="Live">Live & Published</option>
                     <option value="Draft">Draft</option>
@@ -1017,22 +1120,22 @@ export default function WebsiteBuilderManagementPage() {
                   type="text"
                   value={editingSite.whatsAppNumber}
                   onChange={(e) => setEditingSite({ ...editingSite, whatsAppNumber: e.target.value })}
-                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
                 />
               </div>
 
-              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-white/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingSite(null)}
-                  className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300 transition text-center cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   style={{ background: SIGNATURE_GRADIENT, fontWeight: 300 }}
-                  className="px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-light"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-light transition text-center cursor-pointer"
                 >
                   Save Storefront Settings
                 </button>
@@ -1044,31 +1147,31 @@ export default function WebsiteBuilderManagementPage() {
 
       {/* DEPLOY NEW STOREFRONT MODAL */}
       {isDeployModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-purple-900/50 rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-purple-900/50 rounded-2xl sm:rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white">
-                  <Sparkles className="w-5 h-5" />
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light">
+                  <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-white font-light">
                     Deploy AI Storefront for Client
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                  <p style={{ fontWeight: 300 }} className="text-[11px] sm:text-xs text-slate-400 font-light">
                     Create a responsive e-commerce storefront with WhatsApp checkout in seconds.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsDeployModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+                className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleDeployNew} className="space-y-4">
+            <form onSubmit={handleDeployNew} className="space-y-3.5 sm:space-y-4">
               <div className="space-y-1">
                 <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
                   Client Business
@@ -1076,7 +1179,7 @@ export default function WebsiteBuilderManagementPage() {
                 <select
                   value={deployBusiness}
                   onChange={(e) => setDeployBusiness(e.target.value)}
-                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
                 >
                   <option value="Dmart.Com">Dmart.Com (Radhakishan Damani)</option>
                   <option value="Surat Textiles Hub">Surat Textiles Hub (Rajesh Patel)</option>
@@ -1094,7 +1197,7 @@ export default function WebsiteBuilderManagementPage() {
                   placeholder="e.g. DMart Ready Wholesale Market"
                   value={deployTitle}
                   onChange={(e) => setDeployTitle(e.target.value)}
-                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
                   required
                 />
               </div>
@@ -1103,20 +1206,20 @@ export default function WebsiteBuilderManagementPage() {
                 <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
                   Subdomain Name
                 </label>
-                <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white">
+                <div className="flex items-center bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white">
                   <input
                     type="text"
                     placeholder="mybrand"
                     value={deploySubdomain}
                     onChange={(e) => setDeploySubdomain(e.target.value)}
-                    className="flex-1 bg-transparent focus:outline-none text-white"
+                    className="min-w-0 flex-1 bg-transparent focus:outline-none text-white truncate"
                     required
                   />
-                  <span className="text-purple-300 font-mono">.dhandagrow.site</span>
+                  <span className="text-purple-300 font-mono shrink-0 pl-1 text-[11px] sm:text-xs">.dhandagrow.site</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1">
                   <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light">
                     AI Storefront Template
@@ -1124,7 +1227,7 @@ export default function WebsiteBuilderManagementPage() {
                   <select
                     value={deployTemplate}
                     onChange={(e) => setDeployTemplate(e.target.value)}
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
                   >
                     <option value="Vyapar Supermarket Pro">Vyapar Supermarket Pro</option>
                     <option value="Royal Ethnic Saree Boutique">Royal Ethnic Saree Boutique</option>
@@ -1140,7 +1243,7 @@ export default function WebsiteBuilderManagementPage() {
                   <select
                     value={deployIndustry}
                     onChange={(e) => setDeployIndustry(e.target.value as ClientWebsite['industry'])}
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
                   >
                     <option value="Retail & Grocery">Retail & Grocery</option>
                     <option value="Fashion & Apparel">Fashion & Apparel</option>
@@ -1150,18 +1253,18 @@ export default function WebsiteBuilderManagementPage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-white/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setIsDeployModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300 transition text-center cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   style={{ background: SIGNATURE_GRADIENT, fontWeight: 300 }}
-                  className="px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-light"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-light transition text-center cursor-pointer"
                 >
                   Deploy Storefront
                 </button>
@@ -1173,14 +1276,14 @@ export default function WebsiteBuilderManagementPage() {
 
       {/* DELETE CONFIRMATION MODAL */}
       {deletingId && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
-              <Trash2 className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-[#081226] border border-rose-500/30 rounded-2xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+              <Trash2 className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
 
             <div className="space-y-1">
-              <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light">
+              <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-white font-light">
                 Delete Storefront?
               </h3>
               <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light leading-relaxed">
@@ -1188,16 +1291,16 @@ export default function WebsiteBuilderManagementPage() {
               </p>
             </div>
 
-            <div className="pt-2 flex items-center justify-end gap-3">
+            <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
               <button
                 onClick={() => setDeletingId(null)}
-                className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300 transition text-center cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDelete(deletingId)}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-light shadow-lg shadow-rose-600/30 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-light shadow-lg shadow-rose-600/30 transition text-center cursor-pointer"
               >
                 Delete Permanently
               </button>

@@ -13,9 +13,17 @@ const getBackendUrl = () => {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ['mongodb'],
   outputFileTracingRoot: path.resolve(__dirname),
   turbopack: {
     root: __dirname,
+  },
+  webpack: (config, { dev }) => {
+    if (dev) {
+      // Fix Windows file-locking & ENOENT issues with Webpack pack cache
+      config.cache = false;
+    }
+    return config;
   },
   images: {
     remotePatterns: [
