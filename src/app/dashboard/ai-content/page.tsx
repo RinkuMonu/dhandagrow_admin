@@ -361,7 +361,7 @@ function AIContentManagementContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-8 font-normal space-y-6">
+    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-12 font-normal space-y-4 sm:space-y-5">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -376,127 +376,200 @@ function AIContentManagementContent() {
         </div>
       )}
 
-      {/* Header Banner - Upward Shifted & Sleek with Signature 4-Color Gradient Button */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">AI Engine</span>
-              <span className="text-slate-600">›</span>
-              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
-                <Wand2 className="w-4 h-4 text-purple-400" />
-                AI Content Management
-              </span>
-              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
-                SU AI GENERATION HUB
-              </span>
-            </div>
-            <h1
-              style={{ fontWeight: 300 }}
-              className="text-2xl sm:text-3xl lg:text-4xl font-light !font-light text-white tracking-normal flex items-center gap-3"
-            >
+      {/* Header Banner - Sleek Dark Glass with Signature Gradient CTA */}
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-4.5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
+        {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping) */}
+        <div className="flex items-center gap-2 text-xs whitespace-nowrap overflow-x-auto scrollbar-none w-full mb-2">
+          <span className="text-slate-400 font-normal shrink-0">AI Engine</span>
+          <span className="text-slate-600 shrink-0">›</span>
+          <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium whitespace-nowrap shrink-0">
+            <Wand2 className="w-3.5 h-3.5 text-purple-400" />
+            AI Content Management
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 ml-1 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            SU AI Generation Hub
+          </span>
+        </div>
+
+        {/* Row 2: Title & Subtitle on Left, CTA on Right */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">
               AI Content Management
             </h1>
-            <p
-              style={{ fontWeight: 300 }}
-              className="text-slate-300 text-sm max-w-3xl leading-relaxed font-light !font-light"
-            >
+            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl font-normal leading-relaxed">
               Monitor, moderate, generate, and review AI-crafted marketing posts, festival greetings, reel scripts, and WhatsApp broadcast copies across all businesses.
             </p>
           </div>
 
-          {/* Right Action: Signature 4-Color Gradient Button */}
-          <div className="flex items-center gap-3 sm:self-center shrink-0">
+          {/* Right Action: Signature Gradient Button */}
+          <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={() => handleOpenCreateModal()}
-              style={{
-                background: SIGNATURE_GRADIENT,
-                fontWeight: 300,
-              }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              style={{ background: SIGNATURE_GRADIENT }}
+              className="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-white text-xs sm:text-sm font-semibold hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0 active:scale-95"
             >
               <Plus className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">Generate AI Content</span>
+              <span>Generate AI Content</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Stats Overview Cards (Horizontally Expanded, Sleek Compact Height, Purple Glow) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        {/* Metric 1 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Total AI Copies</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+      {/* KPI Stats Overview Cards: Responsive Grid, Perfectly Aligned, Zero Clipping */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
+        {/* Metric 1: Total AI Copies */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(125,54,250,0.14)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 group w-full min-w-0">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Total AI Copies
+            </span>
+            <span className="text-[10px] text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+              Generated
+            </span>
+          </div>
+
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+              {totalGenerations.toLocaleString()}
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(168,85,247,0.3)]">
               <Layers className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{totalGenerations.toLocaleString()}</span>
-            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Generated</span>
+
+          {/* Micro Progress Bar */}
+          <div className="w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden mb-2.5">
+            <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 w-full" />
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span className="text-emerald-400 font-medium">+24% this week</span>
-          </p>
+
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="text-emerald-400 font-medium truncate">+24% this week</span>
+            </div>
+            <span className="text-slate-500 text-[10px] whitespace-nowrap shrink-0 ml-2">Verified</span>
+          </div>
         </div>
 
-        {/* Metric 2 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Published & Active</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+        {/* Metric 2: Published & Active */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 group w-full min-w-0">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Published & Active
+            </span>
+            <span className="text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+              Live Campaigns
+            </span>
+          </div>
+
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+              {approvedCount.toLocaleString()}
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(16,185,129,0.3)]">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{approvedCount.toLocaleString()}</span>
-            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Live Campaigns</span>
+
+          {/* Micro Progress Bar */}
+          <div className="w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden mb-2.5">
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[84%]" />
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
-            Across WhatsApp, IG & Meta
-          </p>
+
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="text-slate-300 font-medium truncate">WhatsApp, IG & Meta</span>
+            </div>
+            <span className="text-emerald-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Multi-channel</span>
+          </div>
         </div>
 
-        {/* Metric 3 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Pending Review</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+        {/* Metric 3: Pending Review */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 group w-full min-w-0">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Pending Review
+            </span>
+            <span className="text-[10px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+              Awaiting Approval
+            </span>
+          </div>
+
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+              {pendingCount}
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(245,158,11,0.3)]">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{pendingCount}</span>
-            <span className="text-[11px] text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Awaiting Approval</span>
+
+          {/* Micro Progress Bar */}
+          <div className="w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden mb-2.5">
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[12%]" />
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
-            High accuracy moderation filter
-          </p>
+
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="text-amber-300 font-medium truncate">Moderation filter</span>
+            </div>
+            <span className="text-amber-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Human Review</span>
+          </div>
         </div>
 
-        {/* Metric 4 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Avg. AI Latency</span>
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+        {/* Metric 4: Avg. AI Latency */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-[0_0_20px_rgba(236,72,153,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-pink-400/90 group w-full min-w-0">
+          {/* Top Row: Label & Badge */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+              Avg. AI Latency
+            </span>
+            <span className="text-[10px] text-pink-300 bg-pink-500/15 border border-pink-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+              Ultra-Fast Engine
+            </span>
+          </div>
+
+          {/* Metric Value Row: Big Number + Icon */}
+          <div className="my-2.5 flex items-center justify-between gap-2">
+            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+              {avgLatency}
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(236,72,153,0.3)]">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{avgLatency}</span>
-            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Ultra-Fast Engine</span>
+
+          {/* Micro Progress Bar */}
+          <div className="w-full h-1.5 rounded-full bg-pink-950/60 overflow-hidden mb-2.5">
+            <div className="h-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 w-[95%]" />
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-            <span>99.4% Generation Uptime</span>
-          </p>
+
+          {/* Footer Row */}
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+              <span className="text-pink-300 font-medium truncate">99.4% Generation Uptime</span>
+            </div>
+            <span className="text-pink-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Fast Ray</span>
+          </div>
         </div>
       </div>
 
       {/* Category Pills Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0">
         {CATEGORIES.map((cat) => {
           const isActive = selectedCategory === cat;
           return (
@@ -506,7 +579,7 @@ function AIContentManagementContent() {
               className={`px-4 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer ${
                 isActive
                   ? 'text-white shadow-md border border-purple-500/40'
-                  : 'bg-[#0b1528] text-slate-400 hover:text-white border border-white/5 hover:border-white/10'
+                  : 'bg-[#081226] text-slate-300 hover:text-white border border-purple-500/25 hover:border-purple-400/50 hover:bg-[#0c1836]'
               }`}
               style={
                 isActive
@@ -523,7 +596,7 @@ function AIContentManagementContent() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4">
+      <div className="rounded-2xl sm:rounded-3xl bg-[#0a1329] border border-purple-500/30 p-3.5 sm:p-4.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 shadow-lg">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -532,16 +605,16 @@ function AIContentManagementContent() {
             placeholder="Search AI copy by topic, business name, user, keywords..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
+            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/30 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-400 shadow-inner transition"
           />
         </div>
 
         {/* Platform & Language Dropdowns */}
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto">
           <select
             value={selectedPlatform}
             onChange={(e) => setSelectedPlatform(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 cursor-pointer"
+            className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {PLATFORMS.map((p) => (
               <option key={p} value={p} className="bg-[#081226]">
@@ -553,7 +626,7 @@ function AIContentManagementContent() {
           <select
             value={selectedLanguage}
             onChange={(e) => setSelectedLanguage(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 cursor-pointer"
+            className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {LANGUAGES.map((l) => (
               <option key={l} value={l} className="bg-[#081226]">
@@ -569,7 +642,7 @@ function AIContentManagementContent() {
         {filteredContent.map((item) => (
           <div
             key={item.id}
-            className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group"
+            className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group relative overflow-hidden"
           >
             {/* Header: Business Logo, Business Name, User Name, Category Badge */}
             <div className="space-y-3">
@@ -694,12 +767,12 @@ function AIContentManagementContent() {
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-slate-500 font-mono">
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-mono whitespace-nowrap truncate min-w-0">
                 {item.createdAt}
               </span>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {/* Copy Button */}
                 <button
                   type="button"
@@ -708,12 +781,12 @@ function AIContentManagementContent() {
                     copyToClipboard(item.copyText, item.id);
                   }}
                   title="Copy Full AI Copy Text"
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 hover:text-white transition cursor-pointer border border-white/5 hover:border-white/15"
+                  className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 hover:text-white transition cursor-pointer border border-white/5 hover:border-white/15 flex items-center justify-center shrink-0"
                 >
                   {copiedId === item.id ? (
-                    <Check className="w-4 h-4 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
                   ) : (
-                    <Copy className="w-4 h-4" />
+                    <Copy className="w-3.5 h-3.5" />
                   )}
                 </button>
 
@@ -725,9 +798,9 @@ function AIContentManagementContent() {
                     setDeletingItem({ id: item.id, topic: item.topic, businessName: item.businessName });
                   }}
                   title="Delete Content Copy"
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 active:scale-95 text-slate-300 hover:text-rose-400 transition cursor-pointer border border-white/5 hover:border-rose-500/30"
+                  className="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 active:scale-95 text-slate-300 hover:text-rose-400 transition cursor-pointer border border-white/5 hover:border-rose-500/30 flex items-center justify-center shrink-0"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
 
                 {/* Edit / Rewrite Button */}
@@ -740,10 +813,10 @@ function AIContentManagementContent() {
                   style={{
                     background: SIGNATURE_GRADIENT,
                   }}
-                  className="px-4 py-2 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-2 transition cursor-pointer font-normal"
+                  className="h-8 px-2.5 sm:px-3 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition cursor-pointer font-medium whitespace-nowrap shrink-0"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  <span>Edit / Rewrite</span>
+                  <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="whitespace-nowrap">Edit / Rewrite</span>
                 </button>
               </div>
             </div>
@@ -896,11 +969,11 @@ function AIContentManagementContent() {
             </div>
 
             {/* Modal Bottom Actions */}
-            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0a1429] flex items-center justify-between gap-3 shrink-0">
+            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0a1429] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 transition cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 transition cursor-pointer text-center"
               >
                 Cancel
               </button>
@@ -911,7 +984,7 @@ function AIContentManagementContent() {
                 style={{
                   background: SIGNATURE_GRADIENT,
                 }}
-                className="px-6 py-2.5 rounded-xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs font-semibold hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save & Deploy Copy</span>
@@ -938,11 +1011,11 @@ function AIContentManagementContent() {
               </p>
             </div>
 
-            <div className="pt-2 flex items-center justify-end gap-3">
+            <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300 cursor-pointer transition"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300 cursor-pointer transition text-center"
               >
                 Cancel
               </button>
@@ -953,7 +1026,7 @@ function AIContentManagementContent() {
                   showToast(`🗑️ Content for "${deletingItem.businessName}" deleted successfully.`);
                   setDeletingItem(null);
                 }}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-normal shadow-lg shadow-rose-600/30 cursor-pointer transition"
+                className="w-full sm:w-auto px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-lg shadow-rose-600/30 cursor-pointer transition text-center"
               >
                 Delete Permanently
               </button>
