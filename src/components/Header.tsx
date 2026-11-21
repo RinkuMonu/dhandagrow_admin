@@ -110,12 +110,13 @@ export function Header({
             type="button"
             suppressHydrationWarning
             onClick={() => setSearchOpen(true)}
-            className="hidden sm:flex items-center gap-2 px-2.5 lg:px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 text-slate-400 hover:text-slate-200 transition text-xs w-full max-w-[220px] lg:max-w-[260px] xl:max-w-[320px] 2xl:max-w-[380px] min-w-0 md:w-80 group cursor-pointer"
+            className="hidden sm:flex items-center gap-2.5 px-3.5 lg:px-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fc9a5d]/40 text-slate-400 hover:text-slate-200 transition text-xs w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl xl:max-w-3xl 2xl:max-w-4xl min-w-0 group cursor-pointer"
           >
-            <Search className="w-4 h-4 text-slate-400 group-hover:text-[#fc9a5d] transition-colors" />
-            <span className="flex-1 text-left truncate ">
-              Search businesses, plans, AI tools...</span>
-            <kbd className="font-mono text-[10px] bg-white/10 text-slate-400 px-1.5 py-0.5 rounded border border-white/10">
+            <Search className="w-4 h-4 text-slate-400 group-hover:text-[#fc9a5d] transition-colors shrink-0" />
+            <span className="flex-1 text-left truncate">
+              Search businesses, plans, AI tools...
+            </span>
+            <kbd className="font-mono text-[10px] bg-white/10 text-slate-400 px-1.5 py-0.5 rounded border border-white/10 shrink-0">
               Ctrl+K
             </kbd>
           </button>
