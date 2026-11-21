@@ -702,6 +702,22 @@ class Database {
     return this.state.leads;
   }
 
+  addLead(lead: Omit<LeadInquiry, 'id' | 'submittedAt'>): LeadInquiry {
+    const newLead: LeadInquiry = {
+      ...lead,
+      id: `lead-${Date.now().toString().slice(-4)}`,
+      submittedAt: new Date().toISOString()
+    };
+    this.state.leads.unshift(newLead);
+    return newLead;
+  }
+
+  deleteLead(id: string): boolean {
+    const initialLen = this.state.leads.length;
+    this.state.leads = this.state.leads.filter((l) => l.id !== id);
+    return this.state.leads.length < initialLen;
+  }
+
   updateLeadStatus(id: string, status: LeadInquiry['status'], notes?: string): LeadInquiry | null {
     const lead = this.state.leads.find((l) => l.id === id);
     if (!lead) return null;

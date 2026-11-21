@@ -379,14 +379,16 @@ function AIContentManagementContent() {
       {/* Header Banner - Sleek Dark Glass with Signature Gradient CTA */}
       <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-4.5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
         {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping) */}
-        <div className="flex items-center gap-2 text-xs whitespace-nowrap overflow-x-auto scrollbar-none w-full mb-2">
-          <span className="text-slate-400 font-normal shrink-0">AI Engine</span>
-          <span className="text-slate-600 shrink-0">›</span>
-          <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium whitespace-nowrap shrink-0">
-            <Wand2 className="w-3.5 h-3.5 text-purple-400" />
-            AI Content Management
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 ml-1 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-3">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-slate-400 font-normal shrink-0">AI Engine</span>
+            <span className="text-slate-600 shrink-0">›</span>
+            <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium truncate">
+              <Wand2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              <span>AI Content Management</span>
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             SU AI Generation Hub
           </span>
@@ -395,7 +397,7 @@ function AIContentManagementContent() {
         {/* Row 2: Title & Subtitle on Left, CTA on Right */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl text-white font-bold tracking-tight">
               AI Content Management
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm max-w-2xl font-normal leading-relaxed">
@@ -404,13 +406,13 @@ function AIContentManagementContent() {
           </div>
 
           {/* Right Action: Signature Gradient Button */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 w-full sm:w-auto shrink-0">
             <button
               onClick={() => handleOpenCreateModal()}
               style={{ background: SIGNATURE_GRADIENT }}
               className="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-white text-xs sm:text-sm font-semibold hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0 active:scale-95"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Generate AI Content</span>
             </button>
           </div>
@@ -569,14 +571,14 @@ function AIContentManagementContent() {
       </div>
 
       {/* Category Pills Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1.5 purple-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0">
         {CATEGORIES.map((cat) => {
           const isActive = selectedCategory === cat;
           return (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer shrink-0 ${
                 isActive
                   ? 'text-white shadow-md border border-purple-500/40'
                   : 'bg-[#081226] text-slate-300 hover:text-white border border-purple-500/25 hover:border-purple-400/50 hover:bg-[#0c1836]'
@@ -605,16 +607,16 @@ function AIContentManagementContent() {
             placeholder="Search AI copy by topic, business name, user, keywords..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/30 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-400 shadow-inner transition"
+            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/30 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-400 shadow-inner transition"
           />
         </div>
 
         {/* Platform & Language Dropdowns */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full md:w-auto">
           <select
             value={selectedPlatform}
             onChange={(e) => setSelectedPlatform(e.target.value)}
-            className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {PLATFORMS.map((p) => (
               <option key={p} value={p} className="bg-[#081226]">
@@ -626,7 +628,7 @@ function AIContentManagementContent() {
           <select
             value={selectedLanguage}
             onChange={(e) => setSelectedLanguage(e.target.value)}
-            className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {LANGUAGES.map((l) => (
               <option key={l} value={l} className="bg-[#081226]">
