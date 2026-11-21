@@ -148,53 +148,60 @@ export function Header({
             </button>
 
             {notificationsOpen && (
-              <div className="absolute right-0 mt-2  w-[min(360px,calc(100vw-24px))] sm:w-[360px] lg:w-[380px] glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    Sample Notifications
-                  </span>
-                  <span className="text-[10px] text-emerald-400 font-mono">Demo</span>
-                </div>
+              <>
+                {/* Backdrop for click outside */}
+                <div
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setNotificationsOpen(false)}
+                />
+                <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[68px] sm:top-full sm:mt-2 w-auto sm:w-[360px] lg:w-[380px] max-w-[calc(100vw-24px)] max-h-[85vh] flex flex-col glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1 shrink-0">
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">
+                      Sample Notifications
+                    </span>
+                    <span className="text-[10px] text-emerald-400 font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">Demo</span>
+                  </div>
 
-                <div className="space-y-2">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 transition flex items-start gap-2.5"
-                    >
-                      {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
-                      {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
-                      {n.type === 'info' && <Sparkles className="w-4 h-4 text-[#fc9a5d] shrink-0 mt-0.5" />}
-                      <div className="flex-1 min-w-0">
-                        <div className="text-xs font-semibold text-white">{n.title}</div>
-                        <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{n.desc}</div>
-                        <span className="text-[10px] text-slate-400 font-mono mt-1 block">{n.time}</span>
+                  <div className="space-y-2 overflow-y-auto purple-scrollbar pr-0.5">
+                    {notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 transition flex items-start gap-2.5"
+                      >
+                        {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
+                        {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
+                        {n.type === 'info' && <Sparkles className="w-4 h-4 text-[#fc9a5d] shrink-0 mt-0.5" />}
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-semibold text-white">{n.title}</div>
+                          <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{n.desc}</div>
+                          <span className="text-[10px] text-slate-400 font-mono mt-1 block">{n.time}</span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
 
-                <div className="mt-2 pt-2 border-t border-white/10 text-center flex items-center justify-between px-1">
-                  <button
-                    onClick={() => {
-                      setNotificationsOpen(false);
-                      router.push('/dashboard/notifications');
-                    }}
-                    className="text-[11px] text-purple-400 hover:text-purple-300 hover:underline font-normal cursor-pointer"
-                  >
-                    All Notifications &rarr;
-                  </button>
-                  <button
-                    onClick={() => {
-                      setNotificationsOpen(false);
-                      router.push('/dashboard/security');
-                    }}
-                    className="text-[11px] text-slate-400 hover:text-slate-200 hover:underline font-normal cursor-pointer"
-                  >
-                    Audit Log &rarr;
-                  </button>
+                  <div className="mt-2 pt-2 border-t border-white/10 text-center flex items-center justify-between px-1 shrink-0">
+                    <button
+                      onClick={() => {
+                        setNotificationsOpen(false);
+                        router.push('/dashboard/notifications');
+                      }}
+                      className="text-[11px] text-purple-400 hover:text-purple-300 hover:underline font-normal cursor-pointer"
+                    >
+                      All Notifications &rarr;
+                    </button>
+                    <button
+                      onClick={() => {
+                        setNotificationsOpen(false);
+                        router.push('/dashboard/security');
+                      }}
+                      className="text-[11px] text-slate-400 hover:text-slate-200 hover:underline font-normal cursor-pointer"
+                    >
+                      Audit Log &rarr;
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </>
             )}
           </div>
 
@@ -222,42 +229,49 @@ export function Header({
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-56 glass-card p-2 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3 py-2 border-b border-white/10 mb-1">
-                  <div className="text-xs font-normal text-white">{name}</div>
-                  <div className="text-[10px] text-slate-400 font-mono">{email}</div>
+              <>
+                {/* Backdrop for click outside */}
+                <div
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setProfileOpen(false)}
+                />
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-24px)] glass-card p-2 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="px-3 py-2 border-b border-white/10 mb-1">
+                    <div className="text-xs font-normal text-white">{name}</div>
+                    <div className="text-[10px] text-slate-400 font-mono">{email}</div>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setProfileModalOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <User className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Profile Settings</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      router.push('/dashboard/security');
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer mt-0.5"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Security & Account</span>
+                  </button>
+
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition mt-1 cursor-pointer border-t border-white/5 pt-2"
+                  >
+                    <LogOut className="w-3.5 h-3.5 text-rose-400" />
+                    <span>End Session (Logout)</span>
+                  </button>
                 </div>
-
-                <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    setProfileModalOpen(true);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
-                >
-                  <User className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Profile Settings</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    router.push('/dashboard/security');
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer mt-0.5"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Security & Account</span>
-                </button>
-
-                <button
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition mt-1 cursor-pointer border-t border-white/5 pt-2"
-                >
-                  <LogOut className="w-3.5 h-3.5 text-rose-400" />
-                  <span>End Session (Logout)</span>
-                </button>
-              </div>
+              </>
             )}
           </div>
         </div>
@@ -269,24 +283,24 @@ export function Header({
           onClick={(e) => {
             if (e.target === e.currentTarget) setProfileModalOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200 cursor-pointer"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-3xl bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-6 sm:p-7 overflow-hidden cursor-default"
+            className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-4 sm:p-6 lg:p-7 overflow-hidden cursor-default my-auto max-h-[92vh] flex flex-col"
           >
             {/* Ambient top glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-purple-600/20 via-purple-600/5 to-transparent blur-2xl pointer-events-none" />
 
             {/* Header */}
-            <div className="relative z-10 flex items-start justify-between gap-3 mb-5">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-lg shadow-purple-950/50 flex items-center justify-center text-white shrink-0">
+            <div className="relative z-10 flex items-start justify-between gap-3 mb-4 sm:mb-5 shrink-0">
+              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-lg shadow-purple-950/50 flex items-center justify-center text-white shrink-0">
                   <User className="w-5 h-5 text-purple-200" />
                 </div>
-                <div>
-                  <h3 className="text-xl font-normal text-white tracking-tight">Profile Settings</h3>
-                  <p className="text-xs text-slate-400 font-normal mt-0.5">
+                <div className="min-w-0">
+                  <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">Profile Settings</h3>
+                  <p className="text-xs text-slate-400 font-normal mt-0.5 line-clamp-2 sm:line-clamp-none">
                     Manage your administrator credentials, email & contact preferences
                   </p>
                 </div>
@@ -295,7 +309,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
@@ -303,17 +317,17 @@ export function Header({
             </div>
 
             {/* Profile Avatar Card */}
-            <div className="relative z-10 p-3.5 rounded-2xl bg-white/[0.02] border border-purple-500/20 flex items-center justify-between gap-3 mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#fc9a5d] to-[#f0449b] flex items-center justify-center text-black font-normal text-lg shadow-md shrink-0">
+            <div className="relative z-10 p-3 sm:p-3.5 rounded-2xl bg-white/[0.03] border border-purple-500/20 flex items-center justify-between gap-2.5 mb-4 sm:mb-5 shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#fc9a5d] to-[#f0449b] flex items-center justify-center text-black font-bold text-base sm:text-lg shadow-md shrink-0">
                   {name.charAt(0) || 'S'}
                 </div>
-                <div>
-                  <span className="text-sm font-normal text-white block">{name}</span>
-                  <span className="text-xs text-slate-400 font-mono">{email}</span>
+                <div className="min-w-0 flex-1">
+                  <span className="text-xs sm:text-sm font-semibold text-white block truncate">{name}</span>
+                  <span className="text-[11px] sm:text-xs text-slate-400 font-mono truncate block">{email}</span>
                 </div>
               </div>
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase">
+              <span className="text-[9px] sm:text-[10px] font-mono px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase shrink-0 whitespace-nowrap">
                 {adminRole}
               </span>
             </div>
@@ -325,56 +339,56 @@ export function Header({
                 setToastMessage('Profile settings saved successfully');
                 setTimeout(() => setToastMessage(null), 3000);
               }}
-              className="relative z-10 space-y-5"
+              className="relative z-10 space-y-4 sm:space-y-5 overflow-y-auto purple-scrollbar pr-0.5 flex-1 min-h-0"
             >
               <div>
-                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2.5">
-                  <User className="w-3.5 h-3.5 text-purple-400" />
+                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2">
+                  <User className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                   <span>Admin Display Name</span>
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
+                  className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
                 />
               </div>
 
               <div>
-                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2.5">
-                  <Mail className="w-3.5 h-3.5 text-purple-400" />
+                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2">
+                  <Mail className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                   <span>Admin Email Address</span>
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
+                  className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
                 />
               </div>
 
               <div>
-                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2.5">
-                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                <label className="flex items-center gap-2 text-xs text-slate-300 font-normal mb-2">
+                  <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                   <span>Contact Phone / WhatsApp</span>
                 </label>
                 <input
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
+                  className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] focus:bg-white/[0.07] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-white font-normal transition outline-none"
                 />
               </div>
 
               {/* Quick links to System Settings & Security */}
-              <div className="pt-2 flex items-center justify-between text-xs text-slate-400 font-normal">
+              <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 font-normal">
                 <button
                   type="button"
                   onClick={() => {
                     setProfileModalOpen(false);
                     router.push('/dashboard/settings');
                   }}
-                  className="text-purple-400 hover:text-purple-300 hover:underline transition cursor-pointer"
+                  className="text-purple-400 hover:text-purple-300 hover:underline transition cursor-pointer text-left"
                 >
                   System & Roles Settings &rarr;
                 </button>
@@ -384,26 +398,26 @@ export function Header({
                     setProfileModalOpen(false);
                     router.push('/dashboard/security');
                   }}
-                  className="text-slate-400 hover:text-slate-200 hover:underline transition cursor-pointer"
+                  className="text-slate-400 hover:text-slate-200 hover:underline transition cursor-pointer text-left sm:text-right"
                 >
                   2FA & Password &rarr;
                 </button>
               </div>
 
               {/* Form Actions */}
-              <div className="flex items-center justify-end gap-3 pt-5 border-t border-white/[0.08]">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-4 sm:pt-5 border-t border-white/[0.08] shrink-0">
                 <button
                   type="button"
                   onClick={() => setProfileModalOpen(false)}
-                  className="px-5 py-2.5 rounded-full text-xs text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition font-normal cursor-pointer active:scale-95"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition font-normal cursor-pointer active:scale-95 text-center flex items-center justify-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full text-xs font-normal text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer flex items-center gap-2 active:scale-95"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-full text-xs font-medium text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer flex items-center justify-center gap-2 active:scale-95 text-center"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Save Profile</span>
                 </button>
               </div>

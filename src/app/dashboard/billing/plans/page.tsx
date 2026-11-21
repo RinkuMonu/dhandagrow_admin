@@ -195,11 +195,11 @@ export default function PlansPage() {
         </div>
 
         {/* Cycle Switcher Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-[#0a1329] rounded-full border border-purple-500/30 self-start md:self-auto shadow-inner">
+        <div className="flex items-center gap-1 p-1 bg-[#0a1329] rounded-full border border-purple-500/30 self-start md:self-auto shadow-inner max-w-full overflow-x-auto purple-scrollbar">
           <button
             type="button"
             onClick={() => setSelectedCycle('Monthly')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               selectedCycle === 'Monthly'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/40'
                 : 'text-slate-400 hover:text-white'
@@ -210,7 +210,7 @@ export default function PlansPage() {
           <button
             type="button"
             onClick={() => setSelectedCycle('Quarterly')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               selectedCycle === 'Quarterly'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/40'
                 : 'text-slate-400 hover:text-white'
@@ -226,7 +226,7 @@ export default function PlansPage() {
           <button
             type="button"
             onClick={() => setSelectedCycle('Yearly')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               selectedCycle === 'Yearly'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/40'
                 : 'text-slate-400 hover:text-white'
@@ -243,11 +243,11 @@ export default function PlansPage() {
       </div>
 
       {/* Quick Stats Overview Banner */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-slate-400 block font-light">Total Subscribers</span>
-            <span className="text-base sm:text-lg font-bold text-white font-mono mt-0.5 block">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between gap-3 overflow-hidden min-w-0">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] text-slate-400 block font-light truncate">Total Subscribers</span>
+            <span className="text-base sm:text-lg font-bold text-white font-mono mt-0.5 block truncate">
               {totalSubscribers.toLocaleString('en-IN')} <span className="text-xs text-slate-400 font-normal">merchants</span>
             </span>
           </div>
@@ -256,10 +256,10 @@ export default function PlansPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-slate-400 block font-light">Monthly Revenue (MRR)</span>
-            <span className="text-base sm:text-lg font-bold text-white font-mono mt-0.5 block">
+        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between gap-3 overflow-hidden min-w-0">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] text-slate-400 block font-light truncate">Monthly Revenue (MRR)</span>
+            <span className="text-base sm:text-lg font-bold text-white font-mono mt-0.5 block truncate">
               ₹4,85,000
             </span>
           </div>
@@ -268,10 +268,10 @@ export default function PlansPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-slate-400 block font-light">Most Popular Plan</span>
-            <span className="text-base sm:text-lg font-bold text-purple-300 mt-0.5 block truncate max-w-[130px]">
+        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between gap-3 overflow-hidden min-w-0">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] text-slate-400 block font-light truncate">Most Popular Plan</span>
+            <span className="text-base sm:text-lg font-bold text-purple-300 mt-0.5 block truncate">
               Pro Plan (₹2,999)
             </span>
           </div>
@@ -280,10 +280,10 @@ export default function PlansPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-slate-400 block font-light">AutoPay Debit Rate</span>
-            <span className="text-base sm:text-lg font-bold text-cyan-300 font-mono mt-0.5 block">
+        <div className="rounded-xl bg-[#0a1329] border border-purple-500/25 p-3.5 flex items-center justify-between gap-3 overflow-hidden min-w-0">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] text-slate-400 block font-light truncate">AutoPay Debit Rate</span>
+            <span className="text-base sm:text-lg font-bold text-cyan-300 font-mono mt-0.5 block truncate">
               98.2% <span className="text-[11px] text-slate-400 font-normal">UPI Live</span>
             </span>
           </div>

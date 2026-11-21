@@ -822,17 +822,19 @@ export function Sidebar({
           <div className="relative group">
             <motion.div
               whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-              className="relative w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md cursor-pointer"
+              className="relative shrink-0 cursor-pointer"
             >
-              {adminAvatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                  {adminName.charAt(0)}
-                </div>
-              )}
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d]" />
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
+                {adminAvatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
+                    {adminName.charAt(0)}
+                  </div>
+                )}
+              </div>
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#081226]" />
             </motion.div>
             <div className="absolute left-full ml-3 px-3 py-2 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex flex-col gap-1">
               <span className="font-semibold">{adminName}</span>
@@ -842,44 +844,46 @@ export function Sidebar({
         ) : (
           <motion.div
             initial={false}
-            className="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition-all"
+            className="flex items-center justify-between gap-2 p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-purple-500/30 transition-all shadow-sm"
           >
             <Link
               href="/dashboard/settings"
-              className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none"
+              className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none group"
             >
-              <div className="relative w-8 h-8 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
-                {adminAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                    {adminName.charAt(0)}
-                  </div>
-                )}
-                {/* Live online green beacon */}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d] group-hover:scale-110 transition-transform" />
+              <div className="relative shrink-0">
+                <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
+                  {adminAvatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
+                      {adminName.charAt(0)}
+                    </div>
+                  )}
+                </div>
+                {/* Live online green beacon - unclipped outside overflow-hidden */}
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#081226] group-hover:scale-110 transition-transform shadow-xs" />
               </div>
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate group-hover:text-purple-300 transition-colors">
+              <div className="flex flex-col min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-xs font-semibold text-white whitespace-nowrap group-hover:text-purple-300 transition-colors">
                     {adminName}
                   </span>
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 </div>
                 <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase truncate">
+                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase whitespace-nowrap">
                     {adminRole}
                   </span>
                 </div>
               </div>
             </Link>
 
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-0.5 shrink-0">
               <Link
                 href="/dashboard/settings"
                 title="Settings"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] border border-transparent hover:border-white/10 transition-all"
               >
                 <Settings className="w-3.5 h-3.5" />
               </Link>
@@ -917,7 +921,7 @@ export function Sidebar({
         }
         className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left
           ${isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''}
-          ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[210px] lg:w-[220px] xl:w-[240px] 2xl:w-[260px]'}`}
+          ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[245px] lg:w-[250px] xl:w-[265px] 2xl:w-[280px]'}`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}
       </motion.aside>

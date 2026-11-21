@@ -475,14 +475,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         <div className="absolute top-0 right-1/4 w-[300px] h-[150px] bg-purple-600/[0.08] rounded-full blur-[80px] pointer-events-none -z-10" />
 
         {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping, full banner clearance) */}
-        <div className="flex items-center gap-2 text-xs whitespace-nowrap overflow-x-auto scrollbar-none w-full">
-          <span className="text-slate-400 font-normal shrink-0">AI Photoshoot</span>
-          <span className="text-slate-600 shrink-0">›</span>
-          <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium whitespace-nowrap shrink-0">
-            <Camera className="w-3.5 h-3.5 text-purple-400" />
-            Product & AI Model Management
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 ml-1 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-slate-400 font-normal shrink-0">AI Photoshoot</span>
+            <span className="text-slate-600 shrink-0">›</span>
+            <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium truncate">
+              <Camera className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              <span>Product & AI Model Management</span>
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             SU AI Control Hub
           </span>
@@ -492,84 +494,87 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
           {/* Left Text / Info Block */}
           <div className="space-y-0.5 min-w-0">
-            {/* Title - Single line, crisp */}
-            <h1 className="text-xl sm:text-2xl text-white font-bold tracking-tight">
+            {/* Title */}
+            <h1 className="text-lg sm:text-xl lg:text-2xl text-white font-bold tracking-tight">
               AI Photoshoot & Model Management
             </h1>
 
-            {/* Subtitle - 1 concise line */}
-            <p className="text-slate-300 text-xs max-w-xl font-normal truncate">
+            {/* Subtitle - no truncation mid-word */}
+            <p className="text-slate-300 text-xs max-w-xl font-normal leading-relaxed mt-0.5">
               Monitor client photoshoot sessions, see assigned AI models, edit assignments and manage renders.
             </p>
           </div>
 
           {/* Right Controls: Studio Switcher + Models Library + Reset */}
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0 pt-1 lg:pt-0">
             {/* Studio Switcher Buttons */}
-            <div className="flex items-center bg-[#060c18] border border-purple-500/30 rounded-xl p-0.5 shrink-0 shadow-inner">
+            <div className="flex items-center bg-[#060c18] border border-purple-500/30 rounded-xl p-0.5 overflow-x-auto purple-scrollbar max-w-full shrink-0 shadow-inner">
               <Link
                 href="/dashboard/photoshoot/avatar"
-                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
                   pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
-                <User className="w-3 h-3 text-purple-300" />
+                <User className="w-3 h-3 text-purple-300 shrink-0" />
                 <span>Avatar Studio</span>
               </Link>
               <Link
                 href="/dashboard/photoshoot/product"
-                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
                   pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
-                <Box className="w-3 h-3 text-pink-300" />
+                <Box className="w-3 h-3 text-pink-300 shrink-0" />
                 <span>Product Studio</span>
               </Link>
               <Link
                 href="/dashboard/photoshoot"
-                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
                   pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
-                <Camera className="w-3 h-3 text-emerald-300" />
+                <Camera className="w-3 h-3 text-emerald-300 shrink-0" />
                 <span>All Studios</span>
               </Link>
             </div>
 
-            {/* Models Library CTA */}
-            <button
-              onClick={() => {
-                setActiveTab('models');
-                setToastMessage('Switched to Virtual Models & 3D Backdrops Library.');
-                setTimeout(() => setToastMessage(null), 2500);
-              }}
-              className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 hover:border-purple-400/60 text-purple-200 hover:text-white text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium shadow-sm"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-              <span>Models Library</span>
-            </button>
+            {/* Action buttons on mobile */}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Models Library CTA */}
+              <button
+                onClick={() => {
+                  setActiveTab('models');
+                  setToastMessage('Switched to Virtual Models & 3D Backdrops Library.');
+                  setTimeout(() => setToastMessage(null), 2500);
+                }}
+                className="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 hover:border-purple-400/60 text-purple-200 hover:text-white text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium shadow-sm"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span>Models Library</span>
+              </button>
 
-            {/* Reset Button */}
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setBusinessFilter('All');
-                setStatusFilter('All');
-                setSelectedTypeFilter(initialType);
-                setToastMessage('Reset all photoshoot search and filters.');
-                setTimeout(() => setToastMessage(null), 2000);
-              }}
-              className="p-1.5 rounded-xl bg-[#060c18] hover:bg-white/[0.08] border border-purple-500/30 hover:border-purple-400/50 text-slate-300 hover:text-white text-xs transition cursor-pointer shrink-0 shadow-sm"
-              title="Reset Search and Filters"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+              {/* Reset Button */}
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setBusinessFilter('All');
+                  setStatusFilter('All');
+                  setSelectedTypeFilter(initialType);
+                  setToastMessage('Reset all photoshoot search and filters.');
+                  setTimeout(() => setToastMessage(null), 2000);
+                }}
+                className="p-1.5 rounded-xl bg-[#060c18] hover:bg-white/[0.08] border border-purple-500/30 hover:border-purple-400/50 text-slate-300 hover:text-white text-xs transition cursor-pointer shrink-0 shadow-sm"
+                title="Reset Search and Filters"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -652,27 +657,27 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none pb-1 border-b border-purple-500/25">
+      <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto purple-scrollbar pb-1.5 border-b border-purple-500/25">
         <button
           onClick={() => setActiveTab('requests')}
-          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'requests'
-              ? 'border-purple-400 text-white font-normal bg-purple-500/10'
+          className={`px-3.5 sm:px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'requests'
+              ? 'border-purple-400 text-white font-medium bg-purple-500/10'
               : 'border-transparent text-slate-400 hover:text-white'
             }`}
         >
-          <Camera className="w-4 h-4 text-purple-400" />
-          <span >Client Products & Model Selections ({filteredItems.length})</span>
+          <Camera className="w-4 h-4 text-purple-400 shrink-0" />
+          <span>Client Products & Model Selections ({filteredItems.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('models')}
-          className={`px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer ${activeTab === 'models'
-              ? 'border-purple-400 text-white font-normal bg-purple-500/10'
+          className={`px-3.5 sm:px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'models'
+              ? 'border-purple-400 text-white font-medium bg-purple-500/10'
               : 'border-transparent text-slate-400 hover:text-white'
             }`}
         >
-          <User className="w-4 h-4 text-purple-400" />
-          <span >AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
+          <User className="w-4 h-4 text-purple-400 shrink-0" />
+          <span>AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
         </button>
       </div>
 

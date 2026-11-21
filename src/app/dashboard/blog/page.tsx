@@ -292,12 +292,12 @@ export default function BlogCMSPage() {
       )}
 
       {/* Hero Header Card */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-white/10 bg-gradient-to-br from-[#0b1633] via-[#081226] to-[#140e33] shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl p-5 sm:p-7 lg:p-8 border border-white/10 bg-gradient-to-br from-[#0b1633] via-[#081226] to-[#140e33] shadow-2xl">
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-purple-600/20 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+          <div className="space-y-2 min-w-0">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] font-semibold uppercase tracking-wider">
               <BookOpen className="w-3.5 h-3.5 text-purple-400" />
               <span>DhandaGrow Blog & Content Engine</span>
@@ -310,10 +310,10 @@ export default function BlogCMSPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-end">
             <button
               onClick={fetchPosts}
-              className="p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition"
+              className="p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
               title="Refresh Articles"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-400' : ''}`} />
@@ -325,7 +325,7 @@ export default function BlogCMSPage() {
                 resetForm();
                 setShowAddModal(true);
               }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold text-xs shadow-lg shadow-purple-600/30 hover:shadow-purple-600/50 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold text-xs shadow-lg shadow-purple-600/30 hover:shadow-purple-600/50 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>New Article</span>
@@ -334,63 +334,63 @@ export default function BlogCMSPage() {
         </div>
 
         {/* 4 KPI Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t border-white/10">
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-white/10">
+          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02] flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Total Articles</span>
-              <FileText className="w-4 h-4 text-purple-400" />
+              <span className="text-[11px] font-medium uppercase tracking-wider truncate">Total Articles</span>
+              <FileText className="w-4 h-4 text-purple-400 shrink-0 ml-1.5" />
             </div>
-            <div className="text-2xl font-bold text-white">{stats.total || posts.length}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Stored in MongoDB `blogs`</div>
+            <div className="text-2xl font-bold font-mono text-white">{stats.total || posts.length}</div>
+            <div className="text-[10px] text-slate-400 mt-1 truncate">Stored in MongoDB `blogs`</div>
           </div>
 
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
+          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02] flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between text-emerald-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Live & Published</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span className="text-[11px] font-medium uppercase tracking-wider truncate">Live & Published</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 ml-1.5" />
             </div>
-            <div className="text-2xl font-bold text-white">{stats.published}</div>
-            <div className="text-[10px] text-emerald-400/80 mt-1">Visible on dhandagrow.com</div>
+            <div className="text-2xl font-bold font-mono text-white">{stats.published}</div>
+            <div className="text-[10px] text-emerald-400/80 mt-1 truncate">Visible on dhandagrow.com</div>
           </div>
 
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
+          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02] flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between text-amber-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Editorial Drafts</span>
-              <Clock className="w-4 h-4 text-amber-400" />
+              <span className="text-[11px] font-medium uppercase tracking-wider truncate">Editorial Drafts</span>
+              <Clock className="w-4 h-4 text-amber-400 shrink-0 ml-1.5" />
             </div>
-            <div className="text-2xl font-bold text-white">{stats.drafts}</div>
-            <div className="text-[10px] text-amber-400/80 mt-1">Pending review / private</div>
+            <div className="text-2xl font-bold font-mono text-white">{stats.drafts}</div>
+            <div className="text-[10px] text-amber-400/80 mt-1 truncate">Pending review / private</div>
           </div>
 
-          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02]">
+          <div className="glass-card p-4 rounded-2xl border-white/5 bg-white/[0.02] flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between text-cyan-400 mb-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider">Total Readers</span>
-              <TrendingUp className="w-4 h-4 text-cyan-400" />
+              <span className="text-[11px] font-medium uppercase tracking-wider truncate">Total Readers</span>
+              <TrendingUp className="w-4 h-4 text-cyan-400 shrink-0 ml-1.5" />
             </div>
-            <div className="text-2xl font-bold text-white">
+            <div className="text-2xl font-bold font-mono text-white">
               {(stats.total_views || 0).toLocaleString()}
             </div>
-            <div className="text-[10px] text-cyan-400/80 mt-1">Accumulated article views</div>
+            <div className="text-[10px] text-cyan-400/80 mt-1 truncate">Accumulated article views</div>
           </div>
         </div>
       </div>
 
       {/* Filter & Control Bar */}
-      <div className="glass-card p-4 rounded-2xl border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="glass-card p-3.5 sm:p-4 rounded-2xl border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         {/* Left: Search input */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative w-full lg:max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search blogs by title, keywords, or author..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500/50 text-white placeholder-slate-400 text-xs transition outline-none"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500/50 text-white placeholder-slate-400 text-xs transition outline-none"
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -398,12 +398,12 @@ export default function BlogCMSPage() {
         </div>
 
         {/* Right: Filters & View Switcher */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap justify-between lg:justify-end w-full lg:w-auto">
           {/* Status Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+          <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs shrink-0">
             <button
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1 rounded-lg font-medium transition ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-purple-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -413,7 +413,7 @@ export default function BlogCMSPage() {
             </button>
             <button
               onClick={() => setStatusFilter('published')}
-              className={`px-3 py-1 rounded-lg font-medium transition ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer ${
                 statusFilter === 'published'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -423,7 +423,7 @@ export default function BlogCMSPage() {
             </button>
             <button
               onClick={() => setStatusFilter('draft')}
-              className={`px-3 py-1 rounded-lg font-medium transition ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer ${
                 statusFilter === 'draft'
                   ? 'bg-amber-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -434,37 +434,40 @@ export default function BlogCMSPage() {
           </div>
 
           {/* Category Dropdown */}
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs outline-none focus:border-purple-500/50 cursor-pointer"
-          >
-            {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat} className="bg-slate-900 text-white">
-                {cat === 'All' ? 'All Categories' : cat}
-              </option>
-            ))}
-          </select>
+          <div className="relative shrink-0 flex-1 sm:flex-none">
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#0b162c] border border-white/10 text-white text-xs outline-none focus:border-purple-500/50 cursor-pointer appearance-none pr-8 font-medium"
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat} className="bg-[#0b162c] text-white">
+                  {cat === 'All' ? 'All Categories' : cat}
+                </option>
+              ))}
+            </select>
+            <Sliders className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
 
           {/* View mode toggle */}
-          <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+          <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs shrink-0">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg transition ${
+              className={`p-1.5 rounded-lg transition cursor-pointer ${
                 viewMode === 'grid' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
               title="Grid View"
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-lg transition ${
+              className={`p-1.5 rounded-lg transition cursor-pointer ${
                 viewMode === 'table' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
               title="Table View"
             >
-              <List className="w-3.5 h-3.5" />
+              <List className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -472,7 +475,7 @@ export default function BlogCMSPage() {
 
       {/* Loading Skeleton */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
@@ -482,7 +485,7 @@ export default function BlogCMSPage() {
         </div>
       ) : posts.length === 0 ? (
         /* Empty State */
-        <div className="glass-card p-12 text-center rounded-3xl border-white/10 max-w-lg mx-auto my-12 space-y-4">
+        <div className="glass-card p-8 sm:p-12 text-center rounded-3xl border-white/10 max-w-lg mx-auto my-12 space-y-4">
           <BookOpen className="w-12 h-12 text-purple-400/60 mx-auto" />
           <h3 className="text-lg font-bold text-white">No Articles Found</h3>
           <p className="text-xs text-slate-400">
@@ -499,7 +502,7 @@ export default function BlogCMSPage() {
               resetForm();
               setShowAddModal(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create First Article</span>
@@ -507,7 +510,7 @@ export default function BlogCMSPage() {
         </div>
       ) : viewMode === 'grid' ? (
         /* Grid Cards View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {posts.map((post) => (
             <div
               key={post.id}
@@ -533,13 +536,13 @@ export default function BlogCMSPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081226] via-transparent to-black/30" />
 
                 {/* Status Badge */}
-                <div className="absolute top-3 left-3">
+                <div className="absolute top-3 left-3 z-10">
                   <span
                     onClick={(e) => handleToggleStatus(post, e)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide backdrop-blur-md cursor-pointer transition ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide backdrop-blur-md cursor-pointer transition select-none ${
                       post.published
-                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30'
-                        : 'bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30'
+                        ? 'bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/35 shadow-md shadow-emerald-950/40'
+                        : 'bg-amber-500/25 border border-amber-500/50 text-amber-300 hover:bg-amber-500/35 shadow-md shadow-amber-950/40'
                     }`}
                     title="Click to toggle status"
                   >
@@ -553,29 +556,29 @@ export default function BlogCMSPage() {
                 </div>
 
                 {/* Category Pill */}
-                <div className="absolute top-3 right-3">
-                  <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-purple-300 text-[10px] font-semibold">
+                <div className="absolute top-3 right-3 z-10 max-w-[50%]">
+                  <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-purple-300 text-[10px] font-semibold truncate block shadow-md">
                     {post.category}
                   </span>
                 </div>
 
                 {/* Read time */}
-                <div className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] text-slate-300 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-purple-400" />
+                <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200 font-medium bg-black/60 px-2 py-0.5 rounded-md backdrop-blur-sm border border-white/10">
+                  <Clock className="w-3 h-3 text-purple-400" />
                   <span>{post.readTime || post.read_time || '5 min read'}</span>
                 </div>
 
                 {/* Views Counter */}
-                <div className="absolute bottom-3 right-3 flex items-center gap-1 text-[11px] text-slate-300 font-medium bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">
-                  <Eye className="w-3.5 h-3.5 text-cyan-400" />
+                <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200 font-medium bg-black/60 px-2 py-0.5 rounded-md backdrop-blur-sm border border-white/10">
+                  <Eye className="w-3 h-3 text-cyan-400" />
                   <span>{(post.views || 0).toLocaleString()}</span>
                 </div>
               </div>
 
               {/* Card Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <h3 className="font-bold text-white text-base group-hover:text-purple-300 transition line-clamp-2 leading-snug">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5 min-w-0">
+                <div className="space-y-1.5 min-w-0">
+                  <h3 className="font-bold text-white text-sm sm:text-base group-hover:text-purple-300 transition line-clamp-2 leading-snug tracking-tight" title={post.title}>
                     {post.title}
                   </h3>
                   <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
@@ -584,35 +587,35 @@ export default function BlogCMSPage() {
                 </div>
 
                 {/* Author & Actions Bar */}
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-[10px] font-bold text-purple-200">
+                <div className="pt-3.5 border-t border-white/10 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-[10px] font-bold text-purple-200 shrink-0">
                       {(post.author || 'D')[0]}
                     </div>
-                    <div>
-                      <div className="text-[11px] font-semibold text-white leading-tight">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[11px] font-semibold text-white leading-tight truncate">
                         {post.author}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-slate-400 truncate mt-0.5">
                         {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString() : 'Recent'}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => handleOpenEdit(post)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition"
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer"
                       title="Edit Article"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setDeletingPostId(post.id)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition"
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition cursor-pointer"
                       title="Delete Article"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                     </button>
                   </div>
                 </div>
@@ -623,8 +626,8 @@ export default function BlogCMSPage() {
       ) : (
         /* Table View */
         <div className="glass-card rounded-3xl overflow-hidden border-white/10 shadow-2xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full min-w-[760px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/10 bg-white/[0.02] text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-4 px-5">Article & Title</th>
