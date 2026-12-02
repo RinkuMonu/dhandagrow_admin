@@ -40,6 +40,13 @@ export function Header({
   const [phone, setPhone] = useState('+91 98765 43210');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [backendStatus, setBackendStatus] = useState<{ connected: boolean; latencyMs?: number; title?: string } | null>(null);
+  const [notifications, setNotifications] = useState<Array<{
+    id: string;
+    title: string;
+    desc: string;
+    time: string;
+    type: 'success' | 'warning' | 'info';
+  }>>([]);
 
   useEffect(() => {
     fetch('/api/admin/backend-status')
@@ -54,31 +61,34 @@ export function Header({
         }
       })
       .catch(() => setBackendStatus({ connected: false }));
-  }, []);
 
-  const notifications = [
-    {
-      id: 1,
-      title: 'Sample business signup',
-      desc: 'Seed data: Sharma Electronics is listed on the Growth plan.',
-      time: '12m ago',
-      type: 'success'
-    },
-    {
-      id: 2,
-      title: 'Sample rate-limit event',
-      desc: 'A seeded security event is available in the audit feed.',
-      time: '45m ago',
-      type: 'warning'
-    },
-    {
-      id: 3,
-      title: 'Sample AI usage alert',
-      desc: 'Seeded AI usage metrics are shown for the demo workspace.',
-      time: '2h ago',
-      type: 'info'
-    }
-  ];
+    fetch('/api/admin/overview')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const items: Array<{ id: string; title: string; desc: string; time: string; type: 'success' | 'warning' | 'info' }> = [];
+        for (const biz of (data.recentBusinesses || []).slice(0, 2)) {
+          items.push({
+            id: `biz-${biz.id}`,
+            title: `Business: ${biz.name}`,
+            desc: `${biz.owner_name || 'Merchant'} · Plan: ${biz.plan || 'Free'}`,
+            time: biz.created_at ? new Date(biz.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
+            type: 'success'
+          });
+        }
+        for (const ev of (data.securityEvents || []).slice(0, 2)) {
+          items.push({
+            id: `ev-${ev.id}`,
+            title: ev.action,
+            desc: `${ev.category} · ${ev.adminName}`,
+            time: ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
+            type: ev.severity === 'WARNING' || ev.severity === 'CRITICAL' ? 'warning' : 'info'
+          });
+        }
+        setNotifications(items.slice(0, 4));
+      })
+      .catch(() => {});
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -151,9 +161,11 @@ export function Header({
               <div className="absolute right-0 mt-2  w-[min(360px,calc(100vw-24px))] sm:w-[360px] lg:w-[380px] glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    Sample Notifications
+                    Live Backend Alerts
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-mono">Demo</span>
+                  <span className="text-[10px] text-emerald-400 font-mono">
+                    {backendStatus?.connected ? 'Live' : 'Synced'}
+                  </span>
                 </div>
 
                 <div className="space-y-2">

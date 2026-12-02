@@ -114,9 +114,14 @@ export interface Transaction {
 export interface AIToolMetric {
   id: string;
   toolName: string;
-  category: 'Text' | 'Social' | 'Video' | 'Automation';
+  category: 'Text' | 'Social' | 'Video' | 'Automation' | string;
+  model?: string;
   requestsToday: number;
+  requests24h?: number;
   tokensUsed: number;
+  creditsUsed?: number;
+  subMetricLabel?: string;
+  percentage?: number;
   latencyMs: number;
   status: 'operational' | 'degraded' | 'maintenance';
 }

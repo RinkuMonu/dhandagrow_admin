@@ -11,31 +11,31 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let leads: LeadInquiry[] = [...db.getLeads()];
+  let leads: LeadInquiry[] = [];
   let backendConnected = false;
 
   try {
     const remoteLeads = await getBackendLeads();
-    if (Array.isArray(remoteLeads) && remoteLeads.length > 0) {
+    if (Array.isArray(remoteLeads)) {
       backendConnected = true;
-      const mappedRemote: LeadInquiry[] = remoteLeads.map((r: any, idx: number) => ({
+      leads = remoteLeads.map((r: any, idx: number) => ({
         id: String(r.id || r._id || `lead-backend-${idx}`),
         name: r.name || r.fullName || 'Prospective Merchant',
-        businessName: r.business_name || r.company || 'Retail Shop',
-        phone: r.phone || r.phone_number || '+91 98765 00000',
-        email: r.email || 'lead@example.com',
-        source: 'Website Landing' as const,
+        businessName: r.business_name || r.company || r.subject || 'Platform Lead',
+        phone: r.phone || r.phone_number || 'Not provided',
+        email: r.email || 'No email',
+        source: (r.source || 'Website Landing') as any,
         status: (r.status === 'contacted' || r.status === 'converted' ? r.status : 'new') as any,
-        notes: r.message || r.notes || 'Inquired via SU AI Platform',
+        notes: r.message || r.notes || 'Inquired via DhandaGrow Platform',
         submittedAt: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString()
       }));
-
-      const existingPhones = new Set(mappedRemote.map(l => l.phone));
-      const uniqueLocal = leads.filter(l => !existingPhones.has(l.phone));
-      leads = [...mappedRemote, ...uniqueLocal];
     }
   } catch (err) {
     // Fallback cleanly
+  }
+
+  if (!backendConnected && leads.length === 0) {
+    leads = [...db.getLeads()];
   }
 
   return NextResponse.json({

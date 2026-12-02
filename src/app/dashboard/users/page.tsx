@@ -394,7 +394,7 @@ export default function UsersManagementPage() {
             users.map((user) => {
               const usagePercentage = Math.round((user.aiCreditsUsed / (user.aiCreditsTotal || 1)) * 100) || 0;
               const cycle = (user.billingCycle || 'Monthly') as BillingCycle;
-              const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 799);
+              const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 0);
               const isInfluencer = user.role === 'influencer';
 
               return (
@@ -569,7 +569,7 @@ export default function UsersManagementPage() {
                 users.map((user) => {
                   const usagePercentage = Math.round((user.aiCreditsUsed / (user.aiCreditsTotal || 1)) * 100) || 0;
                   const cycle = (user.billingCycle || 'Monthly') as BillingCycle;
-                  const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 799);
+                  const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 0);
                   const isInfluencer = user.role === 'influencer';
 
                   return (
@@ -1258,9 +1258,9 @@ export default function UsersManagementPage() {
                   <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
                     <div className="text-[10px] text-slate-400 uppercase font-semibold">Amount</div>
                     <div className="text-xs font-bold text-white mt-0.5 font-mono truncate">
-                      ₹{(viewingUser.planAmount || 799).toLocaleString('en-IN')}
+                      ₹{(viewingUser.planAmount ?? 0).toLocaleString('en-IN')}
                     </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">Est. Bill</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5">Plan Price</div>
                   </div>
                 </div>
 

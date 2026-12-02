@@ -1,63 +1,127 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { sankey, sankeyLinkHorizontal } from 'd3-sankey';
-import { Sparkles, ArrowRight, IndianRupee, TrendingUp, Zap, ShieldCheck } from 'lucide-react';
+import { Sparkles, ArrowRight, IndianRupee, TrendingUp, Zap, ShieldCheck, Receipt } from 'lucide-react';
+
+export interface RevenueFlowNode {
+  id: string;
+  label: string;
+  sub?: string;
+  color: string;
+}
+
+export interface RevenueFlowLink {
+  source: string;
+  target: string;
+  value: number;
+}
+
+export interface RevenueFlowData {
+  totalRevenue: number;
+  netRevenue: number;
+  gstCollected?: number;
+  nodes: RevenueFlowNode[];
+  links: RevenueFlowLink[];
+}
+
+export interface RevenueFlowStats {
+  successful_transactions?: number;
+  total_transactions?: number;
+  payment_success_rate?: number;
+  avg_order_value?: number;
+}
 
 interface RevenueFlowProps {
   standalone?: boolean;
+  flowData?: RevenueFlowData | null;
+  stats?: RevenueFlowStats | null;
+  loading?: boolean;
 }
 
-const revenueFlowData = {
-  nodes: [
-    { id: 'Subscription', label: 'Subscription', sub: '1,842 Shops', color: '#8B5CF6' },
-    { id: 'AI Add-ons', label: 'AI Add-ons', sub: 'Token packs', color: '#C084FC' },
-    { id: 'Gateway Fees', label: 'Payment Gateway', sub: 'Razorpay', color: '#38BDF8' },
-    { id: 'Operations', label: 'Operations & Infra', sub: 'Cloud servers', color: '#A78BFA' },
-    { id: 'Marketing', label: 'Marketing & Ads', sub: 'Acquisition', color: '#FBBF24' },
-    { id: 'Refunds', label: 'Refunds & Disputes', sub: 'Chargebacks', color: '#F472B6' },
-    { id: 'Net Revenue', label: 'Net Retained Profit', sub: 'Net margin', color: '#10B981' },
-  ],
-  links: [
-    { source: 'Subscription', target: 'Gateway Fees', value: 30000 },
-    { source: 'Subscription', target: 'Marketing', value: 70000 },
-    { source: 'Subscription', target: 'Operations', value: 120000 },
-    { source: 'Subscription', target: 'Refunds', value: 30000 },
-    { source: 'Subscription', target: 'Net Revenue', value: 550000 },
-    { source: 'AI Add-ons', target: 'Gateway Fees', value: 10000 },
-    { source: 'AI Add-ons', target: 'Marketing', value: 50000 },
-    { source: 'AI Add-ons', target: 'Operations', value: 40000 },
-    { source: 'AI Add-ons', target: 'Net Revenue', value: 100000 },
-  ],
-};
-
-export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
+export function RevenueFlow({
+  standalone = false,
+  flowData: propFlowData,
+  stats: propStats,
+  loading: propLoading = false,
+}: RevenueFlowProps) {
+  const [fetchedFlow, setFetchedFlow] = useState<RevenueFlowData | null>(null);
+  const [fetchedStats, setFetchedStats] = useState<RevenueFlowStats | null>(null);
+  const [internalLoading, setInternalLoading] = useState(false);
   const [hoveredLinkIndex, setHoveredLinkIndex] = useState<number | null>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
-  const totalRevenue = 1000000;
-  const netRevenue = 650000;
+  useEffect(() => {
+    if (propFlowData !== undefined) return;
+    setInternalLoading(true);
+    fetch('/api/admin/overview')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.revenueFlow) setFetchedFlow(data.revenueFlow);
+        if (data?.stats) setFetchedStats(data.stats);
+      })
+      .catch(() => {})
+      .finally(() => setInternalLoading(false));
+  }, [propFlowData]);
+
+  const activeFlow = propFlowData ?? fetchedFlow;
+  const activeStats = propStats ?? fetchedStats;
+  const isLoading = propLoading || internalLoading;
+
+  const totalRevenue = Number(activeFlow?.totalRevenue || 0);
+  const netRevenue = Number(activeFlow?.netRevenue || 0);
+  const gstCollected = Number(activeFlow?.gstCollected || 0);
+  const safeTotal = totalRevenue > 0 ? totalRevenue : 1;
+
+  const basePct = ((netRevenue / safeTotal) * 100).toFixed(1);
+  const gstPct = ((gstCollected / safeTotal) * 100).toFixed(1);
 
   const graph = useMemo(() => {
+    if (!activeFlow || !activeFlow.nodes?.length || !activeFlow.links?.length) {
+      return { nodes: [], links: [] };
+    }
+
+    const validNodeIds = new Set(activeFlow.nodes.map((n) => n.id));
+    const safeLinks = activeFlow.links
+      .filter((l) => l.value > 0 && validNodeIds.has(l.source) && validNodeIds.has(l.target))
+      .map((link) => ({ ...link }));
+
+    if (safeLinks.length === 0) {
+      return { nodes: [], links: [] };
+    }
+
+    const referencedIds = new Set<string>();
+    for (const l of safeLinks) {
+      referencedIds.add(l.source);
+      referencedIds.add(l.target);
+    }
+
     const data = {
-      nodes: revenueFlowData.nodes.map((node) => ({ ...node })),
-      links: revenueFlowData.links.map((link) => ({ ...link })),
+      nodes: activeFlow.nodes.filter((n) => referencedIds.has(n.id)).map((node) => ({ ...node })),
+      links: safeLinks,
     };
 
     return sankey<any, any>()
       .nodeId((node: any) => node.id)
       .nodeWidth(12)
-      .nodePadding(20)
-      .extent([[126, 18], [584, 310]])(data);
-  }, []);
+      .nodePadding(24)
+      .extent([[152, 28], [588, 304]])(data);
+  }, [activeFlow]);
 
   const linkPath = sankeyLinkHorizontal();
 
   const formatCurrency = (value: number) =>
-    `₹${value.toLocaleString('en-IN')}`;
+    `₹${Math.round(value).toLocaleString('en-IN')}`;
+
+  const formatCompactINR = (value: number) => {
+    if (value >= 100000) return `₹${(value / 100000).toFixed(2)}L`;
+    if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
+    return `₹${Math.round(value)}`;
+  };
 
   const hoveredLink = hoveredLinkIndex !== null ? graph.links[hoveredLinkIndex] : null;
   const hoveredNode = hoveredNodeId !== null ? graph.nodes.find((n: any) => n.id === hoveredNodeId) : null;
+  const maxDepth = graph.nodes.reduce((m: number, n: any) => Math.max(m, n.depth || 0), 0);
 
   const content = (
     <div className="w-full flex-1 flex flex-col justify-between">
@@ -75,9 +139,8 @@ export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
         }
       `}</style>
 
-      {/* Top Interactive Tooltip & Live Legend Banner (Fixed height to prevent vertical jitter/layout shift on hover) */}
+      {/* Top Interactive Tooltip & Live Legend Banner */}
       <div className="flex items-center justify-between gap-2 mb-3 h-[38px] min-h-[38px] max-h-[38px] flex-nowrap overflow-hidden">
-        {/* Live Hover Info Pill */}
         <div className="min-w-0 max-w-[62%] sm:max-w-[70%] flex items-center">
           {hoveredLink ? (
             <div className="flex items-center gap-1.5 sm:gap-2 bg-[#0b162c] border border-purple-500/40 px-2.5 sm:px-3 py-1 rounded-lg text-xs text-white shadow-md whitespace-nowrap overflow-hidden">
@@ -92,7 +155,7 @@ export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
                 {formatCurrency(hoveredLink.value)}
               </span>
               <span className="text-[10px] text-purple-200 bg-purple-900/60 px-1.5 py-0.5 rounded font-mono font-medium shrink-0 hidden md:inline-block">
-                {((hoveredLink.value / totalRevenue) * 100).toFixed(1)}% of total
+                {((hoveredLink.value / safeTotal) * 100).toFixed(1)}% of total
               </span>
             </div>
           ) : hoveredNode ? (
@@ -108,13 +171,13 @@ export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
                 {formatCurrency(hoveredNode.value)}
               </span>
               <span className="text-[10px] text-slate-300 font-mono shrink-0 hidden md:inline-block">
-                ({((hoveredNode.value / totalRevenue) * 100).toFixed(1)}% share)
+                ({((hoveredNode.value / safeTotal) * 100).toFixed(1)}% share)
               </span>
             </div>
           ) : (
             <div className="text-slate-400 text-xs flex items-center gap-2 bg-[#0b162c]/60 border border-white/5 px-2.5 py-1 rounded-lg whitespace-nowrap overflow-hidden">
               <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-              <span className="truncate">Hover over any stream or node for breakdown</span>
+              <span className="truncate">Hover any stream or node for live breakdown</span>
             </div>
           )}
         </div>
@@ -122,288 +185,315 @@ export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
         {/* Legend */}
         <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] text-slate-400 font-medium shrink-0 whitespace-nowrap ml-auto">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0" /> Sources
+            <span className="w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0" /> Plans
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" /> Net Margin
+            <span className="w-2 h-2 rounded-full bg-[#60A5FA] shrink-0" /> Gateways
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#FBBF24] shrink-0" /> Expenses
+            <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" /> Base / Tax
           </span>
         </div>
       </div>
 
-      {/* SVG SANKEY CANVAS (tight bounds, perfectly balanced from edge to edge) */}
-      <div className="w-full flex-1 flex items-center justify-center overflow-hidden py-1">
-        <svg
-          viewBox="0 0 760 328"
-          className="w-full h-auto select-none"
-          role="img"
-          aria-label="Animated business revenue distribution flow"
-        >
-          <defs>
-            <filter id="flowGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+      {/* SVG SANKEY CANVAS */}
+      <div className="w-full flex-1 flex items-center justify-center overflow-hidden py-1 min-h-[240px]">
+        {isLoading ? (
+          <div className="text-xs text-slate-400 animate-pulse">Loading live MongoDB payment flow...</div>
+        ) : graph.nodes.length === 0 ? (
+          <div className="text-xs text-slate-400">No verified payment transactions recorded yet.</div>
+        ) : (
+          <svg
+            viewBox="0 0 760 328"
+            className="w-full h-auto select-none"
+            role="img"
+            aria-label="Live backend business revenue distribution flow"
+          >
+            <defs>
+              <filter id="flowGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
 
-            {/* Gradient definition for each link */}
-            {graph.links.map((link: any, index: number) => (
-              <linearGradient
-                key={`grad-${index}`}
-                id={`linkGrad-${index}`}
-                gradientUnits="userSpaceOnUse"
-                x1={link.source.x1}
-                y1="0"
-                x2={link.target.x0}
-                y2="0"
-              >
-                <stop offset="0%" stopColor={link.source.color} stopOpacity="0.75" />
-                <stop offset="100%" stopColor={link.target.color} stopOpacity="0.85" />
-              </linearGradient>
-            ))}
-          </defs>
+              {graph.links.map((link: any, index: number) => (
+                <linearGradient
+                  key={`grad-${index}`}
+                  id={`linkGrad-${index}`}
+                  gradientUnits="userSpaceOnUse"
+                  x1={link.source.x1}
+                  y1="0"
+                  x2={link.target.x0}
+                  y2="0"
+                >
+                  <stop offset="0%" stopColor={link.source.color} stopOpacity="0.75" />
+                  <stop offset="100%" stopColor={link.target.color} stopOpacity="0.85" />
+                </linearGradient>
+              ))}
+            </defs>
 
-          {/* SANKEY FLOW LINKS */}
-          {graph.links.map((link: any, index: number) => {
-            const path = linkPath(link) || '';
-            const isHovered = hoveredLinkIndex === index;
-            const isConnectedToHoveredNode =
-              hoveredNodeId !== null &&
-              (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId);
-            const isDimmed =
-              (hoveredLinkIndex !== null && !isHovered) ||
-              (hoveredNodeId !== null && !isConnectedToHoveredNode);
+            {/* SANKEY FLOW LINKS */}
+            {graph.links.map((link: any, index: number) => {
+              const path = linkPath(link) || '';
+              const isHovered = hoveredLinkIndex === index;
+              const isConnectedToHoveredNode =
+                hoveredNodeId !== null &&
+                (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId);
+              const isDimmed =
+                (hoveredLinkIndex !== null && !isHovered) ||
+                (hoveredNodeId !== null && !isConnectedToHoveredNode);
 
-            return (
-              <g
-                key={`link-${index}`}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredLinkIndex(index)}
-                onMouseLeave={() => setHoveredLinkIndex(null)}
-              >
-                {/* Stable invisible wide hit target to prevent jitter and mouse slipping */}
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="transparent"
-                  strokeWidth={Math.max(16, link.width + 8)}
-                  strokeLinecap="butt"
-                />
+              return (
+                <g
+                  key={`link-${index}`}
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredLinkIndex(index)}
+                  onMouseLeave={() => setHoveredLinkIndex(null)}
+                >
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke="transparent"
+                    strokeWidth={Math.max(16, link.width + 8)}
+                    strokeLinecap="butt"
+                  />
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke={`url(#linkGrad-${index})`}
+                    strokeWidth={Math.max(2.5, link.width)}
+                    strokeLinecap="butt"
+                    opacity={isHovered || isConnectedToHoveredNode ? 0.95 : isDimmed ? 0.12 : 0.65}
+                    className="transition-opacity duration-150 pointer-events-none"
+                  />
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth={Math.max(1, Math.min(2.8, link.width * 0.14))}
+                    strokeDasharray="4 16"
+                    strokeLinecap="round"
+                    filter="url(#flowGlow)"
+                    opacity={isHovered || isConnectedToHoveredNode ? 0.9 : isDimmed ? 0.05 : 0.4}
+                    className="flow-dash-particle pointer-events-none"
+                  />
+                </g>
+              );
+            })}
 
-                {/* Main animated color stream */}
-                <path
-                  d={path}
-                  fill="none"
-                  stroke={`url(#linkGrad-${index})`}
-                  strokeWidth={Math.max(2.5, link.width)}
-                  strokeLinecap="butt"
-                  opacity={isHovered || isConnectedToHoveredNode ? 0.95 : isDimmed ? 0.12 : 0.65}
-                  className="transition-opacity duration-150 pointer-events-none"
-                />
+            {/* SANKEY NODES */}
+            {graph.nodes.map((node: any) => {
+              const isSource = node.depth === 0;
+              const isMiddle = node.depth > 0 && node.depth < maxDepth;
+              const isHovered = hoveredNodeId === node.id;
+              const isConnectedToHoveredLink =
+                hoveredLink !== null &&
+                (hoveredLink.source.id === node.id || hoveredLink.target.id === node.id);
+              const isDimmed =
+                (hoveredNodeId !== null && !isHovered) ||
+                (hoveredLink !== null && !isConnectedToHoveredLink);
 
-                {/* Moving glowing particle stream */}
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth={Math.max(1, Math.min(2.8, link.width * 0.14))}
-                  strokeDasharray="4 16"
-                  strokeLinecap="round"
-                  filter="url(#flowGlow)"
-                  opacity={isHovered || isConnectedToHoveredNode ? 0.9 : isDimmed ? 0.05 : 0.4}
-                  className="flow-dash-particle pointer-events-none"
-                />
-              </g>
-            );
-          })}
+              const nodeHeight = Math.max(6, node.y1 - node.y0);
+              const nodeCenterX = (node.x0 + node.x1) / 2;
+              const nodeCenterY = (node.y0 + node.y1) / 2;
 
-          {/* SANKEY NODES */}
-          {graph.nodes.map((node: any) => {
-            const isSource = node.depth === 0;
-            const isHovered = hoveredNodeId === node.id;
-            const isConnectedToHoveredLink =
-              hoveredLink !== null &&
-              (hoveredLink.source.id === node.id || hoveredLink.target.id === node.id);
-            const isDimmed =
-              (hoveredNodeId !== null && !isHovered) ||
-              (hoveredLink !== null && !isConnectedToHoveredLink);
+              return (
+                <g
+                  key={node.id}
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredNodeId(node.id)}
+                  onMouseLeave={() => setHoveredNodeId(null)}
+                >
+                  <rect
+                    x={node.x0}
+                    y={node.y0}
+                    width={node.x1 - node.x0}
+                    height={nodeHeight}
+                    rx="3"
+                    fill={node.color}
+                    stroke={isHovered ? '#FFFFFF' : 'rgba(255,255,255,0.25)'}
+                    strokeWidth={1.5}
+                    opacity={isDimmed ? 0.25 : 1}
+                    className="transition-opacity duration-150 shadow-md"
+                  />
 
-            const nodeHeight = Math.max(6, node.y1 - node.y0);
-            const nodeCenterY = (node.y0 + node.y1) / 2;
-
-            return (
-              <g
-                key={node.id}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredNodeId(node.id)}
-                onMouseLeave={() => setHoveredNodeId(null)}
-              >
-                {/* Node Vertical Bar Indicator */}
-                <rect
-                  x={node.x0}
-                  y={node.y0}
-                  width={node.x1 - node.x0}
-                  height={nodeHeight}
-                  rx="3"
-                  fill={node.color}
-                  stroke={isHovered ? '#FFFFFF' : 'rgba(255,255,255,0.25)'}
-                  strokeWidth={1.5}
-                  opacity={isDimmed ? 0.25 : 1}
-                  className="transition-opacity duration-150 shadow-md"
-                />
-
-                {/* Node Label Text (Sources on left, Targets on right) */}
-                {isSource ? (
-                  <g opacity={isDimmed ? 0.3 : 1} className="transition-opacity duration-150">
-                    {/* Primary Name */}
-                    <text
-                      x={node.x0 - 10}
-                      y={nodeCenterY - 9}
-                      fill={isHovered ? '#FFFFFF' : '#F1F5F9'}
-                      fontSize="12.5"
-                      fontWeight="600"
-                      textAnchor="end"
-                      dominantBaseline="middle"
-                    >
-                      {node.label || node.id}
-                    </text>
-
-                    {/* Currency & Percentage */}
-                    <text
-                      x={node.x0 - 10}
-                      y={nodeCenterY + 6}
-                      fill={isHovered ? '#E2E8F0' : '#CBD5E1'}
-                      fontSize="11"
-                      fontFamily="monospace"
-                      fontWeight="600"
-                      textAnchor="end"
-                      dominantBaseline="middle"
-                    >
-                      {formatCurrency(node.value)}{' '}
-                      <tspan fill="#A78BFA" fontWeight="500">
-                        ({((node.value / totalRevenue) * 100).toFixed(0)}%)
-                      </tspan>
-                    </text>
-
-                    {/* Subtitle helper */}
-                    <text
-                      x={node.x0 - 10}
-                      y={nodeCenterY + 20}
-                      fill="#64748B"
-                      fontSize="9.5"
-                      textAnchor="end"
-                      dominantBaseline="middle"
-                    >
-                      {node.sub}
-                    </text>
-                  </g>
-                ) : (
-                  <g opacity={isDimmed ? 0.3 : 1} className="transition-opacity duration-150">
-                    {/* Primary Name */}
-                    <text
-                      x={node.x1 + 10}
-                      y={nodeCenterY - 7}
-                      fill={
-                        node.id === 'Net Revenue'
-                          ? '#34D399'
-                          : isHovered
-                          ? '#FFFFFF'
-                          : '#F1F5F9'
-                      }
-                      fontSize={node.id === 'Net Revenue' ? '13' : '12'}
-                      fontWeight={node.id === 'Net Revenue' ? '700' : '600'}
-                      textAnchor="start"
-                      dominantBaseline="middle"
-                    >
-                      {node.label || node.id}
-                    </text>
-
-                    {/* Currency & Percentage */}
-                    <text
-                      x={node.x1 + 10}
-                      y={nodeCenterY + 8}
-                      fill={
-                        node.id === 'Net Revenue'
-                          ? '#10B981'
-                          : isHovered
-                          ? '#E2E8F0'
-                          : '#94A3B8'
-                      }
-                      fontSize="11"
-                      fontFamily="monospace"
-                      fontWeight="600"
-                      textAnchor="start"
-                      dominantBaseline="middle"
-                    >
-                      {formatCurrency(node.value)}{' '}
-                      <tspan fill="#64748B" fontWeight="500">
-                        ({((node.value / totalRevenue) * 100).toFixed(0)}%)
-                      </tspan>
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+                  {isSource ? (
+                    <g opacity={isDimmed ? 0.3 : 1} className="transition-opacity duration-150">
+                      <text
+                        x={node.x0 - 10}
+                        y={nodeCenterY - 9}
+                        fill={isHovered ? '#FFFFFF' : '#F1F5F9'}
+                        fontSize="11.5"
+                        fontWeight="600"
+                        textAnchor="end"
+                        dominantBaseline="middle"
+                      >
+                        {node.label || node.id}
+                      </text>
+                      <text
+                        x={node.x0 - 10}
+                        y={nodeCenterY + 6}
+                        fill={isHovered ? '#E2E8F0' : '#CBD5E1'}
+                        fontSize="10.5"
+                        fontFamily="monospace"
+                        fontWeight="600"
+                        textAnchor="end"
+                        dominantBaseline="middle"
+                      >
+                        {formatCompactINR(node.value)}{' '}
+                        <tspan fill="#A78BFA" fontWeight="500">
+                          ({((node.value / safeTotal) * 100).toFixed(0)}%)
+                        </tspan>
+                      </text>
+                      {node.sub && (
+                        <text
+                          x={node.x0 - 10}
+                          y={nodeCenterY + 20}
+                          fill="#64748B"
+                          fontSize="9"
+                          textAnchor="end"
+                          dominantBaseline="middle"
+                        >
+                          {node.sub}
+                        </text>
+                      )}
+                    </g>
+                  ) : isMiddle ? (
+                    <g opacity={isDimmed ? 0.3 : 1} className="transition-opacity duration-150 pointer-events-none">
+                      <rect
+                        x={nodeCenterX - 66}
+                        y={node.y0 - 20}
+                        width={132}
+                        height={16}
+                        rx={8}
+                        fill="#081226"
+                        fillOpacity="0.9"
+                        stroke="rgba(255,255,255,0.16)"
+                        strokeWidth={1}
+                      />
+                      <text
+                        x={nodeCenterX}
+                        y={node.y0 - 12}
+                        fill="#E2E8F0"
+                        fontSize="9.5"
+                        fontWeight="600"
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                      >
+                        {node.label} · {formatCompactINR(node.value)}
+                      </text>
+                    </g>
+                  ) : (
+                    <g opacity={isDimmed ? 0.3 : 1} className="transition-opacity duration-150">
+                      <text
+                        x={node.x1 + 10}
+                        y={nodeCenterY - 7}
+                        fill={
+                          node.id === 'Net Base Revenue'
+                            ? '#34D399'
+                            : isHovered
+                            ? '#FFFFFF'
+                            : '#F1F5F9'
+                        }
+                        fontSize={node.id === 'Net Base Revenue' ? '12.5' : '11.5'}
+                        fontWeight={node.id === 'Net Base Revenue' ? '700' : '600'}
+                        textAnchor="start"
+                        dominantBaseline="middle"
+                      >
+                        {node.label || node.id}
+                      </text>
+                      <text
+                        x={node.x1 + 10}
+                        y={nodeCenterY + 8}
+                        fill={
+                          node.id === 'Net Base Revenue'
+                            ? '#10B981'
+                            : isHovered
+                            ? '#E2E8F0'
+                            : '#94A3B8'
+                        }
+                        fontSize="10.5"
+                        fontFamily="monospace"
+                        fontWeight="600"
+                        textAnchor="start"
+                        dominantBaseline="middle"
+                      >
+                        {formatCompactINR(node.value)}{' '}
+                        <tspan fill="#64748B" fontWeight="500">
+                          ({((node.value / safeTotal) * 100).toFixed(1)}%)
+                        </tspan>
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+        )}
       </div>
 
-      {/* Summary KPI Cards Grid (Matches Dashboard AIUsageMetrics design) */}
+      {/* Summary KPI Cards Grid (100% live from SU_AI_Backend) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-white/[0.08] mt-3">
         <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Total Inflow</span>
+            <span className="text-[11px] text-slate-400 font-medium">Gross Collected</span>
             <div className="p-1 rounded-md bg-purple-500/10 border border-purple-500/30 text-purple-300">
               <IndianRupee className="w-3 h-3" />
             </div>
           </div>
           <span className="text-sm sm:text-base font-bold text-white font-mono block">
-            {formatCurrency(totalRevenue)}
+            {isLoading ? '—' : formatCurrency(totalRevenue)}
           </span>
-          <span className="text-[10px] text-purple-400 block mt-0.5">100% merchant billing</span>
+          <span className="text-[10px] text-purple-400 block mt-0.5">
+            {(activeStats?.successful_transactions || 0).toLocaleString('en-IN')} paid transactions
+          </span>
         </div>
 
         <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-emerald-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Net Retained Margin</span>
+            <span className="text-[11px] text-slate-400 font-medium">Base Revenue</span>
             <div className="p-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
               <TrendingUp className="w-3 h-3" />
             </div>
           </div>
           <span className="text-sm sm:text-base font-bold text-emerald-400 font-mono block">
-            {formatCurrency(netRevenue)}
+            {isLoading ? '—' : formatCurrency(netRevenue)}
           </span>
-          <span className="text-[10px] text-emerald-400/80 block mt-0.5">65.0% profit margin</span>
+          <span className="text-[10px] text-emerald-400/80 block mt-0.5">
+            {totalRevenue > 0 ? `${basePct}% excl. GST` : 'Real ledger base'}
+          </span>
         </div>
 
         <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-amber-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Operations & Ads</span>
+            <span className="text-[11px] text-slate-400 font-medium">GST Collected</span>
             <div className="p-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400">
-              <Zap className="w-3 h-3" />
+              <Receipt className="w-3 h-3" />
             </div>
           </div>
           <span className="text-sm sm:text-base font-bold text-amber-300 font-mono block">
-            ₹2,80,000
+            {isLoading ? '—' : formatCurrency(gstCollected)}
           </span>
-          <span className="text-[10px] text-amber-400/80 block mt-0.5">28.0% operational cost</span>
+          <span className="text-[10px] text-amber-400/80 block mt-0.5">
+            {totalRevenue > 0 ? `${gstPct}% statutory tax` : '18% GST ledger'}
+          </span>
         </div>
 
         <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-sky-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Gateways & Refunds</span>
+            <span className="text-[11px] text-slate-400 font-medium">Success Rate</span>
             <div className="p-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-400">
               <ShieldCheck className="w-3 h-3" />
             </div>
           </div>
           <span className="text-sm sm:text-base font-bold text-sky-400 font-mono block">
-            ₹70,000
+            {isLoading ? '—' : `${activeStats?.payment_success_rate ?? 0}%`}
           </span>
-          <span className="text-[10px] text-sky-400/80 block mt-0.5">7.0% transaction fee</span>
+          <span className="text-[10px] text-sky-400/80 block mt-0.5">
+            Avg {formatCurrency(activeStats?.avg_order_value || 0)} / txn
+          </span>
         </div>
       </div>
     </div>
@@ -422,11 +512,11 @@ export function RevenueFlow({ standalone = false }: RevenueFlowProps) {
             Revenue Distribution & Flow
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Cash inflows from subscriptions & AI tokens mapped to expenses and net profit
+            Live MongoDB inflows across plan tiers, payment gateways, base revenue & GST
           </p>
         </div>
         <span className="px-3 py-1 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-          Live Sankey Stream
+          Live Backend Sankey
         </span>
       </div>
       {content}

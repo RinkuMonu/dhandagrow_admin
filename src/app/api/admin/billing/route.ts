@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
 import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/security';
-import { getBackendTransactions, checkBackendHealth } from '@/lib/suAiBackend';
-import { Transaction } from '@/lib/types';
+import { checkBackendHealth, getBackendBillingOverview } from '@/lib/suAiBackend';
+import { getMongoDb } from '@/lib/mongo';
+import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,53 +11,94 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const plans = db.getPlans();
-  let transactions: Transaction[] = [...db.getTransactions()];
-  let backendConnected = false;
-
-  try {
-    const health = await checkBackendHealth();
-    backendConnected = health.connected;
-    if (backendConnected) {
-      const remoteTx = await getBackendTransactions().catch(() => null);
-      if (Array.isArray(remoteTx) && remoteTx.length > 0) {
-        const mappedRemote: Transaction[] = remoteTx.map((t: any, idx: number) => ({
-          id: String(t.id || t._id || `tx-backend-${idx}`),
-          invoiceNumber: t.invoice_number || `INV-2026-${String(idx + 1).padStart(4, '0')}`,
-          userName: t.user_name || t.business_name || 'Active Merchant',
-          userEmail: t.user_email || t.email || 'billing@dhandagrow.com',
-          planName: t.plan || t.plan_name || 'Pro',
-          amount: Number(t.amount) || 1199,
-          tax: Number(t.tax || t.gst) || Math.round((Number(t.amount) || 1199) * 0.18),
-          status: (t.status === 'failed' || t.status === 'refunded' ? t.status : 'paid') as 'paid' | 'pending' | 'failed' | 'refunded',
-          paymentMethod: 'Razorpay' as const,
-          date: t.created_at ? new Date(t.created_at).toISOString().split('T')[0] : '2026-03-01'
-        }));
-
-        const existingIds = new Set(mappedRemote.map(t => t.id));
-        const uniqueLocal = transactions.filter(t => !existingIds.has(t.id));
-        transactions = [...mappedRemote, ...uniqueLocal];
-      }
+  const health = await checkBackendHealth();
+  if (health.connected) {
+    const billingOverview = await getBackendBillingOverview().catch(() => null);
+    if (billingOverview && billingOverview.metrics) {
+      return NextResponse.json({
+        plans: billingOverview.plans || [],
+        transactions: billingOverview.transactions || [],
+        backendConnected: true,
+        metrics: {
+          ...billingOverview.metrics,
+          churnRate: `${(100 - (billingOverview.metrics.paymentSuccessRate || 100)).toFixed(1)}%`
+        }
+      });
     }
-  } catch (err) {
-    // Graceful fallback
   }
 
-  const totalRevenue = transactions.reduce((acc, curr) => acc + curr.amount, 0);
-  const totalTax = transactions.reduce((acc, curr) => acc + curr.tax, 0);
+  // Fallback directly to MongoDB payment_transactions & subscriptions
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const [txDocs, aggDocs, activePaidSubs] = await Promise.all([
+        mongoDb.collection('payment_transactions').find({}).sort({ _id: -1 }).limit(150).toArray(),
+        mongoDb
+          .collection('payment_transactions')
+          .aggregate([
+            { $match: { status: 'success' } },
+            {
+              $group: {
+                _id: null,
+                gross: { $sum: { $ifNull: ['$amount', 0] } },
+                gst: { $sum: { $ifNull: ['$gst_amount', 0] } },
+                count: { $sum: 1 },
+              },
+            },
+          ])
+          .toArray(),
+        mongoDb.collection('subscriptions').countDocuments({
+          status: 'active',
+          plan_id: { $nin: [null, '', 'FREE', 'free'] },
+        }),
+      ]);
+
+      const agg = aggDocs[0] || { gross: 0, gst: 0, count: 0 };
+      const totalRevenue = Number(agg.gross || 0);
+      const totalTax = Number(agg.gst || 0);
+
+      const transactions = txDocs.map((t: any) => ({
+        id: String(t._id),
+        invoiceNumber: t.invoice_number || t.order_id || `ORD-${String(t._id).slice(-6).toUpperCase()}`,
+        userName: t.user_name || 'DhandaGrow Merchant',
+        userEmail: t.user_email || t.invoice_email_recipient || 'billing@dhandagrow.com',
+        planName: t.plan_name || t.plan_id || 'Pro',
+        amount: Number(t.amount || 0),
+        tax: Number(t.gst_amount || 0),
+        status: (t.status === 'success' ? 'paid' : t.status === 'refunded' ? 'refunded' : t.status === 'failed' ? 'failed' : 'pending') as any,
+        paymentMethod: t.payment_mode || t.payment_gateway || 'Cashfree / PG',
+        date: t.created_at ? new Date(t.created_at).toISOString() : '',
+      }));
+
+      return NextResponse.json({
+        plans: db.getPlans(),
+        transactions,
+        backendConnected: false,
+        metrics: {
+          monthlyRecurringRevenue: totalRevenue,
+          totalRevenue,
+          totalTax,
+          activePaidSubscribers: activePaidSubs,
+          successfulTransactions: Number(agg.count || 0),
+          averageRevenuePerUser: activePaidSubs > 0 ? Math.round((totalRevenue / activePaidSubs) * 100) / 100 : 0,
+        },
+      });
+    }
+  } catch (err) {
+    console.error('Billing MongoDB fallback error:', err);
+  }
 
   return NextResponse.json({
-    plans,
-    transactions,
-    backendConnected,
+    plans: db.getPlans(),
+    transactions: [],
+    backendConnected: false,
     metrics: {
-      monthlyRecurringRevenue: 184500,
-      totalRevenue,
-      totalTax,
-      activePaidSubscribers: 1842,
-      averageRevenuePerUser: 100.16,
-      churnRate: '1.2%'
-    }
+      monthlyRecurringRevenue: 0,
+      totalRevenue: 0,
+      totalTax: 0,
+      activePaidSubscribers: 0,
+      averageRevenuePerUser: 0,
+    },
   });
 }
 

@@ -239,19 +239,19 @@ export default function UserDetailPage() {
             <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-center min-w-[100px]">
               <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Tier Plan</div>
               <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                {user.plan || (isAdmin ? 'Enterprise' : 'Pro')}
+                {user.plan || (isAdmin ? 'Enterprise' : 'Free')}
               </div>
               <div className="text-[10px] text-purple-400 font-mono mt-0.5">
-                {isAdmin ? 'Full Root' : '₹799 / mo'}
+                {isAdmin ? 'Full Root' : `₹${(user.planAmount ?? 0).toLocaleString('en-IN')} / ${(user.billingCycle || 'mo').toLowerCase()}`}
               </div>
             </div>
 
             <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-center min-w-[100px]">
               <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">AI Credits</div>
               <div className="text-sm sm:text-base font-bold text-white mt-0.5 font-mono">
-                {user.credits_used || 0} / {user.credits_total || 350}
+                {user.aiCreditsUsed ?? user.credits_used ?? 0} / {user.aiCreditsTotal ?? user.credits_total ?? 50}
               </div>
-              <div className="text-[10px] text-emerald-400 mt-0.5 font-semibold">Ready to Use</div>
+              <div className="text-[10px] text-emerald-400 mt-0.5 font-semibold">Live Balance</div>
             </div>
           </div>
         </div>
@@ -493,8 +493,8 @@ export default function UserDetailPage() {
               <Sparkles className="w-6 h-6" />
             </div>
             <div className="text-xs text-slate-400 font-semibold">AI Credits Allocation</div>
-            <div className="text-2xl font-black text-white font-mono">{user.credits_total || 350}</div>
-            <p className="text-[11px] text-slate-500">Monthly quota assigned to this account</p>
+            <div className="text-2xl font-black text-white font-mono">{user.aiCreditsTotal ?? user.credits_total ?? 50}</div>
+            <p className="text-[11px] text-slate-500">Quota assigned to this subscription</p>
           </div>
 
           <div className="glass-card p-6 rounded-2xl border-white/10 space-y-3 text-center">
@@ -502,17 +502,19 @@ export default function UserDetailPage() {
               <Zap className="w-6 h-6" />
             </div>
             <div className="text-xs text-slate-400 font-semibold">Credits Consumed</div>
-            <div className="text-2xl font-black text-white font-mono">{user.credits_used || 0}</div>
-            <p className="text-[11px] text-slate-500">Generations, copy writing & ads created</p>
+            <div className="text-2xl font-black text-white font-mono">{user.aiCreditsUsed ?? user.credits_used ?? 0}</div>
+            <p className="text-[11px] text-slate-500">Real usage tracked in credit_transactions</p>
           </div>
 
           <div className="glass-card p-6 rounded-2xl border-white/10 space-y-3 text-center">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
               <TrendingUp className="w-6 h-6" />
             </div>
-            <div className="text-xs text-slate-400 font-semibold">Est. Value Generated</div>
-            <div className="text-2xl font-black text-white font-mono">₹25,000</div>
-            <p className="text-[11px] text-slate-500">Through Automated Dhanda Marketing</p>
+            <div className="text-xs text-slate-400 font-semibold">Total Paid Revenue</div>
+            <div className="text-2xl font-black text-white font-mono">
+              ₹{Number(user.revenueGenerated ?? user.revenue ?? 0).toLocaleString('en-IN')}
+            </div>
+            <p className="text-[11px] text-slate-500">Verified successful payments</p>
           </div>
         </div>
       )}

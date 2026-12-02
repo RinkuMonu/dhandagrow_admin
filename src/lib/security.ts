@@ -72,57 +72,8 @@ export function resetRateLimit(ipOrEmail: string) {
   loginAttempts.delete(ipOrEmail);
 }
 
-// In-memory Audit Logs with local storage persistence helper
-let auditLogsMemory: AuditLog[] = [
-  {
-    id: 'log-1',
-    timestamp: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-    adminName: 'Sanjay Sharma',
-    adminEmail: 'admin@dhandagrow.com',
-    action: 'Successful Super Admin Login',
-    category: 'AUTH',
-    severity: 'INFO',
-    ipAddress: '103.21.124.90',
-    device: 'Chrome / Windows 11',
-    details: 'Authenticated via 2FA session verification'
-  },
-  {
-    id: 'log-2',
-    timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    adminName: 'System Security Engine',
-    adminEmail: 'security@dhandagrow.com',
-    action: 'Rate limit triggered for suspicious IP',
-    category: 'SECURITY',
-    severity: 'WARNING',
-    ipAddress: '185.220.101.5',
-    device: 'Python-Requests/2.28',
-    details: '5 failed login attempts on /api/auth/login. IP temporarily blocked for 15 minutes.'
-  },
-  {
-    id: 'log-3',
-    timestamp: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-    adminName: 'Sanjay Sharma',
-    adminEmail: 'admin@dhandagrow.com',
-    action: 'Subscription Plan Updated (Business ₹249)',
-    category: 'BILLING',
-    severity: 'INFO',
-    ipAddress: '103.21.124.90',
-    device: 'Chrome / Windows 11',
-    details: 'Added custom AI fine-tuning quota to Business Tier'
-  },
-  {
-    id: 'log-4',
-    timestamp: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
-    adminName: 'Priya Patel',
-    adminEmail: 'priya@dhandagrow.com',
-    action: 'User Account Suspended',
-    category: 'USER_MANAGEMENT',
-    severity: 'WARNING',
-    ipAddress: '122.161.49.20',
-    device: 'Safari / macOS',
-    details: 'Spam WhatsApp bulk broadcast detected on user id usr-782'
-  }
-];
+// In-memory runtime Audit Logs (live events + backed by MongoDB via SU_AI_Backend)
+let auditLogsMemory: AuditLog[] = [];
 
 export function getAuditLogs(): AuditLog[] {
   return [...auditLogsMemory].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());

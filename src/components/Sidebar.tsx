@@ -82,7 +82,7 @@ export const navSections: NavSection[] = [
         name: 'Businesses & Users',
         href: '/dashboard/users',
         icon: Users,
-        badge: '1.8k',
+        badge: null,
       },
       {
         name: 'Brand Kit Management',

@@ -117,7 +117,7 @@ export async function fetchFromBackend<T = any>(
   try {
     const token = await generateAdminBackendToken();
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const timeout = setTimeout(() => controller.abort(), 10000);
 
     const url = `${SU_AI_BACKEND_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
@@ -190,11 +190,56 @@ export async function getBackendOverview(): Promise<any | null> {
 }
 
 /**
+ * Fetch single enriched user detail from SU_AI_Backend
+ */
+export async function getBackendUserDetail(id: string): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>(`/api/v1/admin/users/${id}`);
+  return data;
+}
+
+/**
+ * Fetch real AI analytics from SU_AI_Backend
+ */
+export async function getBackendAiAnalytics(): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>('/api/v1/admin/ai-analytics');
+  return data;
+}
+
+/**
+ * Fetch real billing overview & transactions from SU_AI_Backend
+ */
+export async function getBackendBillingOverview(): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>('/api/v1/admin/billing/overview');
+  return data;
+}
+
+/**
+ * Fetch real security & session telemetry from SU_AI_Backend
+ */
+export async function getBackendSecurityOverview(): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>('/api/v1/admin/security/overview');
+  return data;
+}
+
+/**
+ * Record an admin audit log in MongoDB via SU_AI_Backend
+ */
+export async function recordBackendSecurityAudit(payload: Record<string, any>): Promise<any | null> {
+  const { data } = await fetchFromBackend<any>('/api/v1/admin/security/audit', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  return data;
+}
+
+/**
  * Fetch leads from SU_AI_Backend
  */
 export async function getBackendLeads(): Promise<any[] | null> {
-  const { data } = await fetchFromBackend<any[]>('/api/v1/leads');
-  return data;
+  const { data } = await fetchFromBackend<any>('/api/v1/leads?limit=100');
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.data)) return data.data;
+  return null;
 }
 
 /**
