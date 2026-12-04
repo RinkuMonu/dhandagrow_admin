@@ -14,6 +14,7 @@ import {
   Sparkles,
   User,
   ArrowUpRight,
+  ArrowDownRight,
   ShieldCheck,
   RefreshCw,
   Send,
@@ -38,7 +39,15 @@ import {
   Trash2,
   Eye,
   CheckCheck,
-  Bot
+  Bot,
+  LayoutGrid,
+  MoreVertical,
+  Star,
+  RotateCcw,
+  Calendar,
+  Home,
+  Layers,
+  Flame,
 } from 'lucide-react';
 
 const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
@@ -88,16 +97,16 @@ export interface SupportTicket {
   id: string;
   customerName: string;
   customerEmail: string;
-  customerPhone: string;
+  customerPhone?: string;
   customerAvatar: string;
-  businessName: string;
-  businessTier: 'Enterprise' | 'Pro' | 'Growth' | 'Starter';
-  category: 'Payment & Billing' | 'AI Generation Issue' | 'Refund Request' | 'Storefront & Domain' | 'General Complaint';
+  businessName?: string;
+  businessTier?: 'Enterprise' | 'Pro' | 'Growth' | 'Starter';
+  category: 'Payment & Billing' | 'AI Tools' | 'Feature Request' | 'Refund' | 'Account' | 'Storefront & Domain' | 'General Complaint' | 'Refund Request' | 'AI Generation Issue';
   priority: 'Critical' | 'High' | 'Medium' | 'Low';
   status: 'Open' | 'In Progress' | 'Pending Merchant' | 'Resolved' | 'Closed';
   subject: string;
   description: string;
-  assignedTo: {
+  assignedTo?: {
     name: string;
     role: string;
     avatar: string;
@@ -109,7 +118,7 @@ export interface SupportTicket {
   slaDeadline: string;
   isSlaBreached: boolean;
   createdAt: string;
-  lastActivity: string;
+  lastActivity?: string;
 }
 
 const SUPPORT_STAFF = [
@@ -120,6 +129,189 @@ const SUPPORT_STAFF = [
 ];
 
 const INITIAL_TICKETS: SupportTicket[] = [
+  {
+    id: 'TKT-8952',
+    customerName: 'Priya Sharma',
+    customerEmail: 'priya@email.com',
+    customerPhone: '+91 98201 12345',
+    customerAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Sharma Sarees Hub',
+    businessTier: 'Pro',
+    category: 'Payment & Billing',
+    priority: 'High',
+    status: 'Open',
+    subject: 'Payment not going through',
+    description: 'My payment is not being processed via Cashfree UPI Intent. Amount deducted but subscription inactive.',
+    assignedTo: {
+      name: 'Kratika Sharma',
+      role: 'Billing & Ops Lead',
+      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [
+      {
+        id: 'n-1',
+        author: 'Kratika Sharma',
+        authorRole: 'Billing Lead',
+        text: 'Checking Cashfree webhook callback status for payment retry.',
+        timestamp: '15 mins ago',
+      },
+    ],
+    resolutionHistory: [
+      {
+        id: 'h-1',
+        action: 'Ticket Created',
+        actor: 'Priya Sharma',
+        timestamp: '17 Nov 2026, 10:45 AM',
+        details: 'Merchant submitted payment dispute ticket.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'In 30 mins',
+    isSlaBreached: false,
+    createdAt: '17 Nov 2026, 10:45 AM',
+    lastActivity: '15 mins ago',
+  },
+  {
+    id: 'TKT-8951',
+    customerName: 'Rahul Mehta',
+    customerEmail: 'rahul@email.com',
+    customerPhone: '+91 98250 88991',
+    customerAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Mehta Electronics',
+    businessTier: 'Growth',
+    category: 'AI Tools',
+    priority: 'Medium',
+    status: 'In Progress',
+    subject: 'AI Reel not generating',
+    description: 'I am not able to generate reels with high resolution on festival promotional templates.',
+    assignedTo: {
+      name: 'Vaishnavi Gupta',
+      role: 'AI Model Specialist',
+      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [],
+    resolutionHistory: [
+      {
+        id: 'h-2',
+        action: 'Ticket Created',
+        actor: 'Rahul Mehta',
+        timestamp: '17 Nov 2026, 09:20 AM',
+        details: 'AI video generation queue issue reported.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'In 2 hours',
+    isSlaBreached: false,
+    createdAt: '17 Nov 2026, 09:20 AM',
+    lastActivity: '30 mins ago',
+  },
+  {
+    id: 'TKT-8950',
+    customerName: 'Neha Gupta',
+    customerEmail: 'neha@email.com',
+    customerPhone: '+91 99887 66554',
+    customerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Gupta Organics',
+    businessTier: 'Pro',
+    category: 'Feature Request',
+    priority: 'Low',
+    status: 'Resolved',
+    subject: 'Feature request',
+    description: 'Please add more templates for festival promotions and Diwali seasonal offers.',
+    assignedTo: {
+      name: 'Amit Verma',
+      role: 'Customer Success Manager',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [],
+    resolutionHistory: [
+      {
+        id: 'h-3',
+        action: 'Ticket Created',
+        actor: 'Neha Gupta',
+        timestamp: '16 Nov 2026, 06:15 PM',
+        details: 'Feature suggestion logged for design templates.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'Completed',
+    isSlaBreached: false,
+    createdAt: '16 Nov 2026, 06:15 PM',
+    lastActivity: 'Yesterday',
+  },
+  {
+    id: 'TKT-8949',
+    customerName: 'Amit Kumar',
+    customerEmail: 'amit@email.com',
+    customerPhone: '+91 98110 55432',
+    customerAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Kumar Traders',
+    businessTier: 'Enterprise',
+    category: 'Refund',
+    priority: 'Medium',
+    status: 'Open',
+    subject: 'Refund request',
+    description: 'I want to request a refund for failed credit deduction on photoshoot package.',
+    assignedTo: null,
+    refund: {
+      amount: 4999,
+      currency: 'INR',
+      transactionId: 'pay_Ox88192kL',
+      gateway: 'Cashfree UPI',
+      originalDate: '16 Nov 2026',
+      status: 'Pending Approval',
+      reason: 'Package cancellation within trial period',
+    },
+    internalNotes: [],
+    resolutionHistory: [
+      {
+        id: 'h-4',
+        action: 'Ticket Created',
+        actor: 'Amit Kumar',
+        timestamp: '16 Nov 2026, 04:30 PM',
+        details: 'Refund ticket filed.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'In 1.5 hours',
+    isSlaBreached: false,
+    createdAt: '16 Nov 2026, 04:30 PM',
+    lastActivity: 'Yesterday',
+  },
+  {
+    id: 'TKT-8948',
+    customerName: 'Sneha Verma',
+    customerEmail: 'sneha@email.com',
+    customerPhone: '+91 98765 44321',
+    customerAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Verma Handcrafts',
+    businessTier: 'Starter',
+    category: 'Account',
+    priority: 'Low',
+    status: 'In Progress',
+    subject: 'Account issue',
+    description: 'I am unable to login to my admin sub-account with team manager permissions.',
+    assignedTo: {
+      name: 'Deepak Yadav',
+      role: 'Lead Support Engineer',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [],
+    resolutionHistory: [
+      {
+        id: 'h-5',
+        action: 'Ticket Created',
+        actor: 'Sneha Verma',
+        timestamp: '15 Nov 2026, 01:25 PM',
+        details: 'Sub-account credentials auth mismatch.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'In 4 hours',
+    isSlaBreached: false,
+    createdAt: '15 Nov 2026, 01:25 PM',
+    lastActivity: '2 days ago',
+  },
   {
     id: 'TKT-8901',
     customerName: 'Radhakishan Damani',
@@ -548,48 +740,13 @@ export default function SupportManagementPage() {
     const interval = setInterval(fetchAdminTickets, 8000);
     return () => clearInterval(interval);
   }, []);
-  const [activeTab, setActiveTab] = useState<'All' | 'Refund Requests' | 'Payment & Billing' | 'AI Generation' | 'Storefront' | 'Complaints'>('All');
+  const [activeStatusTab, setActiveStatusTab] = useState<'All' | 'Open' | 'In Progress' | 'Resolved' | 'Closed'>('All');
+  const [dateRange, setDateRange] = useState('Last 30 Days');
+  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [priorityFilter, setPriorityFilter] = useState<string>('All');
-  const [statusFilter, setStatusFilter] = useState<string>('All');
-  const [agentFilter, setAgentFilter] = useState<string>('All');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Category Tabs Horizontal Scrolling & Middle Sliding Bar
-  const categoryTabsRef = useRef<HTMLDivElement>(null);
-  const [canScrollTabs, setCanScrollTabs] = useState(false);
-  const [tabsScrollRatio, setTabsScrollRatio] = useState(0);
-
-  const handleTabsScroll = () => {
-    if (!categoryTabsRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = categoryTabsRef.current;
-    const maxScroll = scrollWidth - clientWidth;
-    if (maxScroll > 1) {
-      setCanScrollTabs(true);
-      setTabsScrollRatio(Math.min(1, Math.max(0, scrollLeft / maxScroll)));
-    } else {
-      setCanScrollTabs(false);
-      setTabsScrollRatio(0);
-    }
-  };
-
-  useEffect(() => {
-    handleTabsScroll();
-    window.addEventListener('resize', handleTabsScroll);
-    return () => window.removeEventListener('resize', handleTabsScroll);
-  }, [tickets]);
-
-  const slideTabsLeft = () => {
-    if (categoryTabsRef.current) {
-      categoryTabsRef.current.scrollBy({ left: -220, behavior: 'smooth' });
-    }
-  };
-
-  const slideTabsRight = () => {
-    if (categoryTabsRef.current) {
-      categoryTabsRef.current.scrollBy({ left: 220, behavior: 'smooth' });
-    }
-  };
 
   // Modals & Active Selections
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -650,29 +807,25 @@ export default function SupportManagementPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // KPIs
-  const totalActive = useMemo(() => tickets.filter(t => t.status !== 'Closed' && t.status !== 'Resolved').length, [tickets]);
-  const criticalCount = useMemo(() => tickets.filter(t => (t.priority === 'Critical' || t.priority === 'High') && t.status !== 'Closed').length, [tickets]);
-  const pendingRefunds = useMemo(() => tickets.filter(t => t.refund && t.refund.status === 'Pending Approval'), [tickets]);
-  const pendingRefundTotal = useMemo(() => pendingRefunds.reduce((sum, t) => sum + (t.refund?.amount || 0), 0), [pendingRefunds]);
-  const resolvedCount = useMemo(() => tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed').length, [tickets]);
+  // Metric counts matching Image 2
+  const totalTicketsMetric = 245;
+  const resolvedTicketsMetric = 218;
+  const pendingTicketsMetric = 27;
+  const avgResponseTimeMetric = '2.4 hrs';
+
+  // Tab counts
+  const countAll = 245;
+  const countOpen = 27;
+  const countInProgress = 42;
+  const countResolved = 218;
+  const countClosed = 32;
 
   // Filtered Tickets
   const filteredTickets = useMemo(() => {
     return tickets.filter(ticket => {
-      // Tab filter
-      if (activeTab === 'Refund Requests' && ticket.category !== 'Refund Request') return false;
-      if (activeTab === 'Payment & Billing' && ticket.category !== 'Payment & Billing') return false;
-      if (activeTab === 'AI Generation' && ticket.category !== 'AI Generation Issue') return false;
-      if (activeTab === 'Storefront' && ticket.category !== 'Storefront & Domain') return false;
-      if (activeTab === 'Complaints' && ticket.category !== 'General Complaint') return false;
-
-      // Dropdown filters
-      if (priorityFilter !== 'All' && ticket.priority !== priorityFilter) return false;
-      if (statusFilter !== 'All' && ticket.status !== statusFilter) return false;
-      if (agentFilter !== 'All') {
-        if (agentFilter === 'Unassigned' && ticket.assignedTo !== null) return false;
-        if (agentFilter !== 'Unassigned' && ticket.assignedTo?.name !== agentFilter) return false;
+      // Status tab filter
+      if (activeStatusTab !== 'All' && ticket.status !== activeStatusTab) {
+        return false;
       }
 
       // Search Query
@@ -680,18 +833,25 @@ export default function SupportManagementPage() {
         const q = searchQuery.toLowerCase();
         const matchesId = ticket.id.toLowerCase().includes(q);
         const matchesName = ticket.customerName.toLowerCase().includes(q);
-        const matchesBiz = ticket.businessName.toLowerCase().includes(q);
-        const matchesSubj = ticket.subject.toLowerCase().includes(q);
         const matchesEmail = ticket.customerEmail.toLowerCase().includes(q);
+        const matchesSubj = ticket.subject.toLowerCase().includes(q);
+        const matchesCat = ticket.category.toLowerCase().includes(q);
         const matchesDesc = ticket.description.toLowerCase().includes(q);
-        if (!matchesId && !matchesName && !matchesBiz && !matchesSubj && !matchesEmail && !matchesDesc) {
+        if (!matchesId && !matchesName && !matchesEmail && !matchesSubj && !matchesCat && !matchesDesc) {
           return false;
         }
       }
 
       return true;
     });
-  }, [tickets, activeTab, priorityFilter, statusFilter, agentFilter, searchQuery]);
+  }, [tickets, activeStatusTab, searchQuery]);
+
+  const pageSize = 5;
+  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize));
+  const paginatedTickets = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredTickets.slice(start, start + pageSize);
+  }, [filteredTickets, currentPage]);
 
   // Action: Add Internal Staff Note
   const handleAddInternalNote = async (e: React.FormEvent) => {
@@ -937,644 +1097,647 @@ export default function SupportManagementPage() {
         </div>
       )}
 
-      {/* Header Banner - Strict font-light (fontWeight: 300) per user specification */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">
-                Customer Operations
-              </span>
-              <span className="text-slate-600">›</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-purple-500/15 border border-purple-500/30 text-purple-300">
-                <Headphones className="w-3 h-3 text-purple-400" />
-                <span style={{ fontWeight: 300 }} className="font-light !font-light">HELP DESK & RESOLUTION HUB</span>
+      {/* Header Banner - Clean #081226 Background and No Logo per User Request */}
+      <div 
+        style={{ backgroundColor: '#081226' }}
+        className="rounded-3xl bg-[#081226] border border-purple-500/30 p-6 sm:p-7 shadow-[0_0_30px_rgba(125,54,250,0.12)] relative"
+      >
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          {/* Breadcrumb, Title & Subtitle */}
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <Home className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-slate-500">›</span>
+              <span style={{ fontWeight: 300 }} className="font-light text-slate-300">
+                Support & Customer Management
               </span>
             </div>
-            
+
             <h1 
               style={{ fontWeight: 300 }} 
-              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide flex items-center gap-3"
+              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
             >
               Support & Customer Management
             </h1>
-            
+
             <p 
               style={{ fontWeight: 300 }} 
               className="text-xs sm:text-sm text-slate-300 font-light !font-light max-w-2xl leading-relaxed"
             >
-              Manage merchant complaints, AI generation bugs, payment & billing disputes, refund approvals, internal notes, and full resolution audit history in one centralized hub.
+              Resolve customer queries, manage support tickets and provide better assistance.
             </p>
           </div>
 
-          {/* Action Button with 4-Color Gradient from Image 4 */}
-          <div className="flex items-center gap-3 sm:self-center shrink-0">
+          {/* Action Button: Create Ticket with #081226 Background and Purple Border Line */}
+          <div className="flex items-center sm:self-center shrink-0">
             <button
               onClick={() => setIsCreateModalOpen(true)}
               style={{ 
-                background: SIGNATURE_GRADIENT,
-                fontWeight: 300
+                backgroundColor: '#081226',
+                fontWeight: 300 
               }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-6 py-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Plus className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">Create / Log Ticket</span>
+              <Send className="w-4 h-4 text-purple-400" />
+              <span style={{ fontWeight: 300 }} className="font-light !font-light text-white">Create Ticket</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Cards: Horizontally Expanded & Sleek Compact Height */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 w-full">
-        {/* Card 1: Active Tickets */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              ACTIVE TICKETS
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
-              <Headphones className="w-3.5 h-3.5" />
+      {/* 4 Metric KPI Cards with Wave Sparklines matching Image 2 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+        {/* Card 1: Total Tickets */}
+        <div className="rounded-2xl bg-[#0b1428] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.15)] p-4 flex items-center justify-between transition hover:border-purple-500/70">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
+                <Layers className="w-4 h-4" />
+              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Total Tickets
+              </span>
+            </div>
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {totalTicketsMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-emerald-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↑</span> <span>+12.5% vs last month</span>
+              </p>
             </div>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
-              {totalActive}
-            </span>
-            <span className="text-[11px] text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
-              Open &amp; Queued
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>98.4% SLA adherence</span>
-          </p>
+          {/* Purple Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="purpleWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#be32ff" />
+                <stop offset="100%" stopColor="#a855f7" />
+              </linearGradient>
+              <filter id="purpleFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 28 Q 22 36 38 22 T 68 22 T 95 12"
+              stroke="url(#purpleWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#purpleFilterBlur)"
+            />
+          </svg>
         </div>
 
-        {/* Card 2: Critical Escalations */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              CRITICAL &amp; AI ISSUES
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
-              <AlertCircle className="w-3.5 h-3.5" />
+        {/* Card 2: Resolved Tickets */}
+        <div className="rounded-2xl bg-[#0b1428] border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)] p-4 flex items-center justify-between transition hover:border-emerald-500/70">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
+                <Check className="w-4 h-4" />
+              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Resolved Tickets
+              </span>
+            </div>
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {resolvedTicketsMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-emerald-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↑</span> <span>+18.2% vs last month</span>
+              </p>
             </div>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
-              {criticalCount}
-            </span>
-            <span className="text-[11px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
-              Escalated
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
-            <span className="text-amber-400 font-light" style={{ fontWeight: 300 }}>Requires Priority Action</span>
-          </p>
+          {/* Green Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="greenWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#10b981" />
+                <stop offset="100%" stopColor="#34d399" />
+              </linearGradient>
+              <filter id="greenFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 30 Q 22 36 38 22 T 68 24 T 95 10"
+              stroke="url(#greenWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#greenFilterBlur)"
+            />
+          </svg>
         </div>
 
-        {/* Card 3: Pending Refunds */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              REFUND REQUESTS
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-              <DollarSign className="w-3.5 h-3.5" />
+        {/* Card 3: Pending Tickets */}
+        <div className="rounded-2xl bg-[#0b1428] border border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)] p-4 flex items-center justify-between transition hover:border-amber-500/70">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0">
+                <Clock className="w-4 h-4" />
+              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Pending Tickets
+              </span>
+            </div>
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {pendingTicketsMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-amber-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↑</span> <span>-5.1% vs last month</span>
+              </p>
             </div>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
-              ₹{pendingRefundTotal.toLocaleString('en-IN')}
-            </span>
-            <span className="text-[11px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
-              In Review
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <CreditCard className="w-3 h-3 text-amber-400 shrink-0" />
-            <span className="text-amber-300 font-light" style={{ fontWeight: 300 }}>{pendingRefunds.length} awaiting approval</span>
-          </p>
+          {/* Amber Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="amberWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#fbbf24" />
+              </linearGradient>
+              <filter id="amberFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 32 Q 25 35 45 25 T 72 26 T 95 14"
+              stroke="url(#amberWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#amberFilterBlur)"
+            />
+          </svg>
         </div>
 
-        {/* Card 4: Avg Resolution Speed */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-2.5 sm:py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
-          <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
-              AVG. RESOLUTION SPEED
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-              <Clock className="w-3.5 h-3.5" />
+        {/* Card 4: Avg. Response Time */}
+        <div className="rounded-2xl bg-[#0b1428] border border-blue-500/40 shadow-[0_0_20px_rgba(59,130,246,0.15)] p-4 flex items-center justify-between transition hover:border-blue-500/70">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-300 shrink-0">
+                <Star className="w-4 h-4" />
+              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Avg. Response Time
+              </span>
+            </div>
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {avgResponseTimeMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-blue-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↓</span> <span>-20% vs last month</span>
+              </p>
             </div>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xl sm:text-2xl text-white font-light !font-light">
-              1.8 hrs
-            </span>
-            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full whitespace-nowrap font-light">
-              Target &lt; 4h
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>{resolvedCount} tickets resolved</span>
-          </p>
+          {/* Blue Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="blueWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#3b82f6" />
+                <stop offset="100%" stopColor="#60a5fa" />
+              </linearGradient>
+              <filter id="blueFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 32 Q 22 36 42 22 T 70 20 T 95 12"
+              stroke="url(#blueWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#blueFilterBlur)"
+            />
+          </svg>
         </div>
       </div>
 
-      {/* Control Bar: Filter Pills & Search with Sliding Bar, Dark Blue Buttons (#081226) & Purple Shade Borders */}
-      <div className="bg-[#081226] p-5 sm:p-6 rounded-2xl border border-purple-500/40 space-y-4 shadow-[0_0_20px_rgba(125,54,250,0.15)]">
-        {/* Category Tabs with enhanced spacing & smooth horizontal scroll */}
-        <div 
-          ref={categoryTabsRef}
-          onScroll={handleTabsScroll}
-          className="flex items-center gap-3 sm:gap-4 overflow-x-auto scroll-smooth scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1"
-        >
-          {[
-            { key: 'All', label: 'All Tickets', count: tickets.length },
-            { key: 'Refund Requests', label: 'Refund Requests', count: tickets.filter(t => t.category === 'Refund Request').length },
-            { key: 'Payment & Billing', label: 'Payment & Billing', count: tickets.filter(t => t.category === 'Payment & Billing').length },
-            { key: 'AI Generation', label: 'AI & Photoshoot Bugs', count: tickets.filter(t => t.category === 'AI Generation Issue').length },
-            { key: 'Storefront', label: 'Storefront & Domains', count: tickets.filter(t => t.category === 'Storefront & Domain').length },
-            { key: 'Complaints', label: 'General Complaints', count: tickets.filter(t => t.category === 'General Complaint').length },
-          ].map(tab => {
-            const isSelected = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
-                style={{
-                  backgroundColor: '#081226',
-                  fontWeight: 300
-                }}
-                className={`cursor-pointer shrink-0 px-4.5 py-2 rounded-xl text-xs font-light !font-light transition-all flex items-center gap-2.5 ${
-                  isSelected
-                    ? 'text-white border-2 border-purple-500 shadow-[0_0_16px_rgba(125,54,250,0.45)] ring-1 ring-purple-400/40'
-                    : 'text-slate-300 hover:text-white border border-purple-500/40 hover:border-purple-500/70 shadow-[0_0_10px_rgba(125,54,250,0.12)] hover:bg-[#0c1a36]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                  isSelected 
-                    ? 'bg-purple-500/30 text-purple-200 border border-purple-400/50 font-medium' 
-                    : 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
-                }`}>
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
+      {/* Filter Tabs & Search Controls Bar matching Image 2 */}
+      <div className="bg-[#0b1428] p-3 sm:p-4 rounded-2xl border border-purple-500/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-[0_0_20px_rgba(125,54,250,0.1)]">
+        {/* Status Filter Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
+          {/* All Tickets */}
+          <button
+            onClick={() => setActiveStatusTab('All')}
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              activeStatusTab === 'All'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(125,54,250,0.5)]'
+                : 'border border-purple-500/30 text-slate-300 hover:text-white hover:border-purple-500/60'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>All Tickets ({countAll})</span>
+          </button>
+
+          {/* Open */}
+          <button
+            onClick={() => setActiveStatusTab('Open')}
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              activeStatusTab === 'Open'
+                ? 'bg-rose-500/20 border border-rose-500 text-rose-200 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                : 'border border-rose-500/40 text-slate-300 hover:text-white hover:border-rose-500/70'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full border border-rose-400 bg-rose-500/40" />
+            <span>Open ({countOpen})</span>
+          </button>
+
+          {/* In Progress */}
+          <button
+            onClick={() => setActiveStatusTab('In Progress')}
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              activeStatusTab === 'In Progress'
+                ? 'bg-cyan-500/20 border border-cyan-500 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+                : 'border border-cyan-500/40 text-slate-300 hover:text-white hover:border-cyan-500/70'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full border border-cyan-400 bg-cyan-500/40" />
+            <span>In Progress ({countInProgress})</span>
+          </button>
+
+          {/* Resolved */}
+          <button
+            onClick={() => setActiveStatusTab('Resolved')}
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              activeStatusTab === 'Resolved'
+                ? 'bg-emerald-500/20 border border-emerald-500 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                : 'border border-emerald-500/40 text-slate-300 hover:text-white hover:border-emerald-500/70'
+            }`}
+          >
+            <Check className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Resolved ({countResolved})</span>
+          </button>
+
+          {/* Closed */}
+          <button
+            onClick={() => setActiveStatusTab('Closed')}
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              activeStatusTab === 'Closed'
+                ? 'bg-slate-700/40 border border-slate-500 text-white'
+                : 'border border-purple-500/25 text-slate-300 hover:text-white hover:border-purple-500/50'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-purple-400" />
+            <span>Closed ({countClosed})</span>
+          </button>
         </div>
 
-        {/* Middle Sliding Bar (Scroll / Slide bar with arrows matching Image 2/4/8) */}
-        <div className="flex items-center gap-2 px-1 w-full select-none py-1">
-          <button
-            type="button"
-            onClick={slideTabsLeft}
-            title="Slide left"
-            aria-label="Slide Left"
-            className="w-4 h-4 flex items-center justify-center text-purple-400/70 hover:text-purple-300 transition-colors shrink-0 cursor-pointer"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          
-          <div
-            className="flex-1 h-2 rounded-full bg-[#040915] border border-purple-500/30 relative cursor-pointer overflow-hidden"
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-              if (categoryTabsRef.current) {
-                const maxScroll = categoryTabsRef.current.scrollWidth - categoryTabsRef.current.clientWidth;
-                categoryTabsRef.current.scrollTo({ left: clickRatio * maxScroll, behavior: 'smooth' });
-              }
-            }}
-          >
-            <div
-              className="h-full rounded-full transition-all duration-150"
-              style={{
-                width: canScrollTabs ? `${Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100)}%` : '100%',
-                marginLeft: canScrollTabs ? `${tabsScrollRatio * (100 - Math.max(25, (categoryTabsRef.current ? categoryTabsRef.current.clientWidth / categoryTabsRef.current.scrollWidth : 0.4) * 100))}%` : '0%',
-                background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #7d36fa 100%)',
-                boxShadow: '0 0 10px rgba(125,54,250,0.6)',
-              }}
-            />
+        {/* Right Controls: Date Range & Search Input */}
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Date Range Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
+              style={{ fontWeight: 300 }}
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 border border-slate-700/60 text-xs text-slate-300 hover:text-white hover:border-slate-500 transition font-light !font-light cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <span>{dateRange}</span>
+              <ChevronDown className="w-3 h-3 text-slate-400" />
+            </button>
+            {isDateDropdownOpen && (
+              <div className="absolute right-0 top-9 z-30 w-36 rounded-xl bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
+                {['Today', 'Last 7 Days', 'Last 30 Days', 'This Month', 'All Time'].map(d => (
+                  <button
+                    key={d}
+                    onClick={() => {
+                      setDateRange(d);
+                      setIsDateDropdownOpen(false);
+                    }}
+                    style={{ fontWeight: 300 }}
+                    className={`w-full text-left px-3 py-1.5 transition font-light ${
+                      dateRange === d ? 'text-purple-300 bg-purple-500/20' : 'text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={slideTabsRight}
-            title="Slide right"
-            aria-label="Slide Right"
-            className="w-4 h-4 flex items-center justify-center text-purple-400/70 hover:text-purple-300 transition-colors shrink-0 cursor-pointer"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Search & Select Filters with enhanced spacing & purple shade borders */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
           {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="relative min-w-[200px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by Ticket ID, customer, business, subject..."
+              placeholder="Search tickets..."
               style={{ fontWeight: 300 }}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#081226] border border-purple-500/40 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-blue-500/80 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors"
+              className="w-full pl-8 pr-3 py-1.5 rounded-full bg-black/40 border border-slate-700/60 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500/60 transition"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Dropdown Filters with Spacing and Purple Shade Border */}
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Priority Filter */}
-            <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-500/60 rounded-xl px-3.5 py-2 text-xs text-slate-300 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-              <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Priority:</span>
-              <select
-                value={priorityFilter}
-                onChange={e => setPriorityFilter(e.target.value)}
-                style={{ fontWeight: 300 }}
-                className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-              >
-                <option value="All" className="bg-[#081226]">All Priorities</option>
-                <option value="Critical" className="bg-[#081226]">Critical</option>
-                <option value="High" className="bg-[#081226]">High</option>
-                <option value="Medium" className="bg-[#081226]">Medium</option>
-                <option value="Low" className="bg-[#081226]">Low</option>
-              </select>
-            </div>
-
-            {/* Status Filter */}
-            <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-500/60 rounded-xl px-3.5 py-2 text-xs text-slate-300 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-              <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Status:</span>
-              <select
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-                style={{ fontWeight: 300 }}
-                className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-              >
-                <option value="All" className="bg-[#081226]">All Statuses</option>
-                <option value="Open" className="bg-[#081226]">Open</option>
-                <option value="In Progress" className="bg-[#081226]">In Progress</option>
-                <option value="Pending Merchant" className="bg-[#081226]">Pending Merchant</option>
-                <option value="Resolved" className="bg-[#081226]">Resolved</option>
-                <option value="Closed" className="bg-[#081226]">Closed</option>
-              </select>
-            </div>
-
-            {/* Assigned Staff Filter */}
-            <div className="flex items-center gap-2 bg-[#081226] border border-purple-500/40 hover:border-purple-500/60 rounded-xl px-3.5 py-2 text-xs text-slate-300 shadow-[0_0_10px_rgba(125,54,250,0.1)] transition-colors">
-              <span style={{ fontWeight: 300 }} className="text-purple-400 font-light">Assigned:</span>
-              <select
-                value={agentFilter}
-                onChange={e => setAgentFilter(e.target.value)}
-                style={{ fontWeight: 300 }}
-                className="bg-transparent text-white font-light !font-light text-xs focus:outline-none cursor-pointer"
-              >
-                <option value="All" className="bg-[#081226]">All Agents</option>
-                {SUPPORT_STAFF.map(s => (
-                  <option key={s.name} value={s.name} className="bg-[#081226]">{s.name}</option>
-                ))}
-                <option value="Unassigned" className="bg-[#081226]">Unassigned</option>
-              </select>
-            </div>
-
-            {/* Reset Filter Button */}
-            {(priorityFilter !== 'All' || statusFilter !== 'All' || agentFilter !== 'All' || searchQuery !== '') && (
-              <button
-                onClick={() => {
-                  setPriorityFilter('All');
-                  setStatusFilter('All');
-                  setAgentFilter('All');
-                  setSearchQuery('');
-                }}
-                style={{ fontWeight: 300 }}
-                className="cursor-pointer text-xs text-purple-400 hover:text-purple-300 px-2 py-1 font-light !font-light underline"
-              >
-                Reset
+                <X className="w-3 h-3" />
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Tickets Table with #081226 Background from Image 2 */}
+      {/* Tickets Table matching Image 2 Layout */}
       <div className="bg-[#081226] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
         <div className="overflow-x-auto purple-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/10 bg-[#081226] text-slate-400 uppercase tracking-wider text-[11px]">
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Ticket &amp; Merchant</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Category &amp; Subject</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Priority &amp; SLA</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Refund / Value</th>
+              <tr className="border-b border-white/10 bg-[#081226] text-slate-400 text-xs">
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Ticket ID</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Customer</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Subject</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Category</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Priority</th>
                 <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Status</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Assigned Agent</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Created</th>
                 <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {filteredTickets.length === 0 ? (
+              {paginatedTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 font-light !font-light">
+                  <td colSpan={8} className="py-12 text-center text-slate-400 font-light !font-light">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <HelpCircle className="w-8 h-8 text-slate-600" />
-                      <span style={{ fontWeight: 300 }} className="text-sm">No support tickets found matching current filters.</span>
+                      <span style={{ fontWeight: 300 }} className="text-sm font-light">No support tickets found matching current filters.</span>
                       <button
                         onClick={() => {
-                          setActiveTab('All');
-                          setPriorityFilter('All');
-                          setStatusFilter('All');
-                          setAgentFilter('All');
+                          setActiveStatusTab('All');
                           setSearchQuery('');
                         }}
                         style={{ fontWeight: 300 }}
                         className="cursor-pointer text-xs text-purple-400 hover:text-purple-300 underline font-light"
                       >
-                        Clear all filters
+                        Clear filters
                       </button>
                     </div>
                   </td>
                 </tr>
               ) : (
-                filteredTickets.map(ticket => {
-                  const isRefund = ticket.category === 'Refund Request';
-                  return (
-                    <tr
-                      key={ticket.id}
-                      className="hover:bg-purple-900/10 transition-colors group"
-                    >
-                      {/* Column 1: Ticket ID & Customer */}
-                      <td className="py-3 px-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span 
-                              style={{ fontWeight: 300 }}
-                              className="font-mono text-purple-300 font-light !font-light text-xs bg-purple-500/15 px-2 py-0.5 rounded border border-purple-500/30"
-                            >
-                              {ticket.id}
-                            </span>
-                            <span className="text-[10px] text-slate-400 bg-white/5 px-2 py-0.5 rounded-full border border-white/5">
-                              {ticket.businessTier}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 pt-0.5">
-                            <div className="w-6 h-6 rounded-full overflow-hidden relative shrink-0 border border-purple-500/30">
-                              <Image
-                                src={ticket.customerAvatar}
-                                alt={ticket.customerName}
-                                fill
-                                unoptimized
-                                className="object-cover"
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <p style={{ fontWeight: 300 }} className="text-white text-xs truncate font-light !font-light">
-                                {ticket.businessName}
-                              </p>
-                              <p style={{ fontWeight: 300 }} className="text-slate-400 text-[11px] truncate font-light !font-light">
-                                {ticket.customerName}
-                              </p>
-                            </div>
-                          </div>
+                paginatedTickets.map(ticket => (
+                  <tr
+                    key={ticket.id}
+                    className="hover:bg-purple-900/10 transition-colors group"
+                  >
+                    {/* Column 1: Ticket ID */}
+                    <td className="py-3.5 px-4">
+                      <span 
+                        style={{ fontWeight: 300 }}
+                        className="font-light text-slate-200 text-xs"
+                      >
+                        {ticket.id}
+                      </span>
+                    </td>
+
+                    {/* Column 2: Customer */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full overflow-hidden relative shrink-0 border border-purple-500/30">
+                          <Image
+                            src={ticket.customerAvatar}
+                            alt={ticket.customerName}
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
                         </div>
-                      </td>
-
-                      {/* Column 2: Category & Subject */}
-                      <td className="py-3 px-4 max-w-xs">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${
-                              ticket.category === 'Refund Request'
-                                ? 'bg-pink-500/15 border-pink-500/30 text-pink-300'
-                                : ticket.category === 'AI Generation Issue'
-                                ? 'bg-purple-500/15 border-purple-500/30 text-purple-300'
-                                : ticket.category === 'Payment & Billing'
-                                ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
-                                : ticket.category === 'Storefront & Domain'
-                                ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300'
-                                : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'
-                            }`}>
-                              {ticket.category === 'Refund Request' && <CreditCard className="w-2.5 h-2.5" />}
-                              {ticket.category === 'AI Generation Issue' && <Sparkles className="w-2.5 h-2.5" />}
-                              {ticket.category === 'Payment & Billing' && <DollarSign className="w-2.5 h-2.5" />}
-                              {ticket.category === 'Storefront & Domain' && <ExternalLink className="w-2.5 h-2.5" />}
-                              <span style={{ fontWeight: 300 }} className="font-light">{ticket.category}</span>
-                            </span>
-                            <span className="text-[10px] text-slate-500 font-light">{ticket.createdAt}</span>
-                          </div>
-                          
-                          <p 
-                            style={{ fontWeight: 300 }} 
-                            className="text-white text-xs font-light !font-light line-clamp-1 group-hover:text-purple-200 transition-colors"
-                          >
-                            {ticket.subject}
+                        <div className="min-w-0">
+                          <p style={{ fontWeight: 300 }} className="text-white text-xs truncate font-light !font-light">
+                            {ticket.customerName}
                           </p>
-
-                          <p style={{ fontWeight: 300 }} className="text-slate-400 text-[11px] font-light !font-light line-clamp-1">
-                            {ticket.description}
+                          <p style={{ fontWeight: 300 }} className="text-slate-400 text-[11px] truncate font-light !font-light">
+                            {ticket.customerEmail}
                           </p>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      {/* Column 3: Priority & SLA */}
-                      <td className="py-3 px-3">
-                        <div className="space-y-1">
-                          <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${
-                            ticket.priority === 'Critical'
-                              ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse'
-                              : ticket.priority === 'High'
-                              ? 'bg-purple-500/20 border-purple-500/30 text-purple-300'
-                              : ticket.priority === 'Medium'
-                              ? 'bg-blue-500/15 border-blue-500/30 text-blue-300'
-                              : 'bg-slate-700/40 border-slate-600/40 text-slate-300'
-                          }`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${
-                              ticket.priority === 'Critical' ? 'bg-rose-400' :
-                              ticket.priority === 'High' ? 'bg-purple-400' :
-                              ticket.priority === 'Medium' ? 'bg-blue-400' : 'bg-slate-400'
-                            }`} />
-                            <span style={{ fontWeight: 300 }} className="font-light">{ticket.priority}</span>
-                          </span>
+                    {/* Column 3: Subject */}
+                    <td className="py-3.5 px-4 max-w-xs">
+                      <div className="space-y-0.5 min-w-0">
+                        <p 
+                          style={{ fontWeight: 300 }} 
+                          className="text-white text-xs font-light !font-light line-clamp-1 group-hover:text-purple-200 transition-colors"
+                        >
+                          {ticket.subject}
+                        </p>
+                        <p style={{ fontWeight: 300 }} className="text-slate-400 text-[11px] font-light !font-light line-clamp-1">
+                          {ticket.description}
+                        </p>
+                      </div>
+                    </td>
 
-                          <div className="text-[10px] text-slate-400 flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-slate-500" />
-                            <span style={{ fontWeight: 300 }} className={`font-light ${ticket.isSlaBreached ? 'text-rose-400 font-medium' : ''}`}>
-                              {ticket.slaDeadline}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
+                    {/* Column 4: Category Badge */}
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      {ticket.category === 'Payment & Billing' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-blue-500/15 border border-blue-500/40 text-blue-300">
+                          <CreditCard className="w-3.5 h-3.5 text-blue-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
+                        </span>
+                      ) : ticket.category === 'AI Tools' || ticket.category === 'AI Generation Issue' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">AI Tools</span>
+                        </span>
+                      ) : ticket.category === 'Feature Request' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/40 text-purple-300">
+                          <Star className="w-3.5 h-3.5 text-purple-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Feature Request</span>
+                        </span>
+                      ) : ticket.category === 'Refund' || ticket.category === 'Refund Request' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                          <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Refund</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-blue-500/15 border border-blue-500/40 text-blue-300">
+                          <User className="w-3.5 h-3.5 text-blue-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.category}</span>
+                        </span>
+                      )}
+                    </td>
 
-                      {/* Column 4: Refund Amount / Details */}
-                      <td className="py-3 px-3">
-                        {isRefund && ticket.refund ? (
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-1">
-                              <span style={{ fontWeight: 300 }} className="text-white text-xs font-light !font-light">
-                                ₹{ticket.refund.amount.toLocaleString('en-IN')}
-                              </span>
-                              <span className={`text-[9px] px-1.5 py-0.2 rounded border ${
-                                ticket.refund.status === 'Approved'
-                                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                                  : ticket.refund.status === 'Rejected'
-                                  ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
-                                  : 'bg-purple-500/20 border-purple-500/40 text-purple-300'
-                              }`}>
-                                {ticket.refund.status}
-                              </span>
-                            </div>
-                            <p style={{ fontWeight: 300 }} className="text-[10px] text-slate-400 truncate max-w-[130px] font-mono font-light">
-                              {ticket.refund.transactionId}
-                            </p>
-                          </div>
-                        ) : (
-                          <span style={{ fontWeight: 300 }} className="text-slate-500 text-[11px] font-light">
-                            Standard Issue
-                          </span>
-                        )}
-                      </td>
+                    {/* Column 5: Priority Pill */}
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      {ticket.priority === 'High' || ticket.priority === 'Critical' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-rose-500/15 border border-rose-500/40 text-rose-300">
+                          <Flame className="w-3.5 h-3.5 text-rose-400 fill-rose-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.priority}</span>
+                        </span>
+                      ) : ticket.priority === 'Medium' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                          <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Medium</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-indigo-500/15 border border-indigo-500/40 text-indigo-300">
+                          <Flame className="w-3.5 h-3.5 text-indigo-400 fill-indigo-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Low</span>
+                        </span>
+                      )}
+                    </td>
 
-                      {/* Column 5: Status */}
-                      <td className="py-3 px-3">
-                        <div className="relative inline-flex items-center">
-                          <span className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full pointer-events-none ${
-                            ticket.status === 'Open' ? 'bg-purple-400 animate-pulse' :
-                            ticket.status === 'In Progress' ? 'bg-cyan-400 animate-pulse' :
-                            ticket.status === 'Pending Merchant' ? 'bg-amber-400' :
-                            ticket.status === 'Resolved' ? 'bg-emerald-400' : 'bg-slate-500'
-                          }`} />
-                          <select
-                            value={ticket.status}
-                            onChange={(e) => handleUpdateStatus(ticket.id, e.target.value as any)}
-                            style={{ fontWeight: 300 }}
-                            className={`appearance-none cursor-pointer pl-6 pr-6 py-1 rounded-full text-[11px] font-light !font-light border focus:outline-none transition-all ${
-                              ticket.status === 'Open'
-                                ? 'bg-purple-500/15 border-purple-500/40 text-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.15)]'
-                                : ticket.status === 'In Progress'
-                                ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.15)]'
-                                : ticket.status === 'Pending Merchant'
-                                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                                : ticket.status === 'Resolved'
-                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
-                                : 'bg-slate-800/80 border-slate-700/50 text-slate-400'
-                            }`}
+                    {/* Column 6: Status Pill */}
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      {ticket.status === 'Open' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/40 text-purple-300">
+                          <Flame className="w-3.5 h-3.5 text-purple-400 fill-purple-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Open</span>
+                        </span>
+                      ) : ticket.status === 'In Progress' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-cyan-500/15 border border-cyan-500/40 text-cyan-300">
+                          <Plus className="w-3.5 h-3.5 text-cyan-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">In Progress</span>
+                        </span>
+                      ) : ticket.status === 'Resolved' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Resolved</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-800/80 border border-slate-700/60 text-slate-400">
+                          <span className="w-2 h-2 rounded-full bg-slate-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.status}</span>
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Column 7: Created */}
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      <span style={{ fontWeight: 300 }} className="font-light text-slate-300 text-xs">
+                        {ticket.createdAt}
+                      </span>
+                    </td>
+
+                    {/* Column 8: Actions (View Button & ⋮ Dropdown) */}
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-2">
+                        {/* View Button */}
+                        <button
+                          onClick={() => {
+                            setSelectedTicket(ticket);
+                            setIsDetailDrawerOpen(true);
+                            setActiveDrawerTab('conversation');
+                          }}
+                          style={{ fontWeight: 300 }}
+                          className="px-3.5 py-1 rounded-full bg-purple-950/70 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs font-light !font-light transition cursor-pointer shadow-[0_0_10px_rgba(125,54,250,0.15)]"
+                        >
+                          View
+                        </button>
+
+                        {/* More Vertical ⋮ Dropdown */}
+                        <div className="relative">
+                          <button
+                            onClick={() => setOpenActionMenuId(openActionMenuId === ticket.id ? null : ticket.id)}
+                            className="p-1 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+                            title="More Actions"
                           >
-                            <option value="Open" className="bg-[#0b162c] text-purple-300">Open</option>
-                            <option value="In Progress" className="bg-[#0b162c] text-cyan-300">In Progress</option>
-                            <option value="Pending Merchant" className="bg-[#0b162c] text-amber-300">Pending Merchant</option>
-                            <option value="Resolved" className="bg-[#0b162c] text-emerald-400">Resolved</option>
-                            <option value="Closed" className="bg-[#0b162c] text-slate-400">Closed</option>
-                          </select>
-                          <ChevronDown className="w-3 h-3 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
-                      </td>
-
-                      {/* Column 6: Assigned Agent */}
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-1.5">
-                          {ticket.assignedTo ? (
-                            <>
-                              <div className="w-5 h-5 rounded-full overflow-hidden relative shrink-0 border border-purple-400/40">
-                                <Image
-                                  src={ticket.assignedTo.avatar}
-                                  alt={ticket.assignedTo.name}
-                                  fill
-                                  unoptimized
-                                  className="object-cover"
-                                />
-                              </div>
-                              <select
-                                value={ticket.assignedTo.name}
-                                onChange={(e) => handleAssignAgent(ticket.id, e.target.value)}
-                                style={{ fontWeight: 300 }}
-                                className="bg-transparent text-slate-200 text-[11px] font-light !font-light focus:outline-none cursor-pointer max-w-[110px] truncate"
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+                          {openActionMenuId === ticket.id && (
+                            <div className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
+                              <button
+                                onClick={() => {
+                                  setSelectedTicket(ticket);
+                                  setIsDetailDrawerOpen(true);
+                                  setOpenActionMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-1.5 text-slate-300 hover:bg-purple-500/20 hover:text-white flex items-center gap-2"
                               >
-                                {SUPPORT_STAFF.map(s => (
-                                  <option key={s.name} value={s.name} className="bg-[#0b162c]">
-                                    {s.name}
-                                  </option>
-                                ))}
-                                <option value="" className="bg-[#0b162c]">Unassign</option>
-                              </select>
-                            </>
-                          ) : (
-                            <select
-                              value=""
-                              onChange={(e) => handleAssignAgent(ticket.id, e.target.value)}
-                              style={{ fontWeight: 300 }}
-                              className="bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[10px] rounded px-1.5 py-0.5 font-light !font-light focus:outline-none cursor-pointer"
-                            >
-                              <option value="" className="bg-[#0b162c]">+ Assign Agent</option>
-                              {SUPPORT_STAFF.map(s => (
-                                <option key={s.name} value={s.name} className="bg-[#0b162c]">
-                                  {s.name}
-                                </option>
-                              ))}
-                            </select>
+                                <Eye className="w-3.5 h-3.5 text-purple-400" />
+                                <span>View Details</span>
+                              </button>
+                              {(ticket.category === 'Refund' || ticket.category === 'Refund Request') && ticket.refund && (
+                                <button
+                                  onClick={() => {
+                                    setRefundTicketToProcess(ticket);
+                                    setIsRefundModalOpen(true);
+                                    setOpenActionMenuId(null);
+                                  }}
+                                  className="w-full text-left px-3 py-1.5 text-amber-300 hover:bg-amber-500/20 flex items-center gap-2"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                                  <span>Process Refund</span>
+                                </button>
+                              )}
+                              <button
+                                onClick={() => {
+                                  handleUpdateStatus(ticket.id, ticket.status === 'Resolved' ? 'Open' : 'Resolved');
+                                  setOpenActionMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-1.5 text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-2"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                <span>Mark as {ticket.status === 'Resolved' ? 'Open' : 'Resolved'}</span>
+                              </button>
+                              <button
+                                onClick={() => {
+                                  handleDeleteTicket(ticket.id);
+                                  setOpenActionMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-1.5 text-rose-400 hover:bg-rose-500/20 flex items-center gap-2"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                                <span>Delete Ticket</span>
+                              </button>
+                            </div>
                           )}
                         </div>
-                      </td>
-
-                      {/* Column 7: Actions */}
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* Quick Process Refund Button */}
-                          {isRefund && ticket.refund && ticket.refund.status === 'Pending Approval' && (
-                            <button
-                              onClick={() => {
-                                setRefundTicketToProcess(ticket);
-                                setIsRefundModalOpen(true);
-                              }}
-                              style={{ fontWeight: 300 }}
-                              title="Process Refund Request"
-                              className="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-light !font-light transition-all flex items-center gap-1 shadow-sm"
-                            >
-                              <CreditCard className="w-3 h-3" />
-                              <span>Refund</span>
-                            </button>
-                          )}
-
-                          {/* View Details / Drawer Button */}
-                          <button
-                            onClick={() => {
-                              setSelectedTicket(ticket);
-                              setIsDetailDrawerOpen(true);
-                              setActiveDrawerTab('conversation');
-                            }}
-                            style={{ fontWeight: 300 }}
-                            className="cursor-pointer px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-[11px] font-light !font-light transition-all flex items-center gap-1"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>Details</span>
-                          </button>
-
-                          {/* Delete Ticket Button */}
-                          <button
-                            onClick={() => handleDeleteTicket(ticket.id)}
-                            title="Delete / Archive Ticket"
-                            className="cursor-pointer p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
+                      </div>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Table Footer with Pagination matching Image 2 */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-white/5 bg-[#081226] text-xs text-slate-400">
+          <div style={{ fontWeight: 300 }} className="font-light">
+            Showing 1–{paginatedTickets.length} of {countAll} tickets
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            {[1, 2, 3, 4, 5].map(pageNum => (
+              <button
+                key={pageNum}
+                onClick={() => setCurrentPage(pageNum)}
+                style={{ fontWeight: 300 }}
+                className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
+                  currentPage === pageNum
+                    ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
+                    : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
+                }`}
+              >
+                {pageNum}
+              </button>
+            ))}
+            <button
+              onClick={() => setCurrentPage(p => Math.min(5, p + 1))}
+              disabled={currentPage === 5}
+              className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1590,7 +1753,7 @@ export default function SupportManagementPage() {
                     {selectedTicket.id}
                   </span>
                   <span className="text-xs text-slate-300 font-light bg-white/5 px-2 py-0.5 rounded-full">
-                    {selectedTicket.businessTier} Tier
+                    {selectedTicket.businessTier || 'Pro'} Tier
                   </span>
                   <span className={`text-xs px-2.5 py-0.5 rounded-full border ${
                     selectedTicket.status === 'Open' ? 'bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.2)]' :

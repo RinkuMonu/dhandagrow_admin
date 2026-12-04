@@ -16,6 +16,7 @@ import {
   Mail,
   ExternalLink,
   ChevronRight,
+  ChevronDown,
   Copy,
   Check,
   X,
@@ -50,6 +51,7 @@ export interface BrandKitRecord {
   lastUpdated: string;
   aiSynced: boolean;
   logoUrl: string;
+  bannerUrl?: string | null;
   logoDarkUrl?: string;
   logoLightUrl?: string;
   faviconUrl?: string;
@@ -80,10 +82,10 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-dmart',
     businessName: 'Dmart.Com',
-    userName: 'Radhakishan Damani',
-    tradeName: 'Avenue Supermarts Ltd.',
+    userName: 'Radh.',
+    tradeName: 'Avenue Super...',
     industry: 'Retail & Supermarket',
-    tagline: 'Daily Savings, Maximum Value for Every Family',
+    tagline: 'Daily Savings, Maximum Value for Every',
     description: 'Leading hypermarket chain offering food, groceries, daily essentials, garments, and home appliances at wholesale-discounted prices.',
     website: 'https://dmart.in',
     contactEmail: 'branding@dmartindia.com',
@@ -94,21 +96,22 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     status: 'Complete',
     lastUpdated: '10 mins ago',
     aiSynced: true,
-    logoUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
+    logoUrl: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80',
     watermarkOpacity: 35,
     colors: {
-      primary: '#0d7e48',
-      secondary: '#e1251b',
-      accent: '#fc9a5d',
-      darkNeutral: '#0f172a',
-      lightNeutral: '#f8fafc',
+      primary: '#e1251b',
+      secondary: '#ea580c',
+      accent: '#16a34a',
+      darkNeutral: '#eab308',
+      lightNeutral: '#f97316',
     },
     typography: {
       headingFont: 'Outfit',
       bodyFont: 'Inter',
     },
     slogans: [
-      'Daily Savings, Maximum Value',
+      'Daily Savings, Maximum Value for Every',
       'Bachate Raho, Muskurate Raho',
       'Desh Ki Sabse Sasti Dukan'
     ],
@@ -121,10 +124,10 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-pxora',
     businessName: 'PXORA',
-    userName: 'Pxora Official',
-    tradeName: 'Pxora Retail Technologies',
+    userName: 'Pxora',
+    tradeName: 'Pxora Retail T...',
     industry: 'Business & Retail',
-    tagline: 'Smart Shopping & Digital Commerce Redefined',
+    tagline: 'Smart Shopping & Digital Commerce',
     description: 'Modern lifestyle and retail brand bringing trendy accessories, electronics, and daily essentials with fast doorstep delivery.',
     website: 'https://pxora.com',
     contactEmail: 'pxoraofficial@gmail.com',
@@ -136,20 +139,21 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     lastUpdated: '25 mins ago',
     aiSynced: true,
     logoUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: null,
     watermarkOpacity: 30,
     colors: {
-      primary: '#7d36fa',
-      secondary: '#f0449b',
-      accent: '#fc9a5d',
-      darkNeutral: '#081226',
-      lightNeutral: '#f8fafc',
+      primary: '#0f172a',
+      secondary: '#1e3a8a',
+      accent: '#2563eb',
+      darkNeutral: '#38bdf8',
+      lightNeutral: '#0284c7',
     },
     typography: {
       headingFont: 'Outfit',
       bodyFont: 'Plus Jakarta Sans',
     },
     slogans: [
-      'Smart Living, Smarter Choices',
+      'Smart Shopping & Digital Commerce',
       'Quality You Trust, Prices You Love'
     ],
     toneOfVoice: 'Bold & High-Energy (Youth/Trendy)',
@@ -161,10 +165,10 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
   {
     id: 'bk-surat-vyapar',
     businessName: 'Surat Vyapar Kendra',
-    userName: 'Ghanshyam Patel',
-    tradeName: 'Surat Textile Hub Pvt Ltd',
+    userName: 'Ghan',
+    tradeName: 'Surat Textile H...',
     industry: 'Textiles & Wholesale',
-    tagline: 'Surat Ka Sabse Bada Wholesaler & Textile Market',
+    tagline: 'Surat Ka Sabse Bada Wholesaler &',
     description: 'Direct manufacturer and B2B textile hub supplying designer sarees, lehengas, kurtis, and unstitched fabrics to retail stores across India.',
     website: 'https://suratvyapar.in',
     contactEmail: 'contact@suratvyapar.in',
@@ -176,20 +180,21 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     lastUpdated: '2 hours ago',
     aiSynced: true,
     logoUrl: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=600&auto=format&fit=crop&q=80',
     watermarkOpacity: 40,
     colors: {
-      primary: '#7d36fa',
-      secondary: '#f0449b',
-      accent: '#ffd166',
-      darkNeutral: '#081226',
-      lightNeutral: '#f1f5f9',
+      primary: '#7c2d12',
+      secondary: '#c2410c',
+      accent: '#ea580c',
+      darkNeutral: '#d97706',
+      lightNeutral: '#fed7aa',
     },
     typography: {
       headingFont: 'Poppins',
       bodyFont: 'Plus Jakarta Sans',
     },
     slogans: [
-      'Surat Ka Asli Rate, Seedhe Factory Se',
+      'Surat Ka Sabse Bada Wholesaler &',
       'Vyapar Badhao DhandaGrow Ke Sath',
       'Har Dukandar Ka Bharosa'
     ],
@@ -217,13 +222,14 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     lastUpdated: '1 day ago',
     aiSynced: true,
     logoUrl: 'https://images.unsplash.com/photo-1599785209707-a456fc1337bb?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: 'https://images.unsplash.com/photo-1599785209707-a456fc1337bb?w=600&auto=format&fit=crop&q=80',
     watermarkOpacity: 30,
     colors: {
       primary: '#d97706',
       secondary: '#b45309',
       accent: '#f59e0b',
-      darkNeutral: '#1c1917',
-      lightNeutral: '#fffbeb',
+      darkNeutral: '#78350f',
+      lightNeutral: '#fef3c7',
     },
     typography: {
       headingFont: 'Playfair Display',
@@ -258,6 +264,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     lastUpdated: '3 days ago',
     aiSynced: true,
     logoUrl: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop&q=80',
     watermarkOpacity: 25,
     colors: {
       primary: '#be185d',
@@ -299,6 +306,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     lastUpdated: '4 days ago',
     aiSynced: false,
     logoUrl: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=600&auto=format&fit=crop&q=80',
     watermarkOpacity: 30,
     colors: {
       primary: '#0284c7',
@@ -339,6 +347,7 @@ const INITIAL_BRAND_KITS: BrandKitRecord[] = [
     lastUpdated: 'Just now',
     aiSynced: true,
     logoUrl: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=200&auto=format&fit=crop&q=80',
+    bannerUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&auto=format&fit=crop&q=80',
     watermarkOpacity: 30,
     colors: {
       primary: '#059669',
@@ -621,179 +630,184 @@ function BrandKitContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-4 sm:px-6 lg:px-8 pb-8 font-normal space-y-6">
+    <div className="space-y-5 sm:space-y-6 text-slate-100 font-normal pb-8">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <Sparkles className="w-5 h-5 text-purple-400 shrink-0" />
-          <span className="text-sm font-normal">{toastMessage}</span>
+        <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto max-w-md z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Sparkles className="w-5 h-5 text-purple-400 shrink-0" />
+            <span className="text-xs sm:text-sm font-normal truncate">{toastMessage}</span>
+          </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="p-1 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white"
+            className="p-1 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Header Banner mirroring User Panel Branding Breadcrumb - Shifted Upwards & Sleek */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/30 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_0_30px_rgba(125,54,250,0.15)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs">
-              <span style={{ fontWeight: 300 }} className="text-slate-400 font-light !font-light">Branding</span>
+      {/* Header Banner mirroring User Panel Branding Breadcrumb */}
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/30 via-[#0d162d] to-[#081226] border border-purple-500/30 p-4 sm:p-6 md:p-7 shadow-[0_0_35px_rgba(125,54,250,0.12)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+              <span className="text-slate-400 font-medium">Branding</span>
               <span className="text-slate-600">›</span>
-              <span style={{ fontWeight: 300 }} className="text-purple-300 font-light !font-light flex items-center gap-1.5">
+              <span className="text-purple-300 font-medium flex items-center gap-1.5">
                 <Palette className="w-4 h-4 text-purple-400" />
                 Brand Kit
               </span>
-              <span style={{ fontWeight: 300 }} className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase font-light !font-light">
-                Core Identity Engine
+              <span className="bg-purple-900/50 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wider uppercase font-semibold">
+                CORE IDENTITY ENGINE
               </span>
             </div>
-            <h1
-              style={{ fontWeight: 300 }}
-              className="text-2xl sm:text-3xl lg:text-4xl font-light !font-light text-white tracking-normal flex items-center gap-3"
-            >
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
               Brand Kit Management
             </h1>
-            <p
-              style={{ fontWeight: 300 }}
-              className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed font-light !font-light"
-            >
+            <p className="text-slate-300 text-xs sm:text-sm md:text-base max-w-3xl leading-relaxed">
               Manage client brand logos, color palettes, typography, slogans & business tone of voice across all registered businesses on DhandaGrow.
             </p>
           </div>
 
-          {/* Right Action: Clean expanded button with 4-color gradient from Image 4 */}
-          <div className="flex items-center gap-3 sm:self-center shrink-0">
+          {/* Right Action: Button with 4-color gradient & neon glow */}
+          <div className="flex items-center gap-3 w-full sm:w-auto shrink-0">
             <button
               onClick={() => handleOpenStudio()}
               style={{
                 background: SIGNATURE_GRADIENT,
-                fontWeight: 300,
               }}
-              className="px-7 py-3.5 rounded-2xl text-white text-sm font-light !font-light hover:brightness-110 shadow-xl shadow-purple-500/30 flex items-center justify-center gap-2.5 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-white text-xs sm:text-sm font-semibold hover:brightness-110 shadow-[0_0_25px_rgba(240,68,155,0.45)] hover:shadow-[0_0_35px_rgba(240,68,155,0.65)] flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 group"
             >
-              <Plus className="w-4 h-4" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light">Add Brand Kit</span>
+              <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
+              <span>Add Brand Kit</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Stats Overview Cards (Horizontally Expanded, Sleek Compact Height, Purple Glow) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        {/* Metric 1 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+      {/* KPI Stats Overview Cards (4 cards matching screenshot) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Metric 1: Total Brand Kits */}
+        <div className="rounded-2xl bg-[#0c162b] border border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Total Brand Kits</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+            <span className="text-xs text-slate-300 font-medium">Total Brand Kits</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
               <Layers className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{totalKits}</span>
-            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Registered</span>
+          <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
+            <span className="text-2xl sm:text-3xl text-white font-bold">{totalKits}</span>
+            <span className="text-[11px] sm:text-xs text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              Registered
+            </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span className="text-emerald-400 font-medium">+100% Active coverage</span>
+          <p className="text-xs text-emerald-400 font-medium flex items-center gap-1">
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>+100% Active coverage</span>
           </p>
         </div>
 
-        {/* Metric 2 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+        {/* Metric 2: 100% Completed */}
+        <div className="rounded-2xl bg-[#0c162b] border border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">100% Completed</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <span className="text-xs text-slate-300 font-medium">100% Completed</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{completedKits}</span>
-            <span className="text-[11px] text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Kits Ready</span>
+          <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
+            <span className="text-2xl sm:text-3xl text-white font-bold">{completedKits}</span>
+            <span className="text-[11px] sm:text-xs text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              Kits Ready
+            </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
+          <p className="text-xs text-slate-400">
             All 5 steps verified & AI ready
           </p>
         </div>
 
-        {/* Metric 3 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+        {/* Metric 3: Pending Setup */}
+        <div className="rounded-2xl bg-[#0c162b] border border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">Pending Setup</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <span className="text-xs text-slate-300 font-medium">Pending Setup</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{inProgressKits}</span>
-            <span className="text-[11px] text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">Draft / Partial</span>
+          <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
+            <span className="text-2xl sm:text-3xl text-white font-bold">{inProgressKits}</span>
+            <span className="text-[11px] sm:text-xs text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              Draft / Partial
+            </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis">
+          <p className="text-xs text-slate-400">
             Awaiting logo upload or palette
           </p>
         </div>
 
-        {/* Metric 4 */}
-        <div className="rounded-2xl bg-[#0b1528] border border-purple-500/40 shadow-[0_0_16px_rgba(125,54,250,0.12)] px-4 sm:px-4.5 py-3 flex flex-col justify-between relative overflow-hidden transition hover:border-purple-500/60">
+        {/* Metric 4: AI Engine Synced */}
+        <div className="rounded-2xl bg-[#0c162b] border border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap">AI Engine Synced</span>
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shrink-0">
+            <span className="text-xs text-slate-300 font-medium">AI Engine Synced</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shadow-lg shadow-purple-500/25 shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl text-white font-normal">{aiSyncedCount}</span>
-            <span className="text-[11px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">of {totalKits} Connected</span>
+          <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
+            <span className="text-2xl sm:text-3xl text-white font-bold">{aiSyncedCount}</span>
+            <span className="text-[11px] sm:text-xs text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              of {totalKits} Connected
+            </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+          <p className="text-xs text-slate-400 flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
             <span>Powering Posters & Reels</span>
           </p>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="rounded-3xl bg-[#0b1528] border border-white/10 p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        {/* Search */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+      {/* Filter and Search Bar (matching screenshot) */}
+      <div className="rounded-2xl bg-[#0c162b] border border-white/10 p-3 sm:p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
+        {/* Search Input */}
+        <div className="relative flex-1 min-w-0">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Search brand kit by business name, user name, handle, tagline..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/60 transition"
+            className="w-full pl-10 pr-4 py-2 sm:py-2.5 rounded-xl bg-transparent border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-500/50 transition"
           />
         </div>
 
-        {/* Industry Filter */}
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 md:pb-0">
-          <select
-            value={selectedIndustry}
-            onChange={(e) => setSelectedIndustry(e.target.value)}
-            className="px-4 py-3 rounded-2xl bg-[#081226] border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/60 transition cursor-pointer"
-          >
-            {INDUSTRIES.map((ind) => (
-              <option key={ind} value={ind} className="bg-[#081226] text-white">
-                {ind}
-              </option>
-            ))}
-          </select>
+        {/* Industry & Status Filter Controls */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+          <div className="relative w-full sm:w-auto min-w-[170px]">
+            <select
+              value={selectedIndustry}
+              onChange={(e) => setSelectedIndustry(e.target.value)}
+              className="w-full appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-transparent border border-white/10 text-slate-300 text-xs focus:outline-none focus:border-purple-500/50 transition cursor-pointer truncate"
+            >
+              {INDUSTRIES.map((ind) => (
+                <option key={ind} value={ind} className="bg-[#081226] text-white">
+                  {ind}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
 
-          {/* Status Filter */}
-          <div className="flex items-center gap-1 bg-[#081226] p-1 rounded-2xl border border-white/10 shrink-0">
+          {/* Status Tabs (All, Complete, In Progress) */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 overflow-x-auto scrollbar-none py-0.5 justify-between sm:justify-start">
             {(['All', 'Complete', 'In Progress'] as const).map((status) => (
               <button
                 key={status}
                 onClick={() => setSelectedStatus(status)}
-                className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${
-                  selectedStatus === status
-                    ? 'bg-purple-600 text-white shadow-md'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`flex-1 sm:flex-none text-center px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${selectedStatus === status
+                    ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  }`}
               >
                 {status}
               </button>
@@ -802,171 +816,124 @@ function BrandKitContent() {
         </div>
       </div>
 
-      {/* Brand Kits Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      {/* Brand Kits Grid (Visual Banner + Palette Dots + Profile + Bottom Bar) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
         {filteredKits.map((kit) => (
           <div
             key={kit.id}
-            className="rounded-2xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-5 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group"
+            onClick={() => handleOpenStudio(kit)}
+            className="rounded-2xl bg-[#0c162b] border border-white/10 hover:border-purple-500/40 hover:shadow-[0_12px_35px_rgba(125,54,250,0.18)] transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between group"
           >
-            {/* Top row: Logo, Business Name, User Name, Industry, Status */}
-            <div>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-white/15 bg-white/5 shrink-0 flex items-center justify-center">
-                    {kit.logoUrl ? (
-                      <img
-                        src={kit.logoUrl}
-                        alt={kit.businessName}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      />
-                    ) : (
-                      <Building2 className="w-6 h-6 text-purple-400" />
-                    )}
-                    <span
-                      className={`absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0b1528] ${
-                        kit.completionPercentage === 100 ? 'bg-emerald-400' : 'bg-amber-400'
-                      }`}
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="text-base text-white truncate font-normal">{kit.businessName}</h3>
-                      {kit.aiSynced && (
-                        <span title="Synced with AI Studio" className="shrink-0 text-purple-400">
-                          <Sparkles className="w-3.5 h-3.5" />
-                        </span>
-                      )}
-                    </div>
-                    {/* Explicit User Name Display */}
-                    <p className="text-xs text-purple-300 truncate flex items-center gap-1.5 mt-0.5">
-                      <User className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                      <span>User: <strong className="text-white font-normal">{kit.userName}</strong></span>
-                    </p>
-                    <p className="text-[11px] text-slate-400 truncate">{kit.tradeName}</p>
-                    <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-purple-300 border border-purple-500/20">
-                      {kit.industry}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <span
-                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border ${
-                      kit.completionPercentage === 100
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                        : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                    }`}
-                  >
-                    {kit.completionPercentage === 100 ? (
-                      <CheckCircle2 className="w-3 h-3" />
-                    ) : (
-                      <Clock className="w-3 h-3" />
-                    )}
-                    {kit.completionPercentage}% Done
+            {/* Top Visual Banner */}
+            <div className="relative w-full h-32 sm:h-36 overflow-hidden bg-gradient-to-r from-[#0d162d] to-[#121c38] flex items-center justify-center">
+              {kit.bannerUrl ? (
+                <img
+                  src={kit.bannerUrl}
+                  alt={kit.businessName}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#060c1c] via-[#0b152d] to-[#060c1c]">
+                  <span className="text-xl sm:text-2xl font-bold tracking-widest text-white/90 uppercase font-sans">
+                    {kit.businessName}
                   </span>
                 </div>
-              </div>
+              )}
 
-              {/* Tagline */}
-              <p className="text-xs text-slate-300 mt-3 line-clamp-2 italic bg-white/[0.02] p-2.5 rounded-xl border border-white/5">
-                "{kit.tagline || 'No tagline configured yet.'}"
-              </p>
+              {/* Gradient Bottom Fade */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0c162b] via-transparent to-transparent opacity-60 pointer-events-none" />
 
-              {/* Progress bar */}
-              <div className="mt-3.5 space-y-1">
-                <div className="flex justify-between text-[11px] text-slate-400">
-                  <span>Kit Completion ({kit.stepsCompleted} of 5 steps)</span>
-                  <span className="text-purple-300 font-mono">{kit.completionPercentage}%</span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${kit.completionPercentage}%`,
-                      background: SIGNATURE_GRADIENT,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Brand Palette Swatches */}
-              <div className="mt-4 pt-3 border-t border-white/5">
-                <span className="text-[11px] text-slate-400 block mb-1.5 uppercase tracking-wider">
-                  Brand Color Palette
-                </span>
-                <div className="flex items-center gap-2">
+              {/* Banner Overlay Badge: Typography Indicator + Color Dots */}
+              <div className="absolute bottom-2 sm:bottom-2.5 right-2 sm:right-2.5 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-full border border-white/15 shadow-lg">
+                {kit.typography?.headingFont && (
+                  <span className="text-[10px] font-serif text-white/90 font-bold pr-1.5 border-r border-white/20">
+                    Aa
+                  </span>
+                )}
+                <div className="flex items-center -space-x-1">
                   {[
-                    { label: 'Primary', color: kit.colors.primary },
-                    { label: 'Secondary', color: kit.colors.secondary },
-                    { label: 'Accent', color: kit.colors.accent },
-                    { label: 'Dark', color: kit.colors.darkNeutral },
-                    { label: 'Light', color: kit.colors.lightNeutral },
-                  ].map((c, i) => (
-                    <button
-                      key={i}
-                      title={`Click to copy ${c.label} (${c.color})`}
-                      onClick={() => copyToClipboard(c.color, c.label)}
-                      className="group/color relative w-8 h-8 rounded-lg border border-white/20 shadow-sm transition hover:scale-110 cursor-pointer flex items-center justify-center"
-                      style={{ backgroundColor: c.color }}
-                    >
-                      {copiedColorHex === c.color ? (
-                        <Check className="w-3.5 h-3.5 text-white drop-shadow" />
-                      ) : (
-                        <Copy className="w-3 h-3 text-white opacity-0 group-hover/color:opacity-80 transition drop-shadow" />
-                      )}
-                    </button>
+                    kit.colors.primary,
+                    kit.colors.secondary,
+                    kit.colors.accent,
+                    kit.colors.darkNeutral,
+                    kit.colors.lightNeutral,
+                  ].map((color, idx) => (
+                    <span
+                      key={idx}
+                      className="w-3.5 h-3.5 rounded-full border border-white/40 shadow-sm"
+                      style={{ backgroundColor: color }}
+                    />
                   ))}
-
-                  <span className="text-[10px] text-slate-500 font-mono ml-auto">
-                    {kit.colors.primary}
-                  </span>
-                </div>
-              </div>
-
-              {/* Typography & Tone */}
-              <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">Typography</span>
-                  <span className="text-slate-200 truncate block mt-0.5">
-                    {kit.typography.headingFont} / {kit.typography.bodyFont}
-                  </span>
-                </div>
-                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">Voice & Tone</span>
-                  <span className="text-slate-200 truncate block mt-0.5">
-                    {kit.toneOfVoice.split(' ')[0]}
-                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-slate-500 font-mono">
-                Updated {kit.lastUpdated}
-              </span>
+            {/* Card Content Body */}
+            <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-3.5">
+              {/* Title & Status Badge Row */}
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-white truncate group-hover:text-purple-300 transition-colors">
+                    {kit.businessName}
+                  </h3>
+                  <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
+                </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => handleDeleteKit(kit.id, kit.businessName)}
-                  title="Delete Brand Kit"
-                  className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                <span
+                  className={`shrink-0 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium px-2 sm:px-2.5 py-0.5 rounded-full border ${kit.completionPercentage === 100
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                      : 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                    }`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                  {kit.completionPercentage === 100 ? (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <Clock className="w-3.5 h-3.5" />
+                  )}
+                  {kit.completionPercentage}% Done
+                </span>
+              </div>
 
-                <button
-                  onClick={() => handleOpenStudio(kit)}
-                  style={{
-                    background: SIGNATURE_GRADIENT,
-                  }}
-                  className="px-4 py-1.5 rounded-xl text-white text-xs hover:brightness-110 shadow-sm flex items-center gap-1.5 transition cursor-pointer font-normal"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Open Studio</span>
-                </button>
+              {/* User Profile Info Row */}
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-white/15 bg-[#081226] shrink-0">
+                  {kit.logoUrl ? (
+                    <img
+                      src={kit.logoUrl}
+                      alt={kit.userName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-purple-400">
+                      <Building2 className="w-5 h-5" />
+                    </div>
+                  )}
+                  <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0c162b]" />
+                </div>
+
+                <div className="min-w-0 flex-1 truncate">
+                  <p className="text-xs text-purple-300 truncate flex items-center gap-1">
+                    <User className="w-3 h-3 text-purple-400 shrink-0" />
+                    <span className="truncate">
+                      User: <span className="text-white font-medium">{kit.userName}</span>
+                    </span>
+                  </p>
+                  <p className="text-xs text-slate-400 truncate mt-0.5">
+                    {kit.tradeName}
+                  </p>
+                </div>
+              </div>
+
+              {/* Industry Category Badge */}
+              <div>
+                <span className="inline-block text-[10px] sm:text-[11px] px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#181f38] text-purple-300 border border-purple-500/20 font-normal">
+                  {kit.industry}
+                </span>
+              </div>
+
+              {/* Bottom Tagline Bar */}
+              <div className="w-full bg-[#081022] border border-white/5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs text-slate-300 truncate font-normal">
+                {kit.tagline || kit.slogans[0]}
               </div>
             </div>
           </div>
@@ -998,13 +965,13 @@ function BrandKitContent() {
       {/* 5-STEP BRAND KIT STUDIO MODAL (MIRRORING USER PANEL SCREENSHOT) */}
       {/* ------------------------------------------------------------- */}
       {isModalOpen && editingKit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl max-h-[92vh] rounded-3xl bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
-            
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] rounded-2xl sm:rounded-3xl bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
+
             {/* Modal Top Header showing both Business Name & User Name */}
-            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] flex items-start justify-between gap-4 shrink-0">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs">
+            <div className="p-4 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] flex items-start justify-between gap-3 shrink-0">
+              <div className="space-y-1 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
                   <span className="text-slate-400">Branding</span>
                   <span className="text-slate-600">›</span>
                   <span className="text-purple-300 font-medium">Brand Kit</span>
@@ -1012,20 +979,20 @@ function BrandKitContent() {
                     CORE IDENTITY
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl text-white font-normal flex items-center gap-2">
-                  <span>{editingKit.businessName || 'New Brand Kit Studio'}</span>
+                <h2 className="text-lg sm:text-2xl text-white font-normal flex flex-wrap items-center gap-2">
+                  <span className="truncate">{editingKit.businessName || 'New Brand Kit Studio'}</span>
                   {editingKit.userName && (
-                    <span className="text-xs text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full font-normal">
+                    <span className="text-xs text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full font-normal shrink-0">
                       User: {editingKit.userName}
                     </span>
                   )}
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-400 line-clamp-1 sm:line-clamp-none">
                   Manage brand colors, logos, typography, slogans & business tone of voice.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleSaveEditingKit}
@@ -1036,7 +1003,7 @@ function BrandKitContent() {
                 </button>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
                   title="Close Studio"
                 >
                   <X className="w-5 h-5" />
@@ -1045,9 +1012,9 @@ function BrandKitContent() {
             </div>
 
             {/* Stepper Header (1 Basics, 2 Logo Studio, 3 Brand Identity, 4 Audience & Model, 5 Review & Save) */}
-            <div className="px-5 sm:px-6 pt-4 pb-2 border-b border-white/5 bg-[#0a1429] shrink-0">
-              <div className="flex items-center justify-between text-xs mb-3">
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider">
+            <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 border-b border-white/5 bg-[#0a1429] shrink-0">
+              <div className="flex items-center justify-between text-xs mb-2.5 gap-2 flex-wrap">
+                <span className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider">
                   BRAND KIT SETUP • Step {modalStep} of 5
                 </span>
                 <div className="flex items-center gap-2">
@@ -1056,7 +1023,7 @@ function BrandKitContent() {
                   </span>
                   <span className="text-[11px] text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {editingKit.stepsCompleted} of 5 completed
+                    {editingKit.stepsCompleted} of 5
                   </span>
                 </div>
               </div>
@@ -1078,29 +1045,27 @@ function BrandKitContent() {
                       key={s.step}
                       type="button"
                       onClick={() => setModalStep(s.step)}
-                      className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer ${
-                        isActive
+                      className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer shrink-0 ${isActive
                           ? 'text-white shadow-lg border border-purple-500/40'
                           : isCompleted
-                          ? 'bg-white/[0.04] text-slate-300 hover:text-white border border-white/10'
-                          : 'text-slate-500 hover:text-slate-300 border border-transparent'
-                      }`}
+                            ? 'bg-white/[0.04] text-slate-300 hover:text-white border border-white/10'
+                            : 'text-slate-500 hover:text-slate-300 border border-transparent'
+                        }`}
                       style={
                         isActive
                           ? {
-                              background: SIGNATURE_GRADIENT,
-                            }
+                            background: SIGNATURE_GRADIENT,
+                          }
                           : undefined
                       }
                     >
                       <span
-                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                          isActive
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${isActive
                             ? 'bg-white text-purple-900'
                             : isCompleted
-                            ? 'bg-purple-500/30 text-purple-200'
-                            : 'bg-white/10 text-slate-400'
-                        }`}
+                              ? 'bg-purple-500/30 text-purple-200'
+                              : 'bg-white/10 text-slate-400'
+                          }`}
                       >
                         {s.step}
                       </span>
@@ -1111,7 +1076,7 @@ function BrandKitContent() {
               </div>
 
               {/* Gradient Progress Bar */}
-              <div className="w-full h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-white/10 mt-2.5 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-300"
                   style={{
@@ -1123,8 +1088,8 @@ function BrandKitContent() {
             </div>
 
             {/* Modal Body / Tab Contents */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-              
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6 overscroll-contain">
+
               {/* ---------------- STEP 1: BASICS ---------------- */}
               {modalStep === 1 && (
                 <div className="space-y-5 animate-in fade-in duration-150">
@@ -1354,7 +1319,7 @@ function BrandKitContent() {
                   {/* Color Palette Grid */}
                   <div className="space-y-3">
                     <label className="text-xs text-slate-300 block font-medium">Core 5-Color Palette</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3">
                       {[
                         { key: 'primary', label: 'Primary Brand Color' },
                         { key: 'secondary', label: 'Secondary Color' },
@@ -1364,7 +1329,7 @@ function BrandKitContent() {
                       ].map((c) => {
                         const val = editingKit.colors[c.key as keyof typeof editingKit.colors];
                         return (
-                          <div key={c.key} className="p-3 rounded-2xl bg-[#0b1528] border border-white/10 space-y-2">
+                          <div key={c.key} className="p-2.5 sm:p-3 rounded-2xl bg-[#0b1528] border border-white/10 space-y-1.5 sm:space-y-2">
                             <span className="text-[10px] text-slate-400 block truncate">{c.label}</span>
                             <div className="flex items-center gap-2">
                               <input
@@ -1376,7 +1341,7 @@ function BrandKitContent() {
                                     colors: { ...editingKit.colors, [c.key]: e.target.value },
                                   })
                                 }
-                                className="w-8 h-8 rounded-lg border-0 cursor-pointer bg-transparent"
+                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-0 cursor-pointer bg-transparent shrink-0"
                               />
                               <input
                                 type="text"
@@ -1387,7 +1352,7 @@ function BrandKitContent() {
                                     colors: { ...editingKit.colors, [c.key]: e.target.value },
                                   })
                                 }
-                                className="w-full px-2 py-1 rounded-lg bg-[#081226] border border-white/10 text-white font-mono text-[11px] focus:outline-none"
+                                className="w-full px-2 py-1 rounded-lg bg-[#081226] border border-white/10 text-white font-mono text-[10px] sm:text-[11px] focus:outline-none"
                               />
                             </div>
                           </div>
@@ -1457,7 +1422,7 @@ function BrandKitContent() {
                   {/* Slogans List */}
                   <div className="space-y-2">
                     <label className="text-xs text-slate-300 block font-medium">Approved Marketing Slogans</label>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="text"
                         placeholder="Add new slogan or punchline..."
@@ -1469,7 +1434,7 @@ function BrandKitContent() {
                       <button
                         type="button"
                         onClick={handleAddSlogan}
-                        className="px-3.5 py-2 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/50 transition cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/50 transition cursor-pointer shrink-0"
                       >
                         Add Slogan
                       </button>
@@ -1575,69 +1540,70 @@ function BrandKitContent() {
                   </div>
 
                   {/* Live Rendered Card Mockup */}
-                  <div className="p-6 rounded-3xl border border-white/10 relative overflow-hidden shadow-2xl"
+                  <div
+                    className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 relative overflow-hidden shadow-2xl"
                     style={{
                       background: `linear-gradient(135deg, ${editingKit.colors.primary} 0%, #081226 60%, ${editingKit.colors.secondary} 100%)`
                     }}
                   >
-                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-                      <div className="space-y-2 text-center md:text-left">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs text-white">
-                          <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+                    <div className="relative z-10 flex flex-col-reverse sm:flex-row items-center sm:items-start justify-between gap-4 sm:gap-6 text-center sm:text-left">
+                      <div className="space-y-2 min-w-0 flex-1">
+                        <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs text-white">
+                          <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
                           <span>AI Marketing Engine Live Preview</span>
                         </div>
-                        <h2 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">
+                        <h2 className="text-xl sm:text-2xl md:text-3xl text-white font-bold tracking-tight truncate">
                           {editingKit.businessName || 'Your Brand Name'}
                         </h2>
                         {editingKit.userName && (
-                          <p className="text-xs text-purple-200 flex items-center gap-1.5 justify-center md:justify-start">
-                            <User className="w-3.5 h-3.5 text-purple-300" />
+                          <p className="text-xs text-purple-200 flex items-center gap-1.5 justify-center sm:justify-start">
+                            <User className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                             <span>Registered Owner: <strong>{editingKit.userName}</strong></span>
                           </p>
                         )}
-                        <p className="text-sm text-slate-200 max-w-md italic">
+                        <p className="text-xs sm:text-sm text-slate-200 max-w-md italic line-clamp-2">
                           "{editingKit.tagline || 'Your powerful brand slogan appears here.'}"
                         </p>
-                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-2">
-                          <span className="px-2.5 py-1 rounded-lg bg-black/40 text-[11px] text-white font-mono">
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 pt-1 sm:pt-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-black/40 text-[10px] sm:text-[11px] text-white font-mono">
                             Font: {editingKit.typography.headingFont}
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg bg-black/40 text-[11px] text-emerald-300 font-mono">
+                          <span className="px-2.5 py-1 rounded-lg bg-black/40 text-[10px] sm:text-[11px] text-emerald-300 font-mono">
                             Tone: {editingKit.toneOfVoice.split(' ')[0]}
                           </span>
                         </div>
                       </div>
 
-                      <div className="w-28 h-28 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-2 shadow-2xl flex items-center justify-center shrink-0">
+                      <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-2 shadow-2xl flex items-center justify-center shrink-0">
                         {editingKit.logoUrl ? (
                           <img src={editingKit.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-xl" />
                         ) : (
-                          <Building2 className="w-12 h-12 text-white" />
+                          <Building2 className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
                         )}
                       </div>
                     </div>
                   </div>
 
                   {/* Summary Checklist */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    <div className="p-3 sm:p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
                       <span className="text-[10px] text-slate-400 block uppercase">Logos & Media</span>
                       <span className="text-xs text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Primary Logo Active
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> Primary Logo Active
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                    <div className="p-3 sm:p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
                       <span className="text-[10px] text-slate-400 block uppercase">Color Swatches</span>
                       <span className="text-xs text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 5 Hex Codes Verified
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> 5 Hex Codes Verified
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                    <div className="p-3 sm:p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
                       <span className="text-[10px] text-slate-400 block uppercase">AI Model Readiness</span>
                       <span className="text-xs text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 100% High Precision
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> 100% High Precision
                       </span>
                     </div>
                   </div>
@@ -1646,12 +1612,12 @@ function BrandKitContent() {
             </div>
 
             {/* Modal Bottom Navigation */}
-            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0a1429] flex items-center justify-between gap-3 shrink-0">
+            <div className="p-3.5 sm:p-5 border-t border-white/10 bg-[#0a1429] flex items-center justify-between gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setModalStep((prev) => Math.max(1, prev - 1))}
                 disabled={modalStep === 1}
-                className="px-4 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40 transition cursor-pointer"
+                className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40 transition cursor-pointer"
               >
                 Back
               </button>
@@ -1669,7 +1635,7 @@ function BrandKitContent() {
                     style={{
                       background: SIGNATURE_GRADIENT,
                     }}
-                    className="px-5 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer font-normal"
+                    className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer font-medium"
                   >
                     <span>Next Step</span>
                     <ChevronRight className="w-4 h-4" />
@@ -1681,9 +1647,9 @@ function BrandKitContent() {
                     style={{
                       background: SIGNATURE_GRADIENT,
                     }}
-                    className="px-6 py-2.5 rounded-xl text-white text-xs font-normal hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
+                    className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-white text-xs font-medium hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center gap-2 transition cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Save & Deploy Brand Kit</span>
                   </button>
                 )}

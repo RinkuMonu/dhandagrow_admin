@@ -392,7 +392,9 @@ const initialDbState: DatabaseState = {
       conversions: 248,
       spend: 4200,
       startDate: '2026-11-01',
-      endDate: '2026-11-20'
+      endDate: '2026-11-20',
+      tag: 'Megasale',
+      thumbnail: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=160&auto=format&fit=crop&q=80'
     },
     {
       id: 'cmp-02',
@@ -405,7 +407,9 @@ const initialDbState: DatabaseState = {
       conversions: 412,
       spend: 5800,
       startDate: '2026-11-05',
-      endDate: '2026-11-15'
+      endDate: '2026-11-15',
+      tag: 'Food & Bev',
+      thumbnail: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=160&auto=format&fit=crop&q=80'
     },
     {
       id: 'cmp-03',
@@ -418,7 +422,9 @@ const initialDbState: DatabaseState = {
       conversions: 89,
       spend: 3100,
       startDate: '2026-11-08',
-      endDate: '2026-11-18'
+      endDate: '2026-11-18',
+      tag: 'Festive',
+      thumbnail: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=160&auto=format&fit=crop&q=80'
     },
     {
       id: 'cmp-04',
@@ -431,7 +437,9 @@ const initialDbState: DatabaseState = {
       conversions: 0,
       spend: 0,
       startDate: '2026-12-01',
-      endDate: '2026-12-31'
+      endDate: '2026-12-31',
+      tag: 'New Year',
+      thumbnail: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=160&auto=format&fit=crop&q=80'
     }
   ],
   leads: [
@@ -682,9 +690,32 @@ class Database {
     return newCampaign;
   }
 
+  updateCampaign(id: string, updates: Partial<Campaign>): Campaign | null {
+    const index = this.state.campaigns.findIndex((c) => c.id === id);
+    if (index === -1) return null;
+    this.state.campaigns[index] = { ...this.state.campaigns[index], ...updates };
+    return this.state.campaigns[index];
+  }
+
   // Leads
   getLeads(): LeadInquiry[] {
     return this.state.leads;
+  }
+
+  addLead(lead: Omit<LeadInquiry, 'id' | 'submittedAt'>): LeadInquiry {
+    const newLead: LeadInquiry = {
+      ...lead,
+      id: `lead-${Date.now().toString().slice(-4)}`,
+      submittedAt: new Date().toISOString()
+    };
+    this.state.leads.unshift(newLead);
+    return newLead;
+  }
+
+  deleteLead(id: string): boolean {
+    const initialLen = this.state.leads.length;
+    this.state.leads = this.state.leads.filter((l) => l.id !== id);
+    return this.state.leads.length < initialLen;
   }
 
   updateLeadStatus(id: string, status: LeadInquiry['status'], notes?: string): LeadInquiry | null {

@@ -15,7 +15,6 @@ import {
   MoreVertical,
   Building,
   Mail,
-  Phone,
   Sparkles,
   AlertCircle,
   X,
@@ -36,7 +35,12 @@ import {
   Sliders,
   CheckCircle,
   ShoppingBag,
-  Palette
+  Palette,
+  Store,
+  User,
+  ChevronDown,
+  LayoutGrid,
+  List
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
@@ -50,6 +54,7 @@ export default function UsersManagementPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [roleTab, setRoleTab] = useState<'all' | 'businessman' | 'influencer'>('all');
   const [counts, setCounts] = useState({ all: 0, businessmen: 0, influencers: 0 });
+  const [mobileLayout, setMobileLayout] = useState<'cards' | 'table'>('cards');
 
   // Modals state
   const [showAddModal, setShowAddModal] = useState(false);
@@ -213,60 +218,60 @@ export default function UsersManagementPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 p-3.5 sm:p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
             <Users className="w-5 h-5 text-purple-400" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-tight">
               Businessmen & Influencers Directory
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
               Live MongoDB directory: Small shop merchants, enterprises & social creators
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <button
             onClick={exportCSV}
-            className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition flex items-center gap-1.5 cursor-pointer"
+            className="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-medium text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span>Export CSV</span>
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 hover:border-purple-400/60 shadow-lg shadow-purple-950/40 hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer"
+            className="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 hover:border-purple-400/60 shadow-lg shadow-purple-950/40 hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Add Account</span>
           </button>
         </div>
       </div>
 
       {/* Role Segmentation Tabs: All, Businessman, Influencer */}
-      <div className="flex flex-wrap items-center gap-2.5 p-1.5 rounded-2xl bg-[#081226] border border-white/10 w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 p-1.5 rounded-2xl bg-[#081226] border border-white/10 w-full sm:w-fit">
         <button
           onClick={() => setRoleTab('all')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+          className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             roleTab === 'all'
               ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-950/40'
               : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
           }`}
         >
-          <Layers className="w-4 h-4" />
+          <Layers className="w-4 h-4 shrink-0" />
           <span>All Accounts</span>
           <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/30 font-mono">
             {counts.all || users.length}
@@ -275,13 +280,13 @@ export default function UsersManagementPage() {
 
         <button
           onClick={() => setRoleTab('businessman')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+          className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             roleTab === 'businessman'
               ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-950/40'
               : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
           }`}
         >
-          <Building className="w-4 h-4 text-purple-300" />
+          <Building className="w-4 h-4 text-purple-300 shrink-0" />
           <span>Businessmen & Shops</span>
           <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-200 font-mono">
             {counts.businessmen}
@@ -290,13 +295,13 @@ export default function UsersManagementPage() {
 
         <button
           onClick={() => setRoleTab('influencer')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+          className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             roleTab === 'influencer'
               ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white shadow-md shadow-pink-950/40'
               : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-fuchsia-300" />
+          <Sparkles className="w-4 h-4 text-fuchsia-300 shrink-0" />
           <span>Influencers & Creators</span>
           <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-pink-500/20 text-pink-200 font-mono">
             {counts.influencers}
@@ -305,23 +310,23 @@ export default function UsersManagementPage() {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-[#081226] p-4 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col md:flex-row items-center gap-3">
+      <div className="bg-[#081226] p-3 sm:p-4 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col md:flex-row items-stretch md:items-center gap-2.5 sm:gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by name, owner, creator, email, or phone..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition shadow-sm"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition shadow-sm"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full md:w-auto">
           <select
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-200 focus:outline-none transition cursor-pointer"
+            className="w-full sm:w-auto px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-200 focus:outline-none transition cursor-pointer"
           >
             <option value="all">All Plans</option>
             <option value="free">Free Tier</option>
@@ -333,7 +338,7 @@ export default function UsersManagementPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-200 focus:outline-none transition cursor-pointer"
+            className="w-full sm:w-auto px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-200 focus:outline-none transition cursor-pointer"
           >
             <option value="all">All Status</option>
             <option value="active">Active Only</option>
@@ -342,8 +347,194 @@ export default function UsersManagementPage() {
         </div>
       </div>
 
-      {/* Users & Influencers Table */}
-      <div className="bg-[#081226] rounded-2xl border border-white/10 shadow-lg shadow-black/20 overflow-hidden">
+      {/* Mobile View Mode Switcher (Cards vs Table) */}
+      <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-400">
+        <span>Showing {users.length} accounts</span>
+        <div className="flex items-center bg-[#081226] border border-white/10 rounded-xl p-0.5">
+          <button
+            onClick={() => setMobileLayout('cards')}
+            className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+              mobileLayout === 'cards'
+                ? 'bg-[#7d36fa] text-white shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>Cards</span>
+          </button>
+          <button
+            onClick={() => setMobileLayout('table')}
+            className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+              mobileLayout === 'table'
+                ? 'bg-[#7d36fa] text-white shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <List className="w-3.5 h-3.5" />
+            <span>Table</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Cards View (Displayed on mobile/tablet when Cards mode is selected) */}
+      {mobileLayout === 'cards' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
+          {loading ? (
+            <div className="col-span-full bg-[#081226] rounded-2xl border border-white/10 p-8 text-center text-slate-400 text-xs">
+              <div className="flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+                <span>Loading accounts from SU AI Backend...</span>
+              </div>
+            </div>
+          ) : users.length === 0 ? (
+            <div className="col-span-full bg-[#081226] rounded-2xl border border-white/10 p-8 text-center text-slate-500 text-xs">
+              No accounts found matching your selected filters.
+            </div>
+          ) : (
+            users.map((user) => {
+              const usagePercentage = Math.round((user.aiCreditsUsed / (user.aiCreditsTotal || 1)) * 100) || 0;
+              const cycle = (user.billingCycle || 'Monthly') as BillingCycle;
+              const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 799);
+              const isInfluencer = user.role === 'influencer';
+
+              return (
+                <div
+                  key={user.id}
+                  onClick={() => setViewingUser(user)}
+                  className="bg-[#081226] rounded-2xl border border-white/10 p-4 shadow-lg shadow-black/20 hover:border-purple-500/40 transition cursor-pointer flex flex-col justify-between space-y-3"
+                >
+                  {/* Card Top: Avatar, Names, Role & Status */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-white/5">
+                        <img
+                          src={getSafeAvatarUrl(user.avatar || user.profileImage, user.businessName || user.ownerName, user.role)}
+                          alt={user.businessName}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.businessName || user.ownerName)}&backgroundColor=${user.role === 'admin' ? 'f59e0b' : isInfluencer ? 'd946ef' : '7c3aed'}`;
+                          }}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-white text-sm truncate flex items-center gap-1.5">
+                          <span>{user.businessName}</span>
+                        </h3>
+                        <p className="text-xs text-slate-400 truncate">{user.ownerName}</p>
+                        {user.category && (
+                          <span className="inline-block mt-0.5 text-[9px] font-normal px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
+                            {user.category}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          user.status === 'active'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                            : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'active' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                        {user.status}
+                      </span>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
+                        user.role === 'admin'
+                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                          : isInfluencer
+                          ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
+                          : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                      }`}>
+                        {user.role === 'admin' ? 'Admin' : isInfluencer ? 'Influencer' : 'Business'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Quick Info Grid */}
+                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Contact</span>
+                      <span className="text-white font-mono text-[11px] block">{user.phone}</span>
+                      <span className="text-slate-400 text-[10px] truncate block">{user.email}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-400 block">Plan & Amount</span>
+                      <span className="text-purple-300 font-semibold text-[11px] block">{user.plan} • {user.billingCycle || 'Monthly'}</span>
+                      <span className="text-white font-mono font-bold text-xs block">₹{effectiveAmount.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+
+                  {/* AI Credits Bar */}
+                  <div>
+                    <div className="flex items-center justify-between text-[10px] mb-1">
+                      <span className="text-slate-400">AI Credits Usage</span>
+                      <span className="font-mono text-white">{user.aiCreditsUsed} / {user.aiCreditsTotal} ({usagePercentage}%)</span>
+                    </div>
+                    <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          usagePercentage > 85
+                            ? 'bg-rose-500'
+                            : isInfluencer
+                            ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500'
+                            : 'bg-[#7d36fa]'
+                        }`}
+                        style={{ width: `${Math.min(100, usagePercentage)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Card Actions Footer */}
+                  <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      onClick={() => router.push(`/dashboard/brandkit?business=${encodeURIComponent(user.businessName)}&user=${encodeURIComponent(user.ownerName || '')}`)}
+                      className="flex-1 py-1.5 px-2 rounded-lg text-xs text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 flex items-center justify-center gap-1 cursor-pointer transition"
+                    >
+                      <Palette className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <span className="text-[11px] font-medium">Brandkit</span>
+                    </button>
+
+                    <button
+                      onClick={() => setViewingUser(user)}
+                      className="p-1.5 rounded-lg text-purple-400 hover:text-white hover:bg-purple-500/20 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      title="Inspect Details"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setSelectedUser(user);
+                        setShowEditModal(true);
+                      }}
+                      className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      title="Edit Account"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      onClick={() => handleDeleteUser(user.id, user.businessName)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      title="Delete Account"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* Users & Influencers Table (Hidden on mobile when cards mode is active) */}
+      <div className={`bg-[#081226] rounded-2xl border border-white/10 shadow-lg shadow-black/20 overflow-hidden ${
+        mobileLayout === 'table' ? 'block' : 'hidden md:block'
+      }`}>
         <div className="overflow-x-auto purple-scrollbar">
           <table className="w-full text-left text-xs">
             <thead className="bg-white/[0.02] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
@@ -565,13 +756,16 @@ export default function UsersManagementPage() {
 
       {/* Add User / Creator Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-[#081226] max-w-xl w-full p-7 rounded-2xl border border-white/10 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-white/10">
-              <h2 className="text-lg font-medium text-white flex items-center gap-2.5">
-                <Plus className="w-5 h-5 text-purple-400" />
-                Register New Account
-              </h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="bg-[#0B101D] max-w-xl w-full p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-[#1e2a42] shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-white/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <Plus className="w-5 h-5 text-purple-400 stroke-[2.5]" />
+                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                  Register New Account
+                </h2>
+              </div>
               <button
                 onClick={() => setShowAddModal(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
@@ -583,137 +777,205 @@ export default function UsersManagementPage() {
             <form onSubmit={handleCreateUser} className="space-y-4">
               {/* Account Role Selector */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2">Account Role *</label>
-                <div className="grid grid-cols-2 gap-3">
+                <label className="block text-xs font-medium text-slate-300 mb-2.5">
+                  Account Role *
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, role: 'businessman' })}
-                    className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+                    className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between px-4 transition cursor-pointer ${
                       formData.role === 'businessman'
-                        ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-950/40'
-                        : 'bg-[#0b162c] text-slate-400 border-white/10 hover:border-white/20'
+                        ? 'bg-gradient-to-r from-[#6366f1] via-[#7c3aed] to-[#a855f7] text-white border-purple-400/50 shadow-[0_0_25px_rgba(147,51,234,0.45)]'
+                        : 'bg-[#0e1628] text-slate-400 border-[#1e2a42] hover:border-slate-600 hover:text-slate-200'
                     }`}
                   >
-                    <Building className="w-4 h-4 text-purple-300" />
-                    <span>Businessman / Shop</span>
+                    <div className="flex items-center gap-2.5">
+                      <Store className={`w-4 h-4 ${formData.role === 'businessman' ? 'text-white' : 'text-slate-400'}`} />
+                      <span>Businessman / Shop</span>
+                    </div>
+                    {formData.role === 'businessman' && (
+                      <div className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </div>
+                    )}
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, role: 'influencer' })}
-                    className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+                    className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between px-4 transition cursor-pointer ${
                       formData.role === 'influencer'
-                        ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white border-pink-500 shadow-md shadow-pink-950/40'
-                        : 'bg-[#0b162c] text-slate-400 border-white/10 hover:border-white/20'
+                        ? 'bg-gradient-to-r from-[#6366f1] via-[#7c3aed] to-[#a855f7] text-white border-purple-400/50 shadow-[0_0_25px_rgba(147,51,234,0.45)]'
+                        : 'bg-[#0e1628] text-slate-400 border-[#1e2a42] hover:border-slate-600 hover:text-slate-200'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4 text-fuchsia-300" />
-                    <span>Influencer / Creator</span>
+                    <div className="flex items-center gap-2.5">
+                      <Sparkles className={`w-4 h-4 ${formData.role === 'influencer' ? 'text-white' : 'text-slate-400'}`} />
+                      <span>Influencer / Creator</span>
+                    </div>
+                    {formData.role === 'influencer' && (
+                      <div className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </div>
+                    )}
                   </button>
                 </div>
               </div>
 
+              {/* Business Name */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2">
-                  {formData.role === 'influencer' ? 'Creator / Channel Brand Name *' : 'Business Name *'}
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  {formData.role === 'influencer' ? 'Channel / Brand Name *' : 'Business Name *'}
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={formData.role === 'influencer' ? 'e.g. Surat Fashion Stories' : 'e.g. Royal Garments & Boutique'}
-                  value={formData.businessName}
-                  onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-white placeholder:text-slate-500 transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2">
-                  {formData.role === 'influencer' ? 'Creator Full Name *' : 'Owner Name *'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={formData.role === 'influencer' ? 'e.g. Priya Sharma' : 'e.g. Rajesh Kumar'}
-                  value={formData.ownerName}
-                  onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-white placeholder:text-slate-500 transition"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="account@example.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-white placeholder:text-slate-500 transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">Mobile Phone *</label>
+                <div className="relative flex items-center">
+                  <Store className="w-4 h-4 text-purple-400 absolute left-3.5 pointer-events-none shrink-0" />
                   <input
                     type="text"
                     required
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-white placeholder:text-slate-500 transition"
+                    placeholder={
+                      formData.role === 'influencer'
+                        ? 'e.g. Surat Fashion Stories'
+                        : 'Royal Garments & Boutique'
+                    }
+                    value={formData.businessName}
+                    onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+                    className="w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none transition"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">Plan Tier</label>
-                  <select
-                    value={formData.plan}
-                    onChange={(e) => {
-                      const newPlan = e.target.value as BusinessUser['plan'];
-                      setFormData({
-                        ...formData,
-                        plan: newPlan,
-                        aiCreditsTotal: PLAN_CREDITS[newPlan] || 350
-                      });
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-slate-200 transition cursor-pointer"
-                  >
-                    <option value="Free">Free (₹0)</option>
-                    <option value="Pro">Pro (₹799/mo)</option>
-                    <option value="Pro Plus">Pro Plus (₹2,999/mo)</option>
-                    <option value="Business">Business (₹4,999/mo)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">Billing Cycle</label>
-                  <select
-                    value={formData.billingCycle}
-                    onChange={(e) => setFormData({ ...formData, billingCycle: e.target.value as BillingCycle })}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-slate-200 transition cursor-pointer"
-                  >
-                    <option value="Monthly">Monthly</option>
-                    <option value="Quarterly">Quarterly (10% OFF)</option>
-                    <option value="Yearly">Yearly (20% OFF)</option>
-                  </select>
+              {/* Owner Name */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  {formData.role === 'influencer' ? 'Creator Full Name *' : 'Owner Name *'}
+                </label>
+                <div className="relative flex items-center">
+                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none shrink-0" />
+                  <input
+                    type="text"
+                    required
+                    placeholder={formData.role === 'influencer' ? 'Priya Sharma' : 'Rajesh Kumar'}
+                    value={formData.ownerName}
+                    onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
+                    className="w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none transition"
+                  />
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2.5">
+              {/* Email Address & Mobile Phone */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Email Address *
+                  </label>
+                  <div className="relative flex items-center">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none shrink-0" />
+                    <input
+                      type="email"
+                      required
+                      placeholder="account@example.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Mobile Phone *
+                  </label>
+                  <div className="relative flex items-center w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus-within:border-purple-500 rounded-xl px-3 py-2.5 sm:py-3 transition">
+                    <div className="flex items-center gap-1 text-xs text-slate-300 pr-2 border-r border-white/10 shrink-0 select-none">
+                      <span>🇮🇳</span>
+                      <ChevronDown className="w-3 h-3 text-slate-400" />
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="bg-transparent pl-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Plan Tier & Billing Cycle */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Plan Tier
+                  </label>
+                  <div className="relative flex items-center">
+                    <select
+                      value={formData.plan}
+                      onChange={(e) => {
+                        const newPlan = e.target.value as BusinessUser['plan'];
+                        setFormData({
+                          ...formData,
+                          plan: newPlan,
+                          aiCreditsTotal: PLAN_CREDITS[newPlan] || 350
+                        });
+                      }}
+                      className="appearance-none w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white pr-9 focus:outline-none transition cursor-pointer"
+                    >
+                      <option value="Pro">Pro (₹799/mo)</option>
+                      <option value="Pro Plus">Pro Plus (₹2,999/mo)</option>
+                      <option value="Business">Business (₹4,999/mo)</option>
+                      <option value="Business Premium">Business Premium (₹9,999/mo)</option>
+                      <option value="Free">Free (₹0)</option>
+                    </select>
+
+                    <div className="absolute right-8 pointer-events-none hidden xs:flex items-center">
+                      {formData.plan === 'Pro' && (
+                        <span className="text-[10px] font-semibold text-[#22d3ee] bg-[#4c1d95]/70 border border-[#7c3aed]/50 px-2 py-0.5 rounded">
+                          Most Popular
+                        </span>
+                      )}
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Billing Cycle
+                  </label>
+                  <div className="relative flex items-center">
+                    <select
+                      value={formData.billingCycle}
+                      onChange={(e) =>
+                        setFormData({ ...formData, billingCycle: e.target.value as BillingCycle })
+                      }
+                      className="appearance-none w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white pr-9 focus:outline-none transition cursor-pointer"
+                    >
+                      <option value="Monthly">Monthly</option>
+                      <option value="Quarterly">Quarterly</option>
+                      <option value="Yearly">Yearly</option>
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-3 sm:pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-[#0e1628] border border-[#1e2a42] hover:bg-white/5 transition cursor-pointer text-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] shadow-md shadow-purple-950/40 transition cursor-pointer"
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7c3aed] to-[#9333ea] hover:brightness-110 shadow-[0_0_20px_rgba(147,51,234,0.45)] active:scale-95 transition flex items-center gap-1.5 cursor-pointer text-center"
                 >
-                  Create {formData.role === 'influencer' ? 'Creator' : 'Business'}
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                  <span>Create Business</span>
                 </button>
               </div>
             </form>
@@ -723,33 +985,33 @@ export default function UsersManagementPage() {
 
       {/* Edit User Modal */}
       {showEditModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-[#081226] max-w-xl w-full p-7 rounded-2xl border border-white/10 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-white/10">
-              <h2 className="text-lg font-medium text-white flex items-center gap-2.5">
-                <Edit2 className="w-5 h-5 text-purple-400" />
-                Edit Account Details
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="bg-[#081226] max-w-xl w-full p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 sm:pb-3.5 mb-4 sm:mb-5 border-b border-white/10">
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 sm:gap-2.5">
+                <Edit2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
+                <span>Edit Account Details</span>
               </h2>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleUpdateUser} className="space-y-4">
+            <form onSubmit={handleUpdateUser} className="space-y-3.5 sm:space-y-4">
               {/* Role Toggle in Edit */}
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-2">Account Role</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => setSelectedUser({ ...selectedUser, role: 'businessman' })}
-                    className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+                    className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
                       (selectedUser.role || 'businessman') === 'businessman'
                         ? 'bg-purple-600 text-white border-purple-500 shadow-md'
-                        : 'bg-[#0b162c] text-slate-400 border-white/10'
+                        : 'bg-[#0b162c] text-slate-400 border-white/10 hover:border-white/20'
                     }`}
                   >
                     <Building className="w-4 h-4" />
@@ -758,10 +1020,10 @@ export default function UsersManagementPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedUser({ ...selectedUser, role: 'influencer' })}
-                    className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+                    className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
                       selectedUser.role === 'influencer'
                         ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white border-pink-500 shadow-md'
-                        : 'bg-[#0b162c] text-slate-400 border-white/10'
+                        : 'bg-[#0b162c] text-slate-400 border-white/10 hover:border-white/20'
                     }`}
                   >
                     <Sparkles className="w-4 h-4" />
@@ -771,28 +1033,28 @@ export default function UsersManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2">Account / Brand Name</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Account / Brand Name</label>
                 <input
                   type="text"
                   value={selectedUser.businessName}
                   onChange={(e) => setSelectedUser({ ...selectedUser, businessName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-white transition"
+                  className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-white transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2">Owner / Creator Name</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Owner / Creator Name</label>
                 <input
                   type="text"
                   value={selectedUser.ownerName}
                   onChange={(e) => setSelectedUser({ ...selectedUser, ownerName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-white transition"
+                  className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-white transition"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">Plan Tier</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Plan Tier</label>
                   <select
                     value={selectedUser.plan}
                     onChange={(e) => {
@@ -803,7 +1065,7 @@ export default function UsersManagementPage() {
                         aiCreditsTotal: PLAN_CREDITS[newPlan] || selectedUser.aiCreditsTotal
                       });
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-slate-200 transition cursor-pointer"
+                    className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-200 transition cursor-pointer"
                   >
                     <option value="Free">Free (₹0)</option>
                     <option value="Pro">Pro (₹799/mo)</option>
@@ -813,11 +1075,11 @@ export default function UsersManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2">Account Status</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Account Status</label>
                   <select
                     value={selectedUser.status}
                     onChange={(e) => setSelectedUser({ ...selectedUser, status: e.target.value as BusinessUser['status'] })}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500/60 focus:outline-none text-slate-200 transition cursor-pointer"
+                    className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-200 transition cursor-pointer"
                   >
                     <option value="active">Active</option>
                     <option value="suspended">Suspended</option>
@@ -825,17 +1087,17 @@ export default function UsersManagementPage() {
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2.5">
+              <div className="pt-3 sm:pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition cursor-pointer text-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] shadow-md shadow-purple-950/40 transition cursor-pointer"
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] shadow-md shadow-purple-950/40 transition cursor-pointer text-center"
                 >
                   Save Changes
                 </button>
@@ -854,12 +1116,12 @@ export default function UsersManagementPage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
           />
 
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-md md:max-w-xl bg-[#09142e] border-l border-white/10 shadow-2xl flex flex-col relative z-10 animate-in slide-in-from-right duration-300">
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
+            <div className="w-screen max-w-full sm:max-w-md md:max-w-xl bg-[#09142e] border-l border-white/10 shadow-2xl flex flex-col relative z-10 animate-in slide-in-from-right duration-300">
               {/* Header */}
-              <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   <span className="text-xs font-bold text-white uppercase tracking-wider">Account Intelligence</span>
                 </div>
 
@@ -868,11 +1130,11 @@ export default function UsersManagementPage() {
                     href={`/dashboard/users/${viewingUser.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-semibold transition"
                     title="Open Full Page View"
                   >
                     <span>Full Profile</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>
 
                   <button
@@ -885,11 +1147,11 @@ export default function UsersManagementPage() {
               </div>
 
               {/* Drawer Body */}
-              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-6">
                 {/* Hero Avatar & Identity */}
-                <div className="relative overflow-hidden rounded-2xl p-6 border border-white/10 bg-gradient-to-br from-purple-900/20 via-slate-900/40 to-slate-900/80">
-                  <div className="flex items-center gap-4">
-                    <div className="relative shrink-0">
+                <div className="relative overflow-hidden rounded-2xl p-4 sm:p-6 border border-white/10 bg-gradient-to-br from-purple-900/20 via-slate-900/40 to-slate-900/80">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
+                    <div className="relative shrink-0 w-fit">
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden p-1 border border-purple-500/40 bg-gradient-to-br from-purple-500/20 to-fuchsia-500/10 shadow-xl">
                         <img
                           src={getSafeAvatarUrl(
@@ -910,11 +1172,11 @@ export default function UsersManagementPage() {
                       <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#09142e]" />
                     </div>
 
-                    <div className="space-y-1">
-                      <h3 className="text-lg font-bold text-white tracking-tight">{viewingUser.businessName}</h3>
-                      <p className="text-xs text-slate-300 font-medium">{viewingUser.ownerName}</p>
+                    <div className="space-y-1 min-w-0">
+                      <h3 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">{viewingUser.businessName}</h3>
+                      <p className="text-xs text-slate-300 font-medium truncate">{viewingUser.ownerName}</p>
 
-                      <div className="flex items-center gap-2 pt-1 flex-wrap">
+                      <div className="flex items-center gap-1.5 sm:gap-2 pt-1 flex-wrap">
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                             viewingUser.role === 'admin'
@@ -950,7 +1212,7 @@ export default function UsersManagementPage() {
                   </div>
 
                   {/* ID badge with copy */}
-                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+                  <div className="mt-3.5 pt-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
                     <span className="text-slate-400 text-[11px]">Database Record ID:</span>
                     <button
                       onClick={() => {
@@ -958,7 +1220,7 @@ export default function UsersManagementPage() {
                         setCopiedDrawerId(true);
                         setTimeout(() => setCopiedDrawerId(false), 2000);
                       }}
-                      className="font-mono text-[11px] text-purple-300 hover:text-white flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded border border-white/5 transition"
+                      className="font-mono text-[11px] text-purple-300 hover:text-white flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded border border-white/5 transition w-fit cursor-pointer"
                     >
                       {copiedDrawerId ? (
                         <>
@@ -976,26 +1238,26 @@ export default function UsersManagementPage() {
                 </div>
 
                 {/* 3 Metric Cards */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
                     <div className="text-[10px] text-slate-400 uppercase font-semibold">Plan</div>
-                    <div className="text-xs font-bold text-white mt-0.5">{viewingUser.plan}</div>
-                    <div className="text-[10px] text-purple-400 font-mono mt-0.5">
+                    <div className="text-xs font-bold text-white mt-0.5 truncate">{viewingUser.plan}</div>
+                    <div className="text-[10px] text-purple-400 font-mono mt-0.5 truncate">
                       {viewingUser.billingCycle || 'Monthly'}
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
+                  <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
                     <div className="text-[10px] text-slate-400 uppercase font-semibold">Credits</div>
-                    <div className="text-xs font-bold text-white mt-0.5 font-mono">
-                      {viewingUser.aiCreditsUsed} / {viewingUser.aiCreditsTotal}
+                    <div className="text-xs font-bold text-white mt-0.5 font-mono truncate">
+                      {viewingUser.aiCreditsUsed}/{viewingUser.aiCreditsTotal}
                     </div>
                     <div className="text-[10px] text-emerald-400 mt-0.5">Allocated</div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
+                  <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
                     <div className="text-[10px] text-slate-400 uppercase font-semibold">Amount</div>
-                    <div className="text-xs font-bold text-white mt-0.5 font-mono">
+                    <div className="text-xs font-bold text-white mt-0.5 font-mono truncate">
                       ₹{(viewingUser.planAmount || 799).toLocaleString('en-IN')}
                     </div>
                     <div className="text-[10px] text-slate-500 mt-0.5">Est. Bill</div>
@@ -1010,24 +1272,24 @@ export default function UsersManagementPage() {
                   </h4>
 
                   <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
                       <span className="text-slate-400">Email Address</span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-white">{viewingUser.email}</span>
+                      <div className="flex items-center gap-2 overflow-hidden">
+                        <span className="font-mono text-white text-[11px] sm:text-xs truncate">{viewingUser.email}</span>
                         {viewingUser.emailVerified && (
-                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                             Verified
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
                       <span className="text-slate-400">Phone Number</span>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-white">{viewingUser.phone}</span>
+                        <span className="font-mono text-white text-[11px] sm:text-xs">{viewingUser.phone}</span>
                         {viewingUser.phoneVerified && (
-                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                             Verified
                           </span>
                         )}
@@ -1035,16 +1297,16 @@ export default function UsersManagementPage() {
                     </div>
 
                     {viewingUser.website && (
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
                         <span className="text-slate-400">Store Website</span>
                         <a
                           href={viewingUser.website.startsWith('http') ? viewingUser.website : `https://${viewingUser.website}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-purple-400 hover:text-purple-300 font-mono flex items-center gap-1 underline"
+                          className="text-purple-400 hover:text-purple-300 font-mono flex items-center gap-1 underline text-[11px] sm:text-xs truncate"
                         >
-                          <span>{viewingUser.website}</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <span className="truncate">{viewingUser.website}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
                         </a>
                       </div>
                     )}
@@ -1088,7 +1350,7 @@ export default function UsersManagementPage() {
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="p-4 sm:p-5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between gap-3">
+              <div className="p-3.5 sm:p-5 border-t border-white/10 bg-white/[0.02] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
                 <button
                   onClick={() => {
                     router.push(`/dashboard/brandkit?business=${encodeURIComponent(viewingUser.businessName)}&user=${encodeURIComponent(viewingUser.ownerName || '')}`);
@@ -1096,18 +1358,18 @@ export default function UsersManagementPage() {
                   style={{
                     background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
                   }}
-                  className="py-2.5 px-3.5 rounded-xl text-white text-xs font-normal text-center transition flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 cursor-pointer"
+                  className="w-full sm:w-auto py-2.5 px-3.5 rounded-xl text-white text-xs font-medium text-center transition flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 cursor-pointer"
                 >
-                  <Palette className="w-3.5 h-3.5" />
+                  <Palette className="w-3.5 h-3.5 shrink-0" />
                   <span>View Brandkit</span>
                 </button>
 
                 <a
                   href={`/dashboard/users/${viewingUser.id}`}
-                  className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold text-center transition shadow-lg shadow-purple-950/40 flex items-center justify-center gap-2"
+                  className="w-full sm:flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold text-center transition shadow-lg shadow-purple-950/40 flex items-center justify-center gap-1.5"
                 >
-                  <span>Open Full Detail Page</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Full Detail Page</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
 
                 <button
@@ -1116,7 +1378,7 @@ export default function UsersManagementPage() {
                     setShowEditModal(true);
                     setViewingUser(null);
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/10 transition"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/10 transition cursor-pointer text-center"
                 >
                   Edit
                 </button>
