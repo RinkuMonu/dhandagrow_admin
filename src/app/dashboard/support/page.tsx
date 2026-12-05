@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Headphones,
@@ -18,40 +18,39 @@ import {
   ShieldCheck,
   RefreshCw,
   Send,
-  Layers,
-  Check,
+  MessageSquare,
+  FileText,
+  DollarSign,
+  AlertCircle,
+  ExternalLink,
   ChevronDown,
-  X,
-  RotateCcw,
-  Flame,
-  LayoutGrid,
   ChevronLeft,
   ChevronRight,
-  HelpCircle,
-  Lock,
+  X,
   Building2,
-  Mail,
   Phone,
-  FileText,
-  MessageSquare,
+  Mail,
+  Check,
   History,
   Tag,
   ArrowRight,
+  HelpCircle,
+  Lock,
   Trash2,
   Eye,
   CheckCheck,
   Bot,
+  LayoutGrid,
   MoreVertical,
   Star,
+  RotateCcw,
   Calendar,
   Home,
-  Store,
-  Paperclip,
-  Link2,
-  List,
-  Code2,
-  Zap,
+  Layers,
+  Flame,
 } from 'lucide-react';
+
+const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
 
 export interface InternalNote {
   id: string;
@@ -81,32 +80,45 @@ export interface RefundDetails {
   approvedBy?: string;
 }
 
+export interface TicketMessageItem {
+  id: string;
+  sender: 'user' | 'agent';
+  senderName: string;
+  text: string;
+  timestamp: string;
+  status?: 'sent' | 'delivered' | 'read';
+  deliveredAt?: string;
+  readAt?: string;
+  imageUrl?: string;
+  imageName?: string;
+}
+
 export interface SupportTicket {
   id: string;
   customerName: string;
   customerEmail: string;
-  customerPhone: string;
+  customerPhone?: string;
   customerAvatar: string;
   businessName?: string;
   businessTier?: 'Enterprise' | 'Pro' | 'Growth' | 'Starter';
-  category: 'Payment & Billing' | 'AI Integration' | 'Inquiry' | 'AI Tools' | 'Feature Request' | 'Refund' | 'Account' | 'Storefront & Domain' | 'General Complaint' | 'Refund Request' | 'AI Generation Issue';
+  category: 'Payment & Billing' | 'AI Tools' | 'Feature Request' | 'Refund' | 'Account' | 'Storefront & Domain' | 'General Complaint' | 'Refund Request' | 'AI Generation Issue';
   priority: 'Critical' | 'High' | 'Medium' | 'Low';
   status: 'Open' | 'In Progress' | 'Pending Merchant' | 'Resolved' | 'Closed';
   subject: string;
-  subjectDetail?: string;
   description: string;
-  assignedTo: {
+  assignedTo?: {
     name: string;
     role: string;
     avatar: string;
   } | null;
   refund?: RefundDetails;
+  messages?: TicketMessageItem[];
   internalNotes: InternalNote[];
   resolutionHistory: ResolutionEvent[];
   slaDeadline: string;
   isSlaBreached: boolean;
   createdAt: string;
-  lastActivity: string;
+  lastActivity?: string;
 }
 
 const SUPPORT_STAFF = [
@@ -114,63 +126,6 @@ const SUPPORT_STAFF = [
   { name: 'Kratika Sharma', role: 'Billing & Ops Lead', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80' },
   { name: 'Vaishnavi Gupta', role: 'AI Model Specialist', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80' },
   { name: 'Amit Verma', role: 'Customer Success Manager', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80' },
-];
-
-const PRESET_CUSTOMERS = [
-  {
-    storeName: 'Royal Silks Store',
-    customerName: 'Ramesh Patel',
-    email: 'merchant@domain.com',
-    phone: '+91 98000 00000',
-  },
-  {
-    storeName: 'Sharma Sarees Hub',
-    customerName: 'Priya Sharma',
-    email: 'priya@email.com',
-    phone: '+91 98201 12345',
-  },
-  {
-    storeName: 'Mehta Electronics',
-    customerName: 'Nakul Mehta',
-    email: 'nakul@email.com',
-    phone: '+91 98250 88991',
-  },
-  {
-    storeName: 'Khan Boutiques',
-    customerName: 'Aisha Khan',
-    email: 'aisha@email.com',
-    phone: '+91 99887 66554',
-  },
-  {
-    storeName: 'Kumar Traders',
-    customerName: 'Amit Kumar',
-    email: 'amit@email.com',
-    phone: '+91 98110 55432',
-  },
-  {
-    storeName: 'Verma Handcrafts',
-    customerName: 'Sneha Verma',
-    email: 'sneha@email.com',
-    phone: '+91 98765 44321',
-  },
-  {
-    storeName: 'Gupta Organics',
-    customerName: 'Neha Gupta',
-    email: 'neha@email.com',
-    phone: '+91 99887 66554',
-  },
-];
-
-const CATEGORY_OPTIONS: SupportTicket['category'][] = [
-  'Payment & Billing',
-  'AI Integration',
-  'Inquiry',
-  'AI Tools',
-  'Feature Request',
-  'Refund Request',
-  'Account',
-  'Storefront & Domain',
-  'General Complaint',
 ];
 
 const INITIAL_TICKETS: SupportTicket[] = [
@@ -185,7 +140,7 @@ const INITIAL_TICKETS: SupportTicket[] = [
     category: 'Payment & Billing',
     priority: 'High',
     status: 'Open',
-    subject: 'Payment Failure: My payment is stuck',
+    subject: 'Payment not going through',
     description: 'My payment is not being processed via Cashfree UPI Intent. Amount deducted but subscription inactive.',
     assignedTo: {
       name: 'Kratika Sharma',
@@ -218,16 +173,16 @@ const INITIAL_TICKETS: SupportTicket[] = [
   },
   {
     id: 'TKT-8951',
-    customerName: 'Nakul Mehta',
-    customerEmail: 'nakul@email.com',
+    customerName: 'Rahul Mehta',
+    customerEmail: 'rahul@email.com',
     customerPhone: '+91 98250 88991',
     customerAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     businessName: 'Mehta Electronics',
     businessTier: 'Growth',
-    category: 'AI Integration',
+    category: 'AI Tools',
     priority: 'Medium',
     status: 'In Progress',
-    subject: 'AI Tool not working properly',
+    subject: 'AI Reel not generating',
     description: 'I am not able to generate reels with high resolution on festival promotional templates.',
     assignedTo: {
       name: 'Vaishnavi Gupta',
@@ -239,30 +194,30 @@ const INITIAL_TICKETS: SupportTicket[] = [
       {
         id: 'h-2',
         action: 'Ticket Created',
-        actor: 'Nakul Mehta',
-        timestamp: '17 Nov 2026, 09:30 AM',
+        actor: 'Rahul Mehta',
+        timestamp: '17 Nov 2026, 09:20 AM',
         details: 'AI video generation queue issue reported.',
         type: 'creation',
       },
     ],
     slaDeadline: 'In 2 hours',
     isSlaBreached: false,
-    createdAt: '17 Nov 2026, 09:30 AM',
+    createdAt: '17 Nov 2026, 09:20 AM',
     lastActivity: '30 mins ago',
   },
   {
     id: 'TKT-8950',
-    customerName: 'Aisha Khan',
-    customerEmail: 'aisha@email.com',
+    customerName: 'Neha Gupta',
+    customerEmail: 'neha@email.com',
     customerPhone: '+91 99887 66554',
     customerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    businessName: 'Khan Boutiques',
+    businessName: 'Gupta Organics',
     businessTier: 'Pro',
-    category: 'Inquiry',
+    category: 'Feature Request',
     priority: 'Low',
-    status: 'Open',
-    subject: 'Inquiry about pricing',
-    description: 'Looking for volume pricing and custom enterprise plans for festival campaigns.',
+    status: 'Resolved',
+    subject: 'Feature request',
+    description: 'Please add more templates for festival promotions and Diwali seasonal offers.',
     assignedTo: {
       name: 'Amit Verma',
       role: 'Customer Success Manager',
@@ -273,15 +228,15 @@ const INITIAL_TICKETS: SupportTicket[] = [
       {
         id: 'h-3',
         action: 'Ticket Created',
-        actor: 'Aisha Khan',
-        timestamp: '16 Nov 2026, 04:15 PM',
-        details: 'Pricing inquiry logged.',
+        actor: 'Neha Gupta',
+        timestamp: '16 Nov 2026, 06:15 PM',
+        details: 'Feature suggestion logged for design templates.',
         type: 'creation',
       },
     ],
-    slaDeadline: 'In 4 hours',
+    slaDeadline: 'Completed',
     isSlaBreached: false,
-    createdAt: '16 Nov 2026, 04:15 PM',
+    createdAt: '16 Nov 2026, 06:15 PM',
     lastActivity: 'Yesterday',
   },
   {
@@ -358,46 +313,451 @@ const INITIAL_TICKETS: SupportTicket[] = [
     lastActivity: '2 days ago',
   },
   {
-    id: 'TKT-8947',
-    customerName: 'Neha Gupta',
-    customerEmail: 'neha@email.com',
-    customerPhone: '+91 99887 66554',
-    customerAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    businessName: 'Gupta Organics',
+    id: 'TKT-8901',
+    customerName: 'Radhakishan Damani',
+    customerEmail: 'support@dmartindia.com',
+    customerPhone: '+91 98201 12345',
+    customerAvatar: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Dmart.Com',
+    businessTier: 'Enterprise',
+    category: 'Refund Request',
+    priority: 'Critical',
+    status: 'Open',
+    subject: 'Double deduction on annual Pro subscription renewal via Razorpay',
+    description: 'During our automatic annual enterprise subscription renewal, our corporate card was debited twice (₹19,999 x 2). Razorpay Txn: pay_Ox9821hskL92. Kindly refund the duplicate charge immediately back to the source account.',
+    assignedTo: {
+      name: 'Kratika Sharma',
+      role: 'Billing & Ops Lead',
+      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+    },
+    refund: {
+      amount: 19999,
+      currency: 'INR',
+      transactionId: 'pay_Ox9821hskL92',
+      gateway: 'Razorpay UPI/Card',
+      originalDate: 'Today, 09:15 AM',
+      status: 'Pending Approval',
+      reason: 'Duplicate billing charge on automated renewal callback',
+    },
+    internalNotes: [
+      {
+        id: 'note-1',
+        author: 'Kratika Sharma',
+        authorRole: 'Billing & Ops Lead',
+        text: 'Checked Razorpay dashboard. Double webhook was triggered due to gateway timeout. Second charge of ₹19,999 is verified duplicate and safe to refund.',
+        timestamp: '10 mins ago',
+      },
+    ],
+    resolutionHistory: [
+      {
+        id: 'hist-1',
+        action: 'Ticket Created',
+        actor: 'Radhakishan Damani',
+        timestamp: 'Today, 09:30 AM',
+        details: 'Merchant submitted urgent refund complaint via portal.',
+        type: 'creation',
+      },
+      {
+        id: 'hist-2',
+        action: 'Assigned to Kratika Sharma',
+        actor: 'Auto Dispatcher',
+        timestamp: 'Today, 09:31 AM',
+        details: 'Routing rule [Category: Refund Request] -> Assigned to Billing Lead.',
+        type: 'assignment',
+      },
+      {
+        id: 'hist-3',
+        action: 'Staff Note Added',
+        actor: 'Kratika Sharma',
+        timestamp: 'Today, 09:45 AM',
+        details: 'Verified duplicate charge on Razorpay portal.',
+        type: 'note',
+      },
+    ],
+    slaDeadline: 'In 45 mins',
+    isSlaBreached: false,
+    createdAt: 'Today, 09:30 AM',
+    lastActivity: '10 mins ago',
+  },
+  {
+    id: 'TKT-8902',
+    customerName: 'Rajesh Patel',
+    customerEmail: 'rajesh@surattextileshub.in',
+    customerPhone: '+91 98250 88991',
+    customerAvatar: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Surat Textiles Hub',
     businessTier: 'Pro',
-    category: 'Feature Request',
-    priority: 'Low',
-    status: 'Resolved',
-    subject: 'Feature request',
-    subjectDetail: 'Diwali promotional templates',
-    description: 'Please add more templates for festival promotions and Diwali seasonal offers.',
+    category: 'AI Generation Issue',
+    priority: 'High',
+    status: 'In Progress',
+    subject: 'AI Model Photoshoot face distorted & saree zari pattern blurred',
+    description: 'We uploaded 15 high-res bridal lehenga designs for the AI Studio model shoot. 8 out of 15 generated images have facial blur and the zari embroidery is smudged. 250 AI photoshoot credits were consumed.',
+    assignedTo: {
+      name: 'Vaishnavi Gupta',
+      role: 'AI Model Specialist',
+      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [
+      {
+        id: 'note-2',
+        author: 'Vaishnavi Gupta',
+        authorRole: 'AI Model Specialist',
+        text: 'The input images were 72dpi. Prompt calibration for intricate zari textures needs SDXL high-denoise pass. Re-running the generation queue with 4K upscaler and crediting 250 AI tokens back to merchant wallet.',
+        timestamp: '25 mins ago',
+      },
+    ],
+    resolutionHistory: [
+      {
+        id: 'hist-201',
+        action: 'Ticket Created',
+        actor: 'Rajesh Patel',
+        timestamp: 'Yesterday, 06:15 PM',
+        details: 'Merchant reported blurry outputs in AI Photoshoot Studio.',
+        type: 'creation',
+      },
+      {
+        id: 'hist-202',
+        action: 'Status updated to In Progress',
+        actor: 'Vaishnavi Gupta',
+        timestamp: 'Today, 08:30 AM',
+        details: 'AI Specialist picked up ticket for prompt calibration.',
+        type: 'status_change',
+      },
+    ],
+    slaDeadline: 'In 2 hours',
+    isSlaBreached: false,
+    createdAt: 'Yesterday, 06:15 PM',
+    lastActivity: '25 mins ago',
+  },
+  {
+    id: 'TKT-8903',
+    customerName: 'Vikram Mehta',
+    customerEmail: 'vikram@pxorafashion.com',
+    customerPhone: '+91 98110 55432',
+    customerAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+    businessName: 'PXORA Jewels',
+    businessTier: 'Enterprise',
+    category: 'Storefront & Domain',
+    priority: 'Critical',
+    status: 'Open',
+    subject: 'Custom domain SSL certificate handshake timeout on pxorafashion.com',
+    description: 'Our custom domain pxorafashion.com shows "SSL_ERROR_HANDSHAKE_FAILURE" for users on mobile chrome. Cloudflare CNAME record has been updated 24 hours ago. Customers are abandoning carts!',
+    assignedTo: {
+      name: 'Deepak Yadav',
+      role: 'Lead Support Engineer',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [
+      {
+        id: 'note-3',
+        author: 'Deepak Yadav',
+        authorRole: 'Lead Support Engineer',
+        text: 'Checking Let\'s Encrypt auto-renewal hook on AWS ALB. CAA records on GoDaddy DNS need verification. Sending manual Let\'s Encrypt challenge now.',
+        timestamp: '5 mins ago',
+      },
+    ],
+    resolutionHistory: [
+      {
+        id: 'hist-301',
+        action: 'Ticket Created',
+        actor: 'Vikram Mehta',
+        timestamp: 'Today, 08:10 AM',
+        details: 'Merchant submitted critical storefront access failure.',
+        type: 'creation',
+      },
+      {
+        id: 'hist-302',
+        action: 'Assigned to Deepak Yadav',
+        actor: 'Deepak Yadav',
+        timestamp: 'Today, 08:20 AM',
+        details: 'Self-assigned to investigate SSL cert validation.',
+        type: 'assignment',
+      },
+    ],
+    slaDeadline: 'BREACHED (30m)',
+    isSlaBreached: true,
+    createdAt: 'Today, 08:10 AM',
+    lastActivity: '5 mins ago',
+  },
+  {
+    id: 'TKT-8904',
+    customerName: 'Suresh Agrawal',
+    customerEmail: 'order@royalsweetsonline.com',
+    customerPhone: '+91 97123 44556',
+    customerAvatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Royal Sweets & Pure Ghee Mithai',
+    businessTier: 'Growth',
+    category: 'Refund Request',
+    priority: 'High',
+    status: 'In Progress',
+    subject: 'Refund request for cancelled corporate festival sweet hampers',
+    description: 'Client cancelled bulk festive order due to delayed logistics delivery window. Order ID #ORD-9844 was charged ₹12,500. Client demands full reversal to original bank account.',
+    assignedTo: {
+      name: 'Kratika Sharma',
+      role: 'Billing & Ops Lead',
+      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+    },
+    refund: {
+      amount: 12500,
+      currency: 'INR',
+      transactionId: 'pay_Py7719qwZk10',
+      gateway: 'HDFC NetBanking',
+      originalDate: '15 Nov 2026',
+      status: 'Pending Approval',
+      reason: 'Corporate hamper shipment cancelled before dispatch',
+    },
+    internalNotes: [
+      {
+        id: 'note-4',
+        author: 'Kratika Sharma',
+        authorRole: 'Billing & Ops Lead',
+        text: 'Confirmed with warehouse team that package was never dispatched. Eligible for full ₹12,500 refund minus gateway fee waived.',
+        timestamp: '1 hour ago',
+      },
+    ],
+    resolutionHistory: [
+      {
+        id: 'hist-401',
+        action: 'Ticket Created',
+        actor: 'Suresh Agrawal',
+        timestamp: '15 Nov 2026, 04:30 PM',
+        details: 'Refund request initiated with bank transfer receipts.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'In 3 hours',
+    isSlaBreached: false,
+    createdAt: '15 Nov 2026',
+    lastActivity: '1 hour ago',
+  },
+  {
+    id: 'TKT-8905',
+    customerName: 'Neha Gupta',
+    customerEmail: 'neha@urbanstep.com',
+    customerPhone: '+91 99887 66554',
+    customerAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Urban Step Footwear',
+    businessTier: 'Pro',
+    category: 'Payment & Billing',
+    priority: 'Medium',
+    status: 'Pending Merchant',
+    subject: 'Missing GST Tax Invoice with GSTIN for November subscription payment',
+    description: 'We require input tax credit (ITC) for our ₹4,999 Pro plan payment. The auto-generated receipt does not mention our company GSTIN: 27AABCU9603R1ZM. Please re-issue signed tax invoice.',
     assignedTo: {
       name: 'Amit Verma',
       role: 'Customer Success Manager',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     },
-    internalNotes: [],
+    internalNotes: [
+      {
+        id: 'note-5',
+        author: 'Amit Verma',
+        authorRole: 'Customer Success Manager',
+        text: 'Generated updated B2B invoice with GSTIN. Emailed PDF copy to accounts@urbanstep.com and awaiting their confirmation.',
+        timestamp: '3 hours ago',
+      },
+    ],
     resolutionHistory: [
       {
-        id: 'h-6',
+        id: 'hist-501',
         action: 'Ticket Created',
         actor: 'Neha Gupta',
-        timestamp: '15 Nov 2026, 11:15 AM',
-        details: 'Feature suggestion logged for design templates.',
+        timestamp: '14 Nov 2026',
+        details: 'GST invoice request filed.',
         type: 'creation',
+      },
+      {
+        id: 'hist-502',
+        action: 'Replied to Merchant',
+        actor: 'Amit Verma',
+        timestamp: 'Today, 08:00 AM',
+        details: 'Sent updated GST tax invoice. Waiting for merchant reply.',
+        type: 'reply',
+      },
+    ],
+    slaDeadline: 'In 6 hours',
+    isSlaBreached: false,
+    createdAt: '14 Nov 2026',
+    lastActivity: '3 hours ago',
+  },
+  {
+    id: 'TKT-8906',
+    customerName: 'Amit Sharma',
+    customerEmail: 'amit@modernlivinginteriors.in',
+    customerPhone: '+91 98765 11223',
+    customerAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Modern Living Teak Furnishings',
+    businessTier: 'Starter',
+    category: 'General Complaint',
+    priority: 'Low',
+    status: 'Resolved',
+    subject: 'Delayed WhatsApp notification webhook on new customer inquiries',
+    description: 'New leads coming through our storefront contact form take up to 25 minutes to trigger the WhatsApp business notification on our manager\'s phone.',
+    assignedTo: {
+      name: 'Deepak Yadav',
+      role: 'Lead Support Engineer',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    },
+    internalNotes: [
+      {
+        id: 'note-6',
+        author: 'Deepak Yadav',
+        authorRole: 'Lead Support Engineer',
+        text: 'Identified bottleneck in WhatsApp Cloud API rate-limiting queue. Switched client to high-priority webhook route. Latency reduced to 1.2s.',
+        timestamp: 'Yesterday',
+      },
+    ],
+    resolutionHistory: [
+      {
+        id: 'hist-601',
+        action: 'Ticket Created',
+        actor: 'Amit Sharma',
+        timestamp: '13 Nov 2026',
+        details: 'WhatsApp notification lag reported.',
+        type: 'creation',
+      },
+      {
+        id: 'hist-602',
+        action: 'Ticket Marked Resolved',
+        actor: 'Deepak Yadav',
+        timestamp: 'Yesterday, 05:40 PM',
+        details: 'Verified webhook speed benchmark under 2 seconds.',
+        type: 'status_change',
       },
     ],
     slaDeadline: 'Completed',
     isSlaBreached: false,
-    createdAt: '15 Nov 2026, 11:15 AM',
-    lastActivity: '3 days ago',
+    createdAt: '13 Nov 2026',
+    lastActivity: 'Yesterday',
   },
+  {
+    id: 'TKT-8907',
+    customerName: 'Gaurav Khandelwal',
+    customerEmail: 'gaurav@jaipurpottery.org',
+    customerPhone: '+91 94140 33221',
+    customerAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80',
+    businessName: 'Jaipur Heritage Blue Pottery',
+    businessTier: 'Growth',
+    category: 'Refund Request',
+    priority: 'High',
+    status: 'Open',
+    subject: 'Refund request for unused AI Video Ad Generation Package (₹5,951)',
+    description: 'We purchased the 10-pack AI Video Ad bundle, but we found the templates did not suit traditional pottery ceramic firing videos. We have not consumed any video credits. Requesting full refund.',
+    assignedTo: null,
+    refund: {
+      amount: 5951,
+      currency: 'INR',
+      transactionId: 'pay_Qz1198plTk44',
+      gateway: 'Paytm UPI',
+      originalDate: 'Today, 07:45 AM',
+      status: 'Pending Approval',
+      reason: '100% unused video ad package within 24-hr trial window',
+    },
+    internalNotes: [],
+    resolutionHistory: [
+      {
+        id: 'hist-701',
+        action: 'Ticket Created',
+        actor: 'Gaurav Khandelwal',
+        timestamp: 'Today, 07:50 AM',
+        details: 'Refund request logged for unused video pack.',
+        type: 'creation',
+      },
+    ],
+    slaDeadline: 'In 1.5 hours',
+    isSlaBreached: false,
+    createdAt: 'Today, 07:50 AM',
+    lastActivity: '2 hours ago',
+  }
 ];
 
 export default function SupportManagementPage() {
-  const [tickets, setTickets] = useState<SupportTicket[]>(INITIAL_TICKETS);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
+
+  const formatSupportDate = (iso?: string) => {
+    if (!iso) return 'Just now';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
+
+  const mapBackendTicket = (t: any): SupportTicket => ({
+    id: t.ticketNumber || t.id,
+    customerName: t.customerName || 'Customer',
+    customerEmail: t.customerEmail || '',
+    customerPhone: t.customerPhone || '',
+    customerAvatar: t.customerAvatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+    businessName: t.businessName || 'DhandaGrow Merchant',
+    businessTier: (t.businessTier as SupportTicket['businessTier']) || 'Starter',
+    category: (t.category as SupportTicket['category']) || 'General Complaint',
+    priority: (t.priority as SupportTicket['priority']) || 'Medium',
+    status: (t.status as SupportTicket['status']) || 'Open',
+    subject: t.subject || '',
+    description: t.description || '',
+    assignedTo: t.assignedTo || null,
+    refund: t.refund || undefined,
+    messages: Array.isArray(t.messages)
+      ? t.messages.map((m: any) => ({
+          id: m.id,
+          sender: m.sender === 'agent' ? 'agent' : 'user',
+          senderName: m.senderName || (m.sender === 'agent' ? 'Support Ops' : 'Customer'),
+          text: m.text || '',
+          timestamp: formatSupportDate(m.timestamp),
+          status: m.status || 'sent',
+          deliveredAt: m.deliveredAt,
+          readAt: m.readAt,
+          imageUrl: m.imageUrl || undefined,
+          imageName: m.imageName || undefined,
+        }))
+      : [],
+    internalNotes: Array.isArray(t.internalNotes)
+      ? t.internalNotes.map((n: any) => ({ ...n, timestamp: formatSupportDate(n.timestamp) }))
+      : [],
+    resolutionHistory: Array.isArray(t.resolutionHistory)
+      ? t.resolutionHistory.map((h: any) => ({ ...h, timestamp: formatSupportDate(h.timestamp) }))
+      : [],
+    slaDeadline: formatSupportDate(t.slaDeadline),
+    isSlaBreached: Boolean(t.isSlaBreached),
+    createdAt: formatSupportDate(t.createdAt),
+    lastActivity: formatSupportDate(t.lastActivity),
+  });
+
   const [activeStatusTab, setActiveStatusTab] = useState<'All' | 'Open' | 'In Progress' | 'Resolved' | 'Closed'>('All');
   const [dateRange, setDateRange] = useState('Last 30 Days');
+  const [apiStats, setApiStats] = useState<{
+    total: number;
+    open: number;
+    inProgress: number;
+    resolved: number;
+    closed: number;
+    pending: number;
+    avgResponseTime: string;
+  } | null>(null);
+
+  const fetchAdminTickets = async (rangeVal = dateRange) => {
+    try {
+      const res = await fetch(
+        `/api/admin/support?range=${encodeURIComponent(rangeVal)}`,
+        { cache: 'no-store' }
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      const mapped = Array.isArray(data.tickets) ? data.tickets.map(mapBackendTicket) : [];
+      setTickets(mapped);
+      if (data.stats) {
+        setApiStats(data.stats);
+      }
+      setSelectedTicket((prev) => (prev ? mapped.find((m: SupportTicket) => m.id === prev.id) || prev : null));
+    } catch (err) {
+      console.error('Failed to fetch support tickets:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchAdminTickets(dateRange);
+    const interval = setInterval(() => fetchAdminTickets(dateRange), 8000);
+    return () => clearInterval(interval);
+  }, [dateRange]);
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
@@ -410,7 +770,36 @@ export default function SupportManagementPage() {
   const [activeDrawerTab, setActiveDrawerTab] = useState<'conversation' | 'notes' | 'history'>('conversation');
   const [newStaffNote, setNewStaffNote] = useState('');
   const [merchantReplyText, setMerchantReplyText] = useState('');
+  const [previewImage, setPreviewImage] = useState<{ url: string; name?: string } | null>(null);
+  const lastAdminReadRef = useRef<string>('');
 
+  useEffect(() => {
+    if (!isDetailDrawerOpen || activeDrawerTab !== 'conversation' || !selectedTicket) return;
+    const unreadUserMsgs = (selectedTicket.messages || []).filter(
+      (m) => m.sender === 'user' && m.status !== 'read'
+    );
+    if (unreadUserMsgs.length === 0) return;
+
+    const readKey = `${selectedTicket.id}:${unreadUserMsgs.map((m) => m.id).join(',')}`;
+    if (lastAdminReadRef.current === readKey) return;
+    lastAdminReadRef.current = readKey;
+
+    fetch('/api/admin/support', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'read', ticketId: selectedTicket.id }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.id) {
+          const updated = mapBackendTicket(data);
+          setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+          setSelectedTicket((prev) => (prev?.id === updated.id ? updated : prev));
+        }
+      })
+      .catch(() => {});
+  }, [isDetailDrawerOpen, activeDrawerTab, selectedTicket]);
+  
   // Refund Process Modal
   const [refundTicketToProcess, setRefundTicketToProcess] = useState<SupportTicket | null>(null);
   const [isRefundModalOpen, setIsRefundModalOpen] = useState(false);
@@ -427,110 +816,6 @@ export default function SupportManagementPage() {
   const [newTicketDesc, setNewTicketDesc] = useState('');
   const [newTicketRefundAmount, setNewTicketRefundAmount] = useState('');
   const [newTicketAssignedAgent, setNewTicketAssignedAgent] = useState('');
-  const [customerLookupQuery, setCustomerLookupQuery] = useState('');
-  const [isLookupDropdownOpen, setIsLookupDropdownOpen] = useState(false);
-  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
-  const [isStaffDropdownOpen, setIsStaffDropdownOpen] = useState(false);
-  const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleCloseCreateModal = () => {
-    setIsCreateModalOpen(false);
-    setCustomerLookupQuery('');
-    setIsLookupDropdownOpen(false);
-    setIsCategoryDropdownOpen(false);
-    setIsStaffDropdownOpen(false);
-    setAttachedFileName(null);
-  };
-
-  const handleSelectLookupCustomer = (c: typeof PRESET_CUSTOMERS[0]) => {
-    setNewTicketBusiness(c.storeName);
-    setNewTicketCustomer(c.customerName);
-    setNewTicketEmail(c.email);
-    setNewTicketPhone(c.phone);
-    setCustomerLookupQuery(c.storeName);
-    setIsLookupDropdownOpen(false);
-  };
-
-  const filteredLookupCustomers = useMemo(() => {
-    if (!customerLookupQuery.trim()) return PRESET_CUSTOMERS.slice(0, 4);
-    const q = customerLookupQuery.toLowerCase();
-    return PRESET_CUSTOMERS.filter(
-      (c) =>
-        c.storeName.toLowerCase().includes(q) ||
-        c.customerName.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        c.phone.toLowerCase().includes(q)
-    );
-  }, [customerLookupQuery]);
-
-  const handleFormatText = (format: 'bold' | 'italic' | 'link' | 'list' | 'code') => {
-    switch (format) {
-      case 'bold':
-        setNewTicketDesc((prev) => (prev ? `${prev} **bold text**` : '**bold text**'));
-        break;
-      case 'italic':
-        setNewTicketDesc((prev) => (prev ? `${prev} *italic text*` : '*italic text*'));
-        break;
-      case 'link':
-        setNewTicketDesc((prev) => (prev ? `${prev} [link](https://...)` : '[link](https://...)'));
-        break;
-      case 'list':
-        setNewTicketDesc((prev) => (prev ? `${prev}\n• ` : '• '));
-        break;
-      case 'code':
-        setNewTicketDesc((prev) => (prev ? `${prev} \`code\`` : '`code`'));
-        break;
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setAttachedFileName(e.target.files[0].name);
-    }
-  };
-
-  const handleFileDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setAttachedFileName(e.dataTransfer.files[0].name);
-    }
-  };
-
-  // Category Tabs Horizontal Scrolling & Middle Sliding Bar
-  const categoryTabsRef = useRef<HTMLDivElement>(null);
-  const [canScrollTabs, setCanScrollTabs] = useState(false);
-  const [tabsScrollRatio, setTabsScrollRatio] = useState(0);
-
-  const handleTabsScroll = () => {
-    if (!categoryTabsRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = categoryTabsRef.current;
-    const maxScroll = scrollWidth - clientWidth;
-    if (maxScroll > 1) {
-      setCanScrollTabs(true);
-      setTabsScrollRatio(Math.max(0, Math.min(1, scrollLeft / maxScroll)));
-    } else {
-      setCanScrollTabs(false);
-      setTabsScrollRatio(0);
-    }
-  };
-
-  const slideTabsLeft = () => {
-    if (categoryTabsRef.current) {
-      categoryTabsRef.current.scrollBy({ left: -220, behavior: 'smooth' });
-    }
-  };
-
-  const slideTabsRight = () => {
-    if (categoryTabsRef.current) {
-      categoryTabsRef.current.scrollBy({ left: 220, behavior: 'smooth' });
-    }
-  };
-
-  const handleDeleteTicket = (ticketId: string) => {
-    setTickets((prev) => prev.filter((t) => t.id !== ticketId));
-    showToast(`Ticket ${ticketId} deleted.`);
-  };
 
   // Quick Toast Helper
   const showToast = (msg: string) => {
@@ -538,18 +823,20 @@ export default function SupportManagementPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Metric counts matching Image 2
-  const totalTicketsMetric = 245;
-  const resolvedTicketsMetric = 218;
-  const pendingTicketsMetric = 27;
-  const avgResponseTimeMetric = '2.4 hrs';
+  // Dynamic metric counts from filtered backend stats / tickets
+  const totalTicketsMetric = apiStats?.total ?? tickets.length;
+  const resolvedTicketsMetric = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
+  const pendingTicketsMetric =
+    apiStats?.pending ??
+    tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress' || t.status === 'Pending Merchant').length;
+  const avgResponseTimeMetric = apiStats?.avgResponseTime ?? (tickets.length === 0 ? '0 hrs' : '2.4 hrs');
 
-  // Tab counts
-  const countAll = 245;
-  const countOpen = 27;
-  const countInProgress = 42;
-  const countResolved = 218;
-  const countClosed = 32;
+  // Dynamic tab counts
+  const countAll = apiStats?.total ?? tickets.length;
+  const countOpen = apiStats?.open ?? tickets.filter((t) => t.status === 'Open').length;
+  const countInProgress = apiStats?.inProgress ?? tickets.filter((t) => t.status === 'In Progress').length;
+  const countResolved = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
+  const countClosed = apiStats?.closed ?? tickets.filter((t) => t.status === 'Closed').length;
 
   // Filtered Tickets
   const filteredTickets = useMemo(() => {
@@ -564,12 +851,11 @@ export default function SupportManagementPage() {
         const q = searchQuery.toLowerCase();
         const matchesId = ticket.id.toLowerCase().includes(q);
         const matchesName = ticket.customerName.toLowerCase().includes(q);
-        const matchesEmail = ticket.customerEmail ? ticket.customerEmail.toLowerCase().includes(q) : false;
-        const matchesBiz = ticket.businessName ? ticket.businessName.toLowerCase().includes(q) : false;
+        const matchesEmail = ticket.customerEmail.toLowerCase().includes(q);
         const matchesSubj = ticket.subject.toLowerCase().includes(q);
         const matchesCat = ticket.category.toLowerCase().includes(q);
         const matchesDesc = ticket.description.toLowerCase().includes(q);
-        if (!matchesId && !matchesName && !matchesEmail && !matchesBiz && !matchesSubj && !matchesCat && !matchesDesc) {
+        if (!matchesId && !matchesName && !matchesEmail && !matchesSubj && !matchesCat && !matchesDesc) {
           return false;
         }
       }
@@ -586,561 +872,568 @@ export default function SupportManagementPage() {
   }, [filteredTickets, currentPage]);
 
   // Action: Add Internal Staff Note
-  const handleAddInternalNote = (e: React.FormEvent) => {
+  const handleAddInternalNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicket || !newStaffNote.trim()) return;
 
-    const noteItem: InternalNote = {
-      id: `note-${Date.now()}`,
-      author: 'Admin (You)',
-      authorRole: 'Senior Support Admin',
-      text: newStaffNote.trim(),
-      timestamp: 'Just now',
-    };
-
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: 'Staff Note Added',
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: newStaffNote.trim(),
-      type: 'note',
-    };
-
-    const updated: SupportTicket = {
-      ...selectedTicket,
-      internalNotes: [noteItem, ...selectedTicket.internalNotes],
-      resolutionHistory: [historyEvent, ...selectedTicket.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-    setSelectedTicket(updated);
-    setNewStaffNote('');
-    showToast('Confidential internal note added.');
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'note',
+          ticketId: selectedTicket.id,
+          text: newStaffNote.trim(),
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
+      setSelectedTicket(updated);
+      setNewStaffNote('');
+      showToast(`Staff note recorded on ${updated.id}.`);
+    } catch (err) {
+      console.error('Failed to add staff note:', err);
+    }
   };
 
-  // Action: Send Official Merchant Reply
-  const handleSendMerchantReply = (e: React.FormEvent) => {
+  // Action: Reply to Merchant
+  const handleSendMerchantReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicket || !merchantReplyText.trim()) return;
 
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: 'Merchant Reply Dispatched',
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: merchantReplyText.trim(),
-      type: 'reply',
-    };
-
-    const updated: SupportTicket = {
-      ...selectedTicket,
-      status: 'Pending Merchant',
-      resolutionHistory: [historyEvent, ...selectedTicket.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-    setSelectedTicket(updated);
-    setMerchantReplyText('');
-    showToast('Reply dispatched to merchant via Email and WhatsApp.');
-  };
-
-  // Action: Update Ticket Status
-  const handleUpdateStatus = (ticketId: string, newStatus: SupportTicket['status']) => {
-    const target = tickets.find((t) => t.id === ticketId);
-    if (!target) return;
-
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: `Status changed to ${newStatus}`,
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: `Status updated from ${target.status} to ${newStatus}.`,
-      type: 'status_change',
-    };
-
-    const updated = {
-      ...target,
-      status: newStatus,
-      resolutionHistory: [historyEvent, ...target.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
-    if (selectedTicket?.id === ticketId) {
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reply',
+          ticketId: selectedTicket.id,
+          text: merchantReplyText.trim(),
+          status: 'Pending Merchant',
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
       setSelectedTicket(updated);
+      setMerchantReplyText('');
+      showToast(`Reply sent on ${updated.id} and saved to database.`);
+    } catch (err) {
+      console.error('Failed to send reply:', err);
     }
-    showToast(`Ticket ${ticketId} status updated to ${newStatus}.`);
   };
 
-  // Action: Assign Staff
-  const handleAssignStaff = (ticketId: string, staffName: string) => {
-    const target = tickets.find((t) => t.id === ticketId);
-    if (!target) return;
-
-    const staffMember = SUPPORT_STAFF.find((s) => s.name === staffName);
-
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: staffMember ? `Assigned to ${staffMember.name}` : 'Unassigned',
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: staffMember
-        ? `Transferred responsibility to ${staffMember.name} (${staffMember.role}).`
-        : 'Removed assigned staff.',
-      type: 'assignment',
-    };
-
-    const updated = {
-      ...target,
-      assignedTo: staffMember
-        ? { name: staffMember.name, role: staffMember.role, avatar: staffMember.avatar }
-        : null,
-      resolutionHistory: [historyEvent, ...target.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
-    if (selectedTicket?.id === ticketId) {
-      setSelectedTicket(updated);
+  // Action: Change Status
+  const handleUpdateStatus = async (ticketId: string, newStatus: SupportTicket['status']) => {
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticketId, status: newStatus }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === ticketId ? updated : t));
+      if (selectedTicket?.id === ticketId) {
+        setSelectedTicket(updated);
+      }
+      showToast(`Ticket ${ticketId} status updated to "${newStatus}".`);
+    } catch (err) {
+      console.error('Failed to update status:', err);
     }
-    showToast(`Assigned ${ticketId} to ${staffName || 'Unassigned'}.`);
   };
 
-  // Action: Process Refund
-  const handleProcessRefund = (action: 'Approve' | 'Reject') => {
+  // Action: Assign Staff Agent
+  const handleAssignAgent = async (ticketId: string, staffName: string) => {
+    const staffMember = SUPPORT_STAFF.find(s => s.name === staffName) || null;
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticketId,
+          assignedTo: staffMember ? { name: staffMember.name, role: staffMember.role, avatar: staffMember.avatar } : null,
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === ticketId ? updated : t));
+      if (selectedTicket?.id === ticketId) {
+        setSelectedTicket(updated);
+      }
+      showToast(`Assigned ${ticketId} to ${staffName || 'Unassigned'}.`);
+    } catch (err) {
+      console.error('Failed to assign agent:', err);
+    }
+  };
+
+  // Action: Process Refund (Approve / Reject)
+  const handleProcessRefund = async (action: 'Approve' | 'Reject') => {
     if (!refundTicketToProcess || !refundTicketToProcess.refund) return;
-
     const isApproved = action === 'Approve';
     const newRefundStatus = isApproved ? 'Approved' : 'Rejected';
-    const newTicketStatus = isApproved ? 'Resolved' : 'Open';
 
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: isApproved ? 'Refund Approved & Executed' : 'Refund Request Rejected',
-      actor: 'Finance Admin (You)',
-      timestamp: 'Just now',
-      details: isApproved
-        ? `₹${refundTicketToProcess.refund.amount.toLocaleString()} reversed via ${refundTicketToProcess.refund.gateway}. Txn: ${refundTicketToProcess.refund.transactionId}.`
-        : `Refund request declined following merchant terms & conditions review.`,
-      type: 'refund',
-    };
-
-    const updated: SupportTicket = {
-      ...refundTicketToProcess,
-      status: newTicketStatus,
-      refund: {
-        ...refundTicketToProcess.refund,
-        status: newRefundStatus,
-        approvedBy: isApproved ? 'Admin (You)' : undefined,
-      },
-      resolutionHistory: [historyEvent, ...refundTicketToProcess.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-    if (selectedTicket?.id === updated.id) {
-      setSelectedTicket(updated);
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'refund',
+          ticketId: refundTicketToProcess.id,
+          status: newRefundStatus,
+          note: isApproved
+            ? `Refund of ₹${refundTicketToProcess.refund.amount.toLocaleString()} approved via admin panel.`
+            : 'Refund request declined following review.',
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
+      if (selectedTicket?.id === updated.id) {
+        setSelectedTicket(updated);
+      }
+      setIsRefundModalOpen(false);
+      setRefundTicketToProcess(null);
+      showToast(isApproved
+        ? `✅ Refund of ₹${updated.refund?.amount.toLocaleString()} approved for ${updated.id}!`
+        : `❌ Refund request rejected for ${updated.id}.`
+      );
+    } catch (err) {
+      console.error('Failed to process refund:', err);
     }
-    setIsRefundModalOpen(false);
-    setRefundTicketToProcess(null);
-    showToast(
-      isApproved
-        ? `Refund of ₹${updated.refund?.amount.toLocaleString()} processed successfully!`
-        : `Refund request rejected for ${updated.id}.`
-    );
   };
 
   // Action: Create New Ticket
-  const handleCreateNewTicket = (e: React.FormEvent) => {
+  const handleCreateNewTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTicketSubject.trim() || !newTicketCustomer.trim() || !newTicketBusiness.trim()) return;
 
-    const assignedStaff = SUPPORT_STAFF.find((s) => s.name === newTicketAssignedAgent) || null;
+    const assignedStaff = SUPPORT_STAFF.find(s => s.name === newTicketAssignedAgent) || null;
     const isRefund = newTicketCategory === 'Refund Request';
     const refundAmt = parseFloat(newTicketRefundAmount) || 0;
 
-    const newTicket: SupportTicket = {
-      id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
-      customerName: newTicketCustomer.trim(),
-      customerEmail: newTicketEmail.trim() || 'merchant@dhandagrow.in',
-      customerPhone: newTicketPhone.trim() || '+91 98000 00000',
-      customerAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      businessName: newTicketBusiness.trim(),
-      businessTier: 'Pro',
-      category: newTicketCategory,
-      priority: newTicketPriority,
-      status: 'Open',
-      subject: newTicketSubject.trim(),
-      description: newTicketDesc.trim() || 'No description provided.',
-      assignedTo: assignedStaff
-        ? { name: assignedStaff.name, role: assignedStaff.role, avatar: assignedStaff.avatar }
-        : null,
-      refund:
-        isRefund && refundAmt > 0
-          ? {
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: newTicketSubject.trim(),
+          description: newTicketDesc.trim() || 'No description provided.',
+          category: newTicketCategory,
+          priority: newTicketPriority,
+          businessName: newTicketBusiness.trim(),
+          customerPhone: newTicketPhone.trim() || undefined,
+          refund: isRefund && refundAmt > 0 ? {
             amount: refundAmt,
             currency: 'INR',
             transactionId: `pay_${Math.random().toString(36).substring(2, 12)}`,
             gateway: 'Razorpay UPI/Netbanking',
-            originalDate: 'Today',
-            status: 'Pending Approval',
             reason: newTicketSubject.trim(),
-          }
-          : undefined,
-      internalNotes: [],
-      resolutionHistory: [
-        {
-          id: `hist-${Date.now()}`,
-          action: 'Ticket Created Manually',
-          actor: 'Admin (You)',
-          timestamp: 'Just now',
-          details: 'Logged support ticket via Admin Panel.',
-          type: 'creation',
-        },
-      ],
-      slaDeadline: newTicketPriority === 'Critical' ? 'In 1 hour' : 'In 4 hours',
-      isSlaBreached: false,
-      createdAt: 'Just now',
-      lastActivity: 'Just now',
-    };
+          } : undefined,
+        }),
+      });
+      if (!res.ok) return;
+      let created = await res.json();
+      if (assignedStaff && created?.ticketNumber) {
+        const assignRes = await fetch('/api/admin/support', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ticketId: created.ticketNumber,
+            assignedTo: { name: assignedStaff.name, role: assignedStaff.role, avatar: assignedStaff.avatar },
+          }),
+        });
+        if (assignRes.ok) created = await assignRes.json();
+      }
+      const newTicket = mapBackendTicket(created);
+      setTickets(prev => [newTicket, ...prev]);
+      setIsCreateModalOpen(false);
+      setNewTicketBusiness('');
+      setNewTicketCustomer('');
+      setNewTicketEmail('');
+      setNewTicketPhone('');
+      setNewTicketSubject('');
+      setNewTicketDesc('');
+      setNewTicketRefundAmount('');
+      setNewTicketAssignedAgent('');
+      showToast(`🎉 Ticket ${newTicket.id} successfully created!`);
+    } catch (err) {
+      console.error('Failed to create ticket:', err);
+    }
+  };
 
-    setTickets((prev) => [newTicket, ...prev]);
-    handleCloseCreateModal();
-    setNewTicketBusiness('');
-    setNewTicketCustomer('');
-    setNewTicketEmail('');
-    setNewTicketPhone('');
-    setNewTicketSubject('');
-    setNewTicketDesc('');
-    setNewTicketRefundAmount('');
-    setNewTicketAssignedAgent('');
-    showToast(`Ticket ${newTicket.id} successfully created!`);
+  // Action: Delete / Archive Ticket
+  const handleDeleteTicket = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/support?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) return;
+      setTickets(prev => prev.filter(t => t.id !== id));
+      if (selectedTicket?.id === id) {
+        setSelectedTicket(null);
+        setIsDetailDrawerOpen(false);
+      }
+      showToast(`Ticket ${id} archived and removed.`);
+    } catch (err) {
+      console.error('Failed to delete ticket:', err);
+    }
   };
 
   return (
-    <div suppressHydrationWarning className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16 font-sans px-1 sm:px-2 md:px-0">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-[#0d1527] border border-purple-500/50 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm animate-in fade-in slide-in-from-bottom-4 max-w-[90vw] sm:max-w-md">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span className="truncate">{toastMessage}</span>
+    <div className="space-y-6 max-w-7xl mx-auto pb-16 font-roboto">
+      {/* Fullscreen Image Lightbox */}
+      {previewImage && (
+        <div
+          onClick={() => setPreviewImage(null)}
+          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewImage(null)}
+            className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={previewImage.url}
+            alt={previewImage.name || 'Full size screenshot'}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-[95vw] max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10"
+          />
+          {previewImage.name && (
+            <p className="mt-3 text-xs text-slate-300">{previewImage.name}</p>
+          )}
         </div>
       )}
 
-      {/* Header Banner matching Image */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
-            Support &amp; Customer Management
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Resolve customer queries, manage support tickets and provide better assistance.
-          </p>
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          <span style={{ fontWeight: 300 }} className="font-light">{toastMessage}</span>
         </div>
+      )}
 
-        {/* Action Button: Create Ticket with Send Icon */}
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-medium shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:shadow-[0_0_25px_rgba(139,92,246,0.5)] transition-all cursor-pointer self-start sm:self-center shrink-0"
-        >
-          <Send className="w-4 h-4 rotate-[-20deg]" />
-          <span>Create Ticket</span>
-        </button>
+      {/* Header Banner - Clean #081226 Background and No Logo per User Request */}
+      <div 
+        style={{ backgroundColor: '#081226' }}
+        className="rounded-3xl bg-[#081226] border border-purple-500/30 p-6 sm:p-7 shadow-[0_0_30px_rgba(125,54,250,0.12)] relative"
+      >
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          {/* Breadcrumb, Title & Subtitle */}
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <Home className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-slate-500">›</span>
+              <span style={{ fontWeight: 300 }} className="font-light text-slate-300">
+                Support & Customer Management
+              </span>
+            </div>
+
+            <h1 
+              style={{ fontWeight: 300 }} 
+              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide"
+            >
+              Support & Customer Management
+            </h1>
+
+            <p 
+              style={{ fontWeight: 300 }} 
+              className="text-xs sm:text-sm text-slate-300 font-light !font-light max-w-2xl leading-relaxed"
+            >
+              Resolve customer queries, manage support tickets and provide better assistance.
+            </p>
+          </div>
+
+          {/* Action Button: Create Ticket with #081226 Background and Purple Border Line */}
+          <div className="flex items-center sm:self-center shrink-0">
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              style={{ 
+                backgroundColor: '#081226',
+                fontWeight: 300 
+              }}
+              className="px-6 py-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Send className="w-4 h-4 text-purple-400" />
+              <span style={{ fontWeight: 300 }} className="font-light !font-light text-white">Create Ticket</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* 3 Metric Analytics Cards matching Image */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 w-full">
-        {/* Card 1: CSAT Score Gauge */}
-        <div className="md:col-span-3 rounded-2xl bg-[#0c1020]/90 border border-violet-500/20 shadow-[0_4px_25px_rgba(0,0,0,0.3)] p-4 flex flex-col items-center justify-center relative">
-          <div className="relative w-36 h-36 flex items-center justify-center">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-              <defs>
-                <linearGradient id="cyanArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#06b6d4" />
-                  <stop offset="100%" stopColor="#22d3ee" />
-                </linearGradient>
-                <linearGradient id="purpleArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#a855f7" />
-                  <stop offset="100%" stopColor="#ec4899" />
-                </linearGradient>
-                <filter id="cyanGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="2.5" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
-
-              {/* Perimeter subtle tick marks */}
-              <circle
-                cx="60"
-                cy="60"
-                r="54"
-                stroke="rgba(255,255,255,0.1)"
-                strokeWidth="1.5"
-                strokeDasharray="2 6"
-                fill="none"
-              />
-
-              {/* Background dark track */}
-              <circle
-                cx="60"
-                cy="60"
-                r="46"
-                stroke="rgba(255,255,255,0.06)"
-                strokeWidth="7"
-                fill="none"
-              />
-
-              {/* Inner subtle glow purple arc */}
-              <circle
-                cx="60"
-                cy="60"
-                r="39"
-                stroke="url(#purpleArcGrad)"
-                strokeWidth="4"
-                strokeDasharray="180 240"
-                strokeLinecap="round"
-                fill="none"
-                opacity="0.8"
-              />
-
-              {/* Outer bright cyan arc (94%) */}
-              <circle
-                cx="60"
-                cy="60"
-                r="46"
-                stroke="url(#cyanArcGrad)"
-                strokeWidth="7"
-                strokeDasharray="270 289"
-                strokeLinecap="round"
-                fill="none"
-                filter="url(#cyanGlowFilter)"
-              />
-            </svg>
-
-            {/* Center percentage */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-2xl font-bold text-white tracking-tight">94%</span>
-            </div>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">CSAT Score</p>
-        </div>
-
-        {/* Card 2: Ticket Volume vs Resolution Trend */}
-        <div className="md:col-span-6 rounded-2xl bg-[#0c1020]/90 border border-violet-500/20 shadow-[0_4px_25px_rgba(0,0,0,0.3)] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <h3 className="text-xs sm:text-sm font-semibold text-white">Ticket Volume vs Resolution Trend</h3>
-            <div className="relative">
-              <button
-                onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                <span>{dateRange}</span>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
-              </button>
-            </div>
-          </div>
-
-          {/* Area Spline Waves Chart */}
-          <div className="relative w-full pt-1">
-            <svg className="w-full h-36" viewBox="0 0 500 150" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="purpleSplineGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
-                </linearGradient>
-                <linearGradient id="cyanSplineGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.5" />
-                  <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {/* Grid lines */}
-              <line x1="30" y1="15" x2="495" y2="15" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="30" y1="48" x2="495" y2="48" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="30" y1="81" x2="495" y2="81" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="30" y1="114" x2="495" y2="114" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-
-              {/* Y-axis labels */}
-              <text x="5" y="18" fill="#64748b" fontSize="9">200</text>
-              <text x="5" y="51" fill="#64748b" fontSize="9">150</text>
-              <text x="5" y="84" fill="#64748b" fontSize="9">100</text>
-              <text x="10" y="117" fill="#64748b" fontSize="9">50</text>
-              <text x="15" y="140" fill="#64748b" fontSize="9">0</text>
-
-              {/* Purple Spline Wave Area (Volume) */}
-              <path
-                d="M 30 140 L 30 120 C 55 110, 80 65, 110 70 C 140 75, 160 115, 195 95 C 230 75, 255 30, 285 35 C 315 40, 335 105, 365 95 C 395 85, 420 125, 450 105 C 470 90, 485 60, 495 45 L 495 140 Z"
-                fill="url(#purpleSplineGrad)"
-              />
-              <path
-                d="M 30 120 C 55 110, 80 65, 110 70 C 140 75, 160 115, 195 95 C 230 75, 255 30, 285 35 C 315 40, 335 105, 365 95 C 395 85, 420 125, 450 105 C 470 90, 485 60, 495 45"
-                stroke="#a855f7"
-                strokeWidth="2.5"
-                fill="none"
-              />
-
-              {/* Cyan Spline Wave Area (Resolution) */}
-              <path
-                d="M 30 140 L 30 135 C 60 130, 90 105, 120 110 C 150 115, 175 135, 205 125 C 235 115, 260 98, 290 92 C 320 86, 350 58, 380 54 C 410 50, 440 85, 470 78 C 485 74, 490 65, 495 60 L 495 140 Z"
-                fill="url(#cyanSplineGrad)"
-              />
-              <path
-                d="M 30 135 C 60 130, 90 105, 120 110 C 150 115, 175 135, 205 125 C 235 115, 260 98, 290 92 C 320 86, 350 58, 380 54 C 410 50, 440 85, 470 78 C 485 74, 490 65, 495 60"
-                stroke="#06b6d4"
-                strokeWidth="2.5"
-                fill="none"
-              />
-            </svg>
-
-            {/* X-axis timestamps */}
-            <div className="flex items-center justify-between text-[9px] text-slate-500 pl-7 pr-1 pt-1">
-              <span>01:38</span>
-              <span>05:20</span>
-              <span>07:55</span>
-              <span>09:58</span>
-              <span>11:30</span>
-              <span>07:38</span>
-              <span>02:29</span>
-              <span>09:29</span>
-              <span>17:31</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: 3 Summary Metrics */}
-        <div className="md:col-span-3 rounded-2xl bg-[#0c1020]/90 border border-violet-500/20 shadow-[0_4px_25px_rgba(0,0,0,0.3)] p-3.5 flex flex-col justify-between gap-2.5">
-          {/* Row 1: Total Tickets */}
-          <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+      {/* 4 Metric KPI Cards with Wave Sparklines matching Image 2 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+        {/* Card 1: Total Tickets */}
+        <div className="rounded-2xl bg-[#0b1428] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.15)] p-4 flex items-center justify-between transition hover:border-purple-500/70">
+          <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-purple-900/30 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
-              <div>
-                <div className="text-[11px] text-slate-400">Total Tickets</div>
-                <div className="text-xl font-bold text-white leading-none mt-0.5">{totalTicketsMetric}</div>
-              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Total Tickets
+              </span>
             </div>
-            <div className="flex flex-col items-end">
-              <span className="text-[11px] font-semibold text-emerald-400">+12.5%</span>
-              <div className="w-9 h-1 rounded-full bg-emerald-400/80 mt-1" />
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {totalTicketsMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-emerald-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↑</span> <span>+12.5% vs last month</span>
+              </p>
             </div>
           </div>
+          {/* Purple Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="purpleWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#be32ff" />
+                <stop offset="100%" stopColor="#a855f7" />
+              </linearGradient>
+              <filter id="purpleFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 28 Q 22 36 38 22 T 68 22 T 95 12"
+              stroke="url(#purpleWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#purpleFilterBlur)"
+            />
+          </svg>
+        </div>
 
-          {/* Row 2: Open Tickets */}
-          <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+        {/* Card 2: Resolved Tickets */}
+        <div className="rounded-2xl bg-[#0b1428] border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)] p-4 flex items-center justify-between transition hover:border-emerald-500/70">
+          <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-900/30 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
+                <Check className="w-4 h-4" />
+              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Resolved Tickets
+              </span>
+            </div>
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {resolvedTicketsMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-emerald-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↑</span> <span>+18.2% vs last month</span>
+              </p>
+            </div>
+          </div>
+          {/* Green Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="greenWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#10b981" />
+                <stop offset="100%" stopColor="#34d399" />
+              </linearGradient>
+              <filter id="greenFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 30 Q 22 36 38 22 T 68 24 T 95 10"
+              stroke="url(#greenWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#greenFilterBlur)"
+            />
+          </svg>
+        </div>
+
+        {/* Card 3: Pending Tickets */}
+        <div className="rounded-2xl bg-[#0b1428] border border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)] p-4 flex items-center justify-between transition hover:border-amber-500/70">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
-              <div>
-                <div className="text-[11px] text-slate-400">Open Tickets</div>
-                <div className="text-xl font-bold text-white leading-none mt-0.5">{countOpen}</div>
-              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Pending Tickets
+              </span>
             </div>
-            <div className="flex flex-col items-end">
-              <span className="text-[11px] font-semibold text-rose-400">-5.1%</span>
-              <div className="w-7 h-1 rounded-full bg-rose-400/80 mt-1" />
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {pendingTicketsMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-amber-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↑</span> <span>-5.1% vs last month</span>
+              </p>
             </div>
           </div>
+          {/* Amber Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="amberWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#fbbf24" />
+              </linearGradient>
+              <filter id="amberFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 32 Q 25 35 45 25 T 72 26 T 95 14"
+              stroke="url(#amberWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#amberFilterBlur)"
+            />
+          </svg>
+        </div>
 
-          {/* Row 3: Avg Response */}
-          <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+        {/* Card 4: Avg. Response Time */}
+        <div className="rounded-2xl bg-[#0b1428] border border-blue-500/40 shadow-[0_0_20px_rgba(59,130,246,0.15)] p-4 flex items-center justify-between transition hover:border-blue-500/70">
+          <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-cyan-900/30 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
-                <Zap className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-300 shrink-0">
+                <Star className="w-4 h-4" />
               </div>
-              <div>
-                <div className="text-[11px] text-slate-400">Avg Response</div>
-                <div className="text-xl font-bold text-white leading-none mt-0.5">2.4h</div>
-              </div>
+              <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light truncate">
+                Avg. Response Time
+              </span>
             </div>
-            <div className="flex flex-col items-end">
-              <span className="text-[11px] font-semibold text-sky-400">-20%</span>
-              <div className="w-9 h-1 rounded-full bg-sky-400/80 mt-1" />
+            <div className="pt-1">
+              <p style={{ fontWeight: 300 }} className="text-2xl text-white font-light">
+                {avgResponseTimeMetric}
+              </p>
+              <p style={{ fontWeight: 300 }} className="text-xs text-blue-400 font-light flex items-center gap-1 pt-0.5">
+                <span>↓</span> <span>-20% vs last month</span>
+              </p>
             </div>
           </div>
+          {/* Blue Sparkline Wave */}
+          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+            <defs>
+              <linearGradient id="blueWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#3b82f6" />
+                <stop offset="100%" stopColor="#60a5fa" />
+              </linearGradient>
+              <filter id="blueFilterBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <path
+              d="M 5 32 Q 22 36 42 22 T 70 20 T 95 12"
+              stroke="url(#blueWaveGlow)"
+              strokeWidth="2.5"
+              fill="none"
+              filter="url(#blueFilterBlur)"
+            />
+          </svg>
         </div>
       </div>
 
-      {/* Filter Tabs & Search Controls Bar matching Image */}
-      <div className="bg-[#0c1020]/90 p-2.5 sm:p-3 rounded-2xl border border-violet-500/20 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
+      {/* Filter Tabs & Search Controls Bar matching Image 2 */}
+      <div className="bg-[#0b1428] p-3 sm:p-4 rounded-2xl border border-purple-500/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-[0_0_20px_rgba(125,54,250,0.1)]">
         {/* Status Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
           {/* All Tickets */}
           <button
             onClick={() => setActiveStatusTab('All')}
-            className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'All'
-                ? 'bg-purple-600 text-white shadow-md shadow-purple-600/40'
-                : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:border-white/20'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(125,54,250,0.5)]'
+                : 'border border-purple-500/30 text-slate-300 hover:text-white hover:border-purple-500/60'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
             <span>All Tickets ({countAll})</span>
           </button>
 
-          {/* Open Tickets */}
+          {/* Open */}
           <button
             onClick={() => setActiveStatusTab('Open')}
-            className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'Open'
-                ? 'bg-rose-600 text-white shadow-md shadow-rose-600/40'
-                : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:border-white/20'
+                ? 'bg-rose-500/20 border border-rose-500 text-rose-200 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                : 'border border-rose-500/40 text-slate-300 hover:text-white hover:border-rose-500/70'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-rose-400" />
+            <span className="w-2 h-2 rounded-full border border-rose-400 bg-rose-500/40" />
             <span>Open ({countOpen})</span>
           </button>
 
           {/* In Progress */}
           <button
             onClick={() => setActiveStatusTab('In Progress')}
-            className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'In Progress'
-                ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/40'
-                : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:border-white/20'
+                ? 'bg-cyan-500/20 border border-cyan-500 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+                : 'border border-cyan-500/40 text-slate-300 hover:text-white hover:border-cyan-500/70'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
+            <span className="w-2 h-2 rounded-full border border-cyan-400 bg-cyan-500/40" />
             <span>In Progress ({countInProgress})</span>
           </button>
 
           {/* Resolved */}
           <button
             onClick={() => setActiveStatusTab('Resolved')}
-            className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'Resolved'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
-                : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:border-white/20'
+                ? 'bg-emerald-500/20 border border-emerald-500 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                : 'border border-emerald-500/40 text-slate-300 hover:text-white hover:border-emerald-500/70'
             }`}
           >
             <Check className="w-3.5 h-3.5 text-emerald-400" />
             <span>Resolved ({countResolved})</span>
           </button>
 
-          {/* Last 30 Days Dropdown */}
+          {/* Closed */}
+          <button
+            onClick={() => setActiveStatusTab('Closed')}
+            style={{ fontWeight: 300 }}
+            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              activeStatusTab === 'Closed'
+                ? 'bg-slate-700/40 border border-slate-500 text-white'
+                : 'border border-purple-500/25 text-slate-300 hover:text-white hover:border-purple-500/50'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-purple-400" />
+            <span>Closed ({countClosed})</span>
+          </button>
+        </div>
+
+        {/* Right Controls: Date Range & Search Input */}
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Date Range Dropdown */}
           <div className="relative">
             <button
               onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300 hover:text-white hover:border-white/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              style={{ fontWeight: 300 }}
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 border border-slate-700/60 text-xs text-slate-300 hover:text-white hover:border-slate-500 transition font-light !font-light cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>{dateRange}</span>
               <ChevronDown className="w-3 h-3 text-slate-400" />
             </button>
             {isDateDropdownOpen && (
-              <div className="absolute left-0 mt-2 z-30 w-36 rounded-xl bg-[#0c1020] border border-white/10 shadow-2xl py-1 text-xs">
-                {['Today', 'Last 7 Days', 'Last 30 Days', 'This Month', 'All Time'].map((d) => (
+              <div className="absolute right-0 top-9 z-30 w-36 rounded-xl bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
+                {['Today', 'Last 7 Days', 'Last 30 Days', 'This Month', 'All Time'].map(d => (
                   <button
                     key={d}
                     onClick={() => {
                       setDateRange(d);
+                      setCurrentPage(1);
                       setIsDateDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-1.5 transition ${
+                    style={{ fontWeight: 300 }}
+                    className={`w-full text-left px-3 py-1.5 transition font-light ${
                       dateRange === d ? 'text-purple-300 bg-purple-500/20' : 'text-slate-300 hover:bg-white/5'
                     }`}
                   >
@@ -1150,82 +1443,83 @@ export default function SupportManagementPage() {
               </div>
             )}
           </div>
-        </div>
 
-        {/* Search Input Box */}
-        <div className="relative w-full md:w-60">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Search tickets..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-full bg-black/40 border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500/60 transition"
-          />
+          {/* Search Box */}
+          <div className="relative min-w-[200px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search tickets..."
+              style={{ fontWeight: 300 }}
+              className="w-full pl-8 pr-3 py-1.5 rounded-full bg-black/40 border border-slate-700/60 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500/60 transition"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Tickets Table matching Image */}
-      <div className="bg-[#0c1020]/90 rounded-2xl border border-violet-500/20 overflow-hidden shadow-2xl">
+      {/* Tickets Table matching Image 2 Layout */}
+      <div className="bg-[#081226] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
         <div className="overflow-x-auto purple-scrollbar">
-          <table className="w-full min-w-[850px] text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/10 bg-[#0c1020] text-slate-400 text-xs">
-                <th className="w-10 py-3.5 px-4">
-                  <div className="w-4 h-4 rounded border border-slate-600 bg-black/40" />
-                </th>
-                <th className="py-3.5 px-3 font-medium text-slate-400">Ticket ID</th>
-                <th className="py-3.5 px-4 font-medium text-slate-400">Customer</th>
-                <th className="py-3.5 px-4 font-medium text-slate-400">Subject</th>
-                <th className="py-3.5 px-4 font-medium text-slate-400">Category</th>
-                <th className="py-3.5 px-3 font-medium text-slate-400">Priority</th>
-                <th className="py-3.5 px-3 font-medium text-slate-400">Status</th>
-                <th className="py-3.5 px-4 font-medium text-slate-400">Created</th>
-                <th className="py-3.5 px-4 font-medium text-slate-400 text-center">Action</th>
+              <tr className="border-b border-white/10 bg-[#081226] text-slate-400 text-xs">
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Ticket ID</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Customer</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Subject</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Category</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Priority</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Status</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Created</th>
+                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {paginatedTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400">
+                  <td colSpan={8} className="py-12 text-center text-slate-400 font-light !font-light">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <HelpCircle className="w-8 h-8 text-slate-600" />
-                      <span className="text-sm">No support tickets found matching current filters.</span>
+                      <span style={{ fontWeight: 300 }} className="text-sm font-light">No support tickets found matching current filters.</span>
                       <button
-                        type="button"
-                        suppressHydrationWarning
                         onClick={() => {
                           setActiveStatusTab('All');
                           setSearchQuery('');
-                          setCurrentPage(1);
                         }}
-                        className="cursor-pointer text-xs text-purple-400 hover:text-purple-300 underline"
+                        style={{ fontWeight: 300 }}
+                        className="cursor-pointer text-xs text-purple-400 hover:text-purple-300 underline font-light"
                       >
-                        Clear all filters
+                        Clear filters
                       </button>
                     </div>
                   </td>
                 </tr>
               ) : (
-                paginatedTickets.map((ticket) => (
-                  <tr key={ticket.id} className="hover:bg-purple-900/10 transition-colors group">
-                    {/* Checkbox */}
+                paginatedTickets.map(ticket => (
+                  <tr
+                    key={ticket.id}
+                    className="hover:bg-purple-900/10 transition-colors group"
+                  >
+                    {/* Column 1: Ticket ID */}
                     <td className="py-3.5 px-4">
-                      <div className="w-4 h-4 rounded border border-slate-600 bg-black/40 group-hover:border-purple-500/50 transition cursor-pointer" />
+                      <span 
+                        style={{ fontWeight: 300 }}
+                        className="font-light text-slate-200 text-xs"
+                      >
+                        {ticket.id}
+                      </span>
                     </td>
 
-                    {/* Ticket ID */}
-                    <td className="py-3.5 px-3">
-                      <div className="text-xs font-semibold text-slate-200 leading-tight">
-                        <div>TKT-</div>
-                        <div>{ticket.id.replace('TKT-', '')}</div>
-                      </div>
-                    </td>
-
-                    {/* Customer */}
+                    {/* Column 2: Customer */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full overflow-hidden relative shrink-0 border border-purple-500/30">
@@ -1238,84 +1532,188 @@ export default function SupportManagementPage() {
                           />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-white text-xs font-medium truncate">{ticket.customerName}</div>
-                          <div className="text-slate-400 text-[11px] truncate">{ticket.customerEmail}</div>
+                          <p style={{ fontWeight: 300 }} className="text-white text-xs truncate font-light !font-light">
+                            {ticket.customerName}
+                          </p>
+                          <p style={{ fontWeight: 300 }} className="text-slate-400 text-[11px] truncate font-light !font-light">
+                            {ticket.customerEmail}
+                          </p>
                         </div>
                       </div>
                     </td>
 
-                    {/* Subject */}
+                    {/* Column 3: Subject */}
                     <td className="py-3.5 px-4 max-w-xs">
-                      <div className="text-white text-xs font-medium line-clamp-1 group-hover:text-purple-200 transition-colors">
-                        {ticket.subject}
+                      <div className="space-y-0.5 min-w-0">
+                        <p 
+                          style={{ fontWeight: 300 }} 
+                          className="text-white text-xs font-light !font-light line-clamp-1 group-hover:text-purple-200 transition-colors"
+                        >
+                          {ticket.subject}
+                        </p>
+                        <p style={{ fontWeight: 300 }} className="text-slate-400 text-[11px] font-light !font-light line-clamp-1">
+                          {ticket.description}
+                        </p>
                       </div>
                     </td>
 
-                    {/* Category */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="text-xs text-slate-300">{ticket.category}</div>
+                    {/* Column 4: Category Badge */}
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      {ticket.category === 'Payment & Billing' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-blue-500/15 border border-blue-500/40 text-blue-300">
+                          <CreditCard className="w-3.5 h-3.5 text-blue-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
+                        </span>
+                      ) : ticket.category === 'AI Tools' || ticket.category === 'AI Generation Issue' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">AI Tools</span>
+                        </span>
+                      ) : ticket.category === 'Feature Request' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/40 text-purple-300">
+                          <Star className="w-3.5 h-3.5 text-purple-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Feature Request</span>
+                        </span>
+                      ) : ticket.category === 'Refund' || ticket.category === 'Refund Request' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                          <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Refund</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-blue-500/15 border border-blue-500/40 text-blue-300">
+                          <User className="w-3.5 h-3.5 text-blue-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.category}</span>
+                        </span>
+                      )}
                     </td>
 
-                    {/* Priority */}
+                    {/* Column 5: Priority Pill */}
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       {ticket.priority === 'High' || ticket.priority === 'Critical' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-950/40 border border-rose-500/40 text-rose-300">
-                          <span className="font-bold text-rose-400">|</span>
-                          <span>High</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-rose-500/15 border border-rose-500/40 text-rose-300">
+                          <Flame className="w-3.5 h-3.5 text-rose-400 fill-rose-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.priority}</span>
                         </span>
                       ) : ticket.priority === 'Medium' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-950/40 border border-amber-500/40 text-amber-300">
-                          <span className="font-bold text-amber-400">|</span>
-                          <span>Medium</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                          <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Medium</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-950/40 border border-emerald-500/40 text-emerald-300">
-                          <span className="font-bold text-emerald-400">|</span>
-                          <span>Low</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-indigo-500/15 border border-indigo-500/40 text-indigo-300">
+                          <Flame className="w-3.5 h-3.5 text-indigo-400 fill-indigo-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Low</span>
                         </span>
                       )}
                     </td>
 
-                    {/* Status */}
+                    {/* Column 6: Status Pill */}
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       {ticket.status === 'Open' ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-purple-950/60 border border-purple-500/40 text-purple-300">
-                          <Flame className="w-3 h-3 text-purple-400" />
-                          <span>Open</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/40 text-purple-300">
+                          <Flame className="w-3.5 h-3.5 text-purple-400 fill-purple-400/20" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Open</span>
                         </span>
                       ) : ticket.status === 'In Progress' ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-cyan-950/60 border border-cyan-500/40 text-cyan-300">
-                          <span>In Progress</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-cyan-500/15 border border-cyan-500/40 text-cyan-300">
+                          <Plus className="w-3.5 h-3.5 text-cyan-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">In Progress</span>
                         </span>
                       ) : ticket.status === 'Resolved' ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-950/60 border border-emerald-500/40 text-emerald-300">
-                          <Check className="w-3 h-3 text-emerald-400" />
-                          <span>Resolved</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">Resolved</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-slate-800/80 border border-slate-700/60 text-slate-400">
-                          <span>{ticket.status}</span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-800/80 border border-slate-700/60 text-slate-400">
+                          <span className="w-2 h-2 rounded-full bg-slate-400" />
+                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.status}</span>
                         </span>
                       )}
                     </td>
 
-                    {/* Created */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="text-slate-300 text-xs">{ticket.createdAt}</span>
+                    {/* Column 7: Created */}
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      <span style={{ fontWeight: 300 }} className="font-light text-slate-300 text-xs">
+                        {ticket.createdAt}
+                      </span>
                     </td>
 
-                    {/* Action */}
-                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                      <button
-                        onClick={() => {
-                          setSelectedTicket(ticket);
-                          setIsDetailDrawerOpen(true);
-                          setActiveDrawerTab('conversation');
-                        }}
-                        className="px-4 py-1 rounded-full bg-purple-950/70 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs font-medium transition cursor-pointer shadow-[0_0_10px_rgba(125,54,250,0.15)]"
-                      >
-                        View
-                      </button>
+                    {/* Column 8: Actions (View Button & ⋮ Dropdown) */}
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-2">
+                        {/* View Button */}
+                        <button
+                          onClick={() => {
+                            setSelectedTicket(ticket);
+                            setIsDetailDrawerOpen(true);
+                            setActiveDrawerTab('conversation');
+                          }}
+                          style={{ fontWeight: 300 }}
+                          className="px-3.5 py-1 rounded-full bg-purple-950/70 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs font-light !font-light transition cursor-pointer shadow-[0_0_10px_rgba(125,54,250,0.15)]"
+                        >
+                          View
+                        </button>
+
+                        {/* More Vertical ⋮ Dropdown */}
+                        <div className="relative">
+                          <button
+                            onClick={() => setOpenActionMenuId(openActionMenuId === ticket.id ? null : ticket.id)}
+                            className="p-1 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+                            title="More Actions"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+                          {openActionMenuId === ticket.id && (
+                            <div className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
+                              <button
+                                onClick={() => {
+                                  setSelectedTicket(ticket);
+                                  setIsDetailDrawerOpen(true);
+                                  setOpenActionMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-1.5 text-slate-300 hover:bg-purple-500/20 hover:text-white flex items-center gap-2"
+                              >
+                                <Eye className="w-3.5 h-3.5 text-purple-400" />
+                                <span>View Details</span>
+                              </button>
+                              {(ticket.category === 'Refund' || ticket.category === 'Refund Request') && ticket.refund && (
+                                <button
+                                  onClick={() => {
+                                    setRefundTicketToProcess(ticket);
+                                    setIsRefundModalOpen(true);
+                                    setOpenActionMenuId(null);
+                                  }}
+                                  className="w-full text-left px-3 py-1.5 text-amber-300 hover:bg-amber-500/20 flex items-center gap-2"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                                  <span>Process Refund</span>
+                                </button>
+                              )}
+                              <button
+                                onClick={() => {
+                                  handleUpdateStatus(ticket.id, ticket.status === 'Resolved' ? 'Open' : 'Resolved');
+                                  setOpenActionMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-1.5 text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-2"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                <span>Mark as {ticket.status === 'Resolved' ? 'Open' : 'Resolved'}</span>
+                              </button>
+                              <button
+                                onClick={() => {
+                                  handleDeleteTicket(ticket.id);
+                                  setOpenActionMenuId(null);
+                                }}
+                                className="w-full text-left px-3 py-1.5 text-rose-400 hover:bg-rose-500/20 flex items-center gap-2"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                                <span>Delete Ticket</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -1324,900 +1722,768 @@ export default function SupportManagementPage() {
           </table>
         </div>
 
-          {/* Table Footer with Pagination matching Image 2 */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-white/5 bg-[#081226] text-xs text-slate-400">
-            <div style={{ fontWeight: 300 }} className="font-light">
-              Showing 1–{paginatedTickets.length} of {countAll} tickets
-            </div>
+        {/* Table Footer with Dynamic Pagination */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-white/5 bg-[#081226] text-xs text-slate-400">
+          <div style={{ fontWeight: 300 }} className="font-light">
+            {filteredTickets.length === 0
+              ? 'Showing 0 of 0 tickets'
+              : `Showing ${(currentPage - 1) * pageSize + 1}–${
+                  (currentPage - 1) * pageSize + paginatedTickets.length
+                } of ${filteredTickets.length} tickets`}
+          </div>
+          {filteredTickets.length > 0 && totalPages > 1 && (
             <div className="flex items-center gap-1.5">
               <button
-                suppressHydrationWarning
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              {[1, 2, 3, 4, 5].map(pageNum => (
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
                 <button
-                  suppressHydrationWarning
                   key={pageNum}
                   onClick={() => setCurrentPage(pageNum)}
                   style={{ fontWeight: 300 }}
-                  className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${currentPage === pageNum
+                  className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
+                    currentPage === pageNum
                       ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
                       : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
-                    }`}
+                  }`}
                 >
                   {pageNum}
                 </button>
               ))}
               <button
-                suppressHydrationWarning
-                onClick={() => setCurrentPage(p => Math.min(5, p + 1))}
-                disabled={currentPage === 5}
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
                 className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
-          </div>
+          )}
         </div>
+      </div>
 
-        {/* MODAL 1: Ticket Details Drawer */}
-        {isDetailDrawerOpen && selectedTicket && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-[#0d1527] border border-purple-500/30 rounded-2xl sm:rounded-3xl w-full max-w-3xl max-h-[92vh] sm:max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
-              {/* Modal Header */}
-              <div className="p-4 sm:p-6 border-b border-white/10 flex items-start justify-between gap-3 sm:gap-4 bg-gradient-to-r from-purple-950/30 to-transparent">
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="font-mono text-purple-300 text-xs bg-purple-500/20 px-2 sm:px-2.5 py-0.5 rounded-full border border-purple-500/40">
-                      {selectedTicket.id}
-                    </span>
-                    <span className="text-xs text-slate-300 font-light bg-white/5 px-2 py-0.5 rounded-full">
-                      {selectedTicket.businessTier} Tier
-                    </span>
-                    <span
-                      className={`text-xs px-2 sm:px-2.5 py-0.5 rounded-full border ${selectedTicket.status === 'Open'
-                          ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
-                          : selectedTicket.status === 'In Progress'
-                            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                            : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                        }`}
-                    >
-                      {selectedTicket.status}
-                    </span>
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-full border ${selectedTicket.priority === 'High'
-                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                          : selectedTicket.priority === 'Medium'
-                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        }`}
-                    >
-                      {selectedTicket.priority} Priority
-                    </span>
-                  </div>
-
-                  <h2 className="text-base sm:text-lg md:text-xl text-white font-semibold truncate">
-                    {selectedTicket.subject} {selectedTicket.subjectDetail ? `– ${selectedTicket.subjectDetail}` : ''}
-                  </h2>
-
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-400">
-                    <span className="flex items-center gap-1 text-slate-300 font-light truncate">
-                      <Building2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                      <span>{selectedTicket.businessName}</span>
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 font-light truncate">
-                      <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>{selectedTicket.customerName}</span>
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 font-light truncate">
-                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>{selectedTicket.customerEmail}</span>
-                    </span>
-                  </div>
+      {/* MODAL 1: Ticket Details, Internal Notes & Resolution History Drawer */}
+      {isDetailDrawerOpen && selectedTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-[#0b1528] border border-purple-500/30 rounded-2xl sm:rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-4 bg-gradient-to-r from-purple-950/30 to-transparent">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-purple-300 text-xs bg-purple-500/20 px-2.5 py-0.5 rounded-full border border-purple-500/40">
+                    {selectedTicket.id}
+                  </span>
+                  <span className="text-xs text-slate-300 font-light bg-white/5 px-2 py-0.5 rounded-full">
+                    {selectedTicket.businessTier || 'Pro'} Tier
+                  </span>
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full border ${
+                    selectedTicket.status === 'Open' ? 'bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.2)]' :
+                    selectedTicket.status === 'In Progress' ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' :
+                    selectedTicket.status === 'Pending Merchant' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
+                    selectedTicket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' :
+                    'bg-slate-700/40 text-slate-400 border-slate-600/40'
+                  }`}>
+                    {selectedTicket.status}
+                  </span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full border ${
+                    selectedTicket.priority === 'Critical' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' :
+                    selectedTicket.priority === 'High' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' :
+                    'bg-slate-500/20 text-slate-300 border-slate-500/30'
+                  }`}>
+                    {selectedTicket.priority} Priority
+                  </span>
+                  <span className="text-xs text-slate-400 font-light flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> SLA: {selectedTicket.slaDeadline}
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setIsDetailDrawerOpen(false)}
-                  className="cursor-pointer p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors shrink-0"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <h2 style={{ fontWeight: 300 }} className="text-lg sm:text-xl text-white font-light !font-light truncate">
+                  {selectedTicket.subject}
+                </h2>
+
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                  <span className="flex items-center gap-1 text-slate-300 font-light">
+                    <Building2 className="w-3.5 h-3.5 text-purple-400" />
+                    {selectedTicket.businessName}
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1 font-light">
+                    <User className="w-3.5 h-3.5 text-slate-400" />
+                    {selectedTicket.customerName}
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1 font-light">
+                    <Mail className="w-3.5 h-3.5 text-slate-400" />
+                    {selectedTicket.customerEmail}
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1 font-light">
+                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                    {selectedTicket.customerPhone}
+                  </span>
+                </div>
               </div>
 
-              {/* Modal Subnav Tabs */}
-              <div className="px-4 sm:px-6 border-b border-white/10 bg-[#0d1527] flex items-center gap-3 sm:gap-4 text-xs overflow-x-auto scrollbar-none">
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveDrawerTab('conversation')}
-                  className={`py-2.5 sm:py-3 border-b-2 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${activeDrawerTab === 'conversation'
-                      ? 'border-purple-500 text-purple-300 font-medium'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
-                    }`}
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Issue &amp; Reply</span>
-                </button>
+              <button
+                onClick={() => setIsDetailDrawerOpen(false)}
+                className="cursor-pointer p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveDrawerTab('notes')}
-                  className={`py-2.5 sm:py-3 border-b-2 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${activeDrawerTab === 'notes'
-                      ? 'border-purple-500 text-purple-300 font-medium'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
-                    }`}
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Internal Notes ({selectedTicket.internalNotes.length})</span>
-                </button>
+            {/* Modal Subnav Tabs */}
+            <div className="px-6 border-b border-white/10 bg-[#081226] flex items-center gap-4 text-xs">
+              <button
+                onClick={() => setActiveDrawerTab('conversation')}
+                style={{ fontWeight: 300 }}
+                className={`py-3 font-light !font-light border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeDrawerTab === 'conversation'
+                    ? 'border-purple-500 text-purple-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>Issue &amp; Reply</span>
+              </button>
 
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveDrawerTab('history')}
-                  className={`py-2.5 sm:py-3 border-b-2 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${activeDrawerTab === 'history'
-                      ? 'border-purple-500 text-purple-300 font-medium'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
-                    }`}
-                >
-                  <History className="w-3.5 h-3.5" />
-                  <span>Resolution History ({selectedTicket.resolutionHistory.length})</span>
-                </button>
-              </div>
+              <button
+                onClick={() => setActiveDrawerTab('notes')}
+                style={{ fontWeight: 300 }}
+                className={`py-3 font-light !font-light border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeDrawerTab === 'notes'
+                    ? 'border-purple-500 text-purple-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Internal Notes ({selectedTicket.internalNotes.length})</span>
+              </button>
 
-              {/* Modal Body */}
-              <div className="p-4 sm:p-6 overflow-y-auto purple-scrollbar flex-1 space-y-5 sm:space-y-6">
-                {/* TAB 1: Issue & Reply */}
-                {activeDrawerTab === 'conversation' && (
-                  <div className="space-y-5 sm:space-y-6">
-                    {/* Customer Message Box */}
-                    <div className="bg-[#131d35] border border-white/10 p-3.5 sm:p-4 rounded-2xl space-y-3">
-                      <div className="flex items-center justify-between text-xs text-slate-400 flex-wrap gap-1">
-                        <span className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                          <span className="text-white font-medium">
-                            {selectedTicket.customerName} (Merchant)
+              <button
+                onClick={() => setActiveDrawerTab('history')}
+                style={{ fontWeight: 300 }}
+                className={`py-3 font-light !font-light border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeDrawerTab === 'history'
+                    ? 'border-purple-500 text-purple-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Resolution History ({selectedTicket.resolutionHistory.length})</span>
+              </button>
+            </div>
+
+            {/* Modal Body with Purple Scrollbar */}
+            <div className="p-6 overflow-y-auto purple-scrollbar flex-1 space-y-6">
+              {/* TAB 1: Issue & Reply */}
+              {activeDrawerTab === 'conversation' && (
+                <div className="space-y-6">
+                  {/* Original Customer Message Box */}
+                  <div className="bg-[#081226] border border-white/10 p-4 rounded-2xl space-y-3">
+                    <div className="flex items-center justify-between text-xs text-slate-400">
+                      <span className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                        <span style={{ fontWeight: 300 }} className="text-white font-light">{selectedTicket.customerName} (Merchant)</span>
+                      </span>
+                      <span style={{ fontWeight: 300 }} className="font-light">{selectedTicket.createdAt}</span>
+                    </div>
+                    <p style={{ fontWeight: 300 }} className="text-slate-200 text-xs sm:text-sm font-light !font-light leading-relaxed whitespace-pre-wrap">
+                      {selectedTicket.description}
+                    </p>
+
+                    {/* Refund Badge inside box if applicable */}
+                    {selectedTicket.refund && (
+                      <div className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <span style={{ fontWeight: 300 }} className="text-xs text-amber-300 font-light block">
+                            Attached Refund Request: ₹{selectedTicket.refund.amount.toLocaleString()} ({selectedTicket.refund.status})
                           </span>
-                        </span>
-                        <span>{selectedTicket.createdAt}</span>
-                      </div>
-                      <p className="text-slate-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
-                        {selectedTicket.description}
-                      </p>
-
-                      {/* Refund Badge if applicable */}
-                      {selectedTicket.refund && (
-                        <div className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="space-y-0.5 min-w-0">
-                            <span className="text-xs text-amber-300 font-medium block">
-                              Attached Refund Request: ₹{selectedTicket.refund.amount.toLocaleString()} ({selectedTicket.refund.status})
-                            </span>
-                            <span className="text-[11px] text-slate-400 block truncate">
-                              Gateway: {selectedTicket.refund.gateway} • Txn ID: {selectedTicket.refund.transactionId}
-                            </span>
-                          </div>
-                          {selectedTicket.refund.status === 'Pending Approval' && (
-                            <button
-                              type="button"
-                              suppressHydrationWarning
-                              onClick={() => {
-                                setRefundTicketToProcess(selectedTicket);
-                                setIsRefundModalOpen(true);
-                              }}
-                              className="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500 text-black text-xs font-semibold hover:bg-amber-400 transition-colors self-start sm:self-auto shrink-0"
-                            >
-                              Review Refund
-                            </button>
-                          )}
+                          <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-400 font-light">
+                            Gateway: {selectedTicket.refund.gateway} • Txn ID: {selectedTicket.refund.transactionId}
+                          </span>
                         </div>
-                      )}
-                    </div>
-
-                    {/* Reply Form */}
-                    <form onSubmit={handleSendMerchantReply} className="space-y-3">
-                      <label className="text-xs text-slate-300 font-medium flex items-center gap-2">
-                        <Send className="w-3.5 h-3.5 text-purple-400" />
-                        <span>Send Official Reply / Resolution Update to Merchant:</span>
-                      </label>
-                      <textarea
-                        value={merchantReplyText}
-                        onChange={(e) => setMerchantReplyText(e.target.value)}
-                        rows={3}
-                        placeholder="Type official reply to merchant... (Dispatches instant Email & WhatsApp notification)"
-                        className="w-full p-3 rounded-xl bg-[#131d35] border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-purple-500 transition-colors"
-                      />
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <span className="text-[11px] text-slate-400">
-                          Automatically changes status to &apos;Pending Merchant&apos;
-                        </span>
-                        <button
-                          type="submit"
-                          disabled={!merchantReplyText.trim()}
-                          className="cursor-pointer px-5 py-2 rounded-full bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(124,58,237,0.4)] w-full sm:w-auto"
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                          <span>Send Merchant Reply</span>
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-
-                {/* TAB 2: Internal Staff Notes */}
-                {activeDrawerTab === 'notes' && (
-                  <div className="space-y-5 sm:space-y-6">
-                    {/* Append Note Form */}
-                    <form
-                      onSubmit={handleAddInternalNote}
-                      className="space-y-3 bg-[#131d35] p-3.5 sm:p-4 rounded-2xl border border-purple-500/20"
-                    >
-                      <div className="flex items-center justify-between text-xs text-purple-300">
-                        <span className="flex items-center gap-1.5 font-medium">
-                          <Lock className="w-3.5 h-3.5 text-purple-400" />
-                          <span>Internal Staff Note (Confidential • Invisible to Merchant)</span>
-                        </span>
-                      </div>
-                      <textarea
-                        value={newStaffNote}
-                        onChange={(e) => setNewStaffNote(e.target.value)}
-                        rows={2}
-                        placeholder="Add investigation findings, gateway logs, or coordination notes for colleagues..."
-                        className="w-full p-3 rounded-xl bg-[#0d1527] border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-purple-500 transition-colors"
-                      />
-                      <div className="flex justify-end">
-                        <button
-                          type="submit"
-                          disabled={!newStaffNote.trim()}
-                          className="cursor-pointer px-4 py-2 rounded-full bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-medium disabled:opacity-50 w-full sm:w-auto text-center"
-                        >
-                          Add Staff Note
-                        </button>
-                      </div>
-                    </form>
-
-                    {/* List of Internal Notes */}
-                    <div className="space-y-3">
-                      {selectedTicket.internalNotes.length === 0 ? (
-                        <div className="p-8 text-center text-slate-500 text-xs">
-                          No internal notes logged on this ticket yet.
-                        </div>
-                      ) : (
-                        selectedTicket.internalNotes.map((note) => (
-                          <div
-                            key={note.id}
-                            className="p-3.5 rounded-xl bg-[#131d35] border border-white/5 space-y-1.5"
+                        {selectedTicket.refund.status === 'Pending Approval' && (
+                          <button
+                            onClick={() => {
+                              setRefundTicketToProcess(selectedTicket);
+                              setIsRefundModalOpen(true);
+                            }}
+                            style={{ fontWeight: 300 }}
+                            className="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500 text-black text-xs font-light hover:bg-amber-400 transition-colors"
                           >
-                            <div className="flex items-center justify-between text-xs flex-wrap gap-1">
-                              <span className="text-purple-300 font-medium">
-                                {note.author} ({note.authorRole})
-                              </span>
-                              <span className="text-slate-400 text-[11px]">{note.timestamp}</span>
-                            </div>
-                            <p className="text-slate-200 text-xs whitespace-pre-wrap">{note.text}</p>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 3: Resolution History Timeline */}
-                {activeDrawerTab === 'history' && (
-                  <div className="space-y-3 sm:space-y-4">
-                    {selectedTicket.resolutionHistory.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-start gap-3 p-3 rounded-xl bg-[#131d35] border border-white/5"
-                      >
-                        <div className="w-2 h-2 rounded-full bg-purple-400 mt-1.5 shrink-0" />
-                        <div className="space-y-0.5 flex-1 min-w-0">
-                          <div className="flex items-center justify-between text-xs flex-wrap gap-1">
-                            <span className="text-white font-medium">{item.action}</span>
-                            <span className="text-slate-400 text-[11px]">{item.timestamp}</span>
-                          </div>
-                          <p className="text-slate-300 text-xs">{item.details}</p>
-                          <p className="text-[11px] text-slate-400">By: {item.actor}</p>
-                        </div>
+                            Review Refund
+                          </button>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Modal Footer Controls */}
-              <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0d1527] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                  <span className="text-slate-400">Assign Specialist:</span>
-                  <select
-                    value={selectedTicket.assignedTo?.name || ''}
-                    onChange={(e) => handleAssignStaff(selectedTicket.id, e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-[#131d35] border border-white/10 text-white text-xs focus:outline-none cursor-pointer flex-1 sm:flex-initial"
-                  >
-                    <option value="">Unassigned</option>
-                    {SUPPORT_STAFF.map((staff) => (
-                      <option key={staff.name} value={staff.name}>
-                        {staff.name} ({staff.role})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <span className="text-slate-400">Status:</span>
-                  {(['Open', 'In Progress', 'Resolved'] as const).map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      suppressHydrationWarning
-                      onClick={() => handleUpdateStatus(selectedTicket.id, st)}
-                      className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition flex-1 sm:flex-initial text-center ${selectedTicket.status === st
-                          ? 'bg-purple-600 text-white'
-                          : 'bg-white/5 text-slate-300 hover:bg-white/10'
-                        }`}
-                    >
-                      {st}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MODAL 2: Process Refund Gateway Modal */}
-        {isRefundModalOpen && refundTicketToProcess && refundTicketToProcess.refund && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-[#0d1527] border border-amber-500/40 rounded-2xl sm:rounded-3xl w-full max-w-lg p-5 sm:p-6 space-y-5 sm:space-y-6 shadow-[0_0_50px_rgba(245,158,11,0.2)]">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-base sm:text-lg font-semibold text-white">Process Merchant Refund</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Direct Cashfree / Razorpay Gateway Payment Reversal
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setIsRefundModalOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white shrink-0"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs">
-                <div className="flex justify-between text-slate-300">
-                  <span>Refund Amount:</span>
-                  <span className="text-white font-bold text-base">
-                    ₹{refundTicketToProcess.refund.amount.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>Transaction ID:</span>
-                  <span className="font-mono text-amber-200 truncate ml-2">{refundTicketToProcess.refund.transactionId}</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>Payment Gateway:</span>
-                  <span className="text-white">{refundTicketToProcess.refund.gateway}</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>Merchant:</span>
-                  <span className="text-white truncate ml-2">
-                    {refundTicketToProcess.customerName} ({refundTicketToProcess.businessName})
-                  </span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>Stated Reason:</span>
-                  <span className="text-slate-200 truncate ml-2">{refundTicketToProcess.refund.reason}</span>
-                </div>
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-2">
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => handleProcessRefund('Reject')}
-                  className="cursor-pointer px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-medium text-center"
-                >
-                  Reject Request
-                </button>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => handleProcessRefund('Approve')}
-                  className="cursor-pointer px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/30 text-center"
-                >
-                  Approve &amp; Reverse ₹{refundTicketToProcess.refund.amount.toLocaleString()}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MODAL 3: Create Support Ticket */}
-        {isCreateModalOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in"
-            onClick={handleCloseCreateModal}
-          >
-            <div
-              className="bg-[#0b0e1b] border border-violet-500/40 rounded-2xl sm:rounded-[22px] w-full max-w-[640px] p-5 sm:p-6 space-y-4 shadow-[0_0_60px_rgba(139,92,246,0.25)] max-h-[92vh] overflow-y-auto purple-scrollbar relative"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <span>Create New Support Ticket</span>
-                    <span className="text-lg">🎟️</span>
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Log customer issue, billing dispute, or technical request
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={handleCloseCreateModal}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors shrink-0 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form onSubmit={handleCreateNewTicket} className="space-y-3.5 text-xs">
-                {/* Quick Customer Lookup */}
-                <div className="relative">
-                  <div className="flex items-center rounded-xl bg-[#12162b] border border-violet-500/35 focus-within:border-violet-400 focus-within:ring-1 focus-within:ring-violet-500/40 transition-all">
-                    <Search className="w-4 h-4 text-violet-400 ml-3.5 shrink-0" />
-                    <input
-                      type="text"
-                      value={customerLookupQuery}
-                      onChange={(e) => {
-                        setCustomerLookupQuery(e.target.value);
-                        setIsLookupDropdownOpen(true);
-                      }}
-                      onFocus={() => setIsLookupDropdownOpen(true)}
-                      placeholder="Quick Customer Lookup (Type business name, email, or store ID to auto-fill)"
-                      className="w-full pl-2.5 pr-3.5 py-2.5 bg-transparent text-white placeholder-slate-400 text-xs focus:outline-none"
-                    />
-                    {customerLookupQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCustomerLookupQuery('');
-                          setIsLookupDropdownOpen(false);
-                        }}
-                        className="p-1 mr-2 text-slate-400 hover:text-white cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
                     )}
                   </div>
 
-                  {/* Lookup Suggestions Dropdown */}
-                  {isLookupDropdownOpen && (
-                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-[#0f1325] border border-violet-500/30 rounded-xl shadow-2xl p-1.5 space-y-1">
-                      <div className="px-2.5 py-1 text-[10px] uppercase font-semibold text-violet-400 tracking-wider">
-                        Click merchant to auto-fill:
-                      </div>
-                      {filteredLookupCustomers.map((c) => (
-                        <button
-                          key={c.storeName}
-                          type="button"
-                          onClick={() => handleSelectLookupCustomer(c)}
-                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-violet-600/20 flex items-center justify-between transition-colors group cursor-pointer"
+                  {/* Conversation Messages Thread */}
+                  {selectedTicket.messages && selectedTicket.messages.length > 0 && (
+                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                      {selectedTicket.messages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`p-3 rounded-xl border text-xs sm:text-sm ${
+                            msg.sender === 'agent'
+                              ? 'bg-purple-500/10 border-purple-500/30 ml-6'
+                              : 'bg-[#081226] border-white/10 mr-6'
+                          }`}
                         >
-                          <div>
-                            <div className="text-white font-medium text-xs group-hover:text-violet-200">{c.storeName}</div>
-                            <div className="text-[11px] text-slate-400">
-                              {c.customerName} • {c.email}
-                            </div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                            <span className="text-white font-light">{msg.senderName}</span>
+                            <span className="flex items-center gap-1.5">
+                              <span>{msg.timestamp}</span>
+                              {msg.sender === 'agent' && (
+                                <span
+                                  className="inline-flex items-center gap-0.5 text-[10px]"
+                                  title={
+                                    msg.status === 'read'
+                                      ? 'Read by customer'
+                                      : msg.status === 'delivered'
+                                        ? 'Delivered to customer'
+                                        : 'Sent'
+                                  }
+                                >
+                                  {msg.status === 'read' ? (
+                                    <CheckCheck className="w-3.5 h-3.5 text-sky-400" />
+                                  ) : msg.status === 'delivered' ? (
+                                    <CheckCheck className="w-3.5 h-3.5 text-slate-400" />
+                                  ) : (
+                                    <Check className="w-3.5 h-3.5 text-slate-500" />
+                                  )}
+                                </span>
+                              )}
+                            </span>
                           </div>
-                          <span className="text-[10px] text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-md border border-violet-500/20">
-                            Auto-fill
-                          </span>
-                        </button>
+                          <p className="text-slate-200 font-light whitespace-pre-wrap">{msg.text}</p>
+                          {msg.imageUrl && (
+                            <div className="mt-2">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewImage({ url: msg.imageUrl!, name: msg.imageName })}
+                                className="inline-block cursor-pointer text-left"
+                              >
+                                <img
+                                  src={msg.imageUrl}
+                                  alt={msg.imageName || 'Attached screenshot'}
+                                  className="max-h-56 rounded-lg border border-white/10 object-contain bg-black/30 hover:opacity-90 transition-opacity"
+                                />
+                              </button>
+                              {msg.imageName && (
+                                <p className="text-[11px] text-slate-400 mt-1">{msg.imageName}</p>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   )}
-                </div>
 
-                {/* Business / Store Name & Customer Name */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-slate-300 font-medium mb-1.5 text-xs">
-                      Business / Store Name <span className="text-rose-400">*</span>
+                  {/* Reply Form to Merchant */}
+                  <form onSubmit={handleSendMerchantReply} className="space-y-3">
+                    <label style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light flex items-center gap-2">
+                      <Send className="w-3.5 h-3.5 text-purple-400" />
+                      <span>Send Official Reply / Resolution Update to Merchant:</span>
                     </label>
-                    <div className="flex items-center rounded-xl bg-[#12162b] border border-slate-700/60 focus-within:border-violet-500 transition-all">
-                      <Store className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
-                      <input
-                        type="text"
-                        required
-                        suppressHydrationWarning
-                        value={newTicketBusiness}
-                        onChange={(e) => setNewTicketBusiness(e.target.value)}
-                        placeholder="e.g. Royal Silks Store"
-                        className="w-full pl-2.5 pr-3.5 py-2.5 bg-transparent text-white placeholder-slate-500 text-xs focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-slate-300 font-medium mb-1.5 text-xs">
-                      Customer Name <span className="text-rose-400">*</span>
-                    </label>
-                    <div className="flex items-center rounded-xl bg-[#12162b] border border-slate-700/60 focus-within:border-violet-500 transition-all">
-                      <User className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
-                      <input
-                        type="text"
-                        required
-                        suppressHydrationWarning
-                        value={newTicketCustomer}
-                        onChange={(e) => setNewTicketCustomer(e.target.value)}
-                        placeholder="e.g. Ramesh Patel"
-                        className="w-full pl-2.5 pr-3.5 py-2.5 bg-transparent text-white placeholder-slate-500 text-xs focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Customer Email & Contact Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-slate-300 font-medium mb-1.5 text-xs">
-                      Customer Email <span className="text-rose-400">*</span>
-                    </label>
-                    <div className="flex items-center rounded-xl bg-[#12162b] border border-slate-700/60 focus-within:border-violet-500 transition-all">
-                      <Mail className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
-                      <input
-                        type="email"
-                        required
-                        suppressHydrationWarning
-                        value={newTicketEmail}
-                        onChange={(e) => setNewTicketEmail(e.target.value)}
-                        placeholder="merchant@domain.com"
-                        className="w-full pl-2.5 pr-3.5 py-2.5 bg-transparent text-white placeholder-slate-500 text-xs focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-slate-300 font-medium mb-1.5 text-xs">Contact Phone</label>
-                    <div className="flex items-center rounded-xl bg-[#12162b] border border-slate-700/60 focus-within:border-violet-500 transition-all">
-                      <Phone className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
-                      <input
-                        type="tel"
-                        suppressHydrationWarning
-                        value={newTicketPhone}
-                        onChange={(e) => setNewTicketPhone(e.target.value)}
-                        placeholder="+91 98000 00000"
-                        className="w-full pl-2.5 pr-3.5 py-2.5 bg-transparent text-white placeholder-slate-500 text-xs focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Category */}
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1.5 text-xs">
-                    Category <span className="text-rose-400">*</span>
-                  </label>
-                  <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCategoryDropdownOpen((prev) => !prev);
-                          setIsStaffDropdownOpen(false);
-                          setIsLookupDropdownOpen(false);
-                        }}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#12162b] border border-slate-700/60 hover:border-slate-600 focus:border-violet-500 text-white flex items-center justify-between text-xs transition-all cursor-pointer min-h-[42px]"
-                      >
-                        <div className="flex items-center gap-2.5 truncate">
-                          <CreditCard className="w-4 h-4 text-amber-400 shrink-0" />
-                          <span className="truncate">{newTicketCategory}</span>
-                        </div>
-                        <ChevronDown
-                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-                            isCategoryDropdownOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-
-                      {isCategoryDropdownOpen && (
-                        <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#0f1325] border border-violet-500/30 rounded-xl shadow-2xl py-1.5 max-h-48 overflow-y-auto purple-scrollbar">
-                          {CATEGORY_OPTIONS.map((cat) => (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => {
-                                setNewTicketCategory(cat);
-                                setIsCategoryDropdownOpen(false);
-                              }}
-                              className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                                newTicketCategory === cat
-                                  ? 'bg-violet-600/20 text-violet-300 font-medium'
-                                  : 'text-slate-300 hover:bg-white/5'
-                              }`}
-                            >
-                              <span>{cat}</span>
-                              {newTicketCategory === cat && <Check className="w-3.5 h-3.5 text-violet-400" />}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                </div>
-
-                {/* Refund amount if refund category */}
-                {newTicketCategory === 'Refund Request' && (
-                  <div>
-                    <label className="block text-amber-300 font-medium mb-1.5">
-                      Refund Amount (INR ₹)
-                    </label>
-                    <input
-                      type="number"
-                      suppressHydrationWarning
-                      value={newTicketRefundAmount}
-                      onChange={(e) => setNewTicketRefundAmount(e.target.value)}
-                      placeholder="4999"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#131d35] border border-amber-500/40 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                    <textarea
+                      value={merchantReplyText}
+                      onChange={e => setMerchantReplyText(e.target.value)}
+                      rows={3}
+                      placeholder="Type official reply to merchant... (Dispatches instant Email & WhatsApp notification)"
+                      style={{ fontWeight: 300 }}
+                      className="w-full p-3 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                     />
-                  </div>
-                )}
+                    <div className="flex items-center justify-between">
+                      <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 font-light">
+                        Automatically changes status to &apos;Pending Merchant&apos;
+                      </span>
+                      <button
+                        type="submit"
+                        disabled={!merchantReplyText.trim()}
+                        style={{ 
+                          background: SIGNATURE_GRADIENT,
+                          fontWeight: 300
+                        }}
+                        className="cursor-pointer px-4 py-2 rounded-xl text-white text-xs font-light !font-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send Merchant Reply</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
 
-                {/* Ticket Subject */}
+              {/* TAB 2: Internal Staff Notes */}
+              {activeDrawerTab === 'notes' && (
+                <div className="space-y-6">
+                  {/* Append Note Form */}
+                  <form onSubmit={handleAddInternalNote} className="space-y-3 bg-[#081226] p-4 rounded-2xl border border-purple-500/20">
+                    <div className="flex items-center justify-between text-xs text-purple-300">
+                      <span className="flex items-center gap-1.5 font-light">
+                        <Lock className="w-3.5 h-3.5 text-purple-400" />
+                        <span style={{ fontWeight: 300 }}>Internal Staff Note (Confidential • Invisible to Merchant)</span>
+                      </span>
+                    </div>
+                    <textarea
+                      value={newStaffNote}
+                      onChange={e => setNewStaffNote(e.target.value)}
+                      rows={2}
+                      placeholder="Add investigation findings, gateway logs, or coordination notes for colleagues..."
+                      style={{ fontWeight: 300 }}
+                      className="w-full p-3 rounded-xl bg-[#0b162c] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={!newStaffNote.trim()}
+                        style={{ fontWeight: 300 }}
+                        className="cursor-pointer px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-light !font-light disabled:opacity-50"
+                      >
+                        Add Staff Note
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* List of Internal Notes */}
+                  <div className="space-y-3">
+                    {selectedTicket.internalNotes.length === 0 ? (
+                      <div className="p-8 text-center text-slate-500 text-xs font-light">
+                        No internal staff notes recorded yet for this ticket.
+                      </div>
+                    ) : (
+                      selectedTicket.internalNotes.map(note => (
+                        <div key={note.id} className="p-4 rounded-xl bg-[#081226] border border-white/5 space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span style={{ fontWeight: 300 }} className="text-purple-300 font-light flex items-center gap-1.5">
+                              <User className="w-3.5 h-3.5" />
+                              {note.author} <span className="text-slate-500">({note.authorRole})</span>
+                            </span>
+                            <span style={{ fontWeight: 300 }} className="text-slate-500 text-[11px] font-light">
+                              {note.timestamp}
+                            </span>
+                          </div>
+                          <p style={{ fontWeight: 300 }} className="text-slate-300 text-xs font-light !font-light leading-relaxed">
+                            {note.text}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: Resolution History & Audit Log */}
+              {activeDrawerTab === 'history' && (
+                <div className="space-y-4">
+                  <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-purple-500/30">
+                    {selectedTicket.resolutionHistory.map((hist, idx) => (
+                      <div key={hist.id || idx} className="relative group">
+                        {/* Timeline Pin */}
+                        <div className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[#081226] border-2 border-purple-500 flex items-center justify-center">
+                          <div className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                        </div>
+                        <div className="bg-[#081226] p-3.5 rounded-xl border border-white/5 space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span style={{ fontWeight: 300 }} className="text-white font-light flex items-center gap-1.5">
+                              {hist.action}
+                            </span>
+                            <span style={{ fontWeight: 300 }} className="text-slate-500 text-[11px] font-light">
+                              {hist.timestamp}
+                            </span>
+                          </div>
+                          <p style={{ fontWeight: 300 }} className="text-slate-400 text-xs font-light !font-light">
+                            {hist.details}
+                          </p>
+                          <div className="text-[10px] text-purple-400/80 font-light pt-0.5">
+                            By: {hist.actor}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer Controls: Quick Actions */}
+            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#081226] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2">
+                <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Assignee:</span>
+                <select
+                  value={selectedTicket.assignedTo?.name || ''}
+                  onChange={e => handleAssignAgent(selectedTicket.id, e.target.value)}
+                  style={{ fontWeight: 300 }}
+                  className="bg-[#0b162c] border border-white/10 text-white rounded-lg px-2.5 py-1.5 font-light !font-light text-xs focus:outline-none"
+                >
+                  <option value="">Unassigned</option>
+                  {SUPPORT_STAFF.map(s => (
+                    <option key={s.name} value={s.name}>{s.name} ({s.role})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleUpdateStatus(selectedTicket.id, 'In Progress')}
+                  style={{ fontWeight: 300 }}
+                  className="cursor-pointer px-3 py-1.5 rounded-xl bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 border border-purple-500/30 font-light"
+                >
+                  Mark In Progress
+                </button>
+
+                <button
+                  onClick={() => handleUpdateStatus(selectedTicket.id, 'Resolved')}
+                  style={{ fontWeight: 300 }}
+                  className="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 font-light flex items-center gap-1"
+                >
+                  <CheckCheck className="w-3.5 h-3.5" />
+                  <span>Mark Resolved</span>
+                </button>
+
+                <button
+                  onClick={() => setIsDetailDrawerOpen(false)}
+                  style={{ fontWeight: 300 }}
+                  className="cursor-pointer px-4 py-1.5 rounded-xl bg-white/10 text-white hover:bg-white/20 font-light"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Process Refund Request Modal */}
+      {isRefundModalOpen && refundTicketToProcess && refundTicketToProcess.refund && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-[#0b1528] border border-amber-500/40 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                  <CreditCard className="w-5 h-5" />
+                </div>
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1.5 text-xs">
-                    Ticket Subject <span className="text-rose-400">*</span>
+                  <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light !font-light">
+                    Process Merchant Refund
+                  </h3>
+                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                    Ticket: {refundTicketToProcess.id} • {refundTicketToProcess.businessName}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setIsRefundModalOpen(false);
+                  setRefundTicketToProcess(null);
+                }}
+                className="cursor-pointer p-1 text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Refund Details Summary Card */}
+            <div className="p-4 rounded-2xl bg-[#081226] border border-white/10 space-y-3">
+              <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">Refund Amount:</span>
+                <span style={{ fontWeight: 300 }} className="text-xl text-amber-300 font-light !font-light">
+                  ₹{refundTicketToProcess.refund.amount.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Gateway Reference:</span>
+                <span style={{ fontWeight: 300 }} className="text-slate-200 font-mono font-light">
+                  {refundTicketToProcess.refund.transactionId}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Payment Method:</span>
+                <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">
+                  {refundTicketToProcess.refund.gateway}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span style={{ fontWeight: 300 }} className="text-slate-400 font-light">Customer / Merchant:</span>
+                <span style={{ fontWeight: 300 }} className="text-slate-200 font-light">
+                  {refundTicketToProcess.customerName}
+                </span>
+              </div>
+              <div className="pt-2 border-t border-white/5">
+                <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 font-light block">Reason:</span>
+                <p style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light italic">
+                  &quot;{refundTicketToProcess.refund.reason}&quot;
+                </p>
+              </div>
+            </div>
+
+            {/* Gateway Reversal Notice */}
+            <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-200 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-purple-400 shrink-0" />
+              <span style={{ fontWeight: 300 }} className="font-light">
+                Approving this refund will immediately reverse the amount via Razorpay API and notify the merchant via SMS &amp; Email.
+              </span>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                onClick={() => handleProcessRefund('Reject')}
+                style={{ fontWeight: 300 }}
+                className="cursor-pointer px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-light !font-light transition-colors"
+              >
+                Reject Request
+              </button>
+              <button
+                onClick={() => handleProcessRefund('Approve')}
+                style={{ 
+                  background: 'linear-gradient(90deg, #10b981 0%, #059669 100%)',
+                  fontWeight: 300
+                }}
+                className="cursor-pointer px-5 py-2.5 rounded-xl text-white text-xs font-light !font-light shadow-lg shadow-emerald-500/20 hover:opacity-95 transition-all flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Approve &amp; Trigger Gateway Refund</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: Create / Log New Ticket Modal */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-[#0b1528] border border-purple-500/30 rounded-3xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                  <Headphones className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 style={{ fontWeight: 300 }} className="text-lg text-white font-light !font-light">
+                    Create / Log Support Ticket
+                  </h3>
+                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-400 font-light">
+                    Log merchant complaints, AI issues, payment errors, or refund cases
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsCreateModalOpen(false)}
+                className="cursor-pointer p-1 text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Form Body */}
+            <form onSubmit={handleCreateNewTicket} className="p-6 overflow-y-auto purple-scrollbar space-y-5 flex-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                {/* Business Name */}
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                    Business / Store Name *
                   </label>
                   <input
                     type="text"
                     required
-                    suppressHydrationWarning
-                    value={newTicketSubject}
-                    onChange={(e) => setNewTicketSubject(e.target.value)}
-                    placeholder="e.g. Payment failure: My payment is stuck"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#12162b] border border-slate-700/60 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500 transition-all"
+                    value={newTicketBusiness}
+                    onChange={e => setNewTicketBusiness(e.target.value)}
+                    placeholder="e.g. Surat Sarees Emporium"
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
 
-                {/* Detailed Issue Description (Rich toolbar + Attachment bar) */}
-                <div className="rounded-xl bg-[#12162b] border border-slate-700/60 focus-within:border-violet-500 transition-all overflow-hidden">
-                  <div className="flex items-center justify-between px-3.5 pt-2.5 pb-1 border-b border-white/[0.04]">
-                    <label className="text-slate-300 font-medium text-xs">
-                      Detailed Issue Description <span className="text-rose-400">*</span>
-                    </label>
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <button
-                        type="button"
-                        title="Bold"
-                        onClick={() => handleFormatText('bold')}
-                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 hover:text-white transition-colors text-xs font-bold cursor-pointer"
-                      >
-                        B
-                      </button>
-                      <button
-                        type="button"
-                        title="Italic"
-                        onClick={() => handleFormatText('italic')}
-                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 hover:text-white transition-colors text-xs italic font-serif cursor-pointer"
-                      >
-                        I
-                      </button>
-                      <button
-                        type="button"
-                        title="Insert Link"
-                        onClick={() => handleFormatText('link')}
-                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Link2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        title="List"
-                        onClick={() => handleFormatText('list')}
-                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <List className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Code"
-                        onClick={() => handleFormatText('code')}
-                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Code2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <textarea
-                    rows={3}
-                    required
-                    value={newTicketDesc}
-                    onChange={(e) => setNewTicketDesc(e.target.value)}
-                    placeholder="Provide transaction IDs, error details, or merchant concerns..."
-                    className="w-full px-3.5 py-2 bg-transparent border-0 text-white placeholder-slate-500 text-xs focus:outline-none resize-none leading-relaxed min-h-[75px]"
-                  />
-
-                  <div
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={handleFileDrop}
-                    className="border-t border-white/[0.05] px-3.5 py-2 bg-white/[0.02] flex items-center justify-between text-xs"
-                  >
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      className="hidden"
-                      id="ticket-file-upload"
-                    />
-                    <label
-                      htmlFor="ticket-file-upload"
-                      className="flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer transition-colors"
-                    >
-                      <Paperclip className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="text-[11px] sm:text-xs">
-                        {attachedFileName ? (
-                          <span className="text-violet-300 font-medium">Attached: {attachedFileName}</span>
-                        ) : (
-                          'Drag & drop files here, or browse (Max 5MB)'
-                        )}
-                      </span>
-                    </label>
-
-                    {attachedFileName && (
-                      <button
-                        type="button"
-                        onClick={() => setAttachedFileName(null)}
-                        className="text-slate-400 hover:text-rose-400 p-0.5 rounded cursor-pointer"
-                        title="Remove attached file"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Assign Specialist */}
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1.5 text-xs">
-                    Assign Specialist <span className="text-rose-400">*</span>
+                {/* Customer Contact Name */}
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                    Customer / Merchant Name *
                   </label>
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsStaffDropdownOpen((prev) => !prev);
-                        setIsCategoryDropdownOpen(false);
-                        setIsLookupDropdownOpen(false);
-                      }}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#12162b] border border-slate-700/60 hover:border-slate-600 focus:border-violet-500 text-white flex items-center justify-between text-xs transition-all cursor-pointer min-h-[42px]"
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <User className="w-4 h-4 text-slate-400 shrink-0" />
-                        <span className="text-slate-200 truncate">
-                          {newTicketAssignedAgent ? newTicketAssignedAgent : 'Leave Unassigned (Queue for Dispatch)'}
-                        </span>
-                      </div>
+                  <input
+                    type="text"
+                    required
+                    value={newTicketCustomer}
+                    onChange={e => setNewTicketCustomer(e.target.value)}
+                    placeholder="e.g. Rajesh Kumar"
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                  />
+                </div>
+              </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        {/* 3 mini circular avatars stacked */}
-                        <div className="flex items-center -space-x-1.5">
-                          <Image
-                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
-                            alt="Staff 1"
-                            width={22}
-                            height={22}
-                            className="w-5 h-5 rounded-full border-2 border-[#12162b] object-cover"
-                          />
-                          <Image
-                            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80"
-                            alt="Staff 2"
-                            width={22}
-                            height={22}
-                            className="w-5 h-5 rounded-full border-2 border-[#12162b] object-cover"
-                          />
-                          <Image
-                            src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80"
-                            alt="Staff 3"
-                            width={22}
-                            height={22}
-                            className="w-5 h-5 rounded-full border-2 border-[#12162b] object-cover"
-                          />
-                        </div>
-                        <ChevronDown
-                          className={`w-4 h-4 text-slate-400 transition-transform ${
-                            isStaffDropdownOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </div>
-                    </button>
-
-                    {isStaffDropdownOpen && (
-                      <div className="absolute left-0 right-0 bottom-full mb-1.5 z-30 bg-[#0f1325] border border-violet-500/30 rounded-xl shadow-2xl py-1.5 max-h-56 overflow-y-auto purple-scrollbar">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setNewTicketAssignedAgent('');
-                            setIsStaffDropdownOpen(false);
-                          }}
-                          className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                            !newTicketAssignedAgent
-                              ? 'bg-violet-600/20 text-violet-300 font-medium'
-                              : 'text-slate-300 hover:bg-white/5'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <User className="w-3.5 h-3.5 text-slate-400" />
-                            <span>Leave Unassigned (Queue for Dispatch)</span>
-                          </div>
-                          {!newTicketAssignedAgent && <Check className="w-3.5 h-3.5 text-violet-400" />}
-                        </button>
-
-                        {SUPPORT_STAFF.map((staff) => (
-                          <button
-                            key={staff.name}
-                            type="button"
-                            onClick={() => {
-                              setNewTicketAssignedAgent(staff.name);
-                              setIsStaffDropdownOpen(false);
-                            }}
-                            className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                              newTicketAssignedAgent === staff.name
-                                ? 'bg-violet-600/20 text-violet-300 font-medium'
-                                : 'text-slate-300 hover:bg-white/5'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <Image
-                                src={staff.avatar}
-                                alt={staff.name}
-                                width={24}
-                                height={24}
-                                className="w-6 h-6 rounded-full object-cover"
-                              />
-                              <div>
-                                <div className="text-white font-medium">{staff.name}</div>
-                                <div className="text-[10px] text-slate-400">{staff.role}</div>
-                              </div>
-                            </div>
-                            {newTicketAssignedAgent === staff.name && <Check className="w-3.5 h-3.5 text-violet-400" />}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                {/* Email */}
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={newTicketEmail}
+                    onChange={e => setNewTicketEmail(e.target.value)}
+                    placeholder="merchant@example.com"
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                  />
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    suppressHydrationWarning
-                    onClick={handleCloseCreateModal}
-                    className="cursor-pointer px-4 py-2 text-slate-400 hover:text-white text-xs font-medium transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-violet-600/30 transition-all flex items-center justify-center gap-1.5"
-                  >
-                    Create Support Ticket
-                  </button>
+                {/* Phone */}
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                    Phone / WhatsApp Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={newTicketPhone}
+                    onChange={e => setNewTicketPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                  />
                 </div>
-              </form>
-            </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                {/* Category */}
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                    Category *
+                  </label>
+                  <select
+                    value={newTicketCategory}
+                    onChange={e => setNewTicketCategory(e.target.value as any)}
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+                  >
+                    <option value="Payment & Billing">Payment &amp; Billing</option>
+                    <option value="Refund Request">Refund Request</option>
+                    <option value="AI Generation Issue">AI Generation Issue</option>
+                    <option value="Storefront & Domain">Storefront &amp; Domain</option>
+                    <option value="General Complaint">General Complaint</option>
+                  </select>
+                </div>
+
+                {/* Priority */}
+                <div className="space-y-2">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                    Priority Level *
+                  </label>
+                  <select
+                    value={newTicketPriority}
+                    onChange={e => setNewTicketPriority(e.target.value as any)}
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+                  >
+                    <option value="Critical">Critical (Immediate Escalation)</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* If Refund Request: Refund Amount Input */}
+              {newTicketCategory === 'Refund Request' && (
+                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 animate-in fade-in">
+                  <label style={{ fontWeight: 300 }} className="block text-xs text-amber-300 font-light flex items-center gap-1.5 mb-1.5">
+                    <DollarSign className="w-3.5 h-3.5" />
+                    <span>Refund Amount Claimed (₹ INR) *</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={newTicketRefundAmount}
+                    onChange={e => setNewTicketRefundAmount(e.target.value)}
+                    placeholder="e.g. 4999"
+                    style={{ fontWeight: 300 }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-amber-500 transition-colors"
+                  />
+                </div>
+              )}
+
+              {/* Subject */}
+              <div className="space-y-2">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  Ticket Subject / Summary *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newTicketSubject}
+                  onChange={e => setNewTicketSubject(e.target.value)}
+                  placeholder="e.g. Double payment deduction on UPI renewal"
+                  style={{ fontWeight: 300 }}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+                />
+              </div>
+
+              {/* Detailed Description */}
+              <div className="space-y-2">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  Detailed Issue Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={newTicketDesc}
+                  onChange={e => setNewTicketDesc(e.target.value)}
+                  placeholder="Provide transaction IDs, error codes, prompt strings or customer concerns..."
+                  style={{ fontWeight: 300 }}
+                  className="w-full p-3.5 rounded-xl bg-[#081226] border border-white/10 text-white placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors leading-relaxed"
+                />
+              </div>
+
+              {/* Assign Agent */}
+              <div className="space-y-2">
+                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-300 font-light mb-1.5">
+                  Assign Staff Specialist
+                </label>
+                <select
+                  value={newTicketAssignedAgent}
+                  onChange={e => setNewTicketAssignedAgent(e.target.value)}
+                  style={{ fontWeight: 300 }}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+                >
+                  <option value="">Leave Unassigned (Queue for Dispatch)</option>
+                  {SUPPORT_STAFF.map(s => (
+                    <option key={s.name} value={s.name}>{s.name} — {s.role}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Submit / Cancel */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/5">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  style={{ fontWeight: 300 }}
+                  className="cursor-pointer px-4 py-2 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs font-light"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{ 
+                    background: SIGNATURE_GRADIENT,
+                    fontWeight: 300
+                  }}
+                  className="cursor-pointer px-5 py-2 rounded-xl text-white text-xs font-light !font-light shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Create Ticket</span>
+                </button>
+              </div>
+            </form>
           </div>
-        )}
+        </div>
+      )}
     </div>
   );
 }

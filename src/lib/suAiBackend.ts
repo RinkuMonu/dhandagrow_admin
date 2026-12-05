@@ -4,6 +4,7 @@
  */
 
 import { SignJWT } from 'jose';
+import { getMongoDb } from './mongo';
 
 export interface BackendHealth {
   connected: boolean;
@@ -43,13 +44,42 @@ export const SU_AI_BACKEND_URL =
 const SU_AI_JWT_SECRET =
   process.env.SU_AI_JWT_SECRET || 'your_super_secret_access_key';
 
+let cachedAdminBackendId: string | null = null;
+
+async function resolveAdminBackendId(): Promise<string> {
+  if (process.env.SU_AI_ADMIN_ID) return process.env.SU_AI_ADMIN_ID;
+  if (cachedAdminBackendId) return cachedAdminBackendId;
+
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const adminDoc = await mongoDb
+        .collection('users')
+        .findOne(
+          { role: { $in: ['admin', 'super_admin', 'administrator'] } },
+          { projection: { _id: 1 } }
+        );
+      if (adminDoc?._id) {
+        cachedAdminBackendId = String(adminDoc._id);
+        return cachedAdminBackendId;
+      }
+    }
+  } catch {
+    // Fallback to default id
+  }
+  return '6afc2246d7fbb9a519beb1b2';
+}
+
 /**
  * Generate a signed system-level Admin JWT token for SU_AI_Backend API calls
  */
-export async function generateAdminBackendToken(adminId = '6afc2246d7fbb9a519beb1b2'): Promise<string> {
+export async function generateAdminBackendToken(
+  adminId?: string
+): Promise<string> {
+  const resolvedId = adminId || (await resolveAdminBackendId());
   const secretKey = new TextEncoder().encode(SU_AI_JWT_SECRET);
   return new SignJWT({
-    sub: adminId,
+    sub: resolvedId,
     system_admin: true
   })
     .setProtectedHeader({ alg: 'HS256' })

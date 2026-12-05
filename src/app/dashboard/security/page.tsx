@@ -212,10 +212,10 @@ export default function SecurityCenterPage() {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Shield className="w-6 h-6 text-emerald-400" />
-            Security & Audit Intelligence Center
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
+            <Shield className="w-6 h-6 text-emerald-400 shrink-0" />
+            <span className="truncate">Security & Audit Intelligence Center</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
             Application login rate limits, security events and development session records
@@ -224,7 +224,7 @@ export default function SecurityCenterPage() {
 
         <button
           onClick={exportAuditLogs}
-          className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4" />
           <span>Export Audit Trail (JSON)</span>
@@ -232,62 +232,64 @@ export default function SecurityCenterPage() {
       </div>
 
       {/* Security Health KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
         <StatsCard
           title="Admin Login Blocks"
           value={String(securityStats?.blockedLoginIpsCount ?? 0)}
           icon={Lock}
           description="In-process sign-in blocklist"
+          accentColor="brand"
         />
         <StatsCard
           title="Threat Level"
           value={securityStats?.threatLevel || 'Monitor'}
           icon={AlertTriangle}
           description="Based on recent audit events"
+          accentColor="blue"
         />
         <StatsCard
           title="Flagged Sign-ins (24h)"
           value={String(securityStats?.blockedAttemptsLast24h ?? 0)}
           icon={UserX}
           description="Matched audit records"
+          accentColor="purple"
         />
         <StatsCard
           title="2FA Enforcement"
           value={securityStats?.twoFactorEnforcedRate || '0%'}
           icon={KeyRound}
           description="Admin accounts protected"
+          accentColor="green"
         />
-
       </div>
 
       {/* 2FA & Password Management Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Two-Factor Authentication & Account Hardening */}
-        <div className="lg:col-span-6 glass-card p-6 flex flex-col justify-between">
+        <div className="lg:col-span-6 glass-card p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <KeyRound className="w-5 h-5 text-purple-400" />
-              <h2 className="text-base font-normal text-white">Two-Factor Authentication (2FA)</h2>
+              <KeyRound className="w-5 h-5 text-purple-400 shrink-0" />
+              <h2 className="text-base font-medium text-white">Two-Factor Authentication (2FA)</h2>
             </div>
             <p className="text-xs text-slate-400 mb-4">
               Add a mandatory layer of defense by requiring an OTP security token alongside password on login.
             </p>
 
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs font-normal text-white block">Configured OTP check</span>
+                  <span className="text-xs font-medium text-white block">Configured OTP check</span>
                   <span className="text-[11px] text-slate-400">
                     Status:{' '}
-                    <span className={twoFactorEnabled ? 'text-emerald-400 font-normal' : 'text-amber-400 font-normal'}>
+                    <span className={twoFactorEnabled ? 'text-emerald-400 font-medium' : 'text-amber-400 font-medium'}>
                       {twoFactorEnabled ? 'Enabled & Required' : 'Disabled'}
                     </span>
                   </span>
                 </div>
                 <button
                   onClick={handleToggle2FA}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-normal border transition ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition shrink-0 self-start sm:self-auto cursor-pointer ${
                     twoFactorEnabled
                       ? 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
                       : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
@@ -298,7 +300,7 @@ export default function SecurityCenterPage() {
               </div>
 
               <div className="text-[11px] text-slate-400 pt-2 border-t border-white/5 space-y-1">
-                {process.env.NODE_ENV !== 'production' && <div>• Development OTP code: <code className="text-emerald-400 font-normal font-mono">654321</code></div>}
+                {process.env.NODE_ENV !== 'production' && <div>• Development OTP code: <code className="text-emerald-400 font-medium font-mono">654321</code></div>}
                 <div>• This scaffold uses a fixed code; connect a real TOTP or OTP provider before production.</div>
                 <div>• Login rate limit: 5 failed attempts locks the key for 15 minutes.</div>
               </div>
@@ -307,21 +309,21 @@ export default function SecurityCenterPage() {
 
           {/* Quick IP Firewall Block Form */}
           <div className="mt-6 pt-5 border-t border-white/10">
-            <span className="text-xs font-normal text-white uppercase tracking-wider block mb-2 flex items-center gap-1.5">
-              <Ban className="w-4 h-4 text-rose-400" />
+            <span className="text-xs font-medium text-white uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+              <Ban className="w-4 h-4 text-rose-400 shrink-0" />
               Block IP from admin sign-in
             </span>
-            <form onSubmit={handleBlockIp} className="flex gap-2">
+            <form onSubmit={handleBlockIp} className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={ipToBlock}
                 onChange={(e) => setIpToBlock(e.target.value)}
                 placeholder="IPv4 or IPv6 address"
-                className="glass-input flex-1 px-3 py-1.5 rounded-xl text-xs font-mono"
+                className="glass-input flex-1 px-3 py-2 rounded-xl text-xs font-mono"
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-xl text-xs font-normal text-rose-300 bg-rose-500/20 border border-rose-500/30 hover:bg-rose-500/30 transition"
+                className="px-4 py-2 rounded-xl text-xs font-medium text-rose-300 bg-rose-500/20 border border-rose-500/30 hover:bg-rose-500/30 transition shrink-0 cursor-pointer"
               >
                 Block sign-in
               </button>
@@ -331,7 +333,7 @@ export default function SecurityCenterPage() {
                 {blockedLoginIps.map((ip) => (
                   <div key={ip} className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
                     <code className="text-[11px] font-mono text-slate-300">{ip}</code>
-                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-normal text-emerald-300 hover:text-emerald-200">Unblock</button>
+                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-medium text-emerald-300 hover:text-emerald-200 cursor-pointer">Unblock</button>
                   </div>
                 ))}
                 <p className="text-[10px] text-slate-400">Blocks apply to admin sign-in only and reset when the server restarts.</p>
@@ -341,10 +343,10 @@ export default function SecurityCenterPage() {
         </div>
 
         {/* Change Admin Password */}
-        <div className="lg:col-span-6 glass-card p-6">
+        <div className="lg:col-span-6 glass-card p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-2">
-            <Lock className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-base font-normal text-white">Update Admin Credentials</h2>
+            <Lock className="w-5 h-5 text-emerald-400 shrink-0" />
+            <h2 className="text-base font-medium text-white">Update Admin Credentials</h2>
           </div>
           <p className="text-xs text-slate-400 mb-5">
             Passwords must contain uppercase, numbers, symbols and minimum 8 characters.
@@ -366,7 +368,7 @@ export default function SecurityCenterPage() {
 
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-normal text-slate-300 mb-2.5">Current Passcode</label>
+              <label className="block text-xs font-medium text-slate-300 mb-2">Current Passcode</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -374,39 +376,39 @@ export default function SecurityCenterPage() {
                   placeholder="Enter current password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="glass-input w-full px-3 pr-10 py-2 rounded-xl text-xs font-mono"
+                  className="glass-input w-full px-3 pr-10 py-2.5 rounded-xl text-xs font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
               <div>
-                <label className="block text-xs font-normal text-slate-300 mb-2.5">New Passcode</label>
+                <label className="block text-xs font-medium text-slate-300 mb-2">New Passcode</label>
                 <input
                   type="password"
                   required
                   placeholder="Min 8 characters"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="glass-input w-full px-3 py-2 rounded-xl text-xs font-mono"
+                  className="glass-input w-full px-3 py-2.5 rounded-xl text-xs font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-normal text-slate-300 mb-2.5">Confirm New</label>
+                <label className="block text-xs font-medium text-slate-300 mb-2">Confirm New</label>
                 <input
                   type="password"
                   required
                   placeholder="Re-enter password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="glass-input w-full px-3 py-2 rounded-xl text-xs font-mono"
+                  className="glass-input w-full px-3 py-2.5 rounded-xl text-xs font-mono"
                 />
               </div>
             </div>
@@ -435,7 +437,7 @@ export default function SecurityCenterPage() {
                 style={{
                   background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
                 }}
-                className="px-6 py-2.5 rounded-xl text-xs font-normal text-white hover:brightness-110 transition shadow-lg shadow-[#fc9a5d]/20 cursor-pointer inline-flex items-center justify-center"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-medium text-white hover:brightness-110 transition shadow-lg shadow-[#fc9a5d]/20 cursor-pointer inline-flex items-center justify-center"
               >
                 Update Passcode & Re-encrypt
               </button>
@@ -445,38 +447,38 @@ export default function SecurityCenterPage() {
       </div>
 
       {/* Active Sessions Grid */}
-      <div className="glass-card p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Laptop className="w-5 h-5 text-purple-400" />
+      <div className="glass-card p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div className="flex items-start sm:items-center gap-2.5">
+            <Laptop className="w-5 h-5 text-purple-400 shrink-0 mt-0.5 sm:mt-0" />
             <div>
-              <h2 className="text-base font-normal text-white">Active Device Sessions</h2>
+              <h2 className="text-base font-medium text-white">Active Device Sessions</h2>
               <p className="text-xs text-slate-400">
                 Seeded session records; JWT revocation is not connected in this demo.
               </p>
             </div>
           </div>
-          <span className="text-xs text-emerald-400 font-mono font-normal">
+          <span className="text-xs text-emerald-400 font-mono font-medium self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
             {sessions.length} Active Devices
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
           {sessions.map((sess) => (
             <div
               key={sess.id}
-              className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-start justify-between"
+              className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-normal text-white">{sess.browser}</span>
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-medium text-white">{sess.browser}</span>
                   {sess.current && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                       CURRENT DEVICE
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-slate-400 font-mono">
+                <div className="text-xs text-slate-400 font-mono truncate">
                   {sess.os} • {sess.location}
                 </div>
                 <div className="text-[11px] text-slate-400 font-mono">
@@ -487,7 +489,7 @@ export default function SecurityCenterPage() {
               {!sess.current && (
                 <button
                   onClick={() => handleRevokeSession(sess.id)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-normal text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition"
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition shrink-0 self-start sm:self-auto cursor-pointer"
                 >
                   Revoke
                 </button>
@@ -501,15 +503,15 @@ export default function SecurityCenterPage() {
       <div className="glass-card overflow-hidden">
         <div className="p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-normal text-white">Security Audit Events</h2>
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <h2 className="text-sm font-medium text-white">Security Audit Events</h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="glass-input px-2.5 py-1.5 rounded-xl text-xs text-slate-200"
+              className="glass-input px-2.5 py-1.5 rounded-xl text-xs text-slate-200 flex-1 sm:flex-initial"
             >
               <option value="ALL">All Categories</option>
               <option value="AUTH">Authentication</option>
@@ -522,7 +524,7 @@ export default function SecurityCenterPage() {
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="glass-input px-2.5 py-1.5 rounded-xl text-xs text-slate-200"
+              className="glass-input px-2.5 py-1.5 rounded-xl text-xs text-slate-200 flex-1 sm:flex-initial"
             >
               <option value="ALL">All Severity</option>
               <option value="INFO">INFO</option>
@@ -532,8 +534,8 @@ export default function SecurityCenterPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto purple-scrollbar">
+          <table className="w-full text-left text-xs min-w-[760px]">
             <thead className="bg-white/[0.02] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
                 <th className="py-3 px-4 font-normal">Timestamp</th>

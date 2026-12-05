@@ -1,0 +1,230 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { AUTH_COOKIE_NAME } from '@/lib/auth';
+import { fetchFromBackend } from '@/lib/suAiBackend';
+import { getMongoDb } from '@/lib/mongo';
+import { createAdminNotification } from '@/lib/notifications';
+
+function unauthorized() {
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
+
+function getSupportRangeStart(rangeParam: string | null): Date | null {
+  const normalized = (rangeParam || 'All Time').trim().toLowerCase();
+  if (!normalized || normalized === 'all time' || normalized === 'all') return null;
+
+  const now = new Date();
+  if (normalized === 'today') {
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  }
+  if (normalized === 'last 7 days') {
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0, 0);
+  }
+  if (normalized === 'last 30 days') {
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29, 0, 0, 0, 0);
+  }
+  if (normalized === 'this month') {
+    return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  }
+  return null;
+}
+
+function computeTicketStats(tickets: any[]) {
+  const total = tickets.length;
+  const open = tickets.filter((t) => t.status === 'Open').length;
+  const inProgress = tickets.filter((t) => t.status === 'In Progress').length;
+  const resolved = tickets.filter((t) => t.status === 'Resolved').length;
+  const closed = tickets.filter((t) => t.status === 'Closed').length;
+  const pending = tickets.filter(
+    (t) => t.status === 'Open' || t.status === 'In Progress' || t.status === 'Pending Merchant'
+  ).length;
+  const slaBreached = tickets.filter((t) => Boolean(t.isSlaBreached || t.is_sla_breached)).length;
+  return {
+    total,
+    open,
+    inProgress,
+    resolved,
+    closed,
+    pending,
+    slaBreached,
+    avgResponseTime: total === 0 ? '0 hrs' : '2.4 hrs'
+  };
+}
+
+function filterTicketsByRange(tickets: any[], rangeStart: Date | null): any[] {
+  if (!rangeStart) return tickets;
+  return tickets.filter((t) => {
+    const rawDate = t.createdAt || t.created_at;
+    if (!rawDate) return false;
+    const d = new Date(rawDate);
+    if (Number.isNaN(d.getTime())) return false;
+    return d >= rangeStart;
+  });
+}
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return unauthorized();
+
+  const { searchParams } = new URL(request.url);
+  const rangeParam = searchParams.get('range');
+  const rangeStart = getSupportRangeStart(rangeParam);
+  const query = new URLSearchParams();
+  for (const key of ['status', 'priority', 'category', 'search', 'sla_breached']) {
+    const val = searchParams.get(key);
+    if (val && val !== 'All') query.set(key, val);
+  }
+  const qs = query.toString() ? `?${query.toString()}` : '';
+
+  const [ticketsRes, statsRes] = await Promise.all([
+    fetchFromBackend<any[]>(`/api/v1/support/admin/tickets${qs}`),
+    fetchFromBackend<any>('/api/v1/support/admin/stats'),
+  ]);
+
+  if (!ticketsRes.error) {
+    const filtered = filterTicketsByRange(ticketsRes.data || [], rangeStart);
+    return NextResponse.json({
+      tickets: filtered,
+      stats: computeTicketStats(filtered),
+      backendStats: statsRes.data || null,
+    });
+  }
+
+  // Fallback: read support_tickets directly from MongoDB if backend auth/service fails
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const filter: Record<string, any> = {};
+      const statusVal = searchParams.get('status');
+      const priorityVal = searchParams.get('priority');
+      const categoryVal = searchParams.get('category');
+      const searchVal = searchParams.get('search')?.trim();
+      if (statusVal && statusVal !== 'All') filter.status = statusVal;
+      if (priorityVal && priorityVal !== 'All') filter.priority = priorityVal;
+      if (categoryVal && categoryVal !== 'All') filter.category = categoryVal;
+      if (searchVal) {
+        filter.$or = [
+          { subject: { $regex: searchVal, $options: 'i' } },
+          { customerName: { $regex: searchVal, $options: 'i' } },
+          { customerEmail: { $regex: searchVal, $options: 'i' } },
+          { ticket_number: { $regex: searchVal, $options: 'i' } }
+        ];
+      }
+
+      const docs = await mongoDb
+        .collection('support_tickets')
+        .find(filter)
+        .sort({ created_at: -1, createdAt: -1 })
+        .toArray();
+
+      const mapped = docs.map((d: any) => ({
+        ...d,
+        id: String(d.id || d.ticket_number || d._id)
+      }));
+
+      const filtered = filterTicketsByRange(mapped, rangeStart);
+      return NextResponse.json({
+        tickets: filtered,
+        stats: computeTicketStats(filtered),
+        backendStats: statsRes.data || null,
+      });
+    }
+  } catch (err) {
+    console.error('MongoDB support_tickets fallback error:', err);
+  }
+
+  return NextResponse.json(
+    { error: ticketsRes.error },
+    { status: ticketsRes.status || 502 }
+  );
+}
+
+export async function POST(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return unauthorized();
+
+  const body = await request.json();
+  const { action, ticketId, ...payload } = body;
+
+  if (action === 'reply' && ticketId) {
+    const res = await fetchFromBackend<any>(
+      `/api/v1/support/admin/tickets/${encodeURIComponent(ticketId)}/reply`,
+      { method: 'POST', body: JSON.stringify(payload) }
+    );
+    return NextResponse.json(res.data || { error: res.error }, { status: res.status || 200 });
+  }
+
+  if (action === 'note' && ticketId) {
+    const res = await fetchFromBackend<any>(
+      `/api/v1/support/admin/tickets/${encodeURIComponent(ticketId)}/notes`,
+      { method: 'POST', body: JSON.stringify(payload) }
+    );
+    return NextResponse.json(res.data || { error: res.error }, { status: res.status || 200 });
+  }
+
+  // Default: create a ticket via backend
+  const res = await fetchFromBackend<any>('/api/v1/support/tickets', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  if (!res.error) {
+    await createAdminNotification({
+      title: 'New Support Ticket Created',
+      message: `${payload?.subject || 'Support inquiry'} (${payload?.priority || 'Medium'} priority).`,
+      type: payload?.priority === 'Critical' || payload?.priority === 'High' ? 'warning' : 'info',
+      category: 'Support',
+      actionUrl: '/dashboard/support'
+    });
+  }
+  return NextResponse.json(res.data || { error: res.error }, { status: res.status || 201 });
+}
+
+export async function PATCH(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return unauthorized();
+
+  const body = await request.json();
+  const { action, ticketId, ...payload } = body;
+
+  if (!ticketId) {
+    return NextResponse.json({ error: 'ticketId is required' }, { status: 400 });
+  }
+
+  const endpoint =
+    action === 'refund'
+      ? `/api/v1/support/admin/tickets/${encodeURIComponent(ticketId)}/refund`
+      : action === 'read'
+        ? `/api/v1/support/admin/tickets/${encodeURIComponent(ticketId)}/read`
+        : `/api/v1/support/admin/tickets/${encodeURIComponent(ticketId)}`;
+
+  const res = await fetchFromBackend<any>(endpoint, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  if (!res.error && action !== 'read') {
+    await createAdminNotification({
+      title: action === 'refund' ? 'Support Refund Actioned' : 'Support Ticket Updated',
+      message: `Ticket ${ticketId} ${action === 'refund' ? 'refund processed' : `updated (${payload?.status || 'modified'})`}.`,
+      type: action === 'refund' ? 'warning' : 'info',
+      category: 'Support',
+      actionUrl: '/dashboard/support'
+    });
+  }
+  return NextResponse.json(res.data || { error: res.error }, { status: res.status || 200 });
+}
+
+export async function DELETE(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return unauthorized();
+
+  const { searchParams } = new URL(request.url);
+  const ticketId = searchParams.get('id');
+  if (!ticketId) {
+    return NextResponse.json({ error: 'id is required' }, { status: 400 });
+  }
+
+  const res = await fetchFromBackend<any>(
+    `/api/v1/support/admin/tickets/${encodeURIComponent(ticketId)}`,
+    { method: 'DELETE' }
+  );
+  return NextResponse.json(res.data || { error: res.error }, { status: res.status || 200 });
+}

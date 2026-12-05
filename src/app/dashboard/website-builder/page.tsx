@@ -222,27 +222,11 @@ export default function WebsiteBuilderManagementPage() {
   // Delete State
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Selected Websites (Checkbox) & Options Menu
-  const [selectedWebsites, setSelectedWebsites] = useState<string[]>([]);
+  // Options Menu
   const [openOptionsId, setOpenOptionsId] = useState<string | null>(null);
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Toggle selection
-  const toggleSelectAll = () => {
-    if (selectedWebsites.length === filteredWebsites.length) {
-      setSelectedWebsites([]);
-    } else {
-      setSelectedWebsites(filteredWebsites.map((w) => w.id));
-    }
-  };
-
-  const toggleSelectWebsite = (id: string) => {
-    setSelectedWebsites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
 
   // Filtered Websites
   const filteredWebsites = useMemo(() => {
@@ -566,14 +550,6 @@ export default function WebsiteBuilderManagementPage() {
           <table className="min-w-[880px] w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-white/10 bg-[#080d19]/80 text-slate-400 font-normal">
-                <th className="w-12 py-3.5 px-4 text-center">
-                  <input
-                    type="checkbox"
-                    checked={filteredWebsites.length > 0 && selectedWebsites.length === filteredWebsites.length}
-                    onChange={toggleSelectAll}
-                    className="w-4 h-4 rounded bg-[#08101e] border-slate-700 text-purple-600 focus:ring-0 cursor-pointer"
-                  />
-                </th>
                 <th className="py-3.5 px-4 font-normal">Storefront & Thumbnail</th>
                 <th className="py-3.5 px-4 font-normal">Merchant & Owner</th>
                 <th className="py-3.5 px-4 font-normal">Live Domain & SSL</th>
@@ -585,19 +561,8 @@ export default function WebsiteBuilderManagementPage() {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {filteredWebsites.map((site) => {
-                const isSelected = selectedWebsites.includes(site.id);
                 return (
                   <tr key={site.id} className="hover:bg-white/[0.02] transition-colors group">
-                    {/* Checkbox */}
-                    <td className="py-4 px-4 text-center">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggleSelectWebsite(site.id)}
-                        className="w-4 h-4 rounded bg-[#08101e] border-slate-700 text-purple-600 focus:ring-0 cursor-pointer"
-                      />
-                    </td>
-
                     {/* Storefront & Thumbnail */}
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
@@ -796,7 +761,7 @@ export default function WebsiteBuilderManagementPage() {
 
               {filteredWebsites.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center space-y-2">
                       <AlertCircle className="w-8 h-8 text-slate-500" />
                       <span className="text-sm font-light">

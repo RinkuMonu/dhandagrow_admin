@@ -78,6 +78,14 @@ export default function UsersManagementPage() {
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+  const [addError, setAddError] = useState<string | null>(null);
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [updatingUser, setUpdatingUser] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; role?: string } | null>(null);
+  const [deletingUser, setDeletingUser] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchUsers = async () => {
     try {
@@ -109,6 +117,9 @@ export default function UsersManagementPage() {
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    const createdRole = formData.role;
+    setAddError(null);
+    setCreatingUser(true);
     try {
       const res = await fetch('/api/admin/users', {
         method: 'POST',
@@ -129,18 +140,33 @@ export default function UsersManagementPage() {
           aiCreditsTotal: 350,
           socialAccountsConnected: 3
         });
-        showToast(`${formData.role === 'influencer' ? 'Influencer' : 'Business'} account created successfully`);
+        showToast(`${createdRole === 'influencer' ? 'Influencer' : 'Business'} account created successfully`);
         fetchUsers();
+      } else {
+        const errData = await res.json().catch(() => null);
+        const msg = errData?.error || 'Failed to create account';
+        setAddError(msg);
       }
     } catch {
-      showToast('Failed to create account');
+      const msg = 'Failed to create account';
+      setAddError(msg);
+    } finally {
+      setCreatingUser(false);
     }
+  };
+
+  const openEditModal = (user: BusinessUser) => {
+    setEditError(null);
+    setSelectedUser(user);
+    setShowEditModal(true);
   };
 
   const handleUpdateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUser) return;
 
+    setEditError(null);
+    setUpdatingUser(true);
     try {
       const res = await fetch('/api/admin/users', {
         method: 'PATCH',
@@ -162,27 +188,52 @@ export default function UsersManagementPage() {
         setShowEditModal(false);
         showToast('Account record updated');
         fetchUsers();
+      } else {
+        const errData = await res.json().catch(() => null);
+        setEditError(errData?.error || 'Failed to update account');
       }
     } catch {
-      showToast('Update failed');
+      setEditError('Failed to update account');
+    } finally {
+      setUpdatingUser(false);
     }
   };
 
-  const handleDeleteUser = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete ${name}? This action is irreversible.`)) return;
+  const openDeleteModal = (user: BusinessUser) => {
+    setDeleteError(null);
+    setDeleteTarget({ id: user.id, name: user.businessName, role: user.role });
+  };
 
+  const confirmDeleteUser = async () => {
+    if (!deleteTarget) return;
+
+    setDeleteError(null);
+    setDeletingUser(true);
     try {
-      const res = await fetch(`/api/admin/users?id=${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/admin/users?id=${encodeURIComponent(deleteTarget.id)}`, {
+        method: 'DELETE'
+      });
       if (res.ok) {
-        showToast(`Account ${name} removed`);
+        const deletedName = deleteTarget.name;
+        if (viewingUser?.id === deleteTarget.id) {
+          setViewingUser(null);
+        }
+        setDeleteTarget(null);
+        showToast(`Account ${deletedName} removed`);
         fetchUsers();
+      } else {
+        const errData = await res.json().catch(() => null);
+        setDeleteError(errData?.error || 'Failed to delete account');
       }
     } catch {
-      showToast('Delete failed');
+      setDeleteError('Failed to delete account');
+    } finally {
+      setDeletingUser(false);
     }
   };
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
+    setToastType(type);
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
@@ -221,8 +272,18 @@ export default function UsersManagementPage() {
     <div className="space-y-4 sm:space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 p-3.5 sm:p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div
+          className={`fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-[70] p-3.5 sm:p-4 rounded-xl border text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4 backdrop-blur-md ${
+            toastType === 'error'
+              ? 'bg-red-950/90 border-red-500/50 text-red-200'
+              : 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200'
+          }`}
+        >
+          {toastType === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
           <span>{toastMessage}</span>
         </div>
       )}
@@ -252,7 +313,10 @@ export default function UsersManagementPage() {
             <span>Export CSV</span>
           </button>
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={() => {
+              setAddError(null);
+              setShowAddModal(true);
+            }}
             className="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 hover:border-purple-400/60 shadow-lg shadow-purple-950/40 hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
@@ -506,10 +570,7 @@ export default function UsersManagementPage() {
                     </button>
 
                     <button
-                      onClick={() => {
-                        setSelectedUser(user);
-                        setShowEditModal(true);
-                      }}
+                      onClick={() => openEditModal(user)}
                       className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 bg-white/[0.03] border border-white/10 cursor-pointer transition"
                       title="Edit Account"
                     >
@@ -517,7 +578,7 @@ export default function UsersManagementPage() {
                     </button>
 
                     <button
-                      onClick={() => handleDeleteUser(user.id, user.businessName)}
+                      onClick={() => openDeleteModal(user)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 bg-white/[0.03] border border-white/10 cursor-pointer transition"
                       title="Delete Account"
                     >
@@ -725,8 +786,7 @@ export default function UsersManagementPage() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedUser(user);
-                              setShowEditModal(true);
+                              openEditModal(user);
                             }}
                             title="Edit Account"
                             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition cursor-pointer"
@@ -736,7 +796,7 @@ export default function UsersManagementPage() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleDeleteUser(user.id, user.businessName);
+                              openDeleteModal(user);
                             }}
                             title="Delete Account"
                             className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
@@ -775,6 +835,12 @@ export default function UsersManagementPage() {
             </div>
 
             <form onSubmit={handleCreateUser} className="space-y-4">
+              {addError && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                  <span>{addError}</span>
+                </div>
+              )}
               {/* Account Role Selector */}
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-2.5">
@@ -972,10 +1038,17 @@ export default function UsersManagementPage() {
                 </button>
                 <button
                   type="submit"
-                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7c3aed] to-[#9333ea] hover:brightness-110 shadow-[0_0_20px_rgba(147,51,234,0.45)] active:scale-95 transition flex items-center gap-1.5 cursor-pointer text-center"
+                  disabled={creatingUser}
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7c3aed] to-[#9333ea] hover:brightness-110 shadow-[0_0_20px_rgba(147,51,234,0.45)] active:scale-95 transition flex items-center gap-1.5 cursor-pointer text-center disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4 stroke-[2.5]" />
-                  <span>Create Business</span>
+                  <span>
+                    {creatingUser
+                      ? 'Creating...'
+                      : formData.role === 'influencer'
+                      ? 'Create Influencer'
+                      : 'Create Business'}
+                  </span>
                 </button>
               </div>
             </form>
@@ -988,10 +1061,27 @@ export default function UsersManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
           <div className="bg-[#081226] max-w-xl w-full p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 sm:pb-3.5 mb-4 sm:mb-5 border-b border-white/10">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 sm:gap-2.5">
+              <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
                 <Edit2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
-                <span>Edit Account Details</span>
-              </h2>
+                <h2 className="text-base sm:text-lg font-bold text-white">
+                  Edit Account Details
+                </h2>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    selectedUser.role === 'influencer'
+                      ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+                      : selectedUser.role === 'admin'
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                  }`}
+                >
+                  {selectedUser.role === 'influencer'
+                    ? 'Influencer / Creator'
+                    : selectedUser.role === 'admin'
+                    ? 'Admin'
+                    : 'Business'}
+                </span>
+              </div>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
@@ -1001,6 +1091,12 @@ export default function UsersManagementPage() {
             </div>
 
             <form onSubmit={handleUpdateUser} className="space-y-3.5 sm:space-y-4">
+              {editError && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                  <span>{editError}</span>
+                </div>
+              )}
               {/* Role Toggle in Edit */}
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-2">Account Role</label>
@@ -1071,6 +1167,7 @@ export default function UsersManagementPage() {
                     <option value="Pro">Pro (₹799/mo)</option>
                     <option value="Pro Plus">Pro Plus (₹2,999/mo)</option>
                     <option value="Business">Business (₹4,999/mo)</option>
+                    <option value="Business Premium">Business Premium (₹9,999/mo)</option>
                   </select>
                 </div>
 
@@ -1082,6 +1179,7 @@ export default function UsersManagementPage() {
                     className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-200 transition cursor-pointer"
                   >
                     <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
                     <option value="suspended">Suspended</option>
                   </select>
                 </div>
@@ -1097,9 +1195,10 @@ export default function UsersManagementPage() {
                 </button>
                 <button
                   type="submit"
-                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] shadow-md shadow-purple-950/40 transition cursor-pointer text-center"
+                  disabled={updatingUser}
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] shadow-md shadow-purple-950/40 transition cursor-pointer text-center disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Save Changes
+                  {updatingUser ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
@@ -1374,8 +1473,7 @@ export default function UsersManagementPage() {
 
                 <button
                   onClick={() => {
-                    setSelectedUser(viewingUser);
-                    setShowEditModal(true);
+                    openEditModal(viewingUser);
                     setViewingUser(null);
                   }}
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/10 transition cursor-pointer text-center"
@@ -1383,6 +1481,84 @@ export default function UsersManagementPage() {
                   Edit
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in"
+          onClick={() => {
+            if (!deletingUser) setDeleteTarget(null);
+          }}
+        >
+          <div
+            className="bg-[#0B101D] max-w-md w-full p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-red-500/25 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4 text-red-400" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-white tracking-tight">
+                    Delete Account
+                  </h2>
+                  <p className="text-[11px] text-slate-400">
+                    This action cannot be undone
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingUser}
+                onClick={() => setDeleteTarget(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {deleteError && (
+              <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+              Are you sure you want to permanently delete{' '}
+              <span className="font-semibold text-white">{deleteTarget.name}</span>
+              {deleteTarget.role && (
+                <span className="text-slate-400">
+                  {' '}
+                  ({deleteTarget.role === 'influencer' ? 'Influencer / Creator' : deleteTarget.role === 'admin' ? 'Admin' : 'Business'})
+                </span>
+              )}
+              ?
+            </p>
+
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-2.5">
+              <button
+                type="button"
+                disabled={deletingUser}
+                onClick={() => setDeleteTarget(null)}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-[#0e1628] border border-[#1e2a42] hover:bg-white/5 transition cursor-pointer text-center disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingUser}
+                onClick={confirmDeleteUser}
+                className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-red-600 hover:bg-red-500 shadow-lg shadow-red-950/50 transition flex items-center gap-1.5 cursor-pointer text-center disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>{deletingUser ? 'Deleting...' : 'Yes, Delete'}</span>
+              </button>
             </div>
           </div>
         </div>
