@@ -136,6 +136,14 @@ export interface Campaign {
   tag?: string;
   tagColor?: string;
   thumbnail?: string;
+  performanceBreakdown?: {
+    reachGrowthPct: string;
+    deliveryHealthPct: number;
+    deliveryStatus: string;
+    inquiriesPct: number;
+    viewsPct: number;
+    cartAddsPct: number;
+  };
 }
 
 export interface LeadInquiry {

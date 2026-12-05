@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   FileText,
@@ -79,13 +79,33 @@ const INVOICE_LIST: InvoiceItem[] = [
 ];
 
 export default function InvoicesPage() {
-  const [invoices] = useState<InvoiceItem[]>(INVOICE_LIST);
+  const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  const fetchInvoices = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/admin/billing/invoices');
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.invoices)) {
+        setInvoices(data.invoices);
+      }
+    } catch {
+      // keep empty state on network error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchInvoices();
+  }, [fetchInvoices]);
 
   const escapePdfText = (text: string) =>
     text.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
@@ -278,7 +298,19 @@ export default function InvoicesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-purple-500/10">
-              {invoices.map((inv) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400 font-light">
+                    Loading GST invoices from SU_AI_Backend...
+                  </td>
+                </tr>
+              ) : invoices.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400 font-light">
+                    No invoices found.
+                  </td>
+                </tr>
+              ) : invoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-purple-500/[0.04] transition-colors">
                   <td className="py-3.5 px-4 font-mono text-purple-300">
                     {inv.invoiceNo}

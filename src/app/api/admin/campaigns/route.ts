@@ -2,10 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/security';
+import { fetchFromBackend } from '@/lib/suAiBackend';
 
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const backendRes = await fetchFromBackend<Record<string, unknown>>('/api/v1/admin/campaigns');
+  if (!backendRes.error && backendRes.data) {
+    return NextResponse.json(backendRes.data);
+  }
 
   const campaigns = db.getCampaigns();
   const totalReach = campaigns.reduce((acc, c) => acc + c.reach, 0);
@@ -35,6 +41,14 @@ export async function POST(request: NextRequest) {
 
   if (!businessName || !title || !platform) {
     return NextResponse.json({ error: 'Business name, title, and platform are required' }, { status: 400 });
+  }
+
+  const backendRes = await fetchFromBackend<Record<string, unknown>>('/api/v1/admin/campaigns', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+  if (!backendRes.error && backendRes.data) {
+    return NextResponse.json(backendRes.data, { status: 201 });
   }
 
   const campaign = db.addCampaign({
@@ -72,6 +86,14 @@ export async function PATCH(request: NextRequest) {
 
   if (!id) {
     return NextResponse.json({ error: 'Campaign ID is required' }, { status: 400 });
+  }
+
+  const backendRes = await fetchFromBackend<Record<string, unknown>>('/api/v1/admin/campaigns', {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+  if (!backendRes.error && backendRes.data) {
+    return NextResponse.json(backendRes.data);
   }
 
   const updated = db.updateCampaign(id, updates);
