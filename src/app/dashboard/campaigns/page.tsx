@@ -274,9 +274,6 @@ export default function CampaignsPage() {
   // Mobile View Layout Mode: 'cards' or 'table'
   const [mobileLayout, setMobileLayout] = useState<'cards' | 'table'>('cards');
 
-  // Selected Checkboxes
-  const [selectedCampaignIds, setSelectedCampaignIds] = useState<string[]>([]);
-
   // Modals & Action States
   const [showAddModal, setShowAddModal] = useState(false);
   const [editCampaignData, setEditCampaignData] = useState<Campaign | null>(null);
@@ -449,25 +446,6 @@ export default function CampaignsPage() {
       return true;
     });
   }, [campaigns, activeTab, statusFilter, channelFilter, searchQuery]);
-
-  // Select all checkbox handler
-  const allSelected =
-    filteredCampaigns.length > 0 &&
-    filteredCampaigns.every((c) => selectedCampaignIds.includes(c.id));
-
-  const toggleSelectAll = () => {
-    if (allSelected) {
-      setSelectedCampaignIds([]);
-    } else {
-      setSelectedCampaignIds(filteredCampaigns.map((c) => c.id));
-    }
-  };
-
-  const toggleSelectRow = (id: string) => {
-    setSelectedCampaignIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
 
   // Channel Icon rendering helper
   const renderChannel = (platform: Campaign['platform']) => {
@@ -933,7 +911,6 @@ export default function CampaignsPage() {
             </div>
           ) : (
             filteredCampaigns.map((camp) => {
-              const isChecked = selectedCampaignIds.includes(camp.id);
               const isScheduled = camp.status === 'scheduled';
               const isPaused = camp.status === 'paused';
 
@@ -942,14 +919,8 @@ export default function CampaignsPage() {
                   key={camp.id}
                   className="bg-[#0B101D] border border-[#1b253b] rounded-2xl p-4 shadow-lg flex flex-col justify-between space-y-3 relative"
                 >
-                  {/* Top: Checkbox, Thumbnail, Title & Business */}
+                  {/* Top: Thumbnail, Title & Business */}
                   <div className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleSelectRow(camp.id)}
-                      className="mt-1 w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
-                    />
                     <img
                       src={
                         camp.thumbnail ||
@@ -1066,14 +1037,6 @@ export default function CampaignsPage() {
             {/* Table Header */}
             <thead className="border-b border-[#1b253b] text-slate-400 uppercase text-[10px] tracking-wider font-semibold select-none bg-[#0B101D]">
               <tr>
-                <th className="py-4 px-4 w-10">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={toggleSelectAll}
-                    className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600"
-                  />
-                </th>
                 <th className="py-4 px-4 font-semibold">CAMPAIGN TITLE & BUSINESS</th>
                 <th className="py-4 px-4 font-semibold">CHANNEL</th>
                 <th className="py-4 px-4 font-semibold">REACH</th>
@@ -1089,13 +1052,12 @@ export default function CampaignsPage() {
             <tbody className="divide-y divide-[#151f33] font-normal">
               {filteredCampaigns.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
                     No campaigns found matching your filter criteria.
                   </td>
                 </tr>
               ) : (
                 filteredCampaigns.map((camp) => {
-                  const isChecked = selectedCampaignIds.includes(camp.id);
                   const isScheduled = camp.status === 'scheduled';
                   const isPaused = camp.status === 'paused';
 
@@ -1104,16 +1066,6 @@ export default function CampaignsPage() {
                       key={camp.id}
                       className="hover:bg-[#11192b]/70 transition-colors group"
                     >
-                      {/* Checkbox */}
-                      <td className="py-3.5 px-4">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggleSelectRow(camp.id)}
-                          className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600"
-                        />
-                      </td>
-
                       {/* Campaign Title & Business */}
                       <td className="py-3.5 px-4 min-w-[260px] md:min-w-[280px]">
                         <div className="flex items-center gap-3">

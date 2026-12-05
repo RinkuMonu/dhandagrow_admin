@@ -19,6 +19,13 @@ const initialAdminPassword =
 
 const DEFAULT_HASH = bcrypt.hashSync(initialAdminPassword, 10);
 
+function relativeDateIso(daysAgo: number, hour = 11, minute = 30): string {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  d.setHours(hour, minute, 0, 0);
+  return d.toISOString();
+}
+
 export interface AdminWithCredentials extends AdminUser {
   passwordHash: string;
 }
@@ -277,10 +284,10 @@ const initialDbState: DatabaseState = {
       invoiceNumber: 'DG-INV-2026-901',
       userName: 'Vikas Jain (Rajdhani Saree)',
       userEmail: 'vikas@rajdhanisarees.com',
-      planName: 'Business Tier (Annual)',
-      amount: 2988,
-      tax: 537.84,
-      date: '2026-11-12T11:20:00.000Z',
+      planName: 'Business Premium',
+      amount: 9999,
+      tax: 1799.82,
+      date: relativeDateIso(0, 10, 15),
       status: 'paid',
       paymentMethod: 'UPI'
     },
@@ -289,48 +296,132 @@ const initialDbState: DatabaseState = {
       invoiceNumber: 'DG-INV-2026-902',
       userName: 'Sunil Sharma (Sharma Electronics)',
       userEmail: 'sunil@sharmaelectronics.in',
-      planName: 'Growth Tier (Monthly)',
-      amount: 99,
-      tax: 17.82,
-      date: '2026-11-12T09:45:00.000Z',
+      planName: 'Pro Plus',
+      amount: 2999,
+      tax: 539.82,
+      date: relativeDateIso(0, 9, 30),
       status: 'paid',
       paymentMethod: 'Razorpay'
     },
     {
       id: 'txn-903',
       invoiceNumber: 'DG-INV-2026-903',
-      userName: 'Ananya Singhania (Vogue Couture)',
-      userEmail: 'ananya@voguecouture.in',
-      planName: 'Business Tier (Monthly)',
-      amount: 249,
-      tax: 44.82,
-      date: '2026-11-11T16:10:00.000Z',
-      status: 'paid',
-      paymentMethod: 'Credit Card'
+      userName: 'Priya Patel (Surat Fashion Stories)',
+      userEmail: 'priya@suratfashion.in',
+      planName: 'Pro',
+      amount: 799,
+      tax: 143.82,
+      date: relativeDateIso(0, 8, 45),
+      status: 'pending',
+      paymentMethod: 'UPI'
     },
     {
       id: 'txn-904',
       invoiceNumber: 'DG-INV-2026-904',
-      userName: 'Kabir Oberoi (FitZone Gym)',
-      userEmail: 'kabir@fitzoneindia.com',
-      planName: 'Growth Tier (Monthly)',
-      amount: 99,
-      tax: 17.82,
-      date: '2026-11-11T13:00:00.000Z',
+      userName: 'Ananya Singhania (Vogue Couture)',
+      userEmail: 'ananya@voguecouture.in',
+      planName: 'Business',
+      amount: 4999,
+      tax: 899.82,
+      date: relativeDateIso(1, 16, 10),
       status: 'paid',
-      paymentMethod: 'UPI'
+      paymentMethod: 'Credit Card'
     },
     {
       id: 'txn-905',
       invoiceNumber: 'DG-INV-2026-905',
+      userName: 'Rohan Verma (Verma Traders)',
+      userEmail: 'rohan@vermatraders.in',
+      planName: 'Pro Plus',
+      amount: 2999,
+      tax: 539.82,
+      date: relativeDateIso(1, 14, 20),
+      status: 'failed',
+      paymentMethod: 'Credit Card'
+    },
+    {
+      id: 'txn-906',
+      invoiceNumber: 'DG-INV-2026-906',
+      userName: 'Kabir Oberoi (FitZone Gym)',
+      userEmail: 'kabir@fitzoneindia.com',
+      planName: 'Pro',
+      amount: 799,
+      tax: 143.82,
+      date: relativeDateIso(2, 13, 0),
+      status: 'paid',
+      paymentMethod: 'UPI'
+    },
+    {
+      id: 'txn-907',
+      invoiceNumber: 'DG-INV-2026-907',
       userName: 'Mahesh Agrawal (Agrawal Sweets)',
       userEmail: 'mahesh@agrawalsweets.com',
-      planName: 'Starter Tier (Monthly)',
-      amount: 49,
-      tax: 8.82,
-      date: '2026-11-10T18:22:00.000Z',
+      planName: 'Business',
+      amount: 4999,
+      tax: 899.82,
+      date: relativeDateIso(3, 18, 22),
       status: 'paid',
       paymentMethod: 'Razorpay'
+    },
+    {
+      id: 'txn-908',
+      invoiceNumber: 'DG-INV-2026-908',
+      userName: 'Neha Kapoor (NK Jewels)',
+      userEmail: 'neha@nkjewels.in',
+      planName: 'Business Premium',
+      amount: 9999,
+      tax: 1799.82,
+      date: relativeDateIso(9, 15, 40),
+      status: 'paid',
+      paymentMethod: 'Razorpay'
+    },
+    {
+      id: 'txn-909',
+      invoiceNumber: 'DG-INV-2026-909',
+      userName: 'Arjun Mehta (Mehta Motors)',
+      userEmail: 'arjun@mehtamotors.in',
+      planName: 'Pro',
+      amount: 799,
+      tax: 143.82,
+      date: relativeDateIso(12, 11, 10),
+      status: 'failed',
+      paymentMethod: 'UPI'
+    },
+    {
+      id: 'txn-910',
+      invoiceNumber: 'DG-INV-2026-910',
+      userName: 'Kiran Desai (Desai Textiles)',
+      userEmail: 'kiran@desaitextiles.in',
+      planName: 'Business',
+      amount: 4999,
+      tax: 899.82,
+      date: relativeDateIso(32, 12, 15),
+      status: 'paid',
+      paymentMethod: 'Razorpay'
+    },
+    {
+      id: 'txn-911',
+      invoiceNumber: 'DG-INV-2026-911',
+      userName: 'Pooja Nair (Nair Organics)',
+      userEmail: 'pooja@nairorganics.in',
+      planName: 'Pro Plus',
+      amount: 2999,
+      tax: 539.82,
+      date: relativeDateIso(34, 17, 5),
+      status: 'paid',
+      paymentMethod: 'UPI'
+    },
+    {
+      id: 'txn-912',
+      invoiceNumber: 'DG-INV-2026-912',
+      userName: 'Amit Gupta (Gupta Hardware)',
+      userEmail: 'amit@guptahardware.in',
+      planName: 'Pro',
+      amount: 799,
+      tax: 143.82,
+      date: relativeDateIso(36, 10, 0),
+      status: 'pending',
+      paymentMethod: 'UPI'
     }
   ],
   aiTools: [

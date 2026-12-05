@@ -138,7 +138,7 @@ export const navSections: NavSection[] = [
           },
           {
             name: 'Transactions',
-            href: '/dashboard/credits#transactions',
+            href: '/dashboard/credits/transactions',
             icon: Receipt,
           },
           {
@@ -316,6 +316,7 @@ export function Sidebar({
   const [isMounted, setIsMounted] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [disabledCategories, setDisabledCategories] = useState<string[]>([]);
 
   // Submenu expansion state
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
@@ -368,6 +369,43 @@ export function Sidebar({
     if (typeof window !== 'undefined' && window.matchMedia) {
       setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
+
+    const loadSidebarConfig = () => {
+      try {
+        const raw = localStorage.getItem('dhandagrow_admin_sidebar_config');
+        if (!raw) {
+          setDisabledCategories([]);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setDisabledCategories(
+            parsed.filter((item: any) => item && item.enabled === false).map((item: any) => String(item.id))
+          );
+        }
+      } catch {
+        setDisabledCategories([]);
+      }
+    };
+
+    const handlePreview = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (Array.isArray(detail)) {
+        setDisabledCategories(
+          detail.filter((item: any) => item && item.enabled === false).map((item: any) => String(item.id))
+        );
+      }
+    };
+
+    loadSidebarConfig();
+    window.addEventListener('dhandagrow-sidebar-updated', loadSidebarConfig);
+    window.addEventListener('dhandagrow-sidebar-preview', handlePreview);
+    window.addEventListener('storage', loadSidebarConfig);
+    return () => {
+      window.removeEventListener('dhandagrow-sidebar-updated', loadSidebarConfig);
+      window.removeEventListener('dhandagrow-sidebar-preview', handlePreview);
+      window.removeEventListener('storage', loadSidebarConfig);
+    };
   }, []);
 
   const toggleCollapse = () => {
@@ -748,6 +786,35 @@ export function Sidebar({
       </div>
 
       {/* Navigation Modules List with Cursor Parallax */}
+      {(() => {
+        const SIDEBAR_HREF_TO_CATEGORY: Record<string, string> = {
+          '/dashboard': 'overview',
+          '/dashboard/users': 'users',
+          '/dashboard/brandkit': 'users',
+          '/dashboard/billing': 'monetization',
+          '/dashboard/credits': 'monetization',
+          '/dashboard/ai-engine': 'ai-management',
+          '/dashboard/ai-content': 'ai-management',
+          '/dashboard/photoshoot': 'ai-management',
+          '/dashboard/campaigns': 'marketing',
+          '/dashboard/influencers': 'marketing',
+          '/dashboard/website-builder': 'marketing',
+          '/dashboard/blog': 'marketing',
+          '/dashboard/leads': 'communication',
+          '/dashboard/notifications': 'communication',
+          '/dashboard/support': 'support',
+          '/dashboard/reports': 'reports',
+        };
+        const visibleNavSections = navSections
+          .map((section) => ({
+            ...section,
+            items: section.items.filter((item) => {
+              const catId = SIDEBAR_HREF_TO_CATEGORY[item.href];
+              return !catId || !disabledCategories.includes(catId);
+            }),
+          }))
+          .filter((section) => section.items.length > 0);
+        return (
       <motion.div
         style={
           !isMobile && !prefersReducedMotion && isSidebarHovered
@@ -760,7 +827,7 @@ export function Sidebar({
         className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2.5 transition-transform duration-75 ${collapsed ? 'px-1.5 xl:px-2' : 'px-2 lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5'
           }`}
       >
-        {navSections.map((section, idx) => (
+        {visibleNavSections.map((section, idx) => (
           <div key={section.title} className="space-y-1">
             {collapsed ? (
               idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2" />
@@ -833,6 +900,8 @@ export function Sidebar({
           )}
         </div>
       </motion.div>
+        );
+      })()}
 
       {/* Expand Button When Collapsed (Pinned before profile) */}
       {collapsed && (

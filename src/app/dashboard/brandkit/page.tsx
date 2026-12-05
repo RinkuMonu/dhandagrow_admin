@@ -405,7 +405,8 @@ const FONT_OPTIONS = [
 
 function BrandKitContent() {
   const searchParams = useSearchParams();
-  const [brandKits, setBrandKits] = useState<BrandKitRecord[]>(INITIAL_BRAND_KITS);
+  const [brandKits, setBrandKits] = useState<BrandKitRecord[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState('All Industries');
   const [selectedStatus, setSelectedStatus] = useState<'All' | 'Complete' | 'In Progress' | 'Draft'>('All');
@@ -424,6 +425,30 @@ function BrandKitContent() {
       setToastMessage(null);
     }, 3000);
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/admin/brandkit', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) {
+          if (data && Array.isArray(data.brandKits) && data.brandKits.length > 0) {
+            setBrandKits(data.brandKits);
+          } else if (!data || data.source === 'fallback') {
+            setBrandKits(INITIAL_BRAND_KITS);
+          }
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setBrandKits(INITIAL_BRAND_KITS);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // If URL has ?business=... or ?user=..., automatically load/open or filter
   useEffect(() => {
@@ -571,44 +596,54 @@ function BrandKitContent() {
     setIsModalOpen(true);
   };
 
-  const handleSaveEditingKit = () => {
+  const handleSaveEditingKit = async () => {
     if (!editingKit) return;
     if (!editingKit.businessName.trim()) {
       showToast('⚠️ Please enter a Business Name to save');
       return;
     }
 
-    setBrandKits((prev) => {
-      const index = prev.findIndex((k) => k.id === editingKit.id);
-      if (index >= 0) {
-        const updated = [...prev];
-        updated[index] = {
-          ...editingKit,
-          lastUpdated: 'Just now',
-          completionPercentage: editingKit.stepsCompleted === 5 ? 100 : Math.min(100, editingKit.stepsCompleted * 20),
-          status: editingKit.stepsCompleted === 5 ? 'Complete' : 'In Progress'
-        };
-        return updated;
-      } else {
-        return [
-          {
-            ...editingKit,
-            lastUpdated: 'Just now',
-            completionPercentage: editingKit.stepsCompleted === 5 ? 100 : Math.min(100, editingKit.stepsCompleted * 20),
-            status: editingKit.stepsCompleted === 5 ? 'Complete' : 'In Progress'
-          },
-          ...prev
-        ];
-      }
-    });
+    const existsInList = brandKits.some((k) => k.id === editingKit.id);
+    const isNew = !existsInList || editingKit.id.startsWith('bk-');
 
-    showToast(`✅ Brand Kit for "${editingKit.businessName}" saved successfully!`);
-    setIsModalOpen(false);
+    try {
+      const res = await fetch('/api/admin/brandkit', {
+        method: existsInList && !editingKit.id.startsWith('bk-') ? 'PATCH' : isNew && !existsInList ? 'POST' : 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editingKit)
+      });
+
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      const savedKit: BrandKitRecord = data?.brandKit || {
+        ...editingKit,
+        lastUpdated: 'Just now',
+        completionPercentage: editingKit.stepsCompleted === 5 ? 100 : Math.min(100, editingKit.stepsCompleted * 20),
+        status: editingKit.stepsCompleted === 5 ? 'Complete' : 'In Progress'
+      };
+
+      setBrandKits((prev) => {
+        const index = prev.findIndex((k) => k.id === editingKit.id || k.id === savedKit.id);
+        if (index >= 0) {
+          const updated = [...prev];
+          updated[index] = savedKit;
+          return updated;
+        }
+        return [savedKit, ...prev];
+      });
+
+      showToast(`✅ Brand Kit for "${savedKit.businessName}" saved successfully!`);
+      setIsModalOpen(false);
+    } catch {
+      showToast('❌ Failed to save Brand Kit');
+    }
   };
 
-  const handleDeleteKit = (id: string, name: string) => {
+  const handleDeleteKit = async (id: string, name: string) => {
     if (confirm(`Are you sure you want to remove Brand Kit for "${name}"?`)) {
       setBrandKits((prev) => prev.filter((k) => k.id !== id));
+      await fetch(`/api/admin/brandkit?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      }).catch(() => {});
       showToast(`🗑️ Brand Kit for "${name}" removed.`);
     }
   };
@@ -817,6 +852,12 @@ function BrandKitContent() {
       </div>
 
       {/* Brand Kits Grid (Visual Banner + Palette Dots + Profile + Bottom Bar) */}
+      {loading ? (
+        <div className="rounded-2xl bg-[#0b1528] border border-white/10 p-12 text-center space-y-3">
+          <Palette className="w-10 h-10 text-purple-400 mx-auto animate-pulse" />
+          <p className="text-sm text-slate-400">Loading brand kits from database...</p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
         {filteredKits.map((kit) => (
           <div
@@ -939,9 +980,10 @@ function BrandKitContent() {
           </div>
         ))}
       </div>
+      )}
 
       {/* Empty State */}
-      {filteredKits.length === 0 && (
+      {!loading && filteredKits.length === 0 && (
         <div className="rounded-2xl bg-[#0b1528] border border-white/10 p-12 text-center space-y-3">
           <Palette className="w-12 h-12 text-purple-400 mx-auto opacity-50" />
           <h3 className="text-lg text-white font-normal">No Brand Kits match your search</h3>

@@ -722,13 +722,31 @@ export default function SupportManagementPage() {
     lastActivity: formatSupportDate(t.lastActivity),
   });
 
-  const fetchAdminTickets = async () => {
+  const [activeStatusTab, setActiveStatusTab] = useState<'All' | 'Open' | 'In Progress' | 'Resolved' | 'Closed'>('All');
+  const [dateRange, setDateRange] = useState('Last 30 Days');
+  const [apiStats, setApiStats] = useState<{
+    total: number;
+    open: number;
+    inProgress: number;
+    resolved: number;
+    closed: number;
+    pending: number;
+    avgResponseTime: string;
+  } | null>(null);
+
+  const fetchAdminTickets = async (rangeVal = dateRange) => {
     try {
-      const res = await fetch('/api/admin/support', { cache: 'no-store' });
+      const res = await fetch(
+        `/api/admin/support?range=${encodeURIComponent(rangeVal)}`,
+        { cache: 'no-store' }
+      );
       if (!res.ok) return;
       const data = await res.json();
       const mapped = Array.isArray(data.tickets) ? data.tickets.map(mapBackendTicket) : [];
       setTickets(mapped);
+      if (data.stats) {
+        setApiStats(data.stats);
+      }
       setSelectedTicket((prev) => (prev ? mapped.find((m: SupportTicket) => m.id === prev.id) || prev : null));
     } catch (err) {
       console.error('Failed to fetch support tickets:', err);
@@ -736,12 +754,10 @@ export default function SupportManagementPage() {
   };
 
   useEffect(() => {
-    fetchAdminTickets();
-    const interval = setInterval(fetchAdminTickets, 8000);
+    fetchAdminTickets(dateRange);
+    const interval = setInterval(() => fetchAdminTickets(dateRange), 8000);
     return () => clearInterval(interval);
-  }, []);
-  const [activeStatusTab, setActiveStatusTab] = useState<'All' | 'Open' | 'In Progress' | 'Resolved' | 'Closed'>('All');
-  const [dateRange, setDateRange] = useState('Last 30 Days');
+  }, [dateRange]);
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
@@ -807,18 +823,20 @@ export default function SupportManagementPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Metric counts matching Image 2
-  const totalTicketsMetric = 245;
-  const resolvedTicketsMetric = 218;
-  const pendingTicketsMetric = 27;
-  const avgResponseTimeMetric = '2.4 hrs';
+  // Dynamic metric counts from filtered backend stats / tickets
+  const totalTicketsMetric = apiStats?.total ?? tickets.length;
+  const resolvedTicketsMetric = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
+  const pendingTicketsMetric =
+    apiStats?.pending ??
+    tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress' || t.status === 'Pending Merchant').length;
+  const avgResponseTimeMetric = apiStats?.avgResponseTime ?? (tickets.length === 0 ? '0 hrs' : '2.4 hrs');
 
-  // Tab counts
-  const countAll = 245;
-  const countOpen = 27;
-  const countInProgress = 42;
-  const countResolved = 218;
-  const countClosed = 32;
+  // Dynamic tab counts
+  const countAll = apiStats?.total ?? tickets.length;
+  const countOpen = apiStats?.open ?? tickets.filter((t) => t.status === 'Open').length;
+  const countInProgress = apiStats?.inProgress ?? tickets.filter((t) => t.status === 'In Progress').length;
+  const countResolved = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
+  const countClosed = apiStats?.closed ?? tickets.filter((t) => t.status === 'Closed').length;
 
   // Filtered Tickets
   const filteredTickets = useMemo(() => {
@@ -1411,6 +1429,7 @@ export default function SupportManagementPage() {
                     key={d}
                     onClick={() => {
                       setDateRange(d);
+                      setCurrentPage(1);
                       setIsDateDropdownOpen(false);
                     }}
                     style={{ fontWeight: 300 }}
@@ -1703,41 +1722,47 @@ export default function SupportManagementPage() {
           </table>
         </div>
 
-        {/* Table Footer with Pagination matching Image 2 */}
+        {/* Table Footer with Dynamic Pagination */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-white/5 bg-[#081226] text-xs text-slate-400">
           <div style={{ fontWeight: 300 }} className="font-light">
-            Showing 1–{paginatedTickets.length} of {countAll} tickets
+            {filteredTickets.length === 0
+              ? 'Showing 0 of 0 tickets'
+              : `Showing ${(currentPage - 1) * pageSize + 1}–${
+                  (currentPage - 1) * pageSize + paginatedTickets.length
+                } of ${filteredTickets.length} tickets`}
           </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            {[1, 2, 3, 4, 5].map(pageNum => (
+          {filteredTickets.length > 0 && totalPages > 1 && (
+            <div className="flex items-center gap-1.5">
               <button
-                key={pageNum}
-                onClick={() => setCurrentPage(pageNum)}
-                style={{ fontWeight: 300 }}
-                className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
-                  currentPage === pageNum
-                    ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
-                    : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
-                }`}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               >
-                {pageNum}
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-            ))}
-            <button
-              onClick={() => setCurrentPage(p => Math.min(5, p + 1))}
-              disabled={currentPage === 5}
-              className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                <button
+                  key={pageNum}
+                  onClick={() => setCurrentPage(pageNum)}
+                  style={{ fontWeight: 300 }}
+                  className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
+                    currentPage === pageNum
+                      ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
+                      : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
