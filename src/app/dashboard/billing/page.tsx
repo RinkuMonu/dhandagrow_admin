@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -29,7 +29,8 @@ import {
   Zap,
   Edit3
 } from 'lucide-react';
-import { PlanConfig, BillingCycle, PLAN_PRICING } from '@/lib/types';
+import { PlanConfig, BillingCycle, PLAN_PRICING, Transaction } from '@/lib/types';
+import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export interface RecentTxn {
   id: string;
@@ -207,6 +208,27 @@ const REVENUE_DATASETS: Record<
 
 export default function BillingManagementPage() {
   const [timeRange, setTimeRange] = useState<'Today' | 'This Week' | 'This Month' | 'This Year' | 'Custom'>('This Month');
+  const [customStartDate, setCustomStartDate] = useState<string>('');
+  const [customEndDate, setCustomEndDate] = useState<string>('');
+  const [showCustomPicker, setShowCustomPicker] = useState<boolean>(false);
+  const [loadingBilling, setLoadingBilling] = useState<boolean>(true);
+  const [transactions, setTransactions] = useState<RecentTxn[]>([]);
+  const [metrics, setMetrics] = useState({
+    totalRevenue: 0,
+    successfulPayments: 0,
+    failedPayments: 0,
+    pendingPayments: 0,
+    successRate: 0,
+    comparisonLabel: 'from last month',
+    revenueChangePct: null as string | null,
+    revenuePositive: true,
+    successChangePct: null as string | null,
+    successPositive: true,
+    failedChangePct: null as string | null,
+    failedPositive: false,
+    pendingChangePct: null as string | null,
+    pendingPositive: true
+  });
   const [revenueCycle, setRevenueCycle] = useState<'Weekly' | 'Monthly' | 'Yearly'>('Monthly');
   const [activePointIndex, setActivePointIndex] = useState<number>(4);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -214,6 +236,112 @@ export default function BillingManagementPage() {
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
   const [priceInput, setPriceInput] = useState<number>(0);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
+  const [apiRevenueDatasets, setApiRevenueDatasets] = useState<typeof REVENUE_DATASETS>(REVENUE_DATASETS);
+  const [planDistribution, setPlanDistribution] = useState<{
+    totalUsers: number;
+    items: { name: string; count: number; percentage: number; color: string }[];
+  }>({
+    totalUsers: 0,
+    items: [
+      { name: 'Basic Plan', count: 848, percentage: 68, color: '#9333ea' },
+      { name: 'Pro Plan', count: 274, percentage: 22, color: '#06b6d4' },
+      { name: 'Business Plan', count: 126, percentage: 10, color: '#f97316' }
+    ]
+  });
+
+  const fetchBillingData = useCallback(
+    async (
+      range: 'Today' | 'This Week' | 'This Month' | 'This Year' | 'Custom',
+      startDate?: string,
+      endDate?: string
+    ) => {
+      try {
+        setLoadingBilling(true);
+        const params = new URLSearchParams();
+        params.set('range', range);
+        if (range === 'Custom') {
+          if (startDate) params.set('startDate', startDate);
+          if (endDate) params.set('endDate', endDate);
+        }
+
+        const res = await fetch(`/api/admin/billing?${params.toString()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const rawTx: Transaction[] = Array.isArray(data.transactions) ? data.transactions : [];
+        const mappedTx: RecentTxn[] = rawTx.map((t) => {
+          const parsedDate = new Date(t.date);
+          const formattedDate = Number.isNaN(parsedDate.getTime())
+            ? t.date
+            : parsedDate.toLocaleString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+              });
+          const statusLabel: RecentTxn['status'] =
+            t.status === 'failed'
+              ? 'Failed'
+              : t.status === 'pending'
+              ? 'Pending'
+              : 'Paid';
+
+          return {
+            id: t.id,
+            user: t.userName || 'Active Merchant',
+            email: t.userEmail || 'billing@dhandagrow.com',
+            avatar: getSafeAvatarUrl(undefined, t.userName || 'User'),
+            plan: t.planName || 'Pro',
+            amount: Number(t.amount) || 0,
+            status: statusLabel,
+            date: formattedDate
+          };
+        });
+
+        setTransactions(mappedTx);
+        if (Array.isArray(data.plans) && data.plans.length > 0) {
+          setPlans(data.plans);
+        }
+        if (data.revenueDatasets) {
+          setApiRevenueDatasets(data.revenueDatasets);
+        }
+        if (data.planDistribution && Array.isArray(data.planDistribution.items)) {
+          setPlanDistribution(data.planDistribution);
+        }
+        if (data.metrics) {
+          setMetrics({
+            totalRevenue: Number(data.metrics.totalRevenue) || 0,
+            successfulPayments: Number(data.metrics.successfulPayments) || 0,
+            failedPayments: Number(data.metrics.failedPayments) || 0,
+            pendingPayments: Number(data.metrics.pendingPayments) || 0,
+            successRate: Number(data.metrics.successRate) || 0,
+            comparisonLabel: String(data.metrics.comparisonLabel || 'overall'),
+            revenueChangePct: data.metrics.revenueChangePct ?? null,
+            revenuePositive: Boolean(data.metrics.revenuePositive ?? true),
+            successChangePct: data.metrics.successChangePct ?? null,
+            successPositive: Boolean(data.metrics.successPositive ?? true),
+            failedChangePct: data.metrics.failedChangePct ?? null,
+            failedPositive: Boolean(data.metrics.failedPositive ?? false),
+            pendingChangePct: data.metrics.pendingChangePct ?? null,
+            pendingPositive: Boolean(data.metrics.pendingPositive ?? true)
+          });
+        }
+      } catch {
+        // ignore network errors
+      } finally {
+        setLoadingBilling(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (timeRange !== 'Custom') {
+      fetchBillingData(timeRange);
+    }
+  }, [timeRange, fetchBillingData]);
 
   // Dynamic Revenue Chart Datasets for Weekly, Monthly, Yearly
   const REVENUE_CHART_DATA = useMemo(() => {
@@ -273,20 +401,32 @@ export default function BillingManagementPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleUpdatePrice = (e: React.FormEvent) => {
+  const handleUpdatePrice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPlan) return;
-    setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
-    setEditingPlan(null);
-    showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
+    try {
+      const res = await fetch('/api/admin/billing', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editingPlan.id, price: priceInput })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update plan price');
+        return;
+      }
+      setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
+      setEditingPlan(null);
+      showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
+    } catch {
+      showToast('Failed to update plan price');
+    }
   };
 
   const handleExportPlanDistributionCSV = () => {
     const csvContent = [
-      'Plan Name,Share Percentage,Active Subscribers,Description',
-      'Basic Plan,68%,848,Essential AI & Credits',
-      'Pro Plan,22%,274,Full AI Studio & High Credits',
-      'Business Plan,10%,126,Enterprise Suite & GST B2B'
+      'Plan Name,Share Percentage,Active Subscribers',
+      ...planDistribution.items.map(item => `${item.name},${item.percentage}%,${item.count}`)
     ].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -301,7 +441,7 @@ export default function BillingManagementPage() {
   };
 
   // Dynamic Chart calculations based on cycle & active hover
-  const currentRevenueData = REVENUE_DATASETS[revenueCycle];
+  const currentRevenueData = apiRevenueDatasets[revenueCycle] || REVENUE_DATASETS[revenueCycle];
   const safeActiveIndex = Math.min(activePointIndex, currentRevenueData.points.length - 1);
 
   const chartCoords = useMemo(() => {
@@ -379,28 +519,68 @@ export default function BillingManagementPage() {
           </div>
 
           {/* Right Side: Date Range Filter Bar (Color: #081226 matching Image 2) */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#081226] border border-purple-500/40 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0 shadow-inner">
-            {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
-              const isSelected = timeRange === period;
-              return (
+          <div className="flex flex-col items-start lg:items-end gap-2 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0">
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[#081226] border border-purple-500/40 shadow-inner flex-wrap">
+              {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
+                const isSelected = timeRange === period;
+                return (
+                  <button
+                    key={period}
+                    onClick={() => {
+                      setTimeRange(period);
+                      if (period === 'Custom') {
+                        setShowCustomPicker((prev) => !prev || timeRange !== 'Custom');
+                      } else {
+                        setShowCustomPicker(false);
+                        showToast(`Showing billing data for ${period}`);
+                      }
+                    }}
+                    style={{ fontWeight: 300 }}
+                    className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-light ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-light shadow-[0_0_15px_rgba(147,51,234,0.45)]'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                      }`}
+                  >
+                    <span style={{ fontWeight: 300 }} className="font-light">{period}</span>
+                    {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {timeRange === 'Custom' && showCustomPicker && (
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-[#081226] border border-purple-500/40 shadow-xl">
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="bg-[#0e1628] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                />
+                <span className="text-xs text-slate-400">to</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="bg-[#0e1628] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                />
                 <button
-                  key={period}
+                  type="button"
                   onClick={() => {
-                    setTimeRange(period);
-                    showToast(`Showing billing data for ${period}`);
+                    if (!customStartDate && !customEndDate) {
+                      showToast('Please select a start or end date');
+                      return;
+                    }
+                    fetchBillingData('Custom', customStartDate, customEndDate);
+                    setShowCustomPicker(false);
+                    showToast('Showing billing data for Custom range');
                   }}
-                  style={{ fontWeight: 300 }}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-light ${
-                    isSelected
-                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-light shadow-[0_0_15px_rgba(147,51,234,0.45)]'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                    }`}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 transition cursor-pointer"
                 >
-                  <span style={{ fontWeight: 300 }} className="font-light">{period}</span>
-                  {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
+                  Apply
                 </button>
-              );
-            })}
+              </div>
+            )}
           </div>
 
         </div>
@@ -421,10 +601,10 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              ₹4,85,000
+              {loadingBilling ? '...' : `₹${metrics.totalRevenue.toLocaleString('en-IN')}`}
             </span>
             <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              +12.5% MoM
+              {timeRange}
             </span>
           </div>
 
@@ -435,8 +615,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+12.5% from last month</span>
+              {metrics.revenuePositive ? (
+                <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.revenuePositive ? 'text-emerald-400' : 'text-rose-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.revenueChangePct
+                  ? `${metrics.revenueChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-slate-500 font-light text-[10px]">Verified</span>
           </div>
@@ -454,10 +645,10 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              1,248
+              {loadingBilling ? '...' : metrics.successfulPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-cyan-200 bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              98.4% Rate
+              {metrics.successRate}% Rate
             </span>
           </div>
 
@@ -468,8 +659,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-cyan-400 shrink-0" />
-              <span className="text-cyan-400 font-light" style={{ fontWeight: 300 }}>+8.2% from last month</span>
+              {metrics.successPositive ? (
+                <ArrowUpRight className="w-3 h-3 text-cyan-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.successPositive ? 'text-cyan-400' : 'text-rose-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.successChangePct
+                  ? `${metrics.successChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-slate-500 font-light text-[10px]">Instant Settled</span>
           </div>
@@ -487,10 +689,10 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              42
+              {loadingBilling ? '...' : metrics.failedPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              -5.1% Drop
+              {timeRange}
             </span>
           </div>
 
@@ -501,8 +703,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
-              <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>-5.1% from last month</span>
+              {metrics.failedPositive ? (
+                <ArrowUpRight className="w-3 h-3 text-rose-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.failedPositive ? 'text-rose-400' : 'text-emerald-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.failedChangePct
+                  ? `${metrics.failedChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-purple-400/80 font-light text-[10px]">Auto-Retry OK</span>
           </div>
@@ -520,7 +733,7 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              18
+              {loadingBilling ? '...' : metrics.pendingPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
               Queue Active
@@ -534,8 +747,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-amber-400 shrink-0" />
-              <span className="text-amber-400 font-light" style={{ fontWeight: 300 }}>+2.3% from last month</span>
+              {metrics.pendingPositive ? (
+                <ArrowUpRight className="w-3 h-3 text-amber-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.pendingPositive ? 'text-amber-400' : 'text-emerald-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.pendingChangePct
+                  ? `${metrics.pendingChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-amber-400/80 font-light text-[10px]">Under Review</span>
           </div>
@@ -568,7 +792,7 @@ export default function BillingManagementPage() {
                   key={cycle}
                   onClick={() => {
                     setRevenueCycle(cycle);
-                    setActivePointIndex(REVENUE_DATASETS[cycle].defaultActiveIndex);
+                    setActivePointIndex((apiRevenueDatasets[cycle] || REVENUE_DATASETS[cycle]).defaultActiveIndex);
                     showToast(`Updated revenue chart to ${cycle} view`);
                   }}
                   className={`px-3 py-1 rounded-full text-xs transition cursor-pointer font-medium ${
@@ -771,81 +995,67 @@ export default function BillingManagementPage() {
                 {/* Background Ring */}
                 <circle cx="50" cy="50" r="38" fill="transparent" stroke="#131e36" strokeWidth="10" />
 
-                {/* Basic Plan Segment (68% with clean gap & rounded caps) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="transparent"
-                  stroke="#9333ea"
-                  strokeWidth="10"
-                  strokeDasharray="138 238.8"
-                  strokeDashoffset="-5"
-                  strokeLinecap="round"
-                  className="transition-all duration-700 hover:opacity-90"
-                />
-
-                {/* Pro Plan Segment (22% with clean gap & rounded caps) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="transparent"
-                  stroke="#06b6d4"
-                  strokeWidth="10"
-                  strokeDasharray="38 238.8"
-                  strokeDashoffset="-160"
-                  strokeLinecap="round"
-                  className="transition-all duration-700 hover:opacity-90"
-                />
-
-                {/* Business Plan Segment (10% with clean gap & rounded caps, no overlap) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="transparent"
-                  stroke="#f97316"
-                  strokeWidth="10"
-                  strokeDasharray="12 238.8"
-                  strokeDashoffset="-215"
-                  strokeLinecap="round"
-                  className="transition-all duration-700 hover:opacity-90"
-                />
+                {(() => {
+                  const circumference = 238.8;
+                  let accumulatedOffset = 0;
+                  const visibleItems = planDistribution.items.filter(item => item.percentage > 0);
+                  return visibleItems.map((item) => {
+                    const rawLen = (item.percentage / 100) * circumference;
+                    const gap = visibleItems.length > 1 ? 6 : 0;
+                    const dashLen = Math.max(4, rawLen - gap);
+                    const offset = accumulatedOffset;
+                    accumulatedOffset += rawLen;
+                    return (
+                      <circle
+                        key={item.name}
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="transparent"
+                        stroke={item.color}
+                        strokeWidth="10"
+                        strokeDasharray={`${dashLen.toFixed(1)} ${circumference}`}
+                        strokeDashoffset={-offset}
+                        strokeLinecap="round"
+                        className="transition-all duration-700 hover:opacity-90"
+                      />
+                    );
+                  });
+                })()}
               </svg>
 
               {/* Center Donut Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none">68%</span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-light mt-1">Total Users</span>
+                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none">
+                  {planDistribution.items[0]?.percentage ?? 0}%
+                </span>
+                <span className="text-[10px] sm:text-xs text-slate-400 font-light mt-1">
+                  {planDistribution.totalUsers > 0
+                    ? `${planDistribution.totalUsers.toLocaleString()} Users`
+                    : 'Total Users'}
+                </span>
               </div>
             </div>
 
             {/* Legend Labels: flex-1 min-w-0 ensures no clipping or overflow */}
             <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5">
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/40 transition">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#9333ea] shadow-[0_0_6px_rgba(147,51,234,0.6)] shrink-0" />
-                  <span className="text-slate-200 text-xs font-light truncate">Basic Plan</span>
+              {planDistribution.items.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/40 transition"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}99` }}
+                    />
+                    <span className="text-slate-200 text-xs font-light truncate">{item.name}</span>
+                  </div>
+                  <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">
+                    {item.percentage}% <span className="text-slate-400 font-normal">({item.count})</span>
+                  </span>
                 </div>
-                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">68%</span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-cyan-500/40 transition">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shadow-[0_0_6px_rgba(6,182,212,0.6)] shrink-0" />
-                  <span className="text-slate-200 text-xs font-light truncate">Pro Plan</span>
-                </div>
-                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">22%</span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-orange-500/40 transition">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shadow-[0_0_6px_rgba(249,115,22,0.6)] shrink-0" />
-                  <span className="text-slate-200 text-xs font-light truncate">Business Plan</span>
-                </div>
-                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">10%</span>
-              </div>
+              ))}
             </div>
 
           </div>
@@ -853,7 +1063,9 @@ export default function BillingManagementPage() {
           {/* Bottom Banner Strip */}
           <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2 text-xs shadow-inner">
             <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />
-            <span className="text-amber-300 font-medium">Pro Plan is the most popular plan!</span>
+            <span className="text-amber-300 font-medium">
+              {planDistribution.items[0]?.name || 'Pro Plan'} is the most popular plan!
+            </span>
           </div>
 
         </div>
@@ -896,50 +1108,70 @@ export default function BillingManagementPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-500/10">
-                {RECENT_TRANSACTIONS.map((txn) => {
-                  const isPaid = txn.status === 'Paid';
-                  return (
-                    <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors">
-                      {/* User with Avatar */}
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
-                            <Image src={txn.avatar} alt={txn.user} fill sizes="28px" className="object-cover" />
+                {loadingBilling ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                      Loading billing transactions...
+                    </td>
+                  </tr>
+                ) : transactions.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                      No transactions found for {timeRange}.
+                    </td>
+                  </tr>
+                ) : (
+                  transactions.slice(0, 10).map((txn) => {
+                    const isPaid = txn.status === 'Paid';
+                    const isFailed = txn.status === 'Failed';
+                    return (
+                      <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors">
+                        {/* User with Avatar */}
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
+                              <Image src={txn.avatar} alt={txn.user} fill sizes="28px" unoptimized className="object-cover" />
+                            </div>
+                            <div>
+                              <span className="text-white font-medium block leading-tight">{txn.user}</span>
+                              <span className="text-[10px] text-slate-400 font-light">{txn.email}</span>
+                            </div>
                           </div>
-                          <div>
-                            <span className="text-white font-medium block leading-tight">{txn.user}</span>
-                            <span className="text-[10px] text-slate-400 font-light">{txn.email}</span>
-                          </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Plan */}
-                      <td className="py-3 px-3 text-slate-300 font-light whitespace-nowrap">
-                        {txn.plan}
-                      </td>
+                        {/* Plan */}
+                        <td className="py-3 px-3 text-slate-300 font-light whitespace-nowrap">
+                          {txn.plan}
+                        </td>
 
-                      {/* Amount */}
-                      <td className="py-3 px-3 font-mono text-white font-semibold whitespace-nowrap">
-                        ₹{txn.amount.toLocaleString('en-IN')}
-                      </td>
+                        {/* Amount */}
+                        <td className="py-3 px-3 font-mono text-white font-semibold whitespace-nowrap">
+                          ₹{txn.amount.toLocaleString('en-IN')}
+                        </td>
 
-                      {/* Status */}
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${isPaid
-                            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                          }`}>
-                          {txn.status}
-                        </span>
-                      </td>
+                        {/* Status */}
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                              isPaid
+                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                : isFailed
+                                ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                            }`}
+                          >
+                            {txn.status}
+                          </span>
+                        </td>
 
-                      {/* Date */}
-                      <td className="py-3 px-3 text-right font-light text-slate-400 text-[11px] whitespace-nowrap">
-                        {txn.date}
-                      </td>
-                    </tr>
-                  );
-                })}
+                        {/* Date */}
+                        <td className="py-3 px-3 text-right font-light text-slate-400 text-[11px] whitespace-nowrap">
+                          {txn.date}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

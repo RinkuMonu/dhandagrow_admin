@@ -173,18 +173,52 @@ export default function SystemSettingsPage() {
   const [testingBackend, setTestingBackend] = useState(false);
   const [backendStatus, setBackendStatus] = useState<string>('Connected & Ready (v1.0.0)');
 
-  // Load saved sidebar preferences
+  // Load saved sidebar preferences (preserving icon components from defaultSidebarItems)
   useEffect(() => {
     try {
       const saved = localStorage.getItem('dhandagrow_admin_sidebar_config');
       if (saved) {
         const parsed = JSON.parse(saved);
-        setSidebarItems(parsed);
+        if (Array.isArray(parsed)) {
+          const enabledMap = new Map<string, boolean>(
+            parsed.map((item: any) => [String(item.id), Boolean(item.enabled)])
+          );
+          setSidebarItems(
+            defaultSidebarItems.map((def) =>
+              enabledMap.has(def.id) ? { ...def, enabled: enabledMap.get(def.id)! } : def
+            )
+          );
+        }
       }
     } catch {
       // Ignore fallback
     }
+
+    // On leaving System Settings without saving, revert Sidebar to saved localStorage state
+    return () => {
+      window.dispatchEvent(new Event('dhandagrow-sidebar-updated'));
+    };
   }, []);
+
+  // Live preview sidebar changes without persisting until Save Changes is clicked
+  useEffect(() => {
+    try {
+      const compact = sidebarItems.map(({ id, enabled }) => ({ id, enabled }));
+      window.dispatchEvent(new CustomEvent('dhandagrow-sidebar-preview', { detail: compact }));
+    } catch {
+      // Ignore
+    }
+  }, [sidebarItems]);
+
+  const syncSidebarConfig = (items: SidebarItem[]) => {
+    try {
+      const compact = items.map(({ id, enabled }) => ({ id, enabled }));
+      localStorage.setItem('dhandagrow_admin_sidebar_config', JSON.stringify(compact));
+      window.dispatchEvent(new Event('dhandagrow-sidebar-updated'));
+    } catch {
+      // Ignore
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -201,6 +235,7 @@ export default function SystemSettingsPage() {
     setSidebarItems(defaultSidebarItems);
     try {
       localStorage.removeItem('dhandagrow_admin_sidebar_config');
+      window.dispatchEvent(new Event('dhandagrow-sidebar-updated'));
     } catch {
       // Ignore
     }
@@ -208,11 +243,7 @@ export default function SystemSettingsPage() {
   };
 
   const handleSaveChanges = () => {
-    try {
-      localStorage.setItem('dhandagrow_admin_sidebar_config', JSON.stringify(sidebarItems));
-    } catch {
-      // Ignore
-    }
+    syncSidebarConfig(sidebarItems);
     showToast('All system settings saved successfully');
   };
 

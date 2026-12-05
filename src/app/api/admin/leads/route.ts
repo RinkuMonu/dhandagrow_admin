@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/security';
+import { createAdminNotification } from '@/lib/notifications';
 import { getBackendLeads } from '@/lib/suAiBackend';
 import { LeadInquiry } from '@/lib/types';
 
@@ -72,6 +73,14 @@ export async function PATCH(request: NextRequest) {
     request.headers.get('user-agent') || 'Browser'
   );
 
+  await createAdminNotification({
+    title: `Lead Status: ${status}`,
+    message: `${updated.name} (${updated.businessName}) moved to ${status}.`,
+    type: status === 'converted' ? 'success' : 'info',
+    category: 'Leads',
+    actionUrl: '/dashboard/leads'
+  });
+
   return NextResponse.json({ success: true, lead: updated });
 }
 
@@ -106,6 +115,14 @@ export async function POST(request: NextRequest) {
     request.headers.get('x-forwarded-for') || '127.0.0.1',
     request.headers.get('user-agent') || 'Browser'
   );
+
+  await createAdminNotification({
+    title: 'New Business Lead Added',
+    message: `${newLead.name} (${newLead.businessName}) — Source: ${newLead.source}.`,
+    type: 'info',
+    category: 'Leads',
+    actionUrl: '/dashboard/leads'
+  });
 
   return NextResponse.json({ success: true, lead: newLead }, { status: 201 });
 }

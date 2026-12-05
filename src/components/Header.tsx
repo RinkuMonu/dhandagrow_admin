@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Menu,
@@ -56,29 +56,65 @@ export function Header({
       .catch(() => setBackendStatus({ connected: false }));
   }, []);
 
-  const notifications = [
-    {
-      id: 1,
-      title: 'Sample business signup',
-      desc: 'Seed data: Sharma Electronics is listed on the Growth plan.',
-      time: '12m ago',
-      type: 'success'
-    },
-    {
-      id: 2,
-      title: 'Sample rate-limit event',
-      desc: 'A seeded security event is available in the audit feed.',
-      time: '45m ago',
-      type: 'warning'
-    },
-    {
-      id: 3,
-      title: 'Sample AI usage alert',
-      desc: 'Seeded AI usage metrics are shown for the demo workspace.',
-      time: '2h ago',
-      type: 'info'
-    }
-  ];
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const [notifications, setNotifications] = useState<
+    Array<{
+      id: string | number;
+      title: string;
+      desc: string;
+      time: string;
+      type: string;
+      read?: boolean;
+      actionUrl?: string;
+    }>
+  >([]);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+
+  const loadNotifications = useCallback(() => {
+    fetch('/api/admin/notifications', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.notifications)) {
+          setNotifications(
+            d.notifications.slice(0, 5).map((n: any) => ({
+              id: n.id,
+              title: n.title,
+              desc: n.message,
+              time: n.timestamp,
+              type: n.type || 'info',
+              read: Boolean(n.read),
+              actionUrl: n.actionUrl
+            }))
+          );
+          setUnreadNotificationsCount(
+            typeof d.unreadCount === 'number'
+              ? d.unreadCount
+              : d.notifications.filter((n: any) => !n.read).length
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+    const interval = setInterval(loadNotifications, 25000);
+    window.addEventListener('dhandagrow-notifications-updated', loadNotifications);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('dhandagrow-notifications-updated', loadNotifications);
+    };
+  }, [loadNotifications]);
 
   const handleLogout = async () => {
     try {
@@ -138,14 +174,22 @@ export function Header({
               type="button"
               suppressHydrationWarning
               onClick={() => {
-                setNotificationsOpen(!notificationsOpen);
+                const nextOpen = !notificationsOpen;
+                setNotificationsOpen(nextOpen);
                 setProfileOpen(false);
+                if (nextOpen) {
+                  loadNotifications();
+                }
               }}
               className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition cursor-pointer"
               aria-label="View notifications"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#f0449b]" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#f0449b] text-white text-[9px] font-bold flex items-center justify-center shadow-sm">
+                  {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
+                </span>
+              )}
             </button>
 
             {notificationsOpen && (
@@ -158,22 +202,49 @@ export function Header({
                 <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[68px] sm:top-full sm:mt-2 w-auto sm:w-[360px] lg:w-[380px] max-w-[calc(100vw-24px)] max-h-[85vh] flex flex-col glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1 shrink-0">
                     <span className="text-xs font-bold text-white uppercase tracking-wider">
-                      Sample Notifications
+                      Notifications
                     </span>
-                    <span className="text-[10px] text-emerald-400 font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">Demo</span>
+                    <span className="text-[10px] text-purple-300 font-mono px-1.5 py-0.5 rounded bg-purple-500/15 border border-purple-500/30">
+                      {unreadNotificationsCount} Unread
+                    </span>
                   </div>
 
                   <div className="space-y-2 overflow-y-auto purple-scrollbar pr-0.5">
                     {notifications.map((n) => (
                       <div
                         key={n.id}
-                        className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 transition flex items-start gap-2.5"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          if (!n.read) {
+                            fetch('/api/admin/notifications', {
+                              method: 'PATCH',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ action: 'markRead', id: n.id })
+                            })
+                              .then(() => window.dispatchEvent(new Event('dhandagrow-notifications-updated')))
+                              .catch(() => {});
+                          }
+                          if (n.actionUrl) {
+                            router.push(n.actionUrl);
+                          } else {
+                            router.push('/dashboard/notifications');
+                          }
+                        }}
+                        className={`p-2.5 rounded-xl transition flex items-start gap-2.5 cursor-pointer border ${
+                          n.read
+                            ? 'bg-white/[0.02] hover:bg-white/[0.06] border-white/5'
+                            : 'bg-purple-500/[0.08] hover:bg-purple-500/[0.14] border-purple-500/30'
+                        }`}
                       >
                         {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
                         {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
+                        {n.type === 'alert' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
                         {n.type === 'info' && <Sparkles className="w-4 h-4 text-[#fc9a5d] shrink-0 mt-0.5" />}
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-semibold text-white">{n.title}</div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-white truncate">{n.title}</span>
+                            {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0" />}
+                          </div>
                           <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{n.desc}</div>
                           <span className="text-[10px] text-slate-400 font-mono mt-1 block">{n.time}</span>
                         </div>

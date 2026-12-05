@@ -385,6 +385,9 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
   // Edit State
   const [editingItem, setEditingItem] = useState<ClientPhotoshootItem | null>(null);
+  const [avatarModels, setAvatarModels] = useState(AVATAR_MODELS_LIST);
+  const [editingModel, setEditingModel] = useState<(typeof AVATAR_MODELS_LIST)[number] | null>(null);
+  const [modelTagsInput, setModelTagsInput] = useState('');
 
   // View / Full Inspection State
   const [viewingItem, setViewingItem] = useState<ClientPhotoshootItem | null>(null);
@@ -447,6 +450,39 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     );
     setToastMessage(`Updated photoshoot "${editingItem.productName}" & AI Model "${editingItem.selectedModelName}" successfully.`);
     setEditingItem(null);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const handleSaveModelEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingModel) return;
+
+    const parsedTags = modelTagsInput
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const updatedModel = {
+      ...editingModel,
+      tags: parsedTags.length > 0 ? parsedTags : editingModel.tags
+    };
+
+    setAvatarModels((prev) =>
+      prev.map((m) => (m.id === updatedModel.id ? updatedModel : m))
+    );
+    setItems((prev) =>
+      prev.map((item) =>
+        item.selectedModelId === updatedModel.id
+          ? {
+              ...item,
+              selectedModelName: updatedModel.name,
+              selectedModelAvatar: updatedModel.avatarImg
+            }
+          : item
+      )
+    );
+    setToastMessage(`Updated AI Model "${updatedModel.name}" successfully.`);
+    setEditingModel(null);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
@@ -967,7 +1003,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {AVATAR_MODELS_LIST.map((model) => (
+            {avatarModels.map((model) => (
               <div
                 key={model.id}
                 className="rounded-2xl border border-white/10 bg-[#081226]/90 p-4 space-y-3 shadow-md hover:border-purple-500/40 transition"
@@ -1014,8 +1050,8 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   </span>
                   <button
                     onClick={() => {
-                      setToastMessage(`Model settings for ${model.name} are currently operational.`);
-                      setTimeout(() => setToastMessage(null), 2500);
+                      setEditingModel({ ...model });
+                      setModelTagsInput(model.tags.join(', '));
                     }}
                     className="text-xs text-purple-300 hover:text-white flex items-center gap-1 cursor-pointer"
                   >
@@ -1185,7 +1221,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
                 {editingItem.photoshootType === 'avatar' ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-[#060c18] rounded-2xl border border-white/10">
-                    {AVATAR_MODELS_LIST.map((m) => {
+                    {avatarModels.map((m) => {
                       const isSel = editingItem.selectedModelId === m.id;
                       return (
                         <div
@@ -1473,6 +1509,110 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 Delete Permanently
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Virtual AI Model Modal */}
+      {editingModel && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          onClick={() => setEditingModel(null)}
+        >
+          <div
+            className="bg-[#0B101D] max-w-lg w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <Edit3 className="w-5 h-5 text-purple-400" />
+                <h2 className="text-base font-semibold text-white">
+                  Edit Virtual Model • {editingModel.id}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingModel(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveModelEdit} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block text-slate-300 mb-1.5">Model Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editingModel.name}
+                  onChange={(e) => setEditingModel({ ...editingModel, name: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 mb-1.5">Style / Specialization *</label>
+                <input
+                  type="text"
+                  required
+                  value={editingModel.style}
+                  onChange={(e) => setEditingModel({ ...editingModel, style: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-300 mb-1.5">Gender</label>
+                  <select
+                    value={editingModel.gender}
+                    onChange={(e) => setEditingModel({ ...editingModel, gender: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                  >
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1.5">Age Group</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingModel.age}
+                    onChange={(e) => setEditingModel({ ...editingModel, age: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 mb-1.5">Tags (comma separated)</label>
+                <input
+                  type="text"
+                  value={modelTagsInput}
+                  onChange={(e) => setModelTagsInput(e.target.value)}
+                  placeholder="Silk Sarees, Indo-Western, Elegance"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setEditingModel(null)}
+                  className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold shadow-lg shadow-purple-600/30 cursor-pointer"
+                >
+                  Save Model
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

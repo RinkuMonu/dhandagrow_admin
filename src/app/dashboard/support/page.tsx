@@ -80,6 +80,19 @@ export interface RefundDetails {
   approvedBy?: string;
 }
 
+export interface TicketMessageItem {
+  id: string;
+  sender: 'user' | 'agent';
+  senderName: string;
+  text: string;
+  timestamp: string;
+  status?: 'sent' | 'delivered' | 'read';
+  deliveredAt?: string;
+  readAt?: string;
+  imageUrl?: string;
+  imageName?: string;
+}
+
 export interface SupportTicket {
   id: string;
   customerName: string;
@@ -99,6 +112,7 @@ export interface SupportTicket {
     avatar: string;
   } | null;
   refund?: RefundDetails;
+  messages?: TicketMessageItem[];
   internalNotes: InternalNote[];
   resolutionHistory: ResolutionEvent[];
   slaDeadline: string;
@@ -658,9 +672,92 @@ const INITIAL_TICKETS: SupportTicket[] = [
 ];
 
 export default function SupportManagementPage() {
-  const [tickets, setTickets] = useState<SupportTicket[]>(INITIAL_TICKETS);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
+
+  const formatSupportDate = (iso?: string) => {
+    if (!iso) return 'Just now';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
+
+  const mapBackendTicket = (t: any): SupportTicket => ({
+    id: t.ticketNumber || t.id,
+    customerName: t.customerName || 'Customer',
+    customerEmail: t.customerEmail || '',
+    customerPhone: t.customerPhone || '',
+    customerAvatar: t.customerAvatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+    businessName: t.businessName || 'DhandaGrow Merchant',
+    businessTier: (t.businessTier as SupportTicket['businessTier']) || 'Starter',
+    category: (t.category as SupportTicket['category']) || 'General Complaint',
+    priority: (t.priority as SupportTicket['priority']) || 'Medium',
+    status: (t.status as SupportTicket['status']) || 'Open',
+    subject: t.subject || '',
+    description: t.description || '',
+    assignedTo: t.assignedTo || null,
+    refund: t.refund || undefined,
+    messages: Array.isArray(t.messages)
+      ? t.messages.map((m: any) => ({
+          id: m.id,
+          sender: m.sender === 'agent' ? 'agent' : 'user',
+          senderName: m.senderName || (m.sender === 'agent' ? 'Support Ops' : 'Customer'),
+          text: m.text || '',
+          timestamp: formatSupportDate(m.timestamp),
+          status: m.status || 'sent',
+          deliveredAt: m.deliveredAt,
+          readAt: m.readAt,
+          imageUrl: m.imageUrl || undefined,
+          imageName: m.imageName || undefined,
+        }))
+      : [],
+    internalNotes: Array.isArray(t.internalNotes)
+      ? t.internalNotes.map((n: any) => ({ ...n, timestamp: formatSupportDate(n.timestamp) }))
+      : [],
+    resolutionHistory: Array.isArray(t.resolutionHistory)
+      ? t.resolutionHistory.map((h: any) => ({ ...h, timestamp: formatSupportDate(h.timestamp) }))
+      : [],
+    slaDeadline: formatSupportDate(t.slaDeadline),
+    isSlaBreached: Boolean(t.isSlaBreached),
+    createdAt: formatSupportDate(t.createdAt),
+    lastActivity: formatSupportDate(t.lastActivity),
+  });
+
   const [activeStatusTab, setActiveStatusTab] = useState<'All' | 'Open' | 'In Progress' | 'Resolved' | 'Closed'>('All');
   const [dateRange, setDateRange] = useState('Last 30 Days');
+  const [apiStats, setApiStats] = useState<{
+    total: number;
+    open: number;
+    inProgress: number;
+    resolved: number;
+    closed: number;
+    pending: number;
+    avgResponseTime: string;
+  } | null>(null);
+
+  const fetchAdminTickets = async (rangeVal = dateRange) => {
+    try {
+      const res = await fetch(
+        `/api/admin/support?range=${encodeURIComponent(rangeVal)}`,
+        { cache: 'no-store' }
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      const mapped = Array.isArray(data.tickets) ? data.tickets.map(mapBackendTicket) : [];
+      setTickets(mapped);
+      if (data.stats) {
+        setApiStats(data.stats);
+      }
+      setSelectedTicket((prev) => (prev ? mapped.find((m: SupportTicket) => m.id === prev.id) || prev : null));
+    } catch (err) {
+      console.error('Failed to fetch support tickets:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchAdminTickets(dateRange);
+    const interval = setInterval(() => fetchAdminTickets(dateRange), 8000);
+    return () => clearInterval(interval);
+  }, [dateRange]);
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
@@ -673,6 +770,35 @@ export default function SupportManagementPage() {
   const [activeDrawerTab, setActiveDrawerTab] = useState<'conversation' | 'notes' | 'history'>('conversation');
   const [newStaffNote, setNewStaffNote] = useState('');
   const [merchantReplyText, setMerchantReplyText] = useState('');
+  const [previewImage, setPreviewImage] = useState<{ url: string; name?: string } | null>(null);
+  const lastAdminReadRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!isDetailDrawerOpen || activeDrawerTab !== 'conversation' || !selectedTicket) return;
+    const unreadUserMsgs = (selectedTicket.messages || []).filter(
+      (m) => m.sender === 'user' && m.status !== 'read'
+    );
+    if (unreadUserMsgs.length === 0) return;
+
+    const readKey = `${selectedTicket.id}:${unreadUserMsgs.map((m) => m.id).join(',')}`;
+    if (lastAdminReadRef.current === readKey) return;
+    lastAdminReadRef.current = readKey;
+
+    fetch('/api/admin/support', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'read', ticketId: selectedTicket.id }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.id) {
+          const updated = mapBackendTicket(data);
+          setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+          setSelectedTicket((prev) => (prev?.id === updated.id ? updated : prev));
+        }
+      })
+      .catch(() => {});
+  }, [isDetailDrawerOpen, activeDrawerTab, selectedTicket]);
   
   // Refund Process Modal
   const [refundTicketToProcess, setRefundTicketToProcess] = useState<SupportTicket | null>(null);
@@ -697,18 +823,20 @@ export default function SupportManagementPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Metric counts matching Image 2
-  const totalTicketsMetric = 245;
-  const resolvedTicketsMetric = 218;
-  const pendingTicketsMetric = 27;
-  const avgResponseTimeMetric = '2.4 hrs';
+  // Dynamic metric counts from filtered backend stats / tickets
+  const totalTicketsMetric = apiStats?.total ?? tickets.length;
+  const resolvedTicketsMetric = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
+  const pendingTicketsMetric =
+    apiStats?.pending ??
+    tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress' || t.status === 'Pending Merchant').length;
+  const avgResponseTimeMetric = apiStats?.avgResponseTime ?? (tickets.length === 0 ? '0 hrs' : '2.4 hrs');
 
-  // Tab counts
-  const countAll = 245;
-  const countOpen = 27;
-  const countInProgress = 42;
-  const countResolved = 218;
-  const countClosed = 32;
+  // Dynamic tab counts
+  const countAll = apiStats?.total ?? tickets.length;
+  const countOpen = apiStats?.open ?? tickets.filter((t) => t.status === 'Open').length;
+  const countInProgress = apiStats?.inProgress ?? tickets.filter((t) => t.status === 'In Progress').length;
+  const countResolved = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
+  const countClosed = apiStats?.closed ?? tickets.filter((t) => t.status === 'Closed').length;
 
   // Filtered Tickets
   const filteredTickets = useMemo(() => {
@@ -744,170 +872,140 @@ export default function SupportManagementPage() {
   }, [filteredTickets, currentPage]);
 
   // Action: Add Internal Staff Note
-  const handleAddInternalNote = (e: React.FormEvent) => {
+  const handleAddInternalNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicket || !newStaffNote.trim()) return;
 
-    const noteItem: InternalNote = {
-      id: `note-${Date.now()}`,
-      author: 'Admin (You)',
-      authorRole: 'Senior Support Admin',
-      text: newStaffNote.trim(),
-      timestamp: 'Just now',
-    };
-
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: 'Internal Staff Note Added',
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: newStaffNote.trim().substring(0, 80) + '...',
-      type: 'note',
-    };
-
-    const updated = {
-      ...selectedTicket,
-      internalNotes: [noteItem, ...selectedTicket.internalNotes],
-      resolutionHistory: [historyEvent, ...selectedTicket.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
-    setSelectedTicket(updated);
-    setNewStaffNote('');
-    showToast(`Staff note recorded on ${updated.id}.`);
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'note',
+          ticketId: selectedTicket.id,
+          text: newStaffNote.trim(),
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
+      setSelectedTicket(updated);
+      setNewStaffNote('');
+      showToast(`Staff note recorded on ${updated.id}.`);
+    } catch (err) {
+      console.error('Failed to add staff note:', err);
+    }
   };
 
   // Action: Reply to Merchant
-  const handleSendMerchantReply = (e: React.FormEvent) => {
+  const handleSendMerchantReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicket || !merchantReplyText.trim()) return;
 
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: 'Official Reply Sent to Merchant',
-      actor: 'Support Ops (Admin)',
-      timestamp: 'Just now',
-      details: merchantReplyText.trim().substring(0, 90) + '...',
-      type: 'reply',
-    };
-
-    const updated = {
-      ...selectedTicket,
-      status: 'Pending Merchant' as const,
-      resolutionHistory: [historyEvent, ...selectedTicket.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
-    setSelectedTicket(updated);
-    setMerchantReplyText('');
-    showToast(`Reply dispatched to ${selectedTicket.customerEmail} via Email & WhatsApp webhook.`);
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reply',
+          ticketId: selectedTicket.id,
+          text: merchantReplyText.trim(),
+          status: 'Pending Merchant',
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
+      setSelectedTicket(updated);
+      setMerchantReplyText('');
+      showToast(`Reply sent on ${updated.id} and saved to database.`);
+    } catch (err) {
+      console.error('Failed to send reply:', err);
+    }
   };
 
   // Action: Change Status
-  const handleUpdateStatus = (ticketId: string, newStatus: SupportTicket['status']) => {
-    const target = tickets.find(t => t.id === ticketId);
-    if (!target) return;
-
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: `Status changed to ${newStatus}`,
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: `Ticket lifecycle status changed from ${target.status} to ${newStatus}.`,
-      type: 'status_change',
-    };
-
-    const updated = {
-      ...target,
-      status: newStatus,
-      resolutionHistory: [historyEvent, ...target.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets(prev => prev.map(t => t.id === ticketId ? updated : t));
-    if (selectedTicket?.id === ticketId) {
-      setSelectedTicket(updated);
+  const handleUpdateStatus = async (ticketId: string, newStatus: SupportTicket['status']) => {
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticketId, status: newStatus }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === ticketId ? updated : t));
+      if (selectedTicket?.id === ticketId) {
+        setSelectedTicket(updated);
+      }
+      showToast(`Ticket ${ticketId} status updated to "${newStatus}".`);
+    } catch (err) {
+      console.error('Failed to update status:', err);
     }
-    showToast(`Ticket ${ticketId} status updated to "${newStatus}".`);
   };
 
   // Action: Assign Staff Agent
-  const handleAssignAgent = (ticketId: string, staffName: string) => {
-    const target = tickets.find(t => t.id === ticketId);
-    if (!target) return;
-
+  const handleAssignAgent = async (ticketId: string, staffName: string) => {
     const staffMember = SUPPORT_STAFF.find(s => s.name === staffName) || null;
-
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: staffMember ? `Assigned to ${staffMember.name}` : 'Unassigned',
-      actor: 'Admin (You)',
-      timestamp: 'Just now',
-      details: staffMember ? `Assigned ticket responsibility to ${staffMember.name} (${staffMember.role}).` : 'Removed ticket assignment.',
-      type: 'assignment',
-    };
-
-    const updated = {
-      ...target,
-      assignedTo: staffMember ? { name: staffMember.name, role: staffMember.role, avatar: staffMember.avatar } : null,
-      resolutionHistory: [historyEvent, ...target.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets(prev => prev.map(t => t.id === ticketId ? updated : t));
-    if (selectedTicket?.id === ticketId) {
-      setSelectedTicket(updated);
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticketId,
+          assignedTo: staffMember ? { name: staffMember.name, role: staffMember.role, avatar: staffMember.avatar } : null,
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === ticketId ? updated : t));
+      if (selectedTicket?.id === ticketId) {
+        setSelectedTicket(updated);
+      }
+      showToast(`Assigned ${ticketId} to ${staffName || 'Unassigned'}.`);
+    } catch (err) {
+      console.error('Failed to assign agent:', err);
     }
-    showToast(`Assigned ${ticketId} to ${staffName || 'Unassigned'}.`);
   };
 
   // Action: Process Refund (Approve / Reject)
-  const handleProcessRefund = (action: 'Approve' | 'Reject') => {
+  const handleProcessRefund = async (action: 'Approve' | 'Reject') => {
     if (!refundTicketToProcess || !refundTicketToProcess.refund) return;
-
     const isApproved = action === 'Approve';
-    const newRefundStatus = isApproved ? 'Approved' as const : 'Rejected' as const;
-    const newTicketStatus = isApproved ? 'Resolved' as const : 'Open' as const;
+    const newRefundStatus = isApproved ? 'Approved' : 'Rejected';
 
-    const historyEvent: ResolutionEvent = {
-      id: `hist-${Date.now()}`,
-      action: isApproved ? 'Refund Approved & Executed' : 'Refund Request Rejected',
-      actor: 'Finance Admin (You)',
-      timestamp: 'Just now',
-      details: isApproved
-        ? `₹${refundTicketToProcess.refund.amount.toLocaleString()} reversed via ${refundTicketToProcess.refund.gateway}. Txn: ${refundTicketToProcess.refund.transactionId}.`
-        : `Refund request declined following merchant terms & conditions review.`,
-      type: 'refund',
-    };
-
-    const updated: SupportTicket = {
-      ...refundTicketToProcess,
-      status: newTicketStatus,
-      refund: {
-        ...refundTicketToProcess.refund,
-        status: newRefundStatus,
-        approvedBy: isApproved ? 'Admin (You)' : undefined,
-      },
-      resolutionHistory: [historyEvent, ...refundTicketToProcess.resolutionHistory],
-      lastActivity: 'Just now',
-    };
-
-    setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
-    if (selectedTicket?.id === updated.id) {
-      setSelectedTicket(updated);
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'refund',
+          ticketId: refundTicketToProcess.id,
+          status: newRefundStatus,
+          note: isApproved
+            ? `Refund of ₹${refundTicketToProcess.refund.amount.toLocaleString()} approved via admin panel.`
+            : 'Refund request declined following review.',
+        }),
+      });
+      if (!res.ok) return;
+      const updated = mapBackendTicket(await res.json());
+      setTickets(prev => prev.map(t => t.id === updated.id ? updated : t));
+      if (selectedTicket?.id === updated.id) {
+        setSelectedTicket(updated);
+      }
+      setIsRefundModalOpen(false);
+      setRefundTicketToProcess(null);
+      showToast(isApproved
+        ? `✅ Refund of ₹${updated.refund?.amount.toLocaleString()} approved for ${updated.id}!`
+        : `❌ Refund request rejected for ${updated.id}.`
+      );
+    } catch (err) {
+      console.error('Failed to process refund:', err);
     }
-    setIsRefundModalOpen(false);
-    setRefundTicketToProcess(null);
-    showToast(isApproved
-      ? `✅ Refund of ₹${updated.refund?.amount.toLocaleString()} processed successfully via Razorpay gateway!`
-      : `❌ Refund request rejected for ${updated.id}.`
-    );
   };
 
   // Action: Create New Ticket
-  const handleCreateNewTicket = (e: React.FormEvent) => {
+  const handleCreateNewTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTicketSubject.trim() || !newTicketCustomer.trim() || !newTicketBusiness.trim()) return;
 
@@ -915,72 +1013,100 @@ export default function SupportManagementPage() {
     const isRefund = newTicketCategory === 'Refund Request';
     const refundAmt = parseFloat(newTicketRefundAmount) || 0;
 
-    const newTicket: SupportTicket = {
-      id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
-      customerName: newTicketCustomer.trim(),
-      customerEmail: newTicketEmail.trim() || 'merchant@dhandagrow.in',
-      customerPhone: newTicketPhone.trim() || '+91 98000 00000',
-      customerAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      businessName: newTicketBusiness.trim(),
-      businessTier: 'Pro',
-      category: newTicketCategory,
-      priority: newTicketPriority,
-      status: 'Open',
-      subject: newTicketSubject.trim(),
-      description: newTicketDesc.trim() || 'No description provided.',
-      assignedTo: assignedStaff ? { name: assignedStaff.name, role: assignedStaff.role, avatar: assignedStaff.avatar } : null,
-      refund: isRefund && refundAmt > 0 ? {
-        amount: refundAmt,
-        currency: 'INR',
-        transactionId: `pay_${Math.random().toString(36).substring(2, 12)}`,
-        gateway: 'Razorpay UPI/Netbanking',
-        originalDate: 'Today',
-        status: 'Pending Approval',
-        reason: newTicketSubject.trim(),
-      } : undefined,
-      internalNotes: [],
-      resolutionHistory: [
-        {
-          id: `hist-${Date.now()}`,
-          action: 'Ticket Created Manually',
-          actor: 'Admin (You)',
-          timestamp: 'Just now',
-          details: 'Logged support ticket via Admin Panel.',
-          type: 'creation',
-        },
-      ],
-      slaDeadline: newTicketPriority === 'Critical' ? 'In 1 hour' : 'In 4 hours',
-      isSlaBreached: false,
-      createdAt: 'Just now',
-      lastActivity: 'Just now',
-    };
-
-    setTickets(prev => [newTicket, ...prev]);
-    setIsCreateModalOpen(false);
-    // Reset Form
-    setNewTicketBusiness('');
-    setNewTicketCustomer('');
-    setNewTicketEmail('');
-    setNewTicketPhone('');
-    setNewTicketSubject('');
-    setNewTicketDesc('');
-    setNewTicketRefundAmount('');
-    setNewTicketAssignedAgent('');
-    showToast(`🎉 Ticket ${newTicket.id} successfully created and assigned!`);
+    try {
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: newTicketSubject.trim(),
+          description: newTicketDesc.trim() || 'No description provided.',
+          category: newTicketCategory,
+          priority: newTicketPriority,
+          businessName: newTicketBusiness.trim(),
+          customerPhone: newTicketPhone.trim() || undefined,
+          refund: isRefund && refundAmt > 0 ? {
+            amount: refundAmt,
+            currency: 'INR',
+            transactionId: `pay_${Math.random().toString(36).substring(2, 12)}`,
+            gateway: 'Razorpay UPI/Netbanking',
+            reason: newTicketSubject.trim(),
+          } : undefined,
+        }),
+      });
+      if (!res.ok) return;
+      let created = await res.json();
+      if (assignedStaff && created?.ticketNumber) {
+        const assignRes = await fetch('/api/admin/support', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ticketId: created.ticketNumber,
+            assignedTo: { name: assignedStaff.name, role: assignedStaff.role, avatar: assignedStaff.avatar },
+          }),
+        });
+        if (assignRes.ok) created = await assignRes.json();
+      }
+      const newTicket = mapBackendTicket(created);
+      setTickets(prev => [newTicket, ...prev]);
+      setIsCreateModalOpen(false);
+      setNewTicketBusiness('');
+      setNewTicketCustomer('');
+      setNewTicketEmail('');
+      setNewTicketPhone('');
+      setNewTicketSubject('');
+      setNewTicketDesc('');
+      setNewTicketRefundAmount('');
+      setNewTicketAssignedAgent('');
+      showToast(`🎉 Ticket ${newTicket.id} successfully created!`);
+    } catch (err) {
+      console.error('Failed to create ticket:', err);
+    }
   };
 
   // Action: Delete / Archive Ticket
-  const handleDeleteTicket = (id: string) => {
-    setTickets(prev => prev.filter(t => t.id !== id));
-    if (selectedTicket?.id === id) {
-      setSelectedTicket(null);
-      setIsDetailDrawerOpen(false);
+  const handleDeleteTicket = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/support?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) return;
+      setTickets(prev => prev.filter(t => t.id !== id));
+      if (selectedTicket?.id === id) {
+        setSelectedTicket(null);
+        setIsDetailDrawerOpen(false);
+      }
+      showToast(`Ticket ${id} archived and removed.`);
+    } catch (err) {
+      console.error('Failed to delete ticket:', err);
     }
-    showToast(`Ticket ${id} archived and removed.`);
   };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16 font-roboto">
+      {/* Fullscreen Image Lightbox */}
+      {previewImage && (
+        <div
+          onClick={() => setPreviewImage(null)}
+          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewImage(null)}
+            className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={previewImage.url}
+            alt={previewImage.name || 'Full size screenshot'}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-[95vw] max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10"
+          />
+          {previewImage.name && (
+            <p className="mt-3 text-xs text-slate-300">{previewImage.name}</p>
+          )}
+        </div>
+      )}
+
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
@@ -1303,6 +1429,7 @@ export default function SupportManagementPage() {
                     key={d}
                     onClick={() => {
                       setDateRange(d);
+                      setCurrentPage(1);
                       setIsDateDropdownOpen(false);
                     }}
                     style={{ fontWeight: 300 }}
@@ -1595,41 +1722,47 @@ export default function SupportManagementPage() {
           </table>
         </div>
 
-        {/* Table Footer with Pagination matching Image 2 */}
+        {/* Table Footer with Dynamic Pagination */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-white/5 bg-[#081226] text-xs text-slate-400">
           <div style={{ fontWeight: 300 }} className="font-light">
-            Showing 1–{paginatedTickets.length} of {countAll} tickets
+            {filteredTickets.length === 0
+              ? 'Showing 0 of 0 tickets'
+              : `Showing ${(currentPage - 1) * pageSize + 1}–${
+                  (currentPage - 1) * pageSize + paginatedTickets.length
+                } of ${filteredTickets.length} tickets`}
           </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            {[1, 2, 3, 4, 5].map(pageNum => (
+          {filteredTickets.length > 0 && totalPages > 1 && (
+            <div className="flex items-center gap-1.5">
               <button
-                key={pageNum}
-                onClick={() => setCurrentPage(pageNum)}
-                style={{ fontWeight: 300 }}
-                className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
-                  currentPage === pageNum
-                    ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
-                    : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
-                }`}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
               >
-                {pageNum}
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-            ))}
-            <button
-              onClick={() => setCurrentPage(p => Math.min(5, p + 1))}
-              disabled={currentPage === 5}
-              className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                <button
+                  key={pageNum}
+                  onClick={() => setCurrentPage(pageNum)}
+                  style={{ fontWeight: 300 }}
+                  className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
+                    currentPage === pageNum
+                      ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
+                      : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1789,6 +1922,68 @@ export default function SupportManagementPage() {
                       </div>
                     )}
                   </div>
+
+                  {/* Conversation Messages Thread */}
+                  {selectedTicket.messages && selectedTicket.messages.length > 0 && (
+                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                      {selectedTicket.messages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`p-3 rounded-xl border text-xs sm:text-sm ${
+                            msg.sender === 'agent'
+                              ? 'bg-purple-500/10 border-purple-500/30 ml-6'
+                              : 'bg-[#081226] border-white/10 mr-6'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                            <span className="text-white font-light">{msg.senderName}</span>
+                            <span className="flex items-center gap-1.5">
+                              <span>{msg.timestamp}</span>
+                              {msg.sender === 'agent' && (
+                                <span
+                                  className="inline-flex items-center gap-0.5 text-[10px]"
+                                  title={
+                                    msg.status === 'read'
+                                      ? 'Read by customer'
+                                      : msg.status === 'delivered'
+                                        ? 'Delivered to customer'
+                                        : 'Sent'
+                                  }
+                                >
+                                  {msg.status === 'read' ? (
+                                    <CheckCheck className="w-3.5 h-3.5 text-sky-400" />
+                                  ) : msg.status === 'delivered' ? (
+                                    <CheckCheck className="w-3.5 h-3.5 text-slate-400" />
+                                  ) : (
+                                    <Check className="w-3.5 h-3.5 text-slate-500" />
+                                  )}
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                          <p className="text-slate-200 font-light whitespace-pre-wrap">{msg.text}</p>
+                          {msg.imageUrl && (
+                            <div className="mt-2">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewImage({ url: msg.imageUrl!, name: msg.imageName })}
+                                className="inline-block cursor-pointer text-left"
+                              >
+                                <img
+                                  src={msg.imageUrl}
+                                  alt={msg.imageName || 'Attached screenshot'}
+                                  className="max-h-56 rounded-lg border border-white/10 object-contain bg-black/30 hover:opacity-90 transition-opacity"
+                                />
+                              </button>
+                              {msg.imageName && (
+                                <p className="text-[11px] text-slate-400 mt-1">{msg.imageName}</p>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Reply Form to Merchant */}
                   <form onSubmit={handleSendMerchantReply} className="space-y-3">

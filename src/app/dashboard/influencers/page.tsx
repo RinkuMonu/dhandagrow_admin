@@ -574,6 +574,10 @@ export default function InfluencersPage() {
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <a
                     href={`mailto:${creator.contactEmail}`}
+                    onClick={() => {
+                      navigator.clipboard?.writeText(creator.contactEmail).catch(() => {});
+                      showToast(`Email copied: ${creator.contactEmail}`);
+                    }}
                     title={`Email: ${creator.contactEmail}`}
                     className="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-white border border-white/10 flex items-center justify-center text-slate-300 transition-all hover:scale-105 active:scale-95"
                   >

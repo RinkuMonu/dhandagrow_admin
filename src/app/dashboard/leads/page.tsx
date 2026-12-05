@@ -777,6 +777,7 @@ export default function LeadsCRMPage() {
                     <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#060c1d]/90 border border-purple-500/20 text-slate-300 group/email">
                       <a
                         href={`mailto:${lead.email}`}
+                        onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
                         className="flex items-center gap-2 hover:text-white transition truncate"
                         title="Click to Email"
                       >
@@ -842,6 +843,7 @@ export default function LeadsCRMPage() {
                     {/* Email Action */}
                     <a
                       href={`mailto:${lead.email}?subject=DhandaGrow%20Demo%20%26%20Consultation`}
+                      onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
                       className="px-3 py-1.5 rounded-xl text-xs font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 hover:text-white border border-purple-500/30 flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap shrink-0"
                     >
                       <Mail className="w-3.5 h-3.5 text-purple-400" />
@@ -958,6 +960,7 @@ export default function LeadsCRMPage() {
                           </a>
                           <a
                             href={`mailto:${lead.email}`}
+                            onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
                             className="p-1.5 rounded-lg bg-white/5 text-purple-300 hover:bg-white/10 border border-white/10 transition"
                             title="Email"
                           >

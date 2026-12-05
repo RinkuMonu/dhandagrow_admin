@@ -87,6 +87,83 @@ export default function InvoicesPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const escapePdfText = (text: string) =>
+    text.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+
+  const buildInvoicePdfBlob = (inv: InvoiceItem): Blob => {
+    const cgst = (inv.gstAmount / 2).toFixed(2);
+    const sgst = (inv.gstAmount / 2).toFixed(2);
+
+    const lines: Array<{ text: string; size: number; bold?: boolean; y: number }> = [
+      { text: 'DHANDAGROW', size: 20, bold: true, y: 760 },
+      { text: 'TAX INVOICE (18% GST)', size: 12, bold: true, y: 740 },
+      { text: `Invoice No: ${inv.invoiceNo}`, size: 11, bold: true, y: 705 },
+      { text: `Invoice Date: ${inv.date}`, size: 11, y: 688 },
+      { text: `Payment Status: ${inv.status}`, size: 11, y: 671 },
+      { text: '--------------------------------------------------------------------', size: 10, y: 650 },
+      { text: 'Billed To:', size: 11, bold: true, y: 630 },
+      { text: `Merchant Name: ${inv.merchantName}`, size: 11, y: 613 },
+      { text: `Business Name: ${inv.businessName}`, size: 11, y: 596 },
+      { text: '--------------------------------------------------------------------', size: 10, y: 575 },
+      { text: 'Description & Tax Breakdown:', size: 11, bold: true, y: 555 },
+      { text: `Plan: ${inv.plan}`, size: 11, y: 535 },
+      { text: `Taxable Amount: Rs. ${inv.taxableAmount.toFixed(2)}`, size: 11, y: 515 },
+      { text: `CGST (9%): Rs. ${cgst}`, size: 11, y: 498 },
+      { text: `SGST (9%): Rs. ${sgst}`, size: 11, y: 481 },
+      { text: `Total GST (18%): Rs. ${inv.gstAmount.toFixed(2)}`, size: 11, y: 464 },
+      { text: '--------------------------------------------------------------------', size: 10, y: 444 },
+      { text: `Grand Total: Rs. ${inv.totalAmount.toFixed(2)}`, size: 14, bold: true, y: 422 },
+      { text: '--------------------------------------------------------------------', size: 10, y: 402 },
+      { text: 'This is a computer-generated GST invoice for B2B Input Tax Credit.', size: 9, y: 375 }
+    ];
+
+    const streamOps = lines
+      .map((l) => {
+        const font = l.bold ? '/F2' : '/F1';
+        return `BT ${font} ${l.size} Tf 50 ${l.y} Td (${escapePdfText(l.text)}) Tj ET`;
+      })
+      .join('\n');
+
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${streamOps.length} >>\nstream\n${streamOps}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+      '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n'
+    ];
+
+    let pdf = '%PDF-1.4\n';
+    const offsets: number[] = [0];
+    for (const obj of objects) {
+      offsets.push(pdf.length);
+      pdf += obj;
+    }
+
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n`;
+    pdf += '0000000000 65535 f \n';
+    for (let i = 1; i <= objects.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+    return new Blob([pdf], { type: 'application/pdf' });
+  };
+
+  const handleDownloadInvoicePDF = (inv: InvoiceItem) => {
+    const blob = buildInvoicePdfBlob(inv);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${inv.invoiceNo}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Downloaded invoice ${inv.invoiceNo}.pdf`);
+  };
+
   const handleExportGSTR1CSV = () => {
     const headers = [
       'GSTIN / UIN',
@@ -223,7 +300,7 @@ export default function InvoicesPage() {
                   </td>
                   <td className="py-3.5 px-4 text-right whitespace-nowrap">
                     <button
-                      onClick={() => showToast(`Downloaded invoice ${inv.invoiceNo}.pdf`)}
+                      onClick={() => handleDownloadInvoicePDF(inv)}
                       className="px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
