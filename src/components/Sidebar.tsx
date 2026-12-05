@@ -141,21 +141,6 @@ export const navSections: NavSection[] = [
             href: '/dashboard/credits#transactions',
             icon: Receipt,
           },
-          {
-            name: 'Subscription Plans',
-            href: '/dashboard/billing/plans',
-            icon: CreditCard,
-          },
-          {
-            name: 'Invoices & Receipts',
-            href: '/dashboard/billing/invoices',
-            icon: FileText,
-          },
-          {
-            name: 'Payment Settings',
-            href: '/dashboard/billing/settings',
-            icon: Settings,
-          },
         ],
       },
     ],
