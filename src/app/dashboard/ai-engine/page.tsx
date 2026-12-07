@@ -15,7 +15,15 @@ import { AIToolMetric } from '@/lib/types';
 
 export default function AIEnginePage() {
   const [tools, setTools] = useState<AIToolMetric[]>([]);
+  const [summary, setSummary] = useState<{
+    totalTokens: number;
+    totalRequestsToday: number;
+    activeModelsCount: number;
+    averageLatencyMs: number;
+    status: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [testingAi, setTestingAi] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const fetchAITools = async () => {
@@ -24,6 +32,7 @@ export default function AIEnginePage() {
       if (res.ok) {
         const data = await res.json();
         setTools(data.aiTools || []);
+        if (data.summary) setSummary(data.summary);
       }
     } catch {
       // ignore
@@ -35,6 +44,25 @@ export default function AIEnginePage() {
   useEffect(() => {
     fetchAITools();
   }, []);
+
+  const handleTestConnectivity = async () => {
+    try {
+      setTestingAi(true);
+      const res = await fetch('/api/admin/ai-tools', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.testResult?.success) {
+        setToastMessage(`AI Connectivity OK (${data.testResult.latency_ms || 0}ms)`);
+      } else {
+        setToastMessage(data.testResult?.error || 'AI Connectivity check completed');
+      }
+      setTimeout(() => setToastMessage(null), 3000);
+    } catch {
+      setToastMessage('Failed to test AI connectivity');
+      setTimeout(() => setToastMessage(null), 3000);
+    } finally {
+      setTestingAi(false);
+    }
+  };
 
   const handleToggleStatus = async (id: string, currentStatus: AIToolMetric['status']) => {
     const nextStatus = currentStatus === 'operational' ? 'maintenance' : 'operational';
@@ -79,7 +107,42 @@ export default function AIEnginePage() {
             </p>
           </div>
         </div>
+        <button
+          onClick={handleTestConnectivity}
+          disabled={testingAi}
+          className="px-4 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-medium flex items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <Zap className="w-3.5 h-3.5 text-purple-300" />
+          <span>{testingAi ? 'Testing...' : 'Test AI Connectivity'}</span>
+        </button>
       </div>
+
+      {summary && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Active Nodes</p>
+            <p className="text-xl font-bold text-white mt-1">{summary.activeModelsCount} / {tools.length}</p>
+          </div>
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Total Requests</p>
+            <p className="text-xl font-bold text-white mt-1">{summary.totalRequestsToday.toLocaleString()}</p>
+          </div>
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Tokens Inferred</p>
+            <p className="text-xl font-bold text-[#fc9a5d] mt-1">{(summary.totalTokens / 1000000).toFixed(2)}M</p>
+          </div>
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Avg Latency</p>
+            <p className="text-xl font-bold text-emerald-400 mt-1">{summary.averageLatencyMs}ms</p>
+          </div>
+        </div>
+      )}
+
+      {loading && tools.length === 0 && (
+        <div className="glass-card p-8 text-center text-xs text-slate-400">
+          Loading AI Engine metrics from SU_AI_Backend...
+        </div>
+      )}
 
       {/* Models Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

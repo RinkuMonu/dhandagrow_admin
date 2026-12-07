@@ -361,7 +361,8 @@ const INITIAL_CLIENT_PHOTOSHOOTS: ClientPhotoshootItem[] = [
 ];
 
 export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioProps) {
-  const [items, setItems] = useState<ClientPhotoshootItem[]>(INITIAL_CLIENT_PHOTOSHOOTS);
+  const [items, setItems] = useState<ClientPhotoshootItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<'requests' | 'models'>(
     initialType === 'avatar' ? 'requests' : 'requests'
   );
@@ -397,6 +398,26 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/photoshoot');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.items)) setItems(data.items);
+        if (Array.isArray(data.models) && data.models.length > 0) setAvatarModels(data.models);
+      } catch {
+        // ignore network error
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   // Filtered List
   const filteredItems = useMemo(() => {
@@ -441,9 +462,26 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
   const completedCount = items.filter((i) => i.status === 'Completed').length;
 
   // Handle Save Edit
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
+
+    try {
+      await fetch('/api/admin/photoshoot', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'session',
+          id: editingItem.id,
+          productName: editingItem.productName,
+          status: editingItem.status,
+          promptDirectives: editingItem.promptDirectives,
+          selectedModelId: editingItem.selectedModelId,
+        }),
+      });
+    } catch {
+      // optimistic fallback
+    }
 
     setItems((prev) =>
       prev.map((item) => (item.id === editingItem.id ? { ...editingItem } : item))
@@ -453,7 +491,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleSaveModelEdit = (e: React.FormEvent) => {
+  const handleSaveModelEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingModel) return;
 
@@ -466,6 +504,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       ...editingModel,
       tags: parsedTags.length > 0 ? parsedTags : editingModel.tags
     };
+
+    try {
+      await fetch('/api/admin/photoshoot', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'model', ...updatedModel }),
+      });
+    } catch {
+      // optimistic fallback
+    }
 
     setAvatarModels((prev) =>
       prev.map((m) => (m.id === updatedModel.id ? updatedModel : m))
@@ -487,8 +535,13 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
   };
 
   // Handle Delete
-  const handleDeleteItem = (id: string) => {
+  const handleDeleteItem = async (id: string) => {
     const itemToDelete = items.find((i) => i.id === id);
+    try {
+      await fetch(`/api/admin/photoshoot?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch {
+      // optimistic fallback
+    }
     setItems((prev) => prev.filter((i) => i.id !== id));
     setDeletingId(null);
     setToastMessage(`Deleted photoshoot session for "${itemToDelete?.productName || 'product'}".`);
@@ -679,7 +732,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               Virtual Models Library
             </span>
             <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
-              {AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length}
+              {avatarModels.length + PRODUCT_STYLES_LIST.length}
             </span>
             <span className="text-[10px] text-emerald-400 font-medium block flex items-center gap-1 truncate">
               <Sparkles className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
@@ -713,7 +766,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             }`}
         >
           <User className="w-4 h-4 text-purple-400 shrink-0" />
-          <span>AI Avatar & Product Models Library ({AVATAR_MODELS_LIST.length + PRODUCT_STYLES_LIST.length})</span>
+          <span>AI Avatar & Product Models Library ({avatarModels.length + PRODUCT_STYLES_LIST.length})</span>
         </button>
       </div>
 

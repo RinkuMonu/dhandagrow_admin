@@ -319,10 +319,59 @@ const INITIAL_REFUND_RULES: RefundRule[] = [
 ];
 
 export default function CreditsManagementPage() {
-  const [transactions, setTransactions] = useState<CreditTransaction[]>(INITIAL_CREDIT_TRANSACTIONS);
+  const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [services, setServices] = useState<ServiceCreditRate[]>(INITIAL_SERVICES);
   const [packages, setPackages] = useState<CreditPackage[]>(INITIAL_PACKAGES);
   const [refundRules, setRefundRules] = useState<RefundRule[]>(INITIAL_REFUND_RULES);
+  const [kpis, setKpis] = useState({
+    totalIssued: 0,
+    totalConsumed: 0,
+    availableCirculation: 0,
+    expiredReclaimed: 0,
+    activeWallets: 0,
+  });
+  const [merchants, setMerchants] = useState<{ email: string; name: string; businessName: string }[]>([]);
+  const [apiChartDataMap, setApiChartDataMap] = useState<Record<'7D' | '30D' | '90D' | '1Y', { labels: string[]; issued: number[]; consumed: number[]; available: number[] }> | null>(null);
+  const [planDistribution, setPlanDistribution] = useState<{
+    totalUsers: number;
+    items: { name: string; count: number; percentage: number; color: string }[];
+  }>({
+    totalUsers: 0,
+    items: [
+      { name: 'Basic Plan', count: 0, percentage: 68, color: '#a855f7' },
+      { name: 'Pro Plan', count: 0, percentage: 22, color: '#06b6d4' },
+      { name: 'Business Plan', count: 0, percentage: 10, color: '#f97316' },
+    ],
+  });
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/credits');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.transactions)) setTransactions(data.transactions);
+        if (Array.isArray(data.services) && data.services.length > 0) setServices(data.services);
+        if (Array.isArray(data.packages) && data.packages.length > 0) setPackages(data.packages);
+        if (Array.isArray(data.refundRules) && data.refundRules.length > 0) setRefundRules(data.refundRules);
+        if (data.kpis) setKpis(data.kpis);
+        if (data.chartDataMap) setApiChartDataMap(data.chartDataMap);
+        if (data.planDistribution && Array.isArray(data.planDistribution.items)) {
+          setPlanDistribution(data.planDistribution);
+        }
+        if (Array.isArray(data.merchants) && data.merchants.length > 0) {
+          setMerchants(data.merchants);
+          const first = data.merchants[0];
+          setAdjustMerchant(`${first.businessName} (${first.email})`);
+        }
+      } catch {
+        // ignore network error
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'ledger' | 'pricing' | 'packages' | 'refund-rules' | 'adjustments'>('ledger');
   const [searchQuery, setSearchQuery] = useState('');
@@ -453,7 +502,7 @@ export default function CreditsManagementPage() {
     },
   }), []);
 
-  const activeChartData = chartDataMap[chartTimeframe];
+  const activeChartData = (apiChartDataMap && apiChartDataMap[chartTimeframe]) || chartDataMap[chartTimeframe];
 
   // Convert data points to SVG coordinates
   const toSvgCoords = (values: number[], maxVal: number) => {
@@ -486,7 +535,17 @@ export default function CreditsManagementPage() {
     return `${line} L ${pts[pts.length - 1].x} 200 L ${pts[0].x} 200 Z`;
   };
 
-  const chartMaxVal = 200;
+  const chartMaxVal = useMemo(() => {
+    const peak = Math.max(
+      10,
+      ...(activeChartData.issued || [0]),
+      ...(activeChartData.consumed || [0]),
+      ...(activeChartData.available || [0])
+    );
+    return Math.ceil(peak * 1.2);
+  }, [activeChartData]);
+  const formatChartMetric = (v: number) =>
+    v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, '')}K` : `${v}`;
   const issuedPts   = toSvgCoords(activeChartData.issued, chartMaxVal);
   const consumedPts = toSvgCoords(activeChartData.consumed, chartMaxVal);
   const availPts    = toSvgCoords(activeChartData.available, chartMaxVal);
@@ -554,74 +613,91 @@ export default function CreditsManagementPage() {
   }, [transactions, typeFilter, tierFilter, searchQuery]);
 
   // Handle Manual Adjustment Submit
-  const handleExecuteAdjustment = (e: React.FormEvent) => {
+  const handleExecuteAdjustment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adjustAmount || adjustAmount <= 0) return;
 
     const isGrant = adjustAction === 'Grant';
-    const creditDelta = isGrant ? adjustAmount : -adjustAmount;
+    const mName = adjustMerchant.split(' (')[0];
+    const mEmail = adjustMerchant.includes('(') ? adjustMerchant.split('(')[1].replace(')', '') : 'merchant@dhandagrow.in';
 
-    const newTxn: CreditTransaction = {
-      id: `TXN-CR-${Math.floor(1000 + Math.random() * 9000)}`,
-      timestamp: 'Just now',
-      merchantName: adjustMerchant.split(' (')[0],
-      merchantEmail: adjustMerchant.includes('(') ? adjustMerchant.split('(')[1].replace(')', '') : 'merchant@dhandagrow.in',
-      businessName: adjustMerchant.split(' (')[0],
-      businessTier: 'Growth',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      type: isGrant ? 'Manual Grant' : 'Manual Deduction',
-      serviceName: `Manual Admin Adjustment: ${adjustReasonType}`,
-      credits: creditDelta,
-      balanceBefore: 3500,
-      balanceAfter: 3500 + creditDelta,
-      adminActor: 'Super Admin (You)',
-      reason: adjustDescription || `${adjustReasonType} applied by administrator.`,
-      ticketRef: adjustTicketRef || undefined,
-      status: 'Completed',
-    };
-
-    setTransactions(prev => [newTxn, ...prev]);
-    setIsAdjustModalOpen(false);
-    setAdjustDescription('');
-    showToast(`Successfully ${isGrant ? 'granted' : 'deducted'} ${adjustAmount.toLocaleString()} credits for ${newTxn.businessName}.`);
+    try {
+      const res = await fetch('/api/admin/credits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          merchantEmail: mEmail,
+          merchantName: mName,
+          businessName: mName,
+          action: adjustAction,
+          amount: adjustAmount,
+          reasonType: adjustReasonType,
+          description: adjustDescription,
+          ticketRef: adjustTicketRef || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.transaction) {
+        showToast(data.error || 'Failed to adjust credits');
+        return;
+      }
+      setTransactions(prev => [data.transaction, ...prev]);
+      setIsAdjustModalOpen(false);
+      setAdjustDescription('');
+      showToast(`Successfully ${isGrant ? 'granted' : 'deducted'} ${adjustAmount.toLocaleString()} credits for ${data.transaction.businessName}.`);
+    } catch {
+      showToast('Failed to adjust credits');
+    }
   };
 
   // Handle Edit Service Rate
-  const handleSaveServiceRate = (e: React.FormEvent) => {
+  const handleSaveServiceRate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedServiceToEdit) return;
-
-    setServices(prev => prev.map(s => s.id === selectedServiceToEdit.id ? selectedServiceToEdit : s));
-    setIsEditServiceModalOpen(false);
-    showToast(`Updated pricing for ${selectedServiceToEdit.name} to ${selectedServiceToEdit.creditCost} credits.`);
+    try {
+      await fetch('/api/admin/credits', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'service_update', service: selectedServiceToEdit }),
+      });
+      setServices(prev => prev.map(s => s.id === selectedServiceToEdit.id ? selectedServiceToEdit : s));
+      setIsEditServiceModalOpen(false);
+      showToast(`Updated pricing for ${selectedServiceToEdit.name} to ${selectedServiceToEdit.creditCost} credits.`);
+    } catch {
+      showToast('Failed to update service rate');
+    }
   };
 
   // Toggle Service Active
-  const handleToggleService = (srvId: string) => {
-    setServices(prev => prev.map(s => {
-      if (s.id === srvId) {
-        const nextState = !s.isActive;
-        showToast(`${s.name} is now ${nextState ? 'Active' : 'Disabled'}.`);
-        return { ...s, isActive: nextState };
-      }
-      return s;
-    }));
+  const handleToggleService = async (srvId: string) => {
+    const target = services.find(s => s.id === srvId);
+    if (!target) return;
+    const nextState = !target.isActive;
+    setServices(prev => prev.map(s => s.id === srvId ? { ...s, isActive: nextState } : s));
+    showToast(`${target.name} is now ${nextState ? 'Active' : 'Disabled'}.`);
+    await fetch('/api/admin/credits', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'service_toggle', id: srvId, isActive: nextState }),
+    }).catch(() => {});
   };
 
   // Toggle Refund Rule Active
-  const handleToggleRule = (ruleId: string) => {
-    setRefundRules(prev => prev.map(r => {
-      if (r.id === ruleId) {
-        const nextState = !r.isActive;
-        showToast(`Rule #${r.id} is now ${nextState ? 'Active' : 'Paused'}.`);
-        return { ...r, isActive: nextState };
-      }
-      return r;
-    }));
+  const handleToggleRule = async (ruleId: string) => {
+    const target = refundRules.find(r => r.id === ruleId);
+    if (!target) return;
+    const nextState = !target.isActive;
+    setRefundRules(prev => prev.map(r => r.id === ruleId ? { ...r, isActive: nextState } : r));
+    showToast(`Rule #${ruleId} is now ${nextState ? 'Active' : 'Paused'}.`);
+    await fetch('/api/admin/credits', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'rule_toggle', id: ruleId, isActive: nextState }),
+    }).catch(() => {});
   };
 
   // Handle Add Package
-  const handleCreatePackage = (e: React.FormEvent) => {
+  const handleCreatePackage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPkgName.trim() || newPkgCredits <= 0) return;
 
@@ -636,10 +712,20 @@ export default function CreditsManagementPage() {
       totalSold: 0,
     };
 
-    setPackages(prev => [...prev, newPkg]);
-    setIsAddPackageModalOpen(false);
-    setNewPkgName('');
-    showToast(`New credit top-up package "${newPkg.name}" published successfully.`);
+    try {
+      const res = await fetch('/api/admin/credits', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'package_create', package: newPkg }),
+      });
+      const data = await res.json();
+      setPackages(prev => [...prev, data.package || newPkg]);
+      setIsAddPackageModalOpen(false);
+      setNewPkgName('');
+      showToast(`New credit top-up package "${newPkg.name}" published successfully.`);
+    } catch {
+      showToast('Failed to publish package');
+    }
   };
 
   return (
@@ -711,7 +797,7 @@ export default function CreditsManagementPage() {
               TOTAL CREDITS ISSUED
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              1,420,000
+              {kpis.totalIssued.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -740,7 +826,7 @@ export default function CreditsManagementPage() {
               CREDITS CONSUMED
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              1,180,450
+              {kpis.totalConsumed.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -769,7 +855,7 @@ export default function CreditsManagementPage() {
               AVAILABLE IN CIRCULATION
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              215,550
+              {kpis.availableCirculation.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -798,7 +884,7 @@ export default function CreditsManagementPage() {
               EXPIRED & RECLAIMED
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              24,000
+              {kpis.expiredReclaimed.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -917,19 +1003,19 @@ export default function CreditsManagementPage() {
                       <span className="flex items-center gap-1.5 text-purple-300">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#a855f7]" /> Issued
                       </span>
-                      <span className="font-mono text-white">{activeChartData.issued[hoveredChartIdx]}K</span>
+                      <span className="font-mono text-white">{formatChartMetric(activeChartData.issued[hoveredChartIdx] || 0)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <span className="flex items-center gap-1.5 text-cyan-300">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#06b6d4]" /> Consumed
                       </span>
-                      <span className="font-mono text-white">{activeChartData.consumed[hoveredChartIdx]}K</span>
+                      <span className="font-mono text-white">{formatChartMetric(activeChartData.consumed[hoveredChartIdx] || 0)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <span className="flex items-center gap-1.5 text-emerald-300">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" /> Available
                       </span>
-                      <span className="font-mono text-white">{activeChartData.available[hoveredChartIdx]}K</span>
+                      <span className="font-mono text-white">{formatChartMetric(activeChartData.available[hoveredChartIdx] || 0)}</span>
                     </div>
                   </div>
                 </div>
@@ -956,10 +1042,10 @@ export default function CreditsManagementPage() {
 
                 {/* Horizontal Gridlines & Y-Axis Labels */}
                 {[
-                  { val: '200K', y: 20 },
-                  { val: '150K', y: 65 },
-                  { val: '100K', y: 110 },
-                  { val: '50K', y: 155 },
+                  { val: formatChartMetric(chartMaxVal), y: 20 },
+                  { val: formatChartMetric(Math.round(chartMaxVal * 0.75)), y: 65 },
+                  { val: formatChartMetric(Math.round(chartMaxVal * 0.5)), y: 110 },
+                  { val: formatChartMetric(Math.round(chartMaxVal * 0.25)), y: 155 },
                   { val: '0', y: 200 },
                 ].map((grid, i) => (
                   <g key={i}>
@@ -1172,77 +1258,62 @@ export default function CreditsManagementPage() {
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                   {/* Background Track */}
                   <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="12" />
-                  {/* Basic Plan (68% - Purple #a855f7) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#a855f7"
-                    strokeWidth="12"
-                    strokeDasharray="162.36 238.76"
-                    strokeDashoffset="0"
-                    strokeLinecap="round"
-                  />
-                  {/* Pro Plan (22% - Cyan #06b6d4) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#06b6d4"
-                    strokeWidth="12"
-                    strokeDasharray="52.52 238.76"
-                    strokeDashoffset="-162.36"
-                    strokeLinecap="round"
-                  />
-                  {/* Business Plan (10% - Orange #f97316) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#f97316"
-                    strokeWidth="12"
-                    strokeDasharray="23.88 238.76"
-                    strokeDashoffset="-214.88"
-                    strokeLinecap="round"
-                  />
+                  {(() => {
+                    const circumference = 238.76;
+                    let offsetAcc = 0;
+                    const visible = planDistribution.items.filter(item => item.percentage > 0);
+                    return visible.map((item) => {
+                      const segLen = (item.percentage / 100) * circumference;
+                      const offset = offsetAcc;
+                      offsetAcc += segLen;
+                      return (
+                        <circle
+                          key={item.name}
+                          cx="50"
+                          cy="50"
+                          r="38"
+                          fill="none"
+                          stroke={item.color}
+                          strokeWidth="12"
+                          strokeDasharray={`${segLen.toFixed(2)} ${circumference}`}
+                          strokeDashoffset={-offset}
+                          strokeLinecap="round"
+                        />
+                      );
+                    });
+                  })()}
                 </svg>
                 {/* Center Value */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
-                    68%
+                    {planDistribution.items[0]?.percentage ?? 0}%
                   </span>
                   <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-400 font-light">
-                    Total Users
+                    {planDistribution.totalUsers > 0
+                      ? `${planDistribution.totalUsers.toLocaleString('en-IN')} Users`
+                      : 'Total Users'}
                   </span>
                 </div>
               </div>
 
               {/* Legends with Values */}
               <div className="space-y-2.5 w-full flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#a855f7] shrink-0" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Basic Plan</span>
+                {planDistribution.items.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                      <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">
+                        {item.name}
+                      </span>
+                    </div>
+                    <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">
+                      {item.percentage}%
+                    </span>
                   </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">68%</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shrink-0" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Pro Plan</span>
-                  </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">22%</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shrink-0" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Business Plan</span>
-                  </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">10%</span>
-                </div>
+                ))}
               </div>
             </div>
           </div>
@@ -1251,7 +1322,7 @@ export default function CreditsManagementPage() {
           <div className="mt-6 p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 flex items-center justify-center gap-2 text-amber-300 text-xs font-light shadow-[0_0_15px_rgba(245,158,11,0.1)]">
             <Flame className="w-4 h-4 text-amber-400 shrink-0" />
             <span style={{ fontWeight: 300 }} className="font-light">
-              Pro Plan is the most popular plan!
+              {planDistribution.items[0]?.name || 'Pro Plan'} is the most popular plan!
             </span>
           </div>
         </div>
@@ -1437,12 +1508,15 @@ export default function CreditsManagementPage() {
                   style={{ fontWeight: 300 }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
                 >
-                  <option value="Roy Silk Emporium (vikram@roysilkfabrics.com)">Roy Silk Emporium (Vikramaditya Roy)</option>
-                  <option value="Spice Haven Organics (kavita@spicehaven.in)">Spice Haven Organics (Kavita Menon)</option>
-                  <option value="Jaipur Blue Pottery (gaurav@jaipurpottery.org)">Jaipur Blue Pottery (Gaurav Khandelwal)</option>
-                  <option value="Mumbai Culinary Co. (sunita@mumbaizayka.com)">Mumbai Culinary Co. (Sunita Rao)</option>
-                  <option value="Malabar Spices & Cashews (arjun@malabartraders.com)">Malabar Spices & Cashews (Arjun Nambiar)</option>
-                  <option value="Delhi Spice Traders (rohit@delhispiceco.com)">Delhi Spice Traders (Rohit Singhania)</option>
+                  {merchants.length > 0 ? (
+                    merchants.map(m => (
+                      <option key={m.email} value={`${m.businessName} (${m.email})`}>
+                        {m.businessName} ({m.name})
+                      </option>
+                    ))
+                  ) : (
+                    <option value="Roy Silk Emporium (vikram@roysilkfabrics.com)">Roy Silk Emporium (Vikramaditya Roy)</option>
+                  )}
                 </select>
               </div>
 

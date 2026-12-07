@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import {
   Wand2,
@@ -201,7 +201,34 @@ const PLATFORMS = ['All Platforms', 'Instagram', 'WhatsApp', 'Facebook', 'Linked
 const LANGUAGES = ['All Languages', 'Hinglish', 'Hindi', 'English', 'Gujarati'];
 
 function AIContentManagementContent() {
-  const [contentList, setContentList] = useState<AIContentItem[]>(INITIAL_AI_CONTENT);
+  const [contentList, setContentList] = useState<AIContentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [apiStats, setApiStats] = useState({
+    totalGenerations: 0,
+    approvedCount: 0,
+    pendingCount: 0,
+    avgLatency: '1.2s',
+  });
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/ai-content');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.items)) setContentList(data.items);
+        if (data.stats) setApiStats(data.stats);
+      } catch {
+        // ignore
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState<string>('All Content');
   const [selectedPlatform, setSelectedPlatform] = useState<string>('All Platforms');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('All Languages');
@@ -277,10 +304,10 @@ function AIContentManagementContent() {
   }, [contentList, searchQuery, selectedCategory, selectedPlatform, selectedLanguage]);
 
   // Statistics
-  const totalGenerations = 14820 + contentList.length - INITIAL_AI_CONTENT.length;
-  const approvedCount = 12450;
-  const pendingCount = contentList.filter((c) => c.status === 'Pending Review').length + 34;
-  const avgLatency = '1.2s';
+  const totalGenerations = apiStats.totalGenerations || contentList.length;
+  const approvedCount = apiStats.approvedCount || contentList.filter((c) => c.status === 'Approved').length;
+  const pendingCount = apiStats.pendingCount || contentList.filter((c) => c.status === 'Pending Review').length;
+  const avgLatency = apiStats.avgLatency || '1.2s';
 
   const handleOpenCreateModal = (item?: AIContentItem) => {
     if (item) {
@@ -307,30 +334,45 @@ function AIContentManagementContent() {
     setIsModalOpen(true);
   };
 
-  const handleSaveContent = () => {
+  const handleSaveContent = async () => {
     if (!editingContent) return;
     if (!editingContent.topic.trim() || !editingContent.copyText.trim()) {
       showToast('⚠️ Topic and Copy text cannot be empty');
       return;
     }
 
-    setContentList((prev) => {
-      const idx = prev.findIndex((i) => i.id === editingContent.id);
-      if (idx >= 0) {
-        const updated = [...prev];
-        updated[idx] = { ...editingContent, createdAt: 'Just now' };
-        return updated;
-      } else {
-        return [{ ...editingContent, createdAt: 'Just now' }, ...prev];
-      }
-    });
-
-    showToast(`✅ Content for "${editingContent.businessName}" saved successfully!`);
-    setIsModalOpen(false);
+    const exists = contentList.some((i) => i.id === editingContent.id);
+    try {
+      const res = await fetch('/api/admin/ai-content', {
+        method: exists ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editingContent),
+      });
+      const data = await res.json();
+      const savedItem = data.item || { ...editingContent, createdAt: 'Just now' };
+      setContentList((prev) => {
+        const idx = prev.findIndex((i) => i.id === editingContent.id);
+        if (idx >= 0) {
+          const updated = [...prev];
+          updated[idx] = { ...editingContent, createdAt: 'Just now' };
+          return updated;
+        }
+        return [savedItem, ...prev];
+      });
+      showToast(`✅ Content for "${editingContent.businessName}" saved successfully!`);
+      setIsModalOpen(false);
+    } catch {
+      showToast('⚠️ Failed to save content');
+    }
   };
 
-  const handleDeleteContent = (id: string, topic: string) => {
+  const handleDeleteContent = async (id: string, topic: string) => {
     if (confirm(`Are you sure you want to remove "${topic}"?`)) {
+      try {
+        await fetch(`/api/admin/ai-content?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch {
+        // ignore
+      }
       setContentList((prev) => prev.filter((i) => i.id !== id));
       showToast(`🗑️ Content deleted.`);
     }
