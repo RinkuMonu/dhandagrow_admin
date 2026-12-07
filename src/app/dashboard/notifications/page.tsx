@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Bell,
@@ -99,18 +99,24 @@ const INITIAL_NOTIFICATIONS: ExtendedNotification[] = [
 ];
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<ExtendedNotification[]>(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<ExtendedNotification[]>([]);
+  const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   // Notification Settings Preferences State
-  const [settings, setSettings] = useState({
+  const [settings, setSettings] = useState<Record<string, boolean>>({
     emailAlerts: true,
     criticalSpikePush: true,
     billingReceipts: true,
     securityBlock2FA: true,
+    userAlerts: true,
+    supportAlerts: true,
+    leadAlerts: true,
+    blogAlerts: true,
+    campaignAlerts: true,
     nightlyDigest: false
   });
 
@@ -119,33 +125,90 @@ export default function NotificationsPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const markAsRead = (id: string) => {
+  const fetchNotifications = async (isCancelled = () => false) => {
+    try {
+      const res = await fetch('/api/admin/notifications', { cache: 'no-store' });
+      const data = res.ok ? await res.json() : null;
+      if (!isCancelled() && data) {
+        if (Array.isArray(data.notifications)) {
+          setNotifications(data.notifications);
+        }
+        if (data.settings) {
+          setSettings((prev) => ({ ...prev, ...data.settings }));
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      if (!isCancelled()) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchNotifications(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const notifyHeaderRefresh = () => {
+    window.dispatchEvent(new Event('dhandagrow-notifications-updated'));
+  };
+
+  const markAsRead = async (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
     showToast('Notification marked as read');
+    await fetch('/api/admin/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'markRead', id })
+    }).catch(() => {});
+    notifyHeaderRefresh();
   };
 
-  const togglePin = (id: string) => {
+  const togglePin = async (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n))
     );
+    await fetch('/api/admin/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'togglePin', id })
+    }).catch(() => {});
+    notifyHeaderRefresh();
   };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     showToast('All notifications marked as read');
+    await fetch('/api/admin/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'markAllRead' })
+    }).catch(() => {});
+    notifyHeaderRefresh();
   };
 
-  const deleteNotification = (id: string) => {
+  const deleteNotification = async (id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
     showToast('Notification removed');
+    await fetch(`/api/admin/notifications?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    }).catch(() => {});
+    notifyHeaderRefresh();
   };
 
-  const clearAllRead = () => {
+  const clearAllRead = async () => {
     const unreadOnly = notifications.filter((n) => !n.read);
     setNotifications(unreadOnly);
     showToast('Cleared all read notifications');
+    await fetch('/api/admin/notifications?clearRead=true', {
+      method: 'DELETE'
+    }).catch(() => {});
+    notifyHeaderRefresh();
   };
 
   // Metrics
@@ -440,10 +503,13 @@ export default function NotificationsPage() {
           {[
             { id: 'all', label: `All (${totalCount})` },
             { id: 'unread', label: `Unread (${unreadCount})` },
-            { id: 'ai engine', label: 'AI Engine' },
+            { id: 'users', label: 'Users' },
             { id: 'billing', label: 'Billing' },
-            { id: 'security', label: 'Security' },
+            { id: 'support', label: 'Support' },
             { id: 'leads', label: 'Leads' },
+            { id: 'blog', label: 'Blog' },
+            { id: 'ai engine', label: 'AI Engine' },
+            { id: 'security', label: 'Security' },
             { id: 'campaigns', label: 'Campaigns' },
             { id: 'system', label: 'System' }
           ].map((tab) => {
@@ -487,7 +553,12 @@ export default function NotificationsPage() {
 
       {/* Notifications List with Timeline Dividers */}
       <div className="space-y-4">
-        {filteredNotifications.length === 0 ? (
+        {loading ? (
+          <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl p-8 sm:p-12 text-center shadow-lg">
+            <Bell className="w-8 h-8 text-purple-400/60 mx-auto mb-3 animate-pulse" />
+            <p className="text-xs sm:text-sm text-slate-400">Loading notifications...</p>
+          </div>
+        ) : filteredNotifications.length === 0 ? (
           <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl p-8 sm:p-12 text-center shadow-lg">
             <Bell className="w-8 h-8 sm:w-10 sm:h-10 text-slate-600 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-white">No notifications in this filter</h3>
@@ -572,65 +643,69 @@ export default function NotificationsPage() {
             </div>
 
             <div className="space-y-3.5 overflow-y-auto pr-1">
-              <div className="flex items-center justify-between py-2 border-b border-white/[0.04]">
-                <div className="pr-2">
-                  <div className="text-xs font-semibold text-white">Instant Critical Alert Emails</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Send email on high severity security & server downtime
+              {[
+                {
+                  key: 'userAlerts',
+                  title: 'Users & Account Alerts',
+                  desc: 'New business/influencer signups, suspensions & deletions'
+                },
+                {
+                  key: 'billingReceipts',
+                  title: 'Billing Receipts & Upgrades',
+                  desc: 'Real-time payment confirmations & plan price updates'
+                },
+                {
+                  key: 'supportAlerts',
+                  title: 'Support & Refund Alerts',
+                  desc: 'New support tickets, priority escalations & refunds'
+                },
+                {
+                  key: 'leadAlerts',
+                  title: 'Leads & CRM Inquiries',
+                  desc: 'New business leads & status conversions'
+                },
+                {
+                  key: 'blogAlerts',
+                  title: 'Blog & Content Alerts',
+                  desc: 'New articles published or saved as drafts'
+                },
+                {
+                  key: 'campaignAlerts',
+                  title: 'Campaigns & Marketing Alerts',
+                  desc: 'Campaign launches, pauses & reach milestones'
+                },
+                {
+                  key: 'criticalSpikePush',
+                  title: 'AI Token Spike Push Alerts',
+                  desc: 'Notify admin when API usage spikes above 80%'
+                },
+                {
+                  key: 'securityBlock2FA',
+                  title: 'Firewall IP Block Warnings',
+                  desc: 'Log and notify on repeated brute-force 2FA failures'
+                },
+                {
+                  key: 'emailAlerts',
+                  title: 'Instant Critical Alert Emails',
+                  desc: 'Send email on high severity security & server downtime'
+                }
+              ].map((pref) => (
+                <div
+                  key={pref.key}
+                  className="flex items-center justify-between py-2 border-b border-white/[0.04]"
+                >
+                  <div className="pr-2">
+                    <div className="text-xs font-semibold text-white">{pref.title}</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">{pref.desc}</div>
                   </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(settings[pref.key])}
+                    onChange={(e) => setSettings({ ...settings, [pref.key]: e.target.checked })}
+                    className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
+                  />
                 </div>
-                <input
-                  type="checkbox"
-                  checked={settings.emailAlerts}
-                  onChange={(e) => setSettings({ ...settings, emailAlerts: e.target.checked })}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
-                />
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-b border-white/[0.04]">
-                <div className="pr-2">
-                  <div className="text-xs font-semibold text-white">AI Token Spike Push Alerts</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Notify admin when API usage spikes above 80%
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.criticalSpikePush}
-                  onChange={(e) => setSettings({ ...settings, criticalSpikePush: e.target.checked })}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
-                />
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-b border-white/[0.04]">
-                <div className="pr-2">
-                  <div className="text-xs font-semibold text-white">Billing Receipts & Upgrades</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Real-time payment confirmations & invoices
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.billingReceipts}
-                  onChange={(e) => setSettings({ ...settings, billingReceipts: e.target.checked })}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
-                />
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-b border-white/[0.04]">
-                <div className="pr-2">
-                  <div className="text-xs font-semibold text-white">Firewall IP Block Warnings</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Log and notify on repeated brute-force 2FA failures
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.securityBlock2FA}
-                  onChange={(e) => setSettings({ ...settings, securityBlock2FA: e.target.checked })}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
-                />
-              </div>
+              ))}
             </div>
 
             <div className="pt-3 sm:pt-4 mt-3 sm:mt-4 border-t border-white/10 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-2.5 shrink-0">
@@ -641,9 +716,16 @@ export default function NotificationsPage() {
                 Close
               </button>
               <button
-                onClick={() => {
+                onClick={async () => {
                   setShowSettingsModal(false);
                   showToast('Notification settings saved');
+                  await fetch('/api/admin/notifications', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'saveSettings', settings })
+                  }).catch(() => {});
+                  await fetchNotifications();
+                  notifyHeaderRefresh();
                 }}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 shadow-md shadow-purple-600/30 transition cursor-pointer text-center"
               >

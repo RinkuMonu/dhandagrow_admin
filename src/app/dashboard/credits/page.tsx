@@ -2,6 +2,9 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { CreditTransaction, INITIAL_CREDIT_TRANSACTIONS } from '@/lib/creditTransactions';
 import {
   Coins,
   Zap,
@@ -56,25 +59,7 @@ import {
 
 const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
 
-export interface CreditTransaction {
-  id: string;
-  timestamp: string;
-  merchantName: string;
-  merchantEmail: string;
-  businessName: string;
-  businessTier: 'Starter' | 'Growth' | 'Enterprise' | 'Pro';
-  avatar: string;
-  type: 'AI Generation' | 'Plan Allocation' | 'Pack Purchase' | 'Manual Grant' | 'Manual Deduction' | 'Failed Job Refund' | 'Expired' | 'Purchase' | 'Usage';
-  serviceName?: string;
-  credits: number; // positive for addition, negative for deduction
-  balanceBefore: number;
-  balanceAfter: number;
-  adminActor?: string;
-  reason?: string;
-  ticketRef?: string;
-  status: 'Completed' | 'Pending' | 'Rolled Back' | 'Success' | 'Info';
-  amount?: number;
-}
+export type { CreditTransaction };
 
 export interface ServiceCreditRate {
   id: string;
@@ -111,220 +96,6 @@ export interface RefundRule {
   maxRetries: number;
   isActive: boolean;
 }
-
-const INITIAL_TRANSACTIONS: CreditTransaction[] = [
-  {
-    id: 'CRD-2026-1123',
-    timestamp: '17 Nov 2026, 11:30 AM',
-    merchantName: 'Priya Sharma',
-    merchantEmail: 'priya@email.com',
-    businessName: 'Sharma Sarees Hub',
-    businessTier: 'Pro',
-    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
-    type: 'Purchase',
-    serviceName: 'Pro Plan Credits Top-up',
-    credits: 5000,
-    amount: 499,
-    balanceBefore: 12500,
-    balanceAfter: 17500,
-    status: 'Success',
-  },
-  {
-    id: 'CRD-2026-1122',
-    timestamp: '17 Nov 2026, 10:45 AM',
-    merchantName: 'Rahul Mehta',
-    merchantEmail: 'rahul@email.com',
-    businessName: 'Mehta Electronics',
-    businessTier: 'Growth',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    type: 'Usage',
-    serviceName: 'AI Reel Generation Batch',
-    credits: -1000,
-    amount: 0,
-    balanceBefore: 8500,
-    balanceAfter: 7500,
-    status: 'Info',
-  },
-  {
-    id: 'CRD-2026-1121',
-    timestamp: '16 Nov 2026, 05:20 PM',
-    merchantName: 'Neha Gupta',
-    merchantEmail: 'neha@email.com',
-    businessName: 'Gupta Organics',
-    businessTier: 'Enterprise',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    type: 'Purchase',
-    serviceName: 'Enterprise Mega Pack',
-    credits: 10000,
-    amount: 999,
-    balanceBefore: 24000,
-    balanceAfter: 34000,
-    status: 'Success',
-  },
-  {
-    id: 'CRD-2026-1120',
-    timestamp: '16 Nov 2026, 02:15 PM',
-    merchantName: 'Amit Kumar',
-    merchantEmail: 'amit@email.com',
-    businessName: 'Kumar Traders',
-    businessTier: 'Growth',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
-    type: 'Usage',
-    serviceName: 'AI Product Photography 4K',
-    credits: -2500,
-    amount: 0,
-    balanceBefore: 15000,
-    balanceAfter: 12500,
-    status: 'Info',
-  },
-  {
-    id: 'CRD-2026-1119',
-    timestamp: '15 Nov 2026, 08:30 PM',
-    merchantName: 'Sneha Verma',
-    merchantEmail: 'sneha@email.com',
-    businessName: 'Verma Handcrafts',
-    businessTier: 'Starter',
-    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80',
-    type: 'Purchase',
-    serviceName: 'Power Pack Top-up',
-    credits: 25000,
-    amount: 1999,
-    balanceBefore: 4500,
-    balanceAfter: 29500,
-    status: 'Success',
-  },
-  {
-    id: 'TXN-CR-9041',
-    timestamp: 'Just now',
-    merchantName: 'Vikramaditya Roy',
-    merchantEmail: 'vikram@roysilkfabrics.com',
-    businessName: 'Roy Silk Emporium',
-    businessTier: 'Enterprise',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    type: 'AI Generation',
-    serviceName: 'AI Avatar Studio Photoshoot',
-    credits: -25,
-    balanceBefore: 8450,
-    balanceAfter: 8425,
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9040',
-    timestamp: '12 mins ago',
-    merchantName: 'Kavita Menon',
-    merchantEmail: 'kavita@spicehaven.in',
-    businessName: 'Spice Haven Organics',
-    businessTier: 'Growth',
-    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
-    type: 'Failed Job Refund',
-    serviceName: 'AI Product Photography (Timeout)',
-    credits: +30,
-    balanceBefore: 3120,
-    balanceAfter: 3150,
-    adminActor: 'System (Auto-Rollback Rule #1)',
-    reason: 'Generation timed out after 30s. Full refund + 5 bonus compensation granted.',
-    ticketRef: 'TKT-8902',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9039',
-    timestamp: '45 mins ago',
-    merchantName: 'Gaurav Khandelwal',
-    merchantEmail: 'gaurav@jaipurpottery.org',
-    businessName: 'Jaipur Blue Pottery',
-    businessTier: 'Growth',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80',
-    type: 'Manual Grant',
-    serviceName: 'Customer Support Adjustment',
-    credits: +500,
-    balanceBefore: 1250,
-    balanceAfter: 1750,
-    adminActor: 'Super Admin (You)',
-    reason: 'Goodwill compensation for WhatsApp Cloud API delay inquiry.',
-    ticketRef: 'TKT-8907',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9038',
-    timestamp: '2 hours ago',
-    merchantName: 'Sunita Rao',
-    merchantEmail: 'sunita@mumbaizayka.com',
-    businessName: 'Mumbai Culinary Co.',
-    businessTier: 'Starter',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    type: 'Pack Purchase',
-    serviceName: 'Business Pro Growth Pack (₹1,499)',
-    credits: +22000,
-    balanceBefore: 45,
-    balanceAfter: 22045,
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9037',
-    timestamp: '4 hours ago',
-    merchantName: 'Arjun Nambiar',
-    merchantEmail: 'arjun@malabartraders.com',
-    businessName: 'Malabar Spices & Cashews',
-    businessTier: 'Enterprise',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
-    type: 'Plan Allocation',
-    serviceName: 'Monthly Enterprise Plan Credit Grant',
-    credits: +50000,
-    balanceBefore: 4210,
-    balanceAfter: 54210,
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9036',
-    timestamp: '5 hours ago',
-    merchantName: 'Rohit Singhania',
-    merchantEmail: 'rohit@delhispiceco.com',
-    businessName: 'Delhi Spice Traders',
-    businessTier: 'Growth',
-    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&auto=format&fit=crop&q=80',
-    type: 'AI Generation',
-    serviceName: 'AI Ad Copy Generation (Meta & Google)',
-    credits: -2,
-    balanceBefore: 1840,
-    balanceAfter: 1838,
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9035',
-    timestamp: '1 day ago',
-    merchantName: 'Priya Sharma',
-    merchantEmail: 'priya@kanchipuramsilks.in',
-    businessName: 'Kanchipuram Heritage Sarees',
-    businessTier: 'Starter',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
-    type: 'Expired',
-    serviceName: 'Monthly Free Trial Quota Lapse',
-    credits: -150,
-    balanceBefore: 150,
-    balanceAfter: 0,
-    adminActor: 'System (Cron Reclaim)',
-    reason: 'Trial period 30-day lifecycle lapsed without paid plan upgrade.',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-CR-9034',
-    timestamp: '1 day ago',
-    merchantName: 'Harish Mehta',
-    merchantEmail: 'harish@suratfabrics.com',
-    businessName: 'Surat Textile Hub',
-    businessTier: 'Enterprise',
-    avatar: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=100&auto=format&fit=crop&q=80',
-    type: 'Manual Deduction',
-    serviceName: 'Chargeback Adjustment',
-    credits: -10000,
-    balanceBefore: 14500,
-    balanceAfter: 4500,
-    adminActor: 'Super Admin (You)',
-    reason: 'Bank chargeback dispute received for top-up pack transaction #ORD-9812.',
-    ticketRef: 'TKT-8841',
-    status: 'Completed',
-  }
-];
 
 const INITIAL_SERVICES: ServiceCreditRate[] = [
   {
@@ -548,10 +319,59 @@ const INITIAL_REFUND_RULES: RefundRule[] = [
 ];
 
 export default function CreditsManagementPage() {
-  const [transactions, setTransactions] = useState<CreditTransaction[]>(INITIAL_TRANSACTIONS);
+  const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [services, setServices] = useState<ServiceCreditRate[]>(INITIAL_SERVICES);
   const [packages, setPackages] = useState<CreditPackage[]>(INITIAL_PACKAGES);
   const [refundRules, setRefundRules] = useState<RefundRule[]>(INITIAL_REFUND_RULES);
+  const [kpis, setKpis] = useState({
+    totalIssued: 0,
+    totalConsumed: 0,
+    availableCirculation: 0,
+    expiredReclaimed: 0,
+    activeWallets: 0,
+  });
+  const [merchants, setMerchants] = useState<{ email: string; name: string; businessName: string }[]>([]);
+  const [apiChartDataMap, setApiChartDataMap] = useState<Record<'7D' | '30D' | '90D' | '1Y', { labels: string[]; issued: number[]; consumed: number[]; available: number[] }> | null>(null);
+  const [planDistribution, setPlanDistribution] = useState<{
+    totalUsers: number;
+    items: { name: string; count: number; percentage: number; color: string }[];
+  }>({
+    totalUsers: 0,
+    items: [
+      { name: 'Basic Plan', count: 0, percentage: 68, color: '#a855f7' },
+      { name: 'Pro Plan', count: 0, percentage: 22, color: '#06b6d4' },
+      { name: 'Business Plan', count: 0, percentage: 10, color: '#f97316' },
+    ],
+  });
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/credits');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.transactions)) setTransactions(data.transactions);
+        if (Array.isArray(data.services) && data.services.length > 0) setServices(data.services);
+        if (Array.isArray(data.packages) && data.packages.length > 0) setPackages(data.packages);
+        if (Array.isArray(data.refundRules) && data.refundRules.length > 0) setRefundRules(data.refundRules);
+        if (data.kpis) setKpis(data.kpis);
+        if (data.chartDataMap) setApiChartDataMap(data.chartDataMap);
+        if (data.planDistribution && Array.isArray(data.planDistribution.items)) {
+          setPlanDistribution(data.planDistribution);
+        }
+        if (Array.isArray(data.merchants) && data.merchants.length > 0) {
+          setMerchants(data.merchants);
+          const first = data.merchants[0];
+          setAdjustMerchant(`${first.businessName} (${first.email})`);
+        }
+      } catch {
+        // ignore network error
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'ledger' | 'pricing' | 'packages' | 'refund-rules' | 'adjustments'>('ledger');
   const [searchQuery, setSearchQuery] = useState('');
@@ -602,6 +422,7 @@ export default function CreditsManagementPage() {
   const [isAddPackageModalOpen, setIsAddPackageModalOpen] = useState(false);
   const [selectedTxnDetails, setSelectedTxnDetails] = useState<CreditTransaction | null>(null);
   const [chartTimeframe, setChartTimeframe] = useState<'7D' | '30D' | '90D' | '1Y'>('30D');
+  const [hoveredChartIdx, setHoveredChartIdx] = useState<number | null>(null);
 
   // Form States for Adjustment
   const [adjustMerchant, setAdjustMerchant] = useState('Roy Silk Emporium (vikram@roysilkfabrics.com)');
@@ -653,35 +474,35 @@ export default function CreditsManagementPage() {
   const totalInCirculation = 215550;
   const totalExpired = 24000;
 
-  // Dynamic Chart Data keyed by timeframe
+  // Dynamic Chart Data keyed by timeframe (equal 7-point arrays for smooth SVG path morphing)
   const chartDataMap = useMemo(() => ({
     '7D': {
       labels: ['Nov 11', 'Nov 12', 'Nov 13', 'Nov 14', 'Nov 15', 'Nov 16', 'Nov 17'],
-      issued:    [120, 135, 128, 150, 142, 160, 175],
-      consumed:  [80, 90, 85, 100, 95, 110, 120],
-      available: [25, 28, 26, 30, 28, 32, 35],
+      issued:    [75, 118, 92, 138, 108, 152, 134],
+      consumed:  [42, 78, 56, 94, 68, 108, 92],
+      available: [18, 30, 22, 36, 26, 40, 34],
     },
     '30D': {
-      labels: ['Nov 1', 'Nov 7', 'Nov 14', 'Nov 21', 'Nov 30'],
-      issued:    [60, 140, 130, 160, 190],
-      consumed:  [30, 90, 80, 110, 130],
-      available: [15, 25, 20, 30, 40],
+      labels: ['Nov 1', 'Nov 5', 'Nov 10', 'Nov 15', 'Nov 20', 'Nov 25', 'Nov 30'],
+      issued:    [55, 88, 132, 102, 154, 174, 192],
+      consumed:  [28, 54, 88, 66, 112, 132, 150],
+      available: [14, 22, 32, 24, 36, 42, 46],
     },
     '90D': {
-      labels: ['Sep', 'Oct W1', 'Oct W3', 'Nov W1', 'Nov W3'],
-      issued:    [45, 80, 110, 140, 185],
-      consumed:  [20, 55, 75, 100, 130],
-      available: [10, 18, 22, 28, 38],
+      labels: ['Sep 1', 'Sep 15', 'Oct 1', 'Oct 15', 'Nov 1', 'Nov 15', 'Nov 30'],
+      issued:    [118, 158, 94, 168, 126, 186, 164],
+      consumed:  [82, 118, 60, 128, 88, 146, 122],
+      available: [28, 38, 20, 42, 28, 48, 40],
     },
     '1Y': {
-      labels: ['Jan', 'Apr', 'Jul', 'Oct', 'Nov'],
-      issued:    [30, 65, 100, 150, 195],
-      consumed:  [15, 40, 70, 110, 140],
-      available: [8, 15, 20, 30, 40],
+      labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Oct', 'Nov'],
+      issued:    [34, 72, 130, 88, 148, 182, 198],
+      consumed:  [16, 44, 92, 58, 108, 142, 162],
+      available: [9, 20, 34, 22, 38, 46, 54],
     },
   }), []);
 
-  const activeChartData = chartDataMap[chartTimeframe];
+  const activeChartData = (apiChartDataMap && apiChartDataMap[chartTimeframe]) || chartDataMap[chartTimeframe];
 
   // Convert data points to SVG coordinates
   const toSvgCoords = (values: number[], maxVal: number) => {
@@ -702,8 +523,8 @@ export default function CreditsManagementPage() {
     for (let i = 1; i < pts.length; i++) {
       const prev = pts[i - 1];
       const curr = pts[i];
-      const cpx1 = prev.x + (curr.x - prev.x) * 0.4;
-      const cpx2 = curr.x - (curr.x - prev.x) * 0.4;
+      const cpx1 = prev.x + (curr.x - prev.x) * 0.42;
+      const cpx2 = curr.x - (curr.x - prev.x) * 0.42;
       d += ` C ${cpx1} ${prev.y}, ${cpx2} ${curr.y}, ${curr.x} ${curr.y}`;
     }
     return d;
@@ -714,10 +535,26 @@ export default function CreditsManagementPage() {
     return `${line} L ${pts[pts.length - 1].x} 200 L ${pts[0].x} 200 Z`;
   };
 
-  const chartMaxVal = 200;
+  const chartMaxVal = useMemo(() => {
+    const peak = Math.max(
+      10,
+      ...(activeChartData.issued || [0]),
+      ...(activeChartData.consumed || [0]),
+      ...(activeChartData.available || [0])
+    );
+    return Math.ceil(peak * 1.2);
+  }, [activeChartData]);
+  const formatChartMetric = (v: number) =>
+    v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, '')}K` : `${v}`;
   const issuedPts   = toSvgCoords(activeChartData.issued, chartMaxVal);
   const consumedPts = toSvgCoords(activeChartData.consumed, chartMaxVal);
   const availPts    = toSvgCoords(activeChartData.available, chartMaxVal);
+
+  const issuedLinePath   = toSmoothPath(issuedPts);
+  const consumedLinePath = toSmoothPath(consumedPts);
+  const availLinePath    = toSmoothPath(availPts);
+  const issuedAreaPath   = toAreaPath(issuedPts);
+  const consumedAreaPath = toAreaPath(consumedPts);
 
   // X-axis label positions
   const xLabels = activeChartData.labels.map((label, i) => ({
@@ -725,19 +562,29 @@ export default function CreditsManagementPage() {
     x: 60 + (i / (activeChartData.labels.length - 1)) * 580,
   }));
 
-  // Glowing highlight dots (2 per issued & consumed)
+  // Glowing highlight dots (intermediate points per series)
   const highlightDots = useMemo(() => {
-    const pickTwo = (pts: { x: number; y: number }[], color: string) => {
-      if (pts.length < 3) return [];
-      const i1 = Math.floor(pts.length * 0.35);
-      const i2 = Math.floor(pts.length * 0.75);
+    const pickNodes = (pts: { x: number; y: number }[], color: string) => {
+      if (pts.length < 5) return [];
       return [
-        { cx: pts[i1].x, cy: pts[i1].y, color },
-        { cx: pts[i2].x, cy: pts[i2].y, color },
+        { cx: pts[1].x, cy: pts[1].y, color },
+        { cx: pts[3].x, cy: pts[3].y, color },
+        { cx: pts[5].x, cy: pts[5].y, color },
       ];
     };
-    return [...pickTwo(issuedPts, '#a855f7'), ...pickTwo(consumedPts, '#06b6d4')];
-  }, [issuedPts, consumedPts]);
+    return [
+      ...pickNodes(issuedPts, '#a855f7'),
+      ...pickNodes(consumedPts, '#06b6d4'),
+      ...pickNodes(availPts, '#10b981'),
+    ];
+  }, [issuedPts, consumedPts, availPts]);
+
+  // Glowing endpoint rings (last coordinate of each curve)
+  const endNodes = useMemo(() => [
+    { cx: issuedPts[issuedPts.length - 1].x, cy: issuedPts[issuedPts.length - 1].y, color: '#a855f7' },
+    { cx: consumedPts[consumedPts.length - 1].x, cy: consumedPts[consumedPts.length - 1].y, color: '#06b6d4' },
+    { cx: availPts[availPts.length - 1].x, cy: availPts[availPts.length - 1].y, color: '#10b981' },
+  ], [issuedPts, consumedPts, availPts]);
 
   // Filtered Ledger Transactions
   const filteredTransactions = useMemo(() => {
@@ -766,74 +613,91 @@ export default function CreditsManagementPage() {
   }, [transactions, typeFilter, tierFilter, searchQuery]);
 
   // Handle Manual Adjustment Submit
-  const handleExecuteAdjustment = (e: React.FormEvent) => {
+  const handleExecuteAdjustment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adjustAmount || adjustAmount <= 0) return;
 
     const isGrant = adjustAction === 'Grant';
-    const creditDelta = isGrant ? adjustAmount : -adjustAmount;
+    const mName = adjustMerchant.split(' (')[0];
+    const mEmail = adjustMerchant.includes('(') ? adjustMerchant.split('(')[1].replace(')', '') : 'merchant@dhandagrow.in';
 
-    const newTxn: CreditTransaction = {
-      id: `TXN-CR-${Math.floor(1000 + Math.random() * 9000)}`,
-      timestamp: 'Just now',
-      merchantName: adjustMerchant.split(' (')[0],
-      merchantEmail: adjustMerchant.includes('(') ? adjustMerchant.split('(')[1].replace(')', '') : 'merchant@dhandagrow.in',
-      businessName: adjustMerchant.split(' (')[0],
-      businessTier: 'Growth',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      type: isGrant ? 'Manual Grant' : 'Manual Deduction',
-      serviceName: `Manual Admin Adjustment: ${adjustReasonType}`,
-      credits: creditDelta,
-      balanceBefore: 3500,
-      balanceAfter: 3500 + creditDelta,
-      adminActor: 'Super Admin (You)',
-      reason: adjustDescription || `${adjustReasonType} applied by administrator.`,
-      ticketRef: adjustTicketRef || undefined,
-      status: 'Completed',
-    };
-
-    setTransactions(prev => [newTxn, ...prev]);
-    setIsAdjustModalOpen(false);
-    setAdjustDescription('');
-    showToast(`Successfully ${isGrant ? 'granted' : 'deducted'} ${adjustAmount.toLocaleString()} credits for ${newTxn.businessName}.`);
+    try {
+      const res = await fetch('/api/admin/credits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          merchantEmail: mEmail,
+          merchantName: mName,
+          businessName: mName,
+          action: adjustAction,
+          amount: adjustAmount,
+          reasonType: adjustReasonType,
+          description: adjustDescription,
+          ticketRef: adjustTicketRef || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.transaction) {
+        showToast(data.error || 'Failed to adjust credits');
+        return;
+      }
+      setTransactions(prev => [data.transaction, ...prev]);
+      setIsAdjustModalOpen(false);
+      setAdjustDescription('');
+      showToast(`Successfully ${isGrant ? 'granted' : 'deducted'} ${adjustAmount.toLocaleString()} credits for ${data.transaction.businessName}.`);
+    } catch {
+      showToast('Failed to adjust credits');
+    }
   };
 
   // Handle Edit Service Rate
-  const handleSaveServiceRate = (e: React.FormEvent) => {
+  const handleSaveServiceRate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedServiceToEdit) return;
-
-    setServices(prev => prev.map(s => s.id === selectedServiceToEdit.id ? selectedServiceToEdit : s));
-    setIsEditServiceModalOpen(false);
-    showToast(`Updated pricing for ${selectedServiceToEdit.name} to ${selectedServiceToEdit.creditCost} credits.`);
+    try {
+      await fetch('/api/admin/credits', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'service_update', service: selectedServiceToEdit }),
+      });
+      setServices(prev => prev.map(s => s.id === selectedServiceToEdit.id ? selectedServiceToEdit : s));
+      setIsEditServiceModalOpen(false);
+      showToast(`Updated pricing for ${selectedServiceToEdit.name} to ${selectedServiceToEdit.creditCost} credits.`);
+    } catch {
+      showToast('Failed to update service rate');
+    }
   };
 
   // Toggle Service Active
-  const handleToggleService = (srvId: string) => {
-    setServices(prev => prev.map(s => {
-      if (s.id === srvId) {
-        const nextState = !s.isActive;
-        showToast(`${s.name} is now ${nextState ? 'Active' : 'Disabled'}.`);
-        return { ...s, isActive: nextState };
-      }
-      return s;
-    }));
+  const handleToggleService = async (srvId: string) => {
+    const target = services.find(s => s.id === srvId);
+    if (!target) return;
+    const nextState = !target.isActive;
+    setServices(prev => prev.map(s => s.id === srvId ? { ...s, isActive: nextState } : s));
+    showToast(`${target.name} is now ${nextState ? 'Active' : 'Disabled'}.`);
+    await fetch('/api/admin/credits', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'service_toggle', id: srvId, isActive: nextState }),
+    }).catch(() => {});
   };
 
   // Toggle Refund Rule Active
-  const handleToggleRule = (ruleId: string) => {
-    setRefundRules(prev => prev.map(r => {
-      if (r.id === ruleId) {
-        const nextState = !r.isActive;
-        showToast(`Rule #${r.id} is now ${nextState ? 'Active' : 'Paused'}.`);
-        return { ...r, isActive: nextState };
-      }
-      return r;
-    }));
+  const handleToggleRule = async (ruleId: string) => {
+    const target = refundRules.find(r => r.id === ruleId);
+    if (!target) return;
+    const nextState = !target.isActive;
+    setRefundRules(prev => prev.map(r => r.id === ruleId ? { ...r, isActive: nextState } : r));
+    showToast(`Rule #${ruleId} is now ${nextState ? 'Active' : 'Paused'}.`);
+    await fetch('/api/admin/credits', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'rule_toggle', id: ruleId, isActive: nextState }),
+    }).catch(() => {});
   };
 
   // Handle Add Package
-  const handleCreatePackage = (e: React.FormEvent) => {
+  const handleCreatePackage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPkgName.trim() || newPkgCredits <= 0) return;
 
@@ -848,10 +712,20 @@ export default function CreditsManagementPage() {
       totalSold: 0,
     };
 
-    setPackages(prev => [...prev, newPkg]);
-    setIsAddPackageModalOpen(false);
-    setNewPkgName('');
-    showToast(`New credit top-up package "${newPkg.name}" published successfully.`);
+    try {
+      const res = await fetch('/api/admin/credits', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'package_create', package: newPkg }),
+      });
+      const data = await res.json();
+      setPackages(prev => [...prev, data.package || newPkg]);
+      setIsAddPackageModalOpen(false);
+      setNewPkgName('');
+      showToast(`New credit top-up package "${newPkg.name}" published successfully.`);
+    } catch {
+      showToast('Failed to publish package');
+    }
   };
 
   return (
@@ -923,7 +797,7 @@ export default function CreditsManagementPage() {
               TOTAL CREDITS ISSUED
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              1,420,000
+              {kpis.totalIssued.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -952,7 +826,7 @@ export default function CreditsManagementPage() {
               CREDITS CONSUMED
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              1,180,450
+              {kpis.totalConsumed.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -981,7 +855,7 @@ export default function CreditsManagementPage() {
               AVAILABLE IN CIRCULATION
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              215,550
+              {kpis.availableCirculation.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -1010,7 +884,7 @@ export default function CreditsManagementPage() {
               EXPIRED & RECLAIMED
             </span>
             <div className="mt-2 text-2xl sm:text-3xl text-white font-light font-mono tracking-tight" style={{ fontWeight: 300 }}>
-              24,000
+              {kpis.expiredReclaimed.toLocaleString('en-IN')}
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -1085,26 +959,93 @@ export default function CreditsManagementPage() {
               </div>
             </div>
 
-            {/* SVG Multi-Line Area Wave Chart - Dynamic */}
-            <div className="mt-6 w-full h-64 relative">
+            {/* SVG Multi-Line Area Wave Chart - Dynamic Morphing & Glowing Flow */}
+            <div
+              className="mt-6 w-full h-64 relative select-none"
+              onMouseLeave={() => setHoveredChartIdx(null)}
+            >
+              <style>{`
+                @keyframes creditsFlowPulse {
+                  0% {
+                    stroke-dashoffset: 720;
+                  }
+                  100% {
+                    stroke-dashoffset: 0;
+                  }
+                }
+                .credits-flow-streak {
+                  animation: creditsFlowPulse 3.6s linear infinite;
+                }
+                .credits-flow-streak-slow {
+                  animation: creditsFlowPulse 4.4s linear infinite;
+                  animation-delay: -1.4s;
+                }
+                .credits-flow-streak-mid {
+                  animation: creditsFlowPulse 4s linear infinite;
+                  animation-delay: -2.6s;
+                }
+              `}</style>
+
+              {/* Floating Hover Tooltip */}
+              {hoveredChartIdx !== null && issuedPts[hoveredChartIdx] && (
+                <div
+                  className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full transition-all duration-150"
+                  style={{
+                    left: `${(issuedPts[hoveredChartIdx].x / 650) * 100}%`,
+                    top: `${Math.max(16, ((issuedPts[hoveredChartIdx].y - 10) / 220) * 100)}%`,
+                  }}
+                >
+                  <div className="rounded-xl bg-[#081226]/95 border border-purple-500/50 px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),0_0_16px_rgba(168,85,247,0.3)] backdrop-blur-md text-[11px] space-y-1 whitespace-nowrap">
+                    <div className="text-slate-300 font-light border-b border-white/10 pb-1">
+                      {activeChartData.labels[hoveredChartIdx]} ({chartTimeframe})
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="flex items-center gap-1.5 text-purple-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#a855f7]" /> Issued
+                      </span>
+                      <span className="font-mono text-white">{formatChartMetric(activeChartData.issued[hoveredChartIdx] || 0)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="flex items-center gap-1.5 text-cyan-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#06b6d4]" /> Consumed
+                      </span>
+                      <span className="font-mono text-white">{formatChartMetric(activeChartData.consumed[hoveredChartIdx] || 0)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="flex items-center gap-1.5 text-emerald-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" /> Available
+                      </span>
+                      <span className="font-mono text-white">{formatChartMetric(activeChartData.available[hoveredChartIdx] || 0)}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <svg viewBox="0 0 650 220" className="w-full h-full overflow-visible" fill="none">
                 <defs>
                   <linearGradient id="purpleAreaGrad" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#a855f7" stopOpacity="0.25" />
+                    <stop stopColor="#a855f7" stopOpacity="0.28" />
                     <stop offset="1" stopColor="#a855f7" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="cyanAreaGrad" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#06b6d4" stopOpacity="0.2" />
+                    <stop stopColor="#06b6d4" stopOpacity="0.22" />
                     <stop offset="1" stopColor="#06b6d4" stopOpacity="0" />
                   </linearGradient>
+                  <filter id="creditsLineGlow" x="-15%" y="-25%" width="130%" height="150%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
 
                 {/* Horizontal Gridlines & Y-Axis Labels */}
                 {[
-                  { val: '200K', y: 20 },
-                  { val: '150K', y: 65 },
-                  { val: '100K', y: 110 },
-                  { val: '50K', y: 155 },
+                  { val: formatChartMetric(chartMaxVal), y: 20 },
+                  { val: formatChartMetric(Math.round(chartMaxVal * 0.75)), y: 65 },
+                  { val: formatChartMetric(Math.round(chartMaxVal * 0.5)), y: 110 },
+                  { val: formatChartMetric(Math.round(chartMaxVal * 0.25)), y: 155 },
                   { val: '0', y: 200 },
                 ].map((grid, i) => (
                   <g key={i}>
@@ -1115,46 +1056,166 @@ export default function CreditsManagementPage() {
                   </g>
                 ))}
 
-                {/* Area Fills */}
-                <path d={toAreaPath(issuedPts)} fill="url(#purpleAreaGrad)" className="transition-all duration-700" />
-                <path d={toAreaPath(consumedPts)} fill="url(#cyanAreaGrad)" className="transition-all duration-700" />
+                {/* Subtle Vertical Gridlines */}
+                {xLabels.map((item, idx) => (
+                  <line
+                    key={`vgrid-${idx}`}
+                    x1={item.x}
+                    y1={20}
+                    x2={item.x}
+                    y2={200}
+                    stroke={hoveredChartIdx === idx ? 'rgba(168,85,247,0.35)' : 'rgba(255,255,255,0.03)'}
+                    strokeDasharray={hoveredChartIdx === idx ? '0' : '3 3'}
+                    className="transition-colors duration-200"
+                  />
+                ))}
+
+                {/* Area Fills with Smooth Path Morphing */}
+                <motion.path
+                  initial={false}
+                  animate={{ d: issuedAreaPath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  fill="url(#purpleAreaGrad)"
+                />
+                <motion.path
+                  initial={false}
+                  animate={{ d: consumedAreaPath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  fill="url(#cyanAreaGrad)"
+                />
 
                 {/* Line 1: Issued (Purple) */}
-                <path
-                  d={toSmoothPath(issuedPts)}
+                <motion.path
+                  initial={false}
+                  animate={{ d: issuedLinePath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                   stroke="#a855f7"
                   strokeWidth="3"
                   strokeLinecap="round"
-                  className="transition-all duration-700"
+                  filter="url(#creditsLineGlow)"
                 />
+                {/* Animated Flow Streak on Issued */}
+                <motion.path
+                  initial={false}
+                  animate={{ d: issuedLinePath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  stroke="#ffffff"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="48 672"
+                  opacity="0.88"
+                  className="credits-flow-streak pointer-events-none"
+                />
+
                 {/* Line 2: Consumed (Cyan) */}
-                <path
-                  d={toSmoothPath(consumedPts)}
+                <motion.path
+                  initial={false}
+                  animate={{ d: consumedLinePath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                   stroke="#06b6d4"
                   strokeWidth="2.5"
                   strokeLinecap="round"
-                  className="transition-all duration-700"
+                  filter="url(#creditsLineGlow)"
                 />
-                {/* Line 3: Available (Emerald) */}
-                <path
-                  d={toSmoothPath(availPts)}
-                  stroke="#10b981"
-                  strokeWidth="2"
+                {/* Animated Flow Streak on Consumed */}
+                <motion.path
+                  initial={false}
+                  animate={{ d: consumedLinePath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  stroke="#ffffff"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
-                  className="transition-all duration-700"
+                  strokeDasharray="42 678"
+                  opacity="0.85"
+                  className="credits-flow-streak-slow pointer-events-none"
                 />
 
-                {/* Glowing Coordinates / Dots */}
+                {/* Line 3: Available (Emerald) */}
+                <motion.path
+                  initial={false}
+                  animate={{ d: availLinePath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  stroke="#10b981"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  filter="url(#creditsLineGlow)"
+                />
+                {/* Animated Flow Streak on Available */}
+                <motion.path
+                  initial={false}
+                  animate={{ d: availLinePath }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  stroke="#ffffff"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeDasharray="36 684"
+                  opacity="0.8"
+                  className="credits-flow-streak-mid pointer-events-none"
+                />
+
+                {/* Glowing Intermediate Nodes */}
                 {highlightDots.map((dot, idx) => (
-                  <g key={idx} className="transition-all duration-700">
-                    <circle cx={dot.cx} cy={dot.cy} r="6" fill={dot.color} opacity="0.3" />
-                    <circle cx={dot.cx} cy={dot.cy} r="3.5" fill="#ffffff" stroke={dot.color} strokeWidth="2" />
+                  <motion.g
+                    key={idx}
+                    initial={false}
+                    animate={{ x: dot.cx, y: dot.cy }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <circle cx={0} cy={0} r="5.5" fill={dot.color} opacity="0.28" />
+                    <circle cx={0} cy={0} r="3" fill={dot.color} stroke="#ffffff" strokeWidth="1.5" />
+                  </motion.g>
+                ))}
+
+                {/* Glowing Endpoint Rings */}
+                {endNodes.map((node, idx) => (
+                  <motion.g
+                    key={`end-${idx}`}
+                    initial={false}
+                    animate={{ x: node.cx, y: node.cy }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <circle cx={0} cy={0} r="10" fill={node.color} opacity="0.16" />
+                    <circle cx={0} cy={0} r="6.5" fill="none" stroke={node.color} strokeOpacity="0.45" strokeWidth="1.2" />
+                    <circle cx={0} cy={0} r="4" fill={node.color} stroke="#ffffff" strokeWidth="1.8" />
+                  </motion.g>
+                ))}
+
+                {/* Active Hover Highlight Circles */}
+                {hoveredChartIdx !== null && issuedPts[hoveredChartIdx] && (
+                  <g className="pointer-events-none">
+                    <circle cx={issuedPts[hoveredChartIdx].x} cy={issuedPts[hoveredChartIdx].y} r="5" fill="#a855f7" stroke="#ffffff" strokeWidth="2" />
+                    <circle cx={consumedPts[hoveredChartIdx].x} cy={consumedPts[hoveredChartIdx].y} r="4.5" fill="#06b6d4" stroke="#ffffff" strokeWidth="2" />
+                    <circle cx={availPts[hoveredChartIdx].x} cy={availPts[hoveredChartIdx].y} r="4" fill="#10b981" stroke="#ffffff" strokeWidth="2" />
                   </g>
+                )}
+
+                {/* Invisible Interactive Hover Columns */}
+                {xLabels.map((item, idx) => (
+                  <rect
+                    key={`hit-${idx}`}
+                    x={item.x - 42}
+                    y={10}
+                    width={84}
+                    height={195}
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredChartIdx(idx)}
+                  />
                 ))}
 
                 {/* X-Axis Labels - Dynamic */}
                 {xLabels.map((item, idx) => (
-                  <text key={idx} x={item.x} y="218" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="300" fontFamily="sans-serif">
+                  <text
+                    key={idx}
+                    x={item.x}
+                    y="218"
+                    textAnchor="middle"
+                    fill={hoveredChartIdx === idx || idx === xLabels.length - 1 ? '#e2e8f0' : '#64748b'}
+                    fontSize="10"
+                    fontWeight="300"
+                    fontFamily="sans-serif"
+                    className="transition-colors duration-200"
+                  >
                     {item.label}
                   </text>
                 ))}
@@ -1197,77 +1258,62 @@ export default function CreditsManagementPage() {
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                   {/* Background Track */}
                   <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="12" />
-                  {/* Basic Plan (68% - Purple #a855f7) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#a855f7"
-                    strokeWidth="12"
-                    strokeDasharray="162.36 238.76"
-                    strokeDashoffset="0"
-                    strokeLinecap="round"
-                  />
-                  {/* Pro Plan (22% - Cyan #06b6d4) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#06b6d4"
-                    strokeWidth="12"
-                    strokeDasharray="52.52 238.76"
-                    strokeDashoffset="-162.36"
-                    strokeLinecap="round"
-                  />
-                  {/* Business Plan (10% - Orange #f97316) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#f97316"
-                    strokeWidth="12"
-                    strokeDasharray="23.88 238.76"
-                    strokeDashoffset="-214.88"
-                    strokeLinecap="round"
-                  />
+                  {(() => {
+                    const circumference = 238.76;
+                    let offsetAcc = 0;
+                    const visible = planDistribution.items.filter(item => item.percentage > 0);
+                    return visible.map((item) => {
+                      const segLen = (item.percentage / 100) * circumference;
+                      const offset = offsetAcc;
+                      offsetAcc += segLen;
+                      return (
+                        <circle
+                          key={item.name}
+                          cx="50"
+                          cy="50"
+                          r="38"
+                          fill="none"
+                          stroke={item.color}
+                          strokeWidth="12"
+                          strokeDasharray={`${segLen.toFixed(2)} ${circumference}`}
+                          strokeDashoffset={-offset}
+                          strokeLinecap="round"
+                        />
+                      );
+                    });
+                  })()}
                 </svg>
                 {/* Center Value */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span style={{ fontWeight: 300 }} className="text-2xl text-white font-light !font-light">
-                    68%
+                    {planDistribution.items[0]?.percentage ?? 0}%
                   </span>
                   <span style={{ fontWeight: 300 }} className="text-[10px] text-slate-400 font-light">
-                    Total Users
+                    {planDistribution.totalUsers > 0
+                      ? `${planDistribution.totalUsers.toLocaleString('en-IN')} Users`
+                      : 'Total Users'}
                   </span>
                 </div>
               </div>
 
               {/* Legends with Values */}
               <div className="space-y-2.5 w-full flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#a855f7] shrink-0" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Basic Plan</span>
+                {planDistribution.items.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                      <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">
+                        {item.name}
+                      </span>
+                    </div>
+                    <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">
+                      {item.percentage}%
+                    </span>
                   </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">68%</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shrink-0" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Pro Plan</span>
-                  </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">22%</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#090f22] border border-white/5 hover:border-white/10 transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shrink-0" />
-                    <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light whitespace-nowrap truncate">Business Plan</span>
-                  </div>
-                  <span style={{ fontWeight: 300 }} className="text-xs text-white font-light font-mono shrink-0 ml-1">10%</span>
-                </div>
+                ))}
               </div>
             </div>
           </div>
@@ -1276,7 +1322,7 @@ export default function CreditsManagementPage() {
           <div className="mt-6 p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 flex items-center justify-center gap-2 text-amber-300 text-xs font-light shadow-[0_0_15px_rgba(245,158,11,0.1)]">
             <Flame className="w-4 h-4 text-amber-400 shrink-0" />
             <span style={{ fontWeight: 300 }} className="font-light">
-              Pro Plan is the most popular plan!
+              {planDistribution.items[0]?.name || 'Pro Plan'} is the most popular plan!
             </span>
           </div>
         </div>
@@ -1300,14 +1346,14 @@ export default function CreditsManagementPage() {
             </div>
           </div>
 
-          <button
-            onClick={() => setActiveTab('ledger')}
+          <Link
+            href="/dashboard/credits/transactions"
             style={{ fontWeight: 300 }}
             className="text-xs text-purple-400 hover:text-purple-300 font-light flex items-center gap-1 cursor-pointer transition-colors"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </Link>
         </div>
 
         {/* Transactions Table */}
@@ -1328,7 +1374,11 @@ export default function CreditsManagementPage() {
               {transactions.slice(0, 5).map((txn) => {
                 const isPurchase = txn.type === 'Purchase' || txn.credits > 0;
                 return (
-                  <tr key={txn.id} className="hover:bg-white/[0.02] transition-colors">
+                  <tr
+                    key={txn.id}
+                    onClick={() => setSelectedTxnDetails(txn)}
+                    className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                  >
                     {/* Transaction ID */}
                     <td style={{ fontWeight: 300 }} className="py-3.5 px-4 text-purple-300 font-mono font-light">
                       {txn.id}
@@ -1458,12 +1508,15 @@ export default function CreditsManagementPage() {
                   style={{ fontWeight: 300 }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
                 >
-                  <option value="Roy Silk Emporium (vikram@roysilkfabrics.com)">Roy Silk Emporium (Vikramaditya Roy)</option>
-                  <option value="Spice Haven Organics (kavita@spicehaven.in)">Spice Haven Organics (Kavita Menon)</option>
-                  <option value="Jaipur Blue Pottery (gaurav@jaipurpottery.org)">Jaipur Blue Pottery (Gaurav Khandelwal)</option>
-                  <option value="Mumbai Culinary Co. (sunita@mumbaizayka.com)">Mumbai Culinary Co. (Sunita Rao)</option>
-                  <option value="Malabar Spices & Cashews (arjun@malabartraders.com)">Malabar Spices & Cashews (Arjun Nambiar)</option>
-                  <option value="Delhi Spice Traders (rohit@delhispiceco.com)">Delhi Spice Traders (Rohit Singhania)</option>
+                  {merchants.length > 0 ? (
+                    merchants.map(m => (
+                      <option key={m.email} value={`${m.businessName} (${m.email})`}>
+                        {m.businessName} ({m.name})
+                      </option>
+                    ))
+                  ) : (
+                    <option value="Roy Silk Emporium (vikram@roysilkfabrics.com)">Roy Silk Emporium (Vikramaditya Roy)</option>
+                  )}
                 </select>
               </div>
 

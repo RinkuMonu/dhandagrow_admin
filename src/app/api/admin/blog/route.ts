@@ -13,6 +13,7 @@ import {
 } from '@/lib/suAiBackend';
 import { db } from '@/lib/db';
 import { BlogPost } from '@/lib/types';
+import { createAdminNotification } from '@/lib/notifications';
 
 export const dynamic = 'force-dynamic';
 
@@ -209,23 +210,32 @@ export async function POST(request: NextRequest) {
     };
 
     let insertedId = `blog-${Date.now()}`;
+    let createdFromBackend: any = null;
 
-    // 1. Direct MongoDB insertion
+    // 1. Try SU_AI_Backend first (which writes to MongoDB `blogs` collection)
     try {
-      const mongoDb = await getMongoDb();
-      if (mongoDb) {
-        const res = await mongoDb.collection('blogs').insertOne(blogDoc);
-        insertedId = String(res.insertedId);
+      createdFromBackend = await createBackendBlog(blogDoc);
+      if (createdFromBackend) {
+        const b = createdFromBackend.post || createdFromBackend;
+        if (b?._id || b?.id) {
+          insertedId = String(b._id || b.id);
+        }
       }
-    } catch (dbErr) {
-      console.error('Direct MongoDB blog insert error:', dbErr);
+    } catch (backendErr) {
+      console.error('Backend blog create error:', backendErr);
     }
 
-    // 2. Sync with backend
-    try {
-      await createBackendBlog(blogDoc);
-    } catch (backendErr) {
-      console.error('Backend sync blog error:', backendErr);
+    // 2. Fallback to direct MongoDB insertion ONLY if SU_AI_Backend did not create it
+    if (!createdFromBackend) {
+      try {
+        const mongoDb = await getMongoDb();
+        if (mongoDb) {
+          const res = await mongoDb.collection('blogs').insertOne(blogDoc);
+          insertedId = String(res.insertedId);
+        }
+      } catch (dbErr) {
+        console.error('Direct MongoDB blog insert error:', dbErr);
+      }
     }
 
     // 3. Keep in-memory sync
@@ -249,6 +259,14 @@ export async function POST(request: NextRequest) {
       request.headers.get('x-forwarded-for') || '127.0.0.1',
       request.headers.get('user-agent') || 'Browser'
     );
+
+    await createAdminNotification({
+      title: blogDoc.published ? 'New Blog Article Published' : 'New Blog Draft Saved',
+      message: `"${title}" (${blogDoc.category}) by ${blogDoc.author}.`,
+      type: 'info',
+      category: 'Blog',
+      actionUrl: '/dashboard/blog'
+    });
 
     return NextResponse.json(
       {

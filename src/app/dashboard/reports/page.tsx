@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BarChart3,
@@ -23,7 +23,8 @@ import {
   Star,
   Zap,
   ChevronRight,
-  RefreshCw
+  RefreshCw,
+  X
 } from 'lucide-react';
 
 interface ReportItem {
@@ -173,16 +174,109 @@ interface ChartPoint {
   mrrFormatted: string;
 }
 
-const chartData: ChartPoint[] = [
-  { date: 'Nov 11', revenue: 65000, mrr: 22000, revenueFormatted: '₹65,000', mrrFormatted: '₹22,000' },
-  { date: 'Nov 14', revenue: 98000, mrr: 29000, revenueFormatted: '₹98,000', mrrFormatted: '₹29,000' },
-  { date: 'Nov 17', revenue: 124000, mrr: 34000, revenueFormatted: '₹1,24,000', mrrFormatted: '₹34,000' },
-  { date: 'Nov 20', revenue: 104000, mrr: 31000, revenueFormatted: '₹1,04,000', mrrFormatted: '₹31,000' },
-  { date: 'Nov 23', revenue: 154320, mrr: 45210, revenueFormatted: '₹1,54,320', mrrFormatted: '₹45,210' },
-  { date: 'Nov 26', revenue: 118000, mrr: 36000, revenueFormatted: '₹1,18,000', mrrFormatted: '₹36,000' },
-  { date: 'Nov 29', revenue: 168000, mrr: 48000, revenueFormatted: '₹1,68,000', mrrFormatted: '₹48,000' },
-  { date: 'Dec 02', revenue: 152000, mrr: 44000, revenueFormatted: '₹1,52,000', mrrFormatted: '₹44,000' },
-];
+interface RangeKpis {
+  totalUsers: string;
+  usersTrend: string;
+  totalRevenue: string;
+  revenueTrend: string;
+  activeSubscriptions: string;
+  subsTrend: string;
+  monthlyRevenue: string;
+  mrrTrend: string;
+}
+
+const RANGE_DATA_MAP: Record<
+  string,
+  { kpis: RangeKpis; maxRevenueVal: number; chartData: ChartPoint[] }
+> = {
+  'Last 7 Days': {
+    kpis: {
+      totalUsers: '1,840',
+      usersTrend: '↑ 6.2%',
+      totalRevenue: '₹48,900',
+      revenueTrend: '↑ 9.4%',
+      activeSubscriptions: '642',
+      subsTrend: '↑ 4.8%',
+      monthlyRevenue: '₹14,250',
+      mrrTrend: '↑ 5.1%'
+    },
+    maxRevenueVal: 80000,
+    chartData: [
+      { date: 'Nov 29', revenue: 32000, mrr: 11000, revenueFormatted: '₹32,000', mrrFormatted: '₹11,000' },
+      { date: 'Nov 30', revenue: 41000, mrr: 13500, revenueFormatted: '₹41,000', mrrFormatted: '₹13,500' },
+      { date: 'Dec 01', revenue: 38500, mrr: 12800, revenueFormatted: '₹38,500', mrrFormatted: '₹12,800' },
+      { date: 'Dec 02', revenue: 52000, mrr: 16200, revenueFormatted: '₹52,000', mrrFormatted: '₹16,200' },
+      { date: 'Dec 03', revenue: 48900, mrr: 14250, revenueFormatted: '₹48,900', mrrFormatted: '₹14,250' },
+      { date: 'Dec 04', revenue: 61500, mrr: 18400, revenueFormatted: '₹61,500', mrrFormatted: '₹18,400' },
+      { date: 'Dec 05', revenue: 68000, mrr: 21000, revenueFormatted: '₹68,000', mrrFormatted: '₹21,000' }
+    ]
+  },
+  'Last 30 Days': {
+    kpis: {
+      totalUsers: '12,480',
+      usersTrend: '↑ 12.5%',
+      totalRevenue: '₹1,54,320',
+      revenueTrend: '↑ 18.2%',
+      activeSubscriptions: '3,270',
+      subsTrend: '↑ 10.1%',
+      monthlyRevenue: '₹45,210',
+      mrrTrend: '↑ 8.4%'
+    },
+    maxRevenueVal: 200000,
+    chartData: [
+      { date: 'Nov 11', revenue: 65000, mrr: 22000, revenueFormatted: '₹65,000', mrrFormatted: '₹22,000' },
+      { date: 'Nov 14', revenue: 98000, mrr: 29000, revenueFormatted: '₹98,000', mrrFormatted: '₹29,000' },
+      { date: 'Nov 17', revenue: 124000, mrr: 34000, revenueFormatted: '₹1,24,000', mrrFormatted: '₹34,000' },
+      { date: 'Nov 20', revenue: 104000, mrr: 31000, revenueFormatted: '₹1,04,000', mrrFormatted: '₹31,000' },
+      { date: 'Nov 23', revenue: 154320, mrr: 45210, revenueFormatted: '₹1,54,320', mrrFormatted: '₹45,210' },
+      { date: 'Nov 26', revenue: 118000, mrr: 36000, revenueFormatted: '₹1,18,000', mrrFormatted: '₹36,000' },
+      { date: 'Nov 29', revenue: 168000, mrr: 48000, revenueFormatted: '₹1,68,000', mrrFormatted: '₹48,000' },
+      { date: 'Dec 02', revenue: 152000, mrr: 44000, revenueFormatted: '₹1,52,000', mrrFormatted: '₹44,000' }
+    ]
+  },
+  'Last 90 Days': {
+    kpis: {
+      totalUsers: '34,920',
+      usersTrend: '↑ 24.8%',
+      totalRevenue: '₹4,82,650',
+      revenueTrend: '↑ 29.5%',
+      activeSubscriptions: '8,910',
+      subsTrend: '↑ 19.3%',
+      monthlyRevenue: '₹1,38,400',
+      mrrTrend: '↑ 16.7%'
+    },
+    maxRevenueVal: 550000,
+    chartData: [
+      { date: 'Sep 15', revenue: 185000, mrr: 54000, revenueFormatted: '₹1,85,000', mrrFormatted: '₹54,000' },
+      { date: 'Sep 30', revenue: 230000, mrr: 68000, revenueFormatted: '₹2,30,000', mrrFormatted: '₹68,000' },
+      { date: 'Oct 15', revenue: 295000, mrr: 86000, revenueFormatted: '₹2,95,000', mrrFormatted: '₹86,000' },
+      { date: 'Oct 30', revenue: 342000, mrr: 98000, revenueFormatted: '₹3,42,000', mrrFormatted: '₹98,000' },
+      { date: 'Nov 15', revenue: 418000, mrr: 118000, revenueFormatted: '₹4,18,000', mrrFormatted: '₹1,18,000' },
+      { date: 'Nov 30', revenue: 482650, mrr: 138400, revenueFormatted: '₹4,82,650', mrrFormatted: '₹1,38,400' }
+    ]
+  },
+  'This Financial Year': {
+    kpis: {
+      totalUsers: '86,400',
+      usersTrend: '↑ 42.1%',
+      totalRevenue: '₹18,45,000',
+      revenueTrend: '↑ 38.6%',
+      activeSubscriptions: '21,340',
+      subsTrend: '↑ 31.4%',
+      monthlyRevenue: '₹2,15,800',
+      mrrTrend: '↑ 24.2%'
+    },
+    maxRevenueVal: 2000000,
+    chartData: [
+      { date: 'Apr', revenue: 620000, mrr: 120000, revenueFormatted: '₹6,20,000', mrrFormatted: '₹1,20,000' },
+      { date: 'May', revenue: 790000, mrr: 142000, revenueFormatted: '₹7,90,000', mrrFormatted: '₹1,42,000' },
+      { date: 'Jul', revenue: 1050000, mrr: 165000, revenueFormatted: '₹10,50,000', mrrFormatted: '₹1,65,000' },
+      { date: 'Sep', revenue: 1340000, mrr: 184000, revenueFormatted: '₹13,40,000', mrrFormatted: '₹1,84,000' },
+      { date: 'Oct', revenue: 1590000, mrr: 198000, revenueFormatted: '₹15,90,000', mrrFormatted: '₹1,98,000' },
+      { date: 'Dec', revenue: 1845000, mrr: 215800, revenueFormatted: '₹18,45,000', mrrFormatted: '₹2,15,800' }
+    ]
+  }
+};
 
 // Smooth Catmull-Rom spline curve calculation
 function calculateSmoothPath(points: { x: number; y: number }[]): string {
@@ -215,6 +309,94 @@ export default function ReportsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activePointIndex, setActivePointIndex] = useState<number>(4); // Default to 'Nov 23' as in screenshot
   const [showMRR, setShowMRR] = useState<boolean>(true);
+  const [customStartDate, setCustomStartDate] = useState<string>('');
+  const [customEndDate, setCustomEndDate] = useState<string>('');
+  const [customFocus, setCustomFocus] = useState<'revenue' | 'users' | 'subscriptions'>('revenue');
+  const [customRole, setCustomRole] = useState<'all' | 'businessman' | 'influencer'>('all');
+  const [customPlan, setCustomPlan] = useState<string>('all');
+  const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
+  const [apiData, setApiData] = useState<{
+    kpis: RangeKpis;
+    maxRevenueVal: number;
+    chartMeta?: {
+      title: string;
+      primaryLabel: string;
+      secondaryLabel: string;
+      isCurrency: boolean;
+    };
+    chartData: ChartPoint[];
+    topPlans?: Array<{ title: string; revenue: string; growth: string; users: string }>;
+    categoryReports?: Array<{
+      id: string;
+      title: string;
+      description: string;
+      category: string;
+      period: string;
+      format: string;
+      metricValue: string;
+    }>;
+  } | null>(null);
+
+  const buildReportsQuery = (extra?: Record<string, string>) => {
+    const params = new URLSearchParams();
+    params.set('range', dateRange);
+    params.set('category', selectedCategory);
+    if (selectedCategory === 'Custom Reports') {
+      if (customStartDate) params.set('startDate', customStartDate);
+      if (customEndDate) params.set('endDate', customEndDate);
+      params.set('focus', customFocus);
+      params.set('role', customRole);
+      params.set('plan', customPlan);
+    }
+    if (extra) {
+      for (const [k, v] of Object.entries(extra)) params.set(k, v);
+    }
+    return params.toString();
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadReports = async () => {
+      try {
+        const res = await fetch(`/api/admin/reports?${buildReportsQuery()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && data?.kpis && Array.isArray(data?.chartData) && data.chartData.length > 0) {
+          setApiData({
+            kpis: data.kpis,
+            maxRevenueVal: Number(data.maxRevenueVal) || 200000,
+            chartMeta: data.chartMeta || undefined,
+            chartData: data.chartData,
+            topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
+            categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined
+          });
+        }
+      } catch {
+        // Fallback to RANGE_DATA_MAP
+      }
+    };
+    loadReports();
+    return () => {
+      cancelled = true;
+    };
+  }, [dateRange, selectedCategory, customStartDate, customEndDate, customFocus, customRole, customPlan]);
+
+  const currentRangeData = apiData || RANGE_DATA_MAP[dateRange] || RANGE_DATA_MAP['Last 30 Days'];
+  const chartData = currentRangeData.chartData;
+  const kpis = currentRangeData.kpis;
+  const chartMeta = apiData?.chartMeta || {
+    title: 'Revenue Overview',
+    primaryLabel: 'Revenue',
+    secondaryLabel: 'Monthly Revenue',
+    isCurrency: true
+  };
+
+  const formatYAxisTick = (val: number) => {
+    if (val === 0) return '0';
+    if (val >= 100000) return `${(val / 100000).toFixed(val % 100000 === 0 ? 0 : 1)}L`;
+    if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}K`;
+    return String(val);
+  };
 
   // SVG Chart Geometry
   const svgWidth = 740;
@@ -223,7 +405,7 @@ export default function ReportsPage() {
   const paddingRight = 25;
   const paddingTop = 30;
   const paddingBottom = 40;
-  const maxRevenueVal = 200000;
+  const maxRevenueVal = currentRangeData.maxRevenueVal;
 
   const chartPoints = chartData.map((d, index) => {
     const usableWidth = svgWidth - paddingLeft - paddingRight;
@@ -241,7 +423,8 @@ export default function ReportsPage() {
   const firstPoint = chartPoints[0];
   const revenueAreaD = `${revenueSpline} L ${lastPoint.x} ${svgHeight - paddingBottom} L ${firstPoint.x} ${svgHeight - paddingBottom} Z`;
 
-  const activeCoord = chartPoints[activePointIndex] || chartPoints[4];
+  const safeActiveIdx = Math.min(activePointIndex, chartPoints.length - 1);
+  const activeCoord = chartPoints[safeActiveIdx] || chartPoints[0];
 
   const handleDownload = (report: ReportItem) => {
     setToastMessage(`Downloading ${report.title} (${report.format})...`);
@@ -251,7 +434,36 @@ export default function ReportsPage() {
   };
 
   const handleExportAll = () => {
-    setToastMessage(`Exporting comprehensive ${selectedCategory} analytics package...`);
+    const csvRows: string[] = [
+      'Section,Metric / Title,Value / Detail,Trend / Format,Extra',
+      `"Summary","Date Range","${dateRange}","${selectedCategory}","Generated ${new Date().toISOString()}"`,
+      `"KPI","Total Users","${kpis.totalUsers}","${kpis.usersTrend}",""`,
+      `"KPI","Total Revenue","${kpis.totalRevenue}","${kpis.revenueTrend}",""`,
+      `"KPI","Active Subscriptions","${kpis.activeSubscriptions}","${kpis.subsTrend}",""`,
+      `"KPI","Monthly Revenue","${kpis.monthlyRevenue}","${kpis.mrrTrend}",""`,
+      '',
+      'Timeline Date,Cumulative Revenue (INR),MRR (INR)',
+      ...chartData.map((pt) => `"${pt.date}",${pt.revenue},${pt.mrr}`),
+      '',
+      'Report ID,Title,Category,Period,Format,Size,Generated Date',
+      ...filteredReports.map(
+        (r) =>
+          `"${r.id}","${r.title}","${r.category}","${r.period}","${r.format}","${r.fileSize}","${r.generatedDate}"`
+      )
+    ];
+
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeRange = dateRange.toLowerCase().replace(/\s+/g, '_');
+    link.href = url;
+    link.setAttribute('download', `DhandaGrow_Summary_${safeRange}_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setToastMessage(`Exported ${selectedCategory} summary (${dateRange}) as CSV.`);
     setTimeout(() => {
       setToastMessage(null);
     }, 3500);
@@ -300,7 +512,12 @@ export default function ReportsPage() {
             <Calendar className="w-3.5 h-3.5 text-purple-400" />
             <select
               value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDateRange(next);
+                setToastMessage(`Showing reports & analytics for ${next}`);
+                setTimeout(() => setToastMessage(null), 2500);
+              }}
               className="bg-transparent focus:outline-none text-white cursor-pointer"
             >
               <option value="Last 7 Days" className="bg-[#081226]">Last 7 Days</option>
@@ -332,12 +549,12 @@ export default function ReportsPage() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
-                12,480
+                {kpis.totalUsers}
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
                 <span className="truncate">Total Users</span>
                 <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
-                  ↑ 12.5%
+                  {kpis.usersTrend}
                 </span>
               </div>
             </div>
@@ -360,12 +577,12 @@ export default function ReportsPage() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
-                ₹1,54,320
+                {kpis.totalRevenue}
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
                 <span className="truncate">Total Revenue</span>
                 <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
-                  ↑ 18.2%
+                  {kpis.revenueTrend}
                 </span>
               </div>
             </div>
@@ -388,12 +605,12 @@ export default function ReportsPage() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
-                3,270
+                {kpis.activeSubscriptions}
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
                 <span className="truncate">Active Subscriptions</span>
                 <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
-                  ↑ 10.1%
+                  {kpis.subsTrend}
                 </span>
               </div>
             </div>
@@ -416,14 +633,14 @@ export default function ReportsPage() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
-                ₹45,210
+                {kpis.monthlyRevenue}
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
                 <span className="truncate">
                   Monthly Revenue
                 </span>
                 <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
-                  ↑ 8.4%
+                  {kpis.mrrTrend}
                 </span>
               </div>
             </div>
@@ -450,7 +667,7 @@ export default function ReportsPage() {
             <div className="flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-purple-400" />
               <h2 className="text-base font-bold text-white tracking-tight">
-                Revenue Overview
+                {chartMeta.title}
               </h2>
             </div>
 
@@ -458,7 +675,7 @@ export default function ReportsPage() {
             <div className="flex items-center gap-4 text-xs font-medium">
               <div className="flex items-center gap-1.5 text-slate-300">
                 <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-sm shadow-purple-500" />
-                <span>Revenue</span>
+                <span>{chartMeta.primaryLabel}</span>
               </div>
               <button
                 onClick={() => setShowMRR(!showMRR)}
@@ -466,7 +683,7 @@ export default function ReportsPage() {
                   }`}
               >
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm shadow-sky-400" />
-                <span>Monthly Revenue</span>
+                <span>{chartMeta.secondaryLabel}</span>
               </button>
             </div>
           </div>
@@ -500,7 +717,7 @@ export default function ReportsPage() {
                     {showMRR && (
                       <div className="text-[10px] font-semibold text-sky-400 flex items-center justify-center gap-1.5 mt-0.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                        <span>MRR: {activeCoord.data.mrrFormatted}</span>
+                        <span>{chartMeta.secondaryLabel}: {activeCoord.data.mrrFormatted}</span>
                       </div>
                     )}
                   </div>
@@ -534,36 +751,32 @@ export default function ReportsPage() {
               </defs>
 
               {/* Horizontal Grid lines & Y-Axis values */}
-              {[
-                { label: '2L', val: 200000 },
-                { label: '1.5L', val: 150000 },
-                { label: '1L', val: 100000 },
-                { label: '50K', val: 50000 },
-                { label: '0', val: 0 },
-              ].map((grid, idx) => {
-                const usableHeight = svgHeight - paddingTop - paddingBottom;
-                const y = svgHeight - paddingBottom - (grid.val / maxRevenueVal) * usableHeight;
-                return (
-                  <g key={idx}>
-                    <text
-                      x={paddingLeft - 10}
-                      y={y + 4}
-                      textAnchor="end"
-                      className="fill-slate-500 text-[11px] font-mono select-none"
-                    >
-                      {grid.label}
-                    </text>
-                    <line
-                      x1={paddingLeft}
-                      y1={y}
-                      x2={svgWidth - paddingRight}
-                      y2={y}
-                      stroke="rgba(255, 255, 255, 0.06)"
-                      strokeDasharray="4 4"
-                    />
-                  </g>
-                );
-              })}
+              {[1, 0.75, 0.5, 0.25, 0]
+                .map((factor) => Math.round(maxRevenueVal * factor))
+                .map((val, idx) => {
+                  const usableHeight = svgHeight - paddingTop - paddingBottom;
+                  const y = svgHeight - paddingBottom - (val / maxRevenueVal) * usableHeight;
+                  return (
+                    <g key={idx}>
+                      <text
+                        x={paddingLeft - 10}
+                        y={y + 4}
+                        textAnchor="end"
+                        className="fill-slate-500 text-[11px] font-mono select-none"
+                      >
+                        {formatYAxisTick(val)}
+                      </text>
+                      <line
+                        x1={paddingLeft}
+                        y1={y}
+                        x2={svgWidth - paddingRight}
+                        y2={y}
+                        stroke="rgba(255, 255, 255, 0.06)"
+                        strokeDasharray="4 4"
+                      />
+                    </g>
+                  );
+                })}
 
               {/* Area Under Revenue Curve */}
               <motion.path
@@ -707,7 +920,12 @@ export default function ReportsPage() {
                 return (
                   <button
                     key={cat.name}
-                    onClick={() => setSelectedCategory(cat.name)}
+                    onClick={() => {
+                      setSelectedCategory(cat.name);
+                      if (cat.name === 'Custom Reports') {
+                        setShowCustomModal(true);
+                      }
+                    }}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer ${isActive
                       ? 'bg-gradient-to-r from-[#2D115F] via-[#6320d4] to-[#8c48ff] text-white shadow-lg shadow-purple-900/40 border border-purple-400/50 scale-[1.01]'
                       : 'bg-white/[0.03] hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/5'
@@ -762,32 +980,44 @@ export default function ReportsPage() {
           </div>
 
           <div className="space-y-2.5">
-            {[
-              {
-                title: 'Pro Plan',
-                revenue: '₹40,000',
-                growth: '+22.4%',
-                users: '1,240 subscribers',
-                icon: Crown,
-                color: 'text-purple-400 bg-purple-500/15 border-purple-500/30',
-              },
-              {
-                title: 'Business Plan',
-                revenue: '₹72,500',
-                growth: '+18.2%',
-                users: '820 subscribers',
-                icon: Briefcase,
-                color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
-              },
-              {
-                title: 'Enterprise Plan',
-                revenue: '₹41,820',
-                growth: '+31.5%',
-                users: '180 subscribers',
-                icon: Sparkles,
-                color: 'text-sky-400 bg-sky-500/15 border-sky-500/30',
-              },
-            ].map((plan, idx) => {
+            {(apiData?.topPlans && apiData.topPlans.length > 0
+              ? apiData.topPlans.map((p, idx) => ({
+                  ...p,
+                  icon: idx === 0 ? Crown : idx === 1 ? Briefcase : Sparkles,
+                  color:
+                    idx === 0
+                      ? 'text-purple-400 bg-purple-500/15 border-purple-500/30'
+                      : idx === 1
+                      ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+                      : 'text-sky-400 bg-sky-500/15 border-sky-500/30'
+                }))
+              : [
+                  {
+                    title: 'Pro Plan',
+                    revenue: '₹40,000',
+                    growth: '+22.4%',
+                    users: '1,240 subscribers',
+                    icon: Crown,
+                    color: 'text-purple-400 bg-purple-500/15 border-purple-500/30',
+                  },
+                  {
+                    title: 'Business Plan',
+                    revenue: '₹72,500',
+                    growth: '+18.2%',
+                    users: '820 subscribers',
+                    icon: Briefcase,
+                    color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
+                  },
+                  {
+                    title: 'Enterprise Plan',
+                    revenue: '₹41,820',
+                    growth: '+31.5%',
+                    users: '180 subscribers',
+                    icon: Sparkles,
+                    color: 'text-sky-400 bg-sky-500/15 border-sky-500/30',
+                  },
+                ]
+            ).map((plan, idx) => {
               const IconC = plan.icon;
               return (
                 <div
@@ -868,6 +1098,129 @@ export default function ReportsPage() {
           </div>
         </div>
       </div>
+
+      {/* Custom Report Builder Modal */}
+      {showCustomModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          onClick={() => setShowCustomModal(false)}
+        >
+          <div
+            className="bg-[#0B101D] max-w-md w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-5 h-5 text-purple-400" />
+                <h2 className="text-base font-bold text-white">Custom Report Builder</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCustomModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSelectedCategory('Custom Reports');
+                setShowCustomModal(false);
+                setToastMessage('Generated custom report from live database');
+                setTimeout(() => setToastMessage(null), 2500);
+              }}
+              className="space-y-3.5 text-xs"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-300 mb-1.5">Start Date</label>
+                  <input
+                    type="date"
+                    value={customStartDate}
+                    onChange={(e) => setCustomStartDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1.5">End Date</label>
+                  <input
+                    type="date"
+                    value={customEndDate}
+                    onChange={(e) => setCustomEndDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 mb-1.5">Report Focus</label>
+                <select
+                  value={customFocus}
+                  onChange={(e) =>
+                    setCustomFocus(e.target.value as 'revenue' | 'users' | 'subscriptions')
+                  }
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                >
+                  <option value="revenue">Revenue &amp; Payments</option>
+                  <option value="users">Users &amp; Signups</option>
+                  <option value="subscriptions">Subscriptions</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-300 mb-1.5">Account Role</label>
+                  <select
+                    value={customRole}
+                    onChange={(e) =>
+                      setCustomRole(e.target.value as 'all' | 'businessman' | 'influencer')
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                  >
+                    <option value="all">All Roles</option>
+                    <option value="businessman">Businessmen Only</option>
+                    <option value="influencer">Influencers Only</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 mb-1.5">Plan Tier</label>
+                  <select
+                    value={customPlan}
+                    onChange={(e) => setCustomPlan(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                  >
+                    <option value="all">All Plans</option>
+                    <option value="Free">Free</option>
+                    <option value="Pro">Pro</option>
+                    <option value="Pro Plus">Pro Plus</option>
+                    <option value="Business">Business</option>
+                    <option value="Business Premium">Business Premium</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowCustomModal(false)}
+                  className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold shadow-lg shadow-purple-600/30 cursor-pointer"
+                >
+                  Generate Report
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

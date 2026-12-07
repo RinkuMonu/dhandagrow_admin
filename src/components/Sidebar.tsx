@@ -82,7 +82,7 @@ export const navSections: NavSection[] = [
         name: 'Businesses & Users',
         href: '/dashboard/users',
         icon: Users,
-        badge: null,
+        badge: '1.8k',
       },
       {
         name: 'Brand Kit Management',
@@ -138,7 +138,7 @@ export const navSections: NavSection[] = [
           },
           {
             name: 'Transactions',
-            href: '/dashboard/credits#transactions',
+            href: '/dashboard/credits/transactions',
             icon: Receipt,
           },
           {
@@ -316,28 +316,21 @@ export function Sidebar({
   const [isMounted, setIsMounted] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [disabledCategories, setDisabledCategories] = useState<string[]>([]);
 
   // Submenu expansion state
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
     '/dashboard/photoshoot': true,
     '/dashboard/billing': true,
-    '/dashboard/support': true,
-    '/dashboard/credits': true,
   });
 
   useEffect(() => {
-    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing') || pathname.startsWith('/dashboard/support') || pathname.startsWith('/dashboard/credits'))) {
+    if (pathname && (pathname.startsWith('/dashboard/photoshoot') || pathname.startsWith('/dashboard/billing'))) {
       if (pathname.startsWith('/dashboard/photoshoot')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/photoshoot': true }));
       }
       if (pathname.startsWith('/dashboard/billing')) {
         setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/billing': true }));
-      }
-      if (pathname.startsWith('/dashboard/support')) {
-        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/support': true }));
-      }
-      if (pathname.startsWith('/dashboard/credits')) {
-        setExpandedSubmenus((prev) => ({ ...prev, '/dashboard/credits': true }));
       }
     }
   }, [pathname]);
@@ -376,6 +369,43 @@ export function Sidebar({
     if (typeof window !== 'undefined' && window.matchMedia) {
       setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
+
+    const loadSidebarConfig = () => {
+      try {
+        const raw = localStorage.getItem('dhandagrow_admin_sidebar_config');
+        if (!raw) {
+          setDisabledCategories([]);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setDisabledCategories(
+            parsed.filter((item: any) => item && item.enabled === false).map((item: any) => String(item.id))
+          );
+        }
+      } catch {
+        setDisabledCategories([]);
+      }
+    };
+
+    const handlePreview = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (Array.isArray(detail)) {
+        setDisabledCategories(
+          detail.filter((item: any) => item && item.enabled === false).map((item: any) => String(item.id))
+        );
+      }
+    };
+
+    loadSidebarConfig();
+    window.addEventListener('dhandagrow-sidebar-updated', loadSidebarConfig);
+    window.addEventListener('dhandagrow-sidebar-preview', handlePreview);
+    window.addEventListener('storage', loadSidebarConfig);
+    return () => {
+      window.removeEventListener('dhandagrow-sidebar-updated', loadSidebarConfig);
+      window.removeEventListener('dhandagrow-sidebar-preview', handlePreview);
+      window.removeEventListener('storage', loadSidebarConfig);
+    };
   }, []);
 
   const toggleCollapse = () => {
@@ -432,7 +462,6 @@ export function Sidebar({
     normX.set(0);
     normY.set(0);
   };
-
 
   const isItemActive = (href: string) => {
     if (!pathname) return false;
@@ -757,6 +786,35 @@ export function Sidebar({
       </div>
 
       {/* Navigation Modules List with Cursor Parallax */}
+      {(() => {
+        const SIDEBAR_HREF_TO_CATEGORY: Record<string, string> = {
+          '/dashboard': 'overview',
+          '/dashboard/users': 'users',
+          '/dashboard/brandkit': 'users',
+          '/dashboard/billing': 'monetization',
+          '/dashboard/credits': 'monetization',
+          '/dashboard/ai-engine': 'ai-management',
+          '/dashboard/ai-content': 'ai-management',
+          '/dashboard/photoshoot': 'ai-management',
+          '/dashboard/campaigns': 'marketing',
+          '/dashboard/influencers': 'marketing',
+          '/dashboard/website-builder': 'marketing',
+          '/dashboard/blog': 'marketing',
+          '/dashboard/leads': 'communication',
+          '/dashboard/notifications': 'communication',
+          '/dashboard/support': 'support',
+          '/dashboard/reports': 'reports',
+        };
+        const visibleNavSections = navSections
+          .map((section) => ({
+            ...section,
+            items: section.items.filter((item) => {
+              const catId = SIDEBAR_HREF_TO_CATEGORY[item.href];
+              return !catId || !disabledCategories.includes(catId);
+            }),
+          }))
+          .filter((section) => section.items.length > 0);
+        return (
       <motion.div
         style={
           !isMobile && !prefersReducedMotion && isSidebarHovered
@@ -769,7 +827,7 @@ export function Sidebar({
         className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2.5 transition-transform duration-75 ${collapsed ? 'px-1.5 xl:px-2' : 'px-2 lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5'
           }`}
       >
-        {navSections.map((section, idx) => (
+        {visibleNavSections.map((section, idx) => (
           <div key={section.title} className="space-y-1">
             {collapsed ? (
               idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2" />
@@ -785,7 +843,6 @@ export function Sidebar({
             </div>
           </div>
         ))}
-
 
         {/* External Portal Link */}
         <div className="pt-2 pb-1">
@@ -843,6 +900,8 @@ export function Sidebar({
           )}
         </div>
       </motion.div>
+        );
+      })()}
 
       {/* Expand Button When Collapsed (Pinned before profile) */}
       {collapsed && (
@@ -867,17 +926,19 @@ export function Sidebar({
           <div className="relative group">
             <motion.div
               whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-              className="relative w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md cursor-pointer"
+              className="relative shrink-0 cursor-pointer"
             >
-              {adminAvatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                  {adminName.charAt(0)}
-                </div>
-              )}
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d]" />
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
+                {adminAvatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
+                    {adminName.charAt(0)}
+                  </div>
+                )}
+              </div>
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#081226]" />
             </motion.div>
             <div className="absolute left-full ml-3 px-3 py-2 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex flex-col gap-1">
               <span className="font-semibold">{adminName}</span>
@@ -887,44 +948,46 @@ export function Sidebar({
         ) : (
           <motion.div
             initial={false}
-            className="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition-all"
+            className="flex items-center justify-between gap-2 p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-purple-500/30 transition-all shadow-sm"
           >
             <Link
               href="/dashboard/settings"
-              className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none"
+              className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none group"
             >
-              <div className="relative w-8 h-8 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
-                {adminAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
-                    {adminName.charAt(0)}
-                  </div>
-                )}
-                {/* Live online green beacon */}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#09090d] group-hover:scale-110 transition-transform" />
+              <div className="relative shrink-0">
+                <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
+                  {adminAvatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white font-extrabold text-xs">
+                      {adminName.charAt(0)}
+                    </div>
+                  )}
+                </div>
+                {/* Live online green beacon - unclipped outside overflow-hidden */}
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#081226] group-hover:scale-110 transition-transform shadow-xs" />
               </div>
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate group-hover:text-purple-300 transition-colors">
+              <div className="flex flex-col min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-xs font-semibold text-white whitespace-nowrap group-hover:text-purple-300 transition-colors">
                     {adminName}
                   </span>
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 </div>
                 <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase truncate">
+                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase whitespace-nowrap">
                     {adminRole}
                   </span>
                 </div>
               </div>
             </Link>
 
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-0.5 shrink-0">
               <Link
                 href="/dashboard/settings"
                 title="Settings"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] border border-transparent hover:border-white/10 transition-all"
               >
                 <Settings className="w-3.5 h-3.5" />
               </Link>
@@ -962,7 +1025,7 @@ export function Sidebar({
         }
         className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left
           ${isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''}
-          ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[210px] lg:w-[220px] xl:w-[240px] 2xl:w-[260px]'}`}
+          ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[245px] lg:w-[250px] xl:w-[265px] 2xl:w-[280px]'}`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}
       </motion.aside>

@@ -1,28 +1,68 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Inbox,
   Phone,
   Mail,
-  Building,
+  Building2,
   CheckCircle2,
   Clock,
   MessageCircle,
-  ExternalLink,
-  ChevronRight,
-  Filter
+  ChevronDown,
+  Filter,
+  Search,
+  X,
+  Plus,
+  RotateCcw,
+  Download,
+  Copy,
+  Check,
+  Globe,
+  Tag,
+  Share2,
+  Sparkles,
+  TrendingUp,
+  Users,
+  Calendar,
+  Trash2,
+  Edit3,
+  LayoutGrid,
+  ListFilter,
+  PhoneCall,
+  ArrowUpRight
 } from 'lucide-react';
 import { LeadInquiry } from '@/lib/types';
 
 export default function LeadsCRMPage() {
   const [leads, setLeads] = useState<LeadInquiry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  // Modal States
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingNoteLead, setEditingNoteLead] = useState<LeadInquiry | null>(null);
+  const [editNoteText, setEditNoteText] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form State for Add Lead
+  const [newName, setNewName] = useState('');
+  const [newBusinessName, setNewBusinessName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newSource, setNewSource] = useState<LeadInquiry['source']>('Website Landing');
+  const [newStatus, setNewStatus] = useState<LeadInquiry['status']>('new');
+  const [newNotes, setNewNotes] = useState('');
+
+  // Fetch leads
   const fetchLeads = async () => {
     try {
+      setLoading(true);
       const res = await fetch('/api/admin/leads');
       if (res.ok) {
         const data = await res.json();
@@ -39,162 +79,1159 @@ export default function LeadsCRMPage() {
     fetchLeads();
   }, []);
 
-  const handleUpdateStatus = async (id: string, newStatus: LeadInquiry['status']) => {
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Status update
+  const handleUpdateStatus = async (id: string, nextStatus: LeadInquiry['status']) => {
     try {
       const res = await fetch('/api/admin/leads', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: newStatus })
+        body: JSON.stringify({ id, status: nextStatus })
       });
       if (res.ok) {
-        setToastMessage(`Lead status updated to ${newStatus}`);
-        fetchLeads();
-        setTimeout(() => setToastMessage(null), 3000);
+        setLeads((prev) =>
+          prev.map((l) => (l.id === id ? { ...l, status: nextStatus } : l))
+        );
+        showToast(`Lead status updated to ${nextStatus.replace('_', ' ').toUpperCase()}`);
       }
     } catch {
-      // ignore
+      showToast('Failed to update lead status');
     }
   };
 
-  const filteredLeads = statusFilter === 'all' ? leads : leads.filter((l) => l.status === statusFilter);
+  // Notes update
+  const handleSaveNotes = async () => {
+    if (!editingNoteLead) return;
+    try {
+      setIsSubmitting(true);
+      const res = await fetch('/api/admin/leads', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingNoteLead.id,
+          status: editingNoteLead.status,
+          notes: editNoteText
+        })
+      });
+      if (res.ok) {
+        setLeads((prev) =>
+          prev.map((l) =>
+            l.id === editingNoteLead.id ? { ...l, notes: editNoteText } : l
+          )
+        );
+        showToast('Inquiry notes updated successfully');
+        setEditingNoteLead(null);
+      }
+    } catch {
+      showToast('Error updating notes');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Add new lead
+  const handleCreateLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || !newPhone.trim()) {
+      showToast('Please enter both Lead Name and Phone Number');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch('/api/admin/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newName,
+          businessName: newBusinessName || 'Local Enterprise',
+          phone: newPhone,
+          email: newEmail || 'lead@example.com',
+          source: newSource,
+          status: newStatus,
+          notes: newNotes || 'Direct inquiry submitted via admin CRM'
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.lead) {
+          setLeads((prev) => [data.lead, ...prev]);
+        } else {
+          fetchLeads();
+        }
+        showToast(`New lead for ${newName} added successfully!`);
+        setIsAddModalOpen(false);
+        // Reset form
+        setNewName('');
+        setNewBusinessName('');
+        setNewPhone('');
+        setNewEmail('');
+        setNewNotes('');
+      } else {
+        showToast('Failed to create lead');
+      }
+    } catch {
+      showToast('Network error while adding lead');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Delete lead
+  const handleDeleteLead = async (id: string, name: string) => {
+    if (!window.confirm(`Are you sure you want to delete lead for "${name}"?`)) return;
+    try {
+      const res = await fetch(`/api/admin/leads?id=${id}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        setLeads((prev) => prev.filter((l) => l.id !== id));
+        showToast(`Lead for ${name} removed`);
+      }
+    } catch {
+      showToast('Failed to delete lead');
+    }
+  };
+
+  // Copy to clipboard helper
+  const handleCopy = (text: string, key: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    showToast(`Copied ${label} to clipboard`);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  // Auto-fill sample data
+  const handleFillDemoData = () => {
+    setNewName('Sunil Agarwal');
+    setNewBusinessName('Agarwal Sweets & Namkeen, Jaipur');
+    setNewPhone('+91 98290 11223');
+    setNewEmail('sunil@agarwalsweets.in');
+    setNewSource('Website Landing');
+    setNewStatus('new');
+    setNewNotes('Looking for AI automated order taking on WhatsApp during Diwali festive rush.');
+  };
+
+  // Filtered Leads calculation
+  const filteredLeads = useMemo(() => {
+    return leads.filter((lead) => {
+      // Status filter
+      if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
+      // Source filter
+      if (sourceFilter !== 'all' && lead.source !== sourceFilter) return false;
+      // Search query
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesName = lead.name.toLowerCase().includes(q);
+        const matchesBusiness = lead.businessName.toLowerCase().includes(q);
+        const matchesPhone = lead.phone.toLowerCase().includes(q);
+        const matchesEmail = lead.email.toLowerCase().includes(q);
+        const matchesNotes = lead.notes?.toLowerCase().includes(q);
+        return matchesName || matchesBusiness || matchesPhone || matchesEmail || matchesNotes;
+      }
+      return true;
+    });
+  }, [leads, statusFilter, sourceFilter, searchQuery]);
+
+  // Export to CSV
+  const handleExportCSV = () => {
+    if (filteredLeads.length === 0) {
+      showToast('No leads available to export');
+      return;
+    }
+    const headers = ['ID,Name,Business Name,Phone,Email,Source,Status,Notes,Submitted At'];
+    const rows = filteredLeads.map((l) =>
+      [
+        `"${l.id}"`,
+        `"${l.name.replace(/"/g, '""')}"`,
+        `"${l.businessName.replace(/"/g, '""')}"`,
+        `"${l.phone}"`,
+        `"${l.email}"`,
+        `"${l.source}"`,
+        `"${l.status}"`,
+        `"${l.notes.replace(/"/g, '""')}"`,
+        `"${l.submittedAt}"`
+      ].join(',')
+    );
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers, ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `dhandagrow_leads_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`Exported ${filteredLeads.length} leads to CSV`);
+  };
+
+  // KPI Metrics Calculation
+  const totalLeads = leads.length;
+  const newLeadsCount = leads.filter((l) => l.status === 'new').length;
+  const pipelineCount = leads.filter(
+    (l) => l.status === 'contacted' || l.status === 'demo_scheduled'
+  ).length;
+  const convertedCount = leads.filter((l) => l.status === 'converted').length;
+  const conversionRate = totalLeads > 0 ? Math.round((convertedCount / totalLeads) * 100) : 0;
+
+  // Source Icon Helper
+  const getSourceIcon = (source: LeadInquiry['source']) => {
+    switch (source) {
+      case 'Website Landing':
+        return <Globe className="w-3 h-3 text-sky-400" />;
+      case 'Pricing Inquiry':
+        return <Tag className="w-3 h-3 text-amber-400" />;
+      case 'Direct Referral':
+        return <Share2 className="w-3 h-3 text-purple-400" />;
+      case 'About Page':
+        return <Sparkles className="w-3 h-3 text-pink-400" />;
+      default:
+        return <Globe className="w-3 h-3 text-slate-400" />;
+    }
+  };
+
+  // Status Styling Helper
+  const getStatusBadgeStyle = (status: LeadInquiry['status']) => {
+    switch (status) {
+      case 'new':
+        return {
+          pill: 'bg-purple-500/15 text-purple-300 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.15)]',
+          dot: 'bg-purple-400 animate-pulse',
+          label: 'NEW'
+        };
+      case 'contacted':
+        return {
+          pill: 'bg-sky-500/15 text-sky-300 border-sky-500/40 shadow-[0_0_12px_rgba(14,165,233,0.15)]',
+          dot: 'bg-sky-400',
+          label: 'CONTACTED'
+        };
+      case 'demo_scheduled':
+        return {
+          pill: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40 shadow-[0_0_12px_rgba(99,102,241,0.15)]',
+          dot: 'bg-indigo-400',
+          label: 'DEMO SCHEDULED'
+        };
+      case 'converted':
+        return {
+          pill: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.15)]',
+          dot: 'bg-emerald-400',
+          label: 'CONVERTED'
+        };
+      case 'lost':
+        return {
+          pill: 'bg-rose-500/15 text-rose-300 border-rose-500/40 shadow-[0_0_12px_rgba(244,63,94,0.15)]',
+          dot: 'bg-rose-400',
+          label: 'LOST'
+        };
+      default:
+        return {
+          pill: 'bg-white/10 text-slate-300 border-white/20',
+          dot: 'bg-slate-400',
+          label: String(status).toUpperCase()
+        };
+    }
+  };
+
+  const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all' || sourceFilter !== 'all';
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setSourceFilter('all');
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Toast */}
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-[#0e172f]/95 border border-purple-500/40 text-purple-200 text-xs font-medium shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header */}
+      {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
-            <Inbox className="w-5 h-5 text-purple-400" />
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 flex items-center justify-center shrink-0 text-white shadow-lg shadow-purple-950/40">
+            <Inbox className="w-5 h-5" />
           </div>
-          <div>
-            <h1 className="text-xl md:text-2xl font-normal text-white tracking-tight">
-              Leads & Inquiries CRM
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
+              <span>Leads & Inquiries CRM</span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold font-mono whitespace-nowrap">
+                {leads.length} Leads
+              </span>
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Incoming inquiries from dhandagrow.com landing page, pricing page and WhatsApp triggers
+            <p className="text-xs sm:text-sm text-slate-400 mt-0.5 font-normal leading-relaxed">
+              Inbound inquiries from dhandagrow.com landing page, pricing calculator & WhatsApp triggers
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="glass-input px-3 py-2 rounded-xl text-xs text-slate-200"
+        {/* Header Right Action Buttons */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-nowrap self-start sm:self-auto">
+          <button
+            onClick={fetchLeads}
+            disabled={loading}
+            title="Refresh Leads"
+            className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white transition cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
           >
-            <option value="all">All Inquiries ({leads.length})</option>
-            <option value="new">New ({leads.filter((l) => l.status === 'new').length})</option>
-            <option value="contacted">Contacted</option>
-            <option value="demo_scheduled">Demo Scheduled</option>
-            <option value="converted">Converted</option>
-          </select>
+            <RotateCcw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-400' : ''}`} />
+          </button>
+
+          <button
+            onClick={handleExportCSV}
+            title="Export CSV"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] hover:text-white border border-white/10 transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+          >
+            <Download className="w-4 h-4 text-purple-400 shrink-0" />
+            <span className="whitespace-nowrap">Export CSV</span>
+          </button>
+
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7d36fa] to-[#6a25e3] hover:from-[#6c2ee0] hover:to-[#5c1fd0] transition-all border border-purple-400/40 shadow-lg shadow-purple-950/40 hover:shadow-purple-900/60 cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span className="whitespace-nowrap">Add Inbound Lead</span>
+          </button>
         </div>
       </div>
 
-      {/* Leads Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredLeads.map((lead) => {
-          const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
-          return (
-            <div key={lead.id} className="glass-card p-5 flex flex-col justify-between space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">
-                    Source: {lead.source}
-                  </span>
-                  <select
-                    value={lead.status}
-                    onChange={(e) => handleUpdateStatus(lead.id, e.target.value as LeadInquiry['status'])}
-                    className={`text-xs font-normal uppercase px-3.5 py-1.5 rounded-xl border outline-none cursor-pointer transition ${
-                      lead.status === 'new'
-                        ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
-                        : lead.status === 'converted'
-                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                        : lead.status === 'demo_scheduled'
-                        ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
-                        : lead.status === 'contacted'
-                        ? 'bg-white/10 text-slate-200 border-white/20'
-                        : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                    }`}
-                  >
-                    <option value="new" className="bg-[#121217]">NEW</option>
-                    <option value="contacted" className="bg-[#121217]">CONTACTED</option>
-                    <option value="demo_scheduled" className="bg-[#121217]">DEMO SCHEDULED</option>
-                    <option value="converted" className="bg-[#121217]">CONVERTED</option>
-                    <option value="lost" className="bg-[#121217]">LOST</option>
-                  </select>
-                </div>
+      {/* Top 4 KPI Metrics Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Metric 1: Total Leads */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-[#0a1329]/90 to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+          <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+              Total Inquiries
+            </span>
+            <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <Users className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
+            {totalLeads}
+          </div>
+          <div className="text-[10px] sm:text-xs text-slate-400 mt-1.5 font-normal truncate">
+            Across all acquisition channels
+          </div>
+        </div>
 
-                <div className="mb-2">
-                  <h3 className="text-base font-normal text-white">{lead.name}</h3>
-                  <div className="text-xs text-[#c084fc] font-normal flex items-center gap-1.5 mt-0.5">
-                    <Building className="w-3.5 h-3.5 text-[#c084fc]" />
-                    <span>{lead.businessName}</span>
+        {/* Metric 2: New Leads */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-[#0a1329]/90 to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+          <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/15 rounded-full blur-xl group-hover:bg-purple-500/25 transition-all pointer-events-none" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+              New Inquiries
+            </span>
+            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300">
+              <Sparkles className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-purple-400 tracking-tight">
+            {newLeadsCount}
+          </div>
+          <div className="text-[10px] sm:text-xs text-purple-300/80 mt-1.5 font-medium truncate flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+            Pending initial reachout
+          </div>
+        </div>
+
+        {/* Metric 3: Pipeline / Demos */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-[#0a1329]/90 to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+          <div className="absolute top-0 right-0 w-20 h-20 bg-sky-500/10 rounded-full blur-xl group-hover:bg-sky-500/20 transition-all pointer-events-none" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+              In Discussion
+            </span>
+            <div className="w-7 h-7 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <Clock className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-sky-400 tracking-tight">
+            {pipelineCount}
+          </div>
+          <div className="text-[10px] sm:text-xs text-slate-400 mt-1.5 font-normal truncate">
+            Contacted & demo scheduled
+          </div>
+        </div>
+
+        {/* Metric 4: Converted & Win Rate */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-[#0a1329]/90 to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+          <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all pointer-events-none" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+              Converted / Won
+            </span>
+            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <TrendingUp className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-400 tracking-tight flex items-baseline gap-2">
+            <span>{convertedCount}</span>
+            <span className="text-xs font-normal text-emerald-400/80 font-sans">
+              ({conversionRate}% rate)
+            </span>
+          </div>
+          <div className="text-[10px] sm:text-xs text-slate-400 mt-1.5 font-normal truncate">
+            Paid subscription merchants
+          </div>
+        </div>
+      </div>
+
+      {/* Filter and Search Bar Section */}
+      <div className="rounded-2xl bg-[#0a1329]/90 border border-purple-500/30 p-3.5 sm:p-4 shadow-[0_4px_20px_rgba(0,0,0,0.3)] space-y-3">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          {/* Search input with Clear Icon */}
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-purple-400/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search by lead name, business shop, phone number, email or inquiry note..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-slate-100 placeholder-slate-500 font-normal outline-none transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white transition cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Controls: Source Filter + View Switcher */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Source Dropdown Filter */}
+            <div className="relative w-full sm:w-44">
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value)}
+                className="appearance-none w-full pl-3 pr-8 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] border border-white/10 hover:border-purple-500/40 text-xs text-slate-200 font-normal cursor-pointer outline-none transition-all"
+              >
+                <option value="all" className="bg-[#081226] text-white">All Sources</option>
+                <option value="Website Landing" className="bg-[#081226] text-white">Website Landing</option>
+                <option value="Pricing Inquiry" className="bg-[#081226] text-white">Pricing Inquiry</option>
+                <option value="Direct Referral" className="bg-[#081226] text-white">Direct Referral</option>
+                <option value="About Page" className="bg-[#081226] text-white">About Page</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+
+            {/* View Mode Toggle: Grid vs Table */}
+            <div className="flex items-center rounded-xl bg-white/[0.04] p-1 border border-white/10 shrink-0">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`p-1.5 rounded-lg text-xs transition cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Grid Card View"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setViewMode('table')}
+                className={`p-1.5 rounded-lg text-xs transition cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Table / List View"
+              >
+                <ListFilter className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Reset Filters Button if Active */}
+            {hasActiveFilters && (
+              <button
+                onClick={resetFilters}
+                title="Reset filters"
+                className="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-xs font-medium transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Status Filter Tab Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 scrollbar-none text-xs">
+          {[
+            { id: 'all', label: 'All Inquiries', count: leads.length },
+            { id: 'new', label: 'New', count: leads.filter((l) => l.status === 'new').length },
+            {
+              id: 'contacted',
+              label: 'Contacted',
+              count: leads.filter((l) => l.status === 'contacted').length
+            },
+            {
+              id: 'demo_scheduled',
+              label: 'Demo Scheduled',
+              count: leads.filter((l) => l.status === 'demo_scheduled').length
+            },
+            {
+              id: 'converted',
+              label: 'Converted',
+              count: leads.filter((l) => l.status === 'converted').length
+            },
+            {
+              id: 'lost',
+              label: 'Lost',
+              count: leads.filter((l) => l.status === 'lost').length
+            }
+          ].map((tab) => {
+            const active = statusFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-xl font-medium transition cursor-pointer select-none whitespace-nowrap flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-purple-600/25 text-purple-200 border border-purple-500/50 shadow-sm shadow-purple-900/30'
+                    : 'bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    active
+                      ? 'bg-purple-500/40 text-white'
+                      : 'bg-white/10 text-slate-400'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Showing Count Information */}
+      <div className="flex items-center justify-between px-1 text-xs text-slate-400">
+        <div>
+          Showing <span className="font-semibold text-white">{filteredLeads.length}</span> of{' '}
+          <span className="font-semibold text-white">{leads.length}</span> leads
+        </div>
+      </div>
+
+      {/* Empty State */}
+      {filteredLeads.length === 0 && (
+        <div className="rounded-3xl bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
+          <Inbox className="w-12 h-12 text-purple-400/50 mx-auto mb-3" />
+          <h3 className="text-base font-semibold text-white">No inquiries found</h3>
+          <p className="text-xs text-slate-400 mt-1 font-normal max-w-sm mx-auto">
+            We couldn&apos;t find any lead matching your search query or filter selection.
+          </p>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            {hasActiveFilters && (
+              <button
+                onClick={resetFilters}
+                className="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-medium transition cursor-pointer"
+              >
+                Clear All Filters
+              </button>
+            )}
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-4 py-2 rounded-xl bg-[#7d36fa] hover:bg-[#6c2ee0] text-white text-xs font-medium transition cursor-pointer"
+            >
+              Add Inbound Lead
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Grid Mode: Modern Responsive Cards */}
+      {viewMode === 'grid' && filteredLeads.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          {filteredLeads.map((lead) => {
+            const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+            const statusConfig = getStatusBadgeStyle(lead.status);
+
+            return (
+              <div
+                key={lead.id}
+                className="rounded-3xl bg-gradient-to-b from-[#0c1838]/85 via-[#0a1329]/90 to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-5 sm:p-6 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.22)] transition-all duration-300 group relative"
+              >
+                <div>
+                  {/* Top Bar: Source Badge + Interactive Status Pill */}
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    {/* Source Pill */}
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-slate-300 text-[11px] font-medium tracking-wide">
+                      {getSourceIcon(lead.source)}
+                      <span>{lead.source}</span>
+                    </span>
+
+                    {/* Status Dropdown with Custom Chevron */}
+                    <div className="relative shrink-0">
+                      <select
+                        value={lead.status}
+                        onChange={(e) =>
+                          handleUpdateStatus(
+                            lead.id,
+                            e.target.value as LeadInquiry['status']
+                          )
+                        }
+                        className={`appearance-none text-[10px] sm:text-[11px] font-bold tracking-wider uppercase pl-3 pr-7 py-1.5 rounded-full border outline-none cursor-pointer transition-all ${statusConfig.pill}`}
+                      >
+                        <option value="new" className="bg-[#081226] text-white">NEW</option>
+                        <option value="contacted" className="bg-[#081226] text-white">CONTACTED</option>
+                        <option value="demo_scheduled" className="bg-[#081226] text-white">DEMO SCHEDULED</option>
+                        <option value="converted" className="bg-[#081226] text-white">CONVERTED</option>
+                        <option value="lost" className="bg-[#081226] text-white">LOST</option>
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {/* Customer / Merchant Profile */}
+                  <div className="flex items-start gap-3.5 mb-3.5">
+                    {/* Gradient Avatar */}
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 flex items-center justify-center text-white text-lg font-bold shrink-0 shadow-md shadow-purple-950/40">
+                      {lead.name.charAt(0).toUpperCase()}
+                    </div>
+
+                    {/* Name & Enterprise */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight leading-snug truncate group-hover:text-purple-300 transition-colors">
+                          {lead.name}
+                        </h3>
+                        <button
+                          onClick={() => handleDeleteLead(lead.id, lead.name)}
+                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 transition cursor-pointer"
+                          title="Delete Lead"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs text-purple-300 font-medium mt-0.5 truncate">
+                        <Building2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                        <span className="truncate">{lead.businessName}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Inquiry Notes / Requirements Bubble */}
+                  <div className="mb-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/[0.08] p-3 text-xs text-slate-300 leading-relaxed transition relative group/note">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="italic font-normal text-slate-200">
+                        &ldquo;{lead.notes}&rdquo;
+                      </p>
+                      <button
+                        onClick={() => {
+                          setEditingNoteLead(lead);
+                          setEditNoteText(lead.notes);
+                        }}
+                        className="opacity-0 group-hover/note:opacity-100 p-1 text-slate-400 hover:text-purple-300 transition shrink-0 cursor-pointer"
+                        title="Edit inquiry note"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Contact Badges (Phone & Email) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-4">
+                    {/* Phone Pill */}
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#060c1d]/90 border border-purple-500/20 text-slate-300 group/phone">
+                      <a
+                        href={`tel:${cleanPhone}`}
+                        className="flex items-center gap-2 hover:text-white transition truncate"
+                        title="Click to Call"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                        <span className="font-mono text-white text-[11px] truncate">
+                          {lead.phone}
+                        </span>
+                      </a>
+                      <button
+                        onClick={() => handleCopy(lead.phone, `phone-${lead.id}`, 'Phone')}
+                        className="p-1 text-slate-500 hover:text-purple-300 transition cursor-pointer"
+                        title="Copy Phone"
+                      >
+                        {copiedKey === `phone-${lead.id}` ? (
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Email Pill */}
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#060c1d]/90 border border-purple-500/20 text-slate-300 group/email">
+                      <a
+                        href={`mailto:${lead.email}`}
+                        onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
+                        className="flex items-center gap-2 hover:text-white transition truncate"
+                        title="Click to Email"
+                      >
+                        <Mail className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                        <span className="text-[11px] truncate text-slate-200">
+                          {lead.email}
+                        </span>
+                      </a>
+                      <button
+                        onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
+                        className="p-1 text-slate-500 hover:text-purple-300 transition cursor-pointer"
+                        title="Copy Email"
+                      >
+                        {copiedKey === `email-${lead.id}` ? (
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 bg-white/[0.02] p-2.5 rounded-xl border border-white/5 mb-3 italic font-normal">
-                  &ldquo;{lead.notes}&rdquo;
-                </p>
-
-                <div className="text-xs text-slate-400 space-y-1 font-mono">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="text-white">{lead.phone}</span>
+                {/* Footer Bar: Submitted Time & Action Buttons */}
+                <div className="pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-3 text-xs">
+                  {/* Timestamp */}
+                  <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-mono">
+                    <Clock className="w-3.5 h-3.5 text-slate-500" />
+                    <span>
+                      {new Date(lead.submittedAt).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{lead.email}</span>
+
+                  {/* Reachout Buttons */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {/* Call Quick Action */}
+                    <a
+                      href={`tel:${cleanPhone}`}
+                      title={`Call ${lead.name}`}
+                      className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-white border border-white/10 text-slate-300 transition-all hover:scale-105 active:scale-95 shrink-0"
+                    >
+                      <PhoneCall className="w-3.5 h-3.5" />
+                    </a>
+
+                    {/* WhatsApp Action */}
+                    <a
+                      href={`https://wa.me/${cleanPhone}?text=Namaste%20${encodeURIComponent(
+                        lead.name
+                      )}%20Ji%2C%20thank%20you%20for%20contacting%20DhandaGrow.%20How%20can%20we%20help%20your%20business%20grow%3F`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 hover:text-emerald-300 border border-emerald-500/35 flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(16,185,129,0.1)] active:scale-95 whitespace-nowrap shrink-0"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+
+                    {/* Email Action */}
+                    <a
+                      href={`mailto:${lead.email}?subject=DhandaGrow%20Demo%20%26%20Consultation`}
+                      onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
+                      className="px-3 py-1.5 rounded-xl text-xs font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 hover:text-white border border-purple-500/30 flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap shrink-0"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-purple-400" />
+                      <span>Email</span>
+                    </a>
                   </div>
                 </div>
               </div>
+            );
+          })}
+        </div>
+      )}
 
-              {/* Action Buttons: WhatsApp & Email Reachout */}
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                <span className="text-[10px] text-slate-400 font-mono">
-                  {new Date(lead.submittedAt).toLocaleDateString('en-IN', {
-                    day: '2-digit',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </span>
+      {/* Table / List Mode: High Density View */}
+      {viewMode === 'table' && filteredLeads.length > 0 && (
+        <div className="overflow-hidden rounded-2xl bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-white/[0.02] border-b border-white/[0.08] text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
+                <tr>
+                  <th className="py-3 px-4">Lead / Business</th>
+                  <th className="py-3 px-4">Contact</th>
+                  <th className="py-3 px-4">Source</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Inquiry Notes</th>
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06] text-slate-300">
+                {filteredLeads.map((lead) => {
+                  const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+                  const statusConfig = getStatusBadgeStyle(lead.status);
 
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`https://wa.me/${cleanPhone}?text=Namaste%20${encodeURIComponent(
-                      lead.name
-                    )}%20Ji%2C%20thank%20you%20for%20contacting%20DhandaGrow.%20How%20can%20we%20help%20your%20business%20grow%3F`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg text-xs font-normal bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 flex items-center gap-1.5 transition"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>WhatsApp</span>
-                  </a>
-                  <a
-                    href={`mailto:${lead.email}?subject=DhandaGrow%20Demo%20%26%20Consultation`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-normal bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 flex items-center gap-1.5 transition"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>Email</span>
-                  </a>
+                  return (
+                    <tr key={lead.id} className="hover:bg-white/[0.02] transition">
+                      {/* Name & Business */}
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-xl bg-purple-600/30 border border-purple-400/40 flex items-center justify-center font-bold text-white shrink-0">
+                            {lead.name.charAt(0)}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-white">{lead.name}</div>
+                            <div className="text-[11px] text-purple-300/80 flex items-center gap-1">
+                              <Building2 className="w-3 h-3 text-purple-400" />
+                              <span>{lead.businessName}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Contact */}
+                      <td className="py-3 px-4 font-mono text-[11px]">
+                        <div>{lead.phone}</div>
+                        <div className="text-slate-400 text-[10px]">{lead.email}</div>
+                      </td>
+
+                      {/* Source */}
+                      <td className="py-3 px-4">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white/[0.04] border border-white/10 text-[10px]">
+                          {getSourceIcon(lead.source)}
+                          <span>{lead.source}</span>
+                        </span>
+                      </td>
+
+                      {/* Status Dropdown */}
+                      <td className="py-3 px-4">
+                        <div className="relative inline-block">
+                          <select
+                            value={lead.status}
+                            onChange={(e) =>
+                              handleUpdateStatus(
+                                lead.id,
+                                e.target.value as LeadInquiry['status']
+                              )
+                            }
+                            className={`appearance-none text-[10px] font-bold uppercase pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer ${statusConfig.pill}`}
+                          >
+                            <option value="new" className="bg-[#081226] text-white">NEW</option>
+                            <option value="contacted" className="bg-[#081226] text-white">CONTACTED</option>
+                            <option value="demo_scheduled" className="bg-[#081226] text-white">DEMO</option>
+                            <option value="converted" className="bg-[#081226] text-white">CONVERTED</option>
+                            <option value="lost" className="bg-[#081226] text-white">LOST</option>
+                          </select>
+                          <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+                      </td>
+
+                      {/* Notes */}
+                      <td className="py-3 px-4 max-w-xs truncate text-slate-300 italic">
+                        &ldquo;{lead.notes}&rdquo;
+                      </td>
+
+                      {/* Date */}
+                      <td className="py-3 px-4 text-slate-400 text-[11px] font-mono whitespace-nowrap">
+                        {new Date(lead.submittedAt).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short'
+                        })}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <a
+                            href={`https://wa.me/${cleanPhone}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition"
+                            title="WhatsApp"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                          </a>
+                          <a
+                            href={`mailto:${lead.email}`}
+                            onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
+                            className="p-1.5 rounded-lg bg-white/5 text-purple-300 hover:bg-white/10 border border-white/10 transition"
+                            title="Email"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                          </a>
+                          <button
+                            onClick={() => handleDeleteLead(lead.id, lead.name)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 transition"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Add Inbound Lead */}
+      {isAddModalOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-3xl bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-6 sm:p-7 overflow-hidden cursor-default my-auto"
+          >
+            {/* Top ambient glow */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-purple-600/20 via-purple-600/5 to-transparent blur-2xl pointer-events-none" />
+
+            <div className="relative z-10 flex items-start justify-between gap-3 mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-lg shadow-purple-950/50 flex items-center justify-center text-white shrink-0">
+                  <Plus className="w-5 h-5" />
                 </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Add Inbound Lead
+                  </h3>
+                  <p className="text-xs text-slate-400 font-normal mt-0.5">
+                    Record client inquiry from offline calls, referrals or campaigns
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleFillDemoData}
+                  className="px-2.5 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-medium transition cursor-pointer active:scale-95"
+                >
+                  Auto-fill
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
             </div>
-          );
-        })}
-      </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleCreateLead} className="relative z-10 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                    Lead Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Sunil Agarwal"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs text-white placeholder-slate-500 font-normal transition outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                    Business / Shop Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Agarwal Sweets, Jaipur"
+                    value={newBusinessName}
+                    onChange={(e) => setNewBusinessName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs text-white placeholder-slate-500 font-normal transition outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                    Phone / WhatsApp Number *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. +91 98290 11223"
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs text-white placeholder-slate-500 font-normal font-mono transition outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="e.g. sunil@agarwalsweets.in"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs text-white placeholder-slate-500 font-normal transition outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                    Acquisition Source
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={newSource}
+                      onChange={(e) => setNewSource(e.target.value as LeadInquiry['source'])}
+                      className="appearance-none w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] border border-white/10 text-xs text-white outline-none cursor-pointer transition"
+                    >
+                      <option value="Website Landing" className="bg-[#081226] text-white">Website Landing</option>
+                      <option value="Pricing Inquiry" className="bg-[#081226] text-white">Pricing Inquiry</option>
+                      <option value="Direct Referral" className="bg-[#081226] text-white">Direct Referral</option>
+                      <option value="About Page" className="bg-[#081226] text-white">About Page</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                    Initial Status
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={newStatus}
+                      onChange={(e) => setNewStatus(e.target.value as LeadInquiry['status'])}
+                      className="appearance-none w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] border border-white/10 text-xs text-white outline-none cursor-pointer transition"
+                    >
+                      <option value="new" className="bg-[#081226] text-white">NEW</option>
+                      <option value="contacted" className="bg-[#081226] text-white">CONTACTED</option>
+                      <option value="demo_scheduled" className="bg-[#081226] text-white">DEMO SCHEDULED</option>
+                      <option value="converted" className="bg-[#081226] text-white">CONVERTED</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-300 font-medium mb-1.5">
+                  Inquiry Notes & Requirements
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Details about customer's business model, catalog size or required features..."
+                  value={newNotes}
+                  onChange={(e) => setNewNotes(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs text-white placeholder-slate-500 font-normal transition outline-none resize-none"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 text-xs font-medium transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#7d36fa] to-[#6a25e3] hover:from-[#6c2ee0] hover:to-[#5c1fd0] text-white text-xs font-semibold shadow-lg shadow-purple-950/50 transition cursor-pointer disabled:opacity-50 active:scale-95 flex items-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <RotateCcw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <span>Add Lead to CRM</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Edit Inquiry Note */}
+      {editingNoteLead && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingNoteLead(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md rounded-3xl bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-6 overflow-hidden cursor-default my-auto"
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h3 className="text-base font-bold text-white tracking-tight">
+                  Edit Note for {editingNoteLead.name}
+                </h3>
+                <p className="text-xs text-purple-300/80 font-normal mt-0.5">
+                  {editingNoteLead.businessName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingNoteLead(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <textarea
+                rows={4}
+                value={editNoteText}
+                onChange={(e) => setEditNoteText(e.target.value)}
+                placeholder="Update requirements, meeting summary, follow-up comments..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] focus:bg-white/[0.08] border border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs text-white placeholder-slate-500 font-normal transition outline-none resize-none"
+              />
+
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setEditingNoteLead(null)}
+                  className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 text-xs font-medium transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveNotes}
+                  disabled={isSubmitting}
+                  className="px-5 py-2 rounded-xl bg-[#7d36fa] hover:bg-[#6c2ee0] text-white text-xs font-semibold shadow-lg shadow-purple-950/40 transition cursor-pointer disabled:opacity-50"
+                >
+                  {isSubmitting ? 'Saving...' : 'Save Notes'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

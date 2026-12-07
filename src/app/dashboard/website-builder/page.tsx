@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Globe,
@@ -198,7 +198,8 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
 ];
 
 export default function WebsiteBuilderManagementPage() {
-  const [websites, setWebsites] = useState<ClientWebsite[]>(INITIAL_WEBSITES);
+  const [websites, setWebsites] = useState<ClientWebsite[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<'All' | 'Live' | 'Draft'>('All');
   const [industryFilter, setIndustryFilter] = useState<string>('All');
@@ -222,27 +223,30 @@ export default function WebsiteBuilderManagementPage() {
   // Delete State
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Selected Websites (Checkbox) & Options Menu
-  const [selectedWebsites, setSelectedWebsites] = useState<string[]>([]);
+  // Options Menu
   const [openOptionsId, setOpenOptionsId] = useState<string | null>(null);
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Toggle selection
-  const toggleSelectAll = () => {
-    if (selectedWebsites.length === filteredWebsites.length) {
-      setSelectedWebsites([]);
-    } else {
-      setSelectedWebsites(filteredWebsites.map((w) => w.id));
-    }
-  };
-
-  const toggleSelectWebsite = (id: string) => {
-    setSelectedWebsites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/website-builder');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.websites)) setWebsites(data.websites);
+      } catch {
+        // ignore network error
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   // Filtered Websites
   const filteredWebsites = useMemo(() => {
@@ -284,9 +288,19 @@ export default function WebsiteBuilderManagementPage() {
   const customDomainCount = websites.filter((w) => Boolean(w.customDomain)).length;
 
   // Handle Save Edit
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingSite) return;
+
+    try {
+      await fetch('/api/admin/website-builder', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editingSite),
+      });
+    } catch {
+      // optimistic fallback
+    }
 
     setWebsites((prev) =>
       prev.map((site) => (site.id === editingSite.id ? { ...editingSite, lastUpdated: 'Just now' } : site))
@@ -297,17 +311,18 @@ export default function WebsiteBuilderManagementPage() {
   };
 
   // Handle Deploy New Website
-  const handleDeployNew = (e: React.FormEvent) => {
+  const handleDeployNew = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deployTitle.trim() || !deploySubdomain.trim()) return;
 
-    const newSite: ClientWebsite = {
+    const cleanSub = `${deploySubdomain.toLowerCase().replace(/[^a-z0-9-]/g, '')}.dhandagrow.site`;
+    let createdSite: ClientWebsite = {
       id: `ws-${Date.now()}`,
       businessName: deployBusiness,
       userName: deployBusiness === 'Dmart.Com' ? 'Radhakishan Damani' : 'Business Owner',
       storeTitle: deployTitle,
       tagline: 'Modern AI-Powered Storefront',
-      subdomain: `${deploySubdomain.toLowerCase().replace(/[^a-z0-9-]/g, '')}.dhandagrow.site`,
+      subdomain: cleanSub,
       hasSSL: true,
       industry: deployIndustry,
       templateName: deployTemplate,
@@ -322,17 +337,42 @@ export default function WebsiteBuilderManagementPage() {
       lastUpdated: 'Just now'
     };
 
-    setWebsites((prev) => [newSite, ...prev]);
+    try {
+      const res = await fetch('/api/admin/website-builder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessName: deployBusiness,
+          storeTitle: deployTitle,
+          subdomain: cleanSub,
+          industry: deployIndustry,
+          templateName: deployTemplate,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.website) {
+        createdSite = data.website;
+      }
+    } catch {
+      // optimistic fallback
+    }
+
+    setWebsites((prev) => [createdSite, ...prev]);
     setIsDeployModalOpen(false);
     setDeployTitle('');
     setDeploySubdomain('');
-    setToastMessage(`🚀 Storefront "${newSite.storeTitle}" successfully deployed & published!`);
+    setToastMessage(`🚀 Storefront "${createdSite.storeTitle}" successfully deployed & published!`);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
   // Handle Delete
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const site = websites.find((w) => w.id === id);
+    try {
+      await fetch(`/api/admin/website-builder?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch {
+      // optimistic fallback
+    }
     setWebsites((prev) => prev.filter((w) => w.id !== id));
     setDeletingId(null);
     setToastMessage(`Removed website "${site?.storeTitle || 'store'}".`);
@@ -566,14 +606,6 @@ export default function WebsiteBuilderManagementPage() {
           <table className="min-w-[880px] w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-white/10 bg-[#080d19]/80 text-slate-400 font-normal">
-                <th className="w-12 py-3.5 px-4 text-center">
-                  <input
-                    type="checkbox"
-                    checked={filteredWebsites.length > 0 && selectedWebsites.length === filteredWebsites.length}
-                    onChange={toggleSelectAll}
-                    className="w-4 h-4 rounded bg-[#08101e] border-slate-700 text-purple-600 focus:ring-0 cursor-pointer"
-                  />
-                </th>
                 <th className="py-3.5 px-4 font-normal">Storefront & Thumbnail</th>
                 <th className="py-3.5 px-4 font-normal">Merchant & Owner</th>
                 <th className="py-3.5 px-4 font-normal">Live Domain & SSL</th>
@@ -585,19 +617,8 @@ export default function WebsiteBuilderManagementPage() {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {filteredWebsites.map((site) => {
-                const isSelected = selectedWebsites.includes(site.id);
                 return (
                   <tr key={site.id} className="hover:bg-white/[0.02] transition-colors group">
-                    {/* Checkbox */}
-                    <td className="py-4 px-4 text-center">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggleSelectWebsite(site.id)}
-                        className="w-4 h-4 rounded bg-[#08101e] border-slate-700 text-purple-600 focus:ring-0 cursor-pointer"
-                      />
-                    </td>
-
                     {/* Storefront & Thumbnail */}
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
@@ -796,7 +817,7 @@ export default function WebsiteBuilderManagementPage() {
 
               {filteredWebsites.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center space-y-2">
                       <AlertCircle className="w-8 h-8 text-slate-500" />
                       <span className="text-sm font-light">

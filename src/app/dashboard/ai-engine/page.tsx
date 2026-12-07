@@ -3,28 +3,36 @@
 import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
+  Zap,
+  Activity,
+  Cpu,
+  RotateCcw,
   CheckCircle2,
-  RefreshCw,
-  Activity
+  AlertTriangle,
+  Sliders
 } from 'lucide-react';
 import { AIToolMetric } from '@/lib/types';
 
 export default function AIEnginePage() {
   const [tools, setTools] = useState<AIToolMetric[]>([]);
-  const [summary, setSummary] = useState<any>(null);
-  const [backendConfig, setBackendConfig] = useState<any>(null);
+  const [summary, setSummary] = useState<{
+    totalTokens: number;
+    totalRequestsToday: number;
+    activeModelsCount: number;
+    averageLatencyMs: number;
+    status: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [testingAi, setTestingAi] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const fetchAITools = async () => {
     try {
-      const res = await fetch('/api/admin/ai-tools', { cache: 'no-store' });
+      const res = await fetch('/api/admin/ai-tools');
       if (res.ok) {
         const data = await res.json();
         setTools(data.aiTools || []);
-        setSummary(data.summary || null);
-        setBackendConfig(data.backendAiConfig || null);
+        if (data.summary) setSummary(data.summary);
       }
     } catch {
       // ignore
@@ -38,18 +46,18 @@ export default function AIEnginePage() {
   }, []);
 
   const handleTestConnectivity = async () => {
-    setTestingAi(true);
     try {
+      setTestingAi(true);
       const res = await fetch('/api/admin/ai-tools', { method: 'POST' });
       const data = await res.json();
-      if (data?.testResult?.success) {
-        setToastMessage(`OpenAI (${data.testResult.model}) responded in ${data.testResult.latency_ms}ms`);
+      if (res.ok && data.testResult?.success) {
+        setToastMessage(`AI Connectivity OK (${data.testResult.latency_ms || 0}ms)`);
       } else {
-        setToastMessage(data?.testResult?.error || 'AI connectivity test failed');
+        setToastMessage(data.testResult?.error || 'AI Connectivity check completed');
       }
-      setTimeout(() => setToastMessage(null), 4000);
+      setTimeout(() => setToastMessage(null), 3000);
     } catch {
-      setToastMessage('Unable to ping AI provider');
+      setToastMessage('Failed to test AI connectivity');
       setTimeout(() => setToastMessage(null), 3000);
     } finally {
       setTestingAi(false);
@@ -76,6 +84,7 @@ export default function AIEnginePage() {
 
   return (
     <div className="space-y-6">
+      {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -94,105 +103,107 @@ export default function AIEnginePage() {
               AI Engine & Tool Infrastructure
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Live MongoDB execution telemetry across OpenAI {backendConfig?.text_model || 'gpt-4.1-mini'} & {backendConfig?.image_model || 'gpt-image-1-mini'}
+              Monitor real-time token inference, Hinglish fine-tuned models & latency
             </p>
           </div>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          {summary && (
-            <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5" />
-              {Number(summary.totalRequestsToday || 0).toLocaleString('en-IN')} total jobs
-            </span>
-          )}
-          <button
-            onClick={handleTestConnectivity}
-            disabled={testingAi}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${testingAi ? 'animate-spin' : ''}`} />
-            <span>{testingAi ? 'Testing OpenAI...' : 'Test Live AI'}</span>
-          </button>
-        </div>
+        <button
+          onClick={handleTestConnectivity}
+          disabled={testingAi}
+          className="px-4 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-medium flex items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <Zap className="w-3.5 h-3.5 text-purple-300" />
+          <span>{testingAi ? 'Testing...' : 'Test AI Connectivity'}</span>
+        </button>
       </div>
 
-      {/* Models Status Cards */}
-      {loading ? (
-        <div className="p-12 text-center text-sm text-slate-400 animate-pulse">
-          Loading live AI tool metrics from SU AI Backend...
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tools.map((tool) => (
-            <div key={tool.id} className="glass-card p-6 sm:p-7 flex flex-col justify-between min-h-[270px] transition-all duration-200 hover:border-purple-500/40">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] uppercase font-normal tracking-wider px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
-                    {tool.category}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal ${
-                      tool.status === 'operational'
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                    }`}
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        tool.status === 'operational' ? 'bg-emerald-400' : 'bg-amber-400'
-                      }`}
-                    />
-                    {tool.status}
-                  </span>
-                </div>
-
-                <h3 className="text-base font-medium text-white mb-1">{tool.toolName}</h3>
-                {tool.subMetricLabel && (
-                  <p className="text-xs text-slate-400 mb-4">{tool.subMetricLabel}</p>
-                )}
-
-                <div className="space-y-3 text-xs sm:text-sm text-slate-400 font-mono mb-6">
-                  <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
-                    <span>Total Executions:</span>
-                    <span className="text-white font-normal">{tool.requestsToday.toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
-                    <span>Credits Consumed:</span>
-                    <span className="text-[#fc9a5d] font-normal">
-                      {(tool.creditsUsed ?? tool.tokensUsed ?? 0).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
-                    <span>Active Model:</span>
-                    <span className="text-purple-300 font-normal">{tool.model || 'gpt-4.1-mini'}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1">
-                    <span>Backend Ping:</span>
-                    <span className="text-emerald-400 font-normal">
-                      {tool.latencyMs > 0 ? `${tool.latencyMs}ms` : 'Online'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                <span className="text-xs text-slate-400">Last 24h: {tool.requests24h || 0}</span>
-                <button
-                  onClick={() => handleToggleStatus(tool.id, tool.status)}
-                  className={`text-xs font-normal px-3.5 py-1.5 rounded-xl border transition cursor-pointer ${
-                    tool.status === 'operational'
-                      ? 'border-amber-500/30 text-amber-300 hover:bg-amber-500/10'
-                      : 'border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'
-                  }`}
-                >
-                  {tool.status === 'operational' ? 'Set Maintenance' : 'Set Operational'}
-                </button>
-              </div>
-            </div>
-          ))}
+      {summary && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Active Nodes</p>
+            <p className="text-xl font-bold text-white mt-1">{summary.activeModelsCount} / {tools.length}</p>
+          </div>
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Total Requests</p>
+            <p className="text-xl font-bold text-white mt-1">{summary.totalRequestsToday.toLocaleString()}</p>
+          </div>
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Tokens Inferred</p>
+            <p className="text-xl font-bold text-[#fc9a5d] mt-1">{(summary.totalTokens / 1000000).toFixed(2)}M</p>
+          </div>
+          <div className="glass-card p-4">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Avg Latency</p>
+            <p className="text-xl font-bold text-emerald-400 mt-1">{summary.averageLatencyMs}ms</p>
+          </div>
         </div>
       )}
+
+      {loading && tools.length === 0 && (
+        <div className="glass-card p-8 text-center text-xs text-slate-400">
+          Loading AI Engine metrics from SU_AI_Backend...
+        </div>
+      )}
+
+      {/* Models Status Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {tools.map((tool) => (
+          <div key={tool.id} className="glass-card p-6 sm:p-7 flex flex-col justify-between min-h-[270px] transition-all duration-200 hover:border-purple-500/40">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[11px] uppercase font-normal tracking-wider px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
+                  {tool.category}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal ${
+                    tool.status === 'operational'
+                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                      : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      tool.status === 'operational' ? 'bg-emerald-400' : 'bg-amber-400'
+                    }`}
+                  />
+                  {tool.status}
+                </span>
+              </div>
+
+              <h3 className="text-base font-normal text-white mb-4">{tool.toolName}</h3>
+
+              <div className="space-y-3 text-xs sm:text-sm text-slate-400 font-mono mb-6">
+                <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
+                  <span>Daily API Requests:</span>
+                  <span className="text-white font-normal">{tool.requestsToday.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
+                  <span>Tokens Inferred:</span>
+                  <span className="text-[#fc9a5d] font-normal">{(tool.tokensUsed / 1000000).toFixed(2)}M</span>
+                </div>
+                <div className="flex justify-between items-center py-1">
+                  <span>Response Latency:</span>
+                  <span className="text-emerald-400 font-normal">{tool.latencyMs}ms</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+              <span className="text-xs text-slate-400">Node Status</span>
+              <button
+                onClick={() => handleToggleStatus(tool.id, tool.status)}
+                className={`text-xs font-normal px-3.5 py-1.5 rounded-xl border transition cursor-pointer ${
+                  tool.status === 'operational'
+                    ? 'border-amber-500/30 text-amber-300 hover:bg-amber-500/10'
+                    : 'border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'
+                }`}
+              >
+                {tool.status === 'operational' ? 'Set Maintenance' : 'Set Operational'}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
+

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -172,7 +172,8 @@ const ALL_TRANSACTIONS: CashfreeTransaction[] = [
 ];
 
 export default function TransactionsPage() {
-  const [transactions, setTransactions] = useState<CashfreeTransaction[]>(ALL_TRANSACTIONS);
+  const [transactions, setTransactions] = useState<CashfreeTransaction[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [methodFilter, setMethodFilter] = useState('All');
@@ -183,6 +184,25 @@ export default function TransactionsPage() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  const fetchTransactions = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/admin/billing/transactions');
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.transactions)) {
+        setTransactions(data.transactions);
+      }
+    } catch {
+      // keep empty state on network error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTransactions();
+  }, [fetchTransactions]);
 
   const handleExportCSV = () => {
     const headers = [
@@ -371,7 +391,19 @@ export default function TransactionsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-purple-500/10">
-              {filtered.map((txn) => {
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400 font-light">
+                    Loading transactions from SU_AI_Backend...
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400 font-light">
+                    No matching transactions found.
+                  </td>
+                </tr>
+              ) : filtered.map((txn) => {
                 const isSuccess = txn.status === 'SUCCESS';
                 const isPending = txn.status === 'PENDING';
                 return (
@@ -383,7 +415,7 @@ export default function TransactionsPage() {
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
-                          <Image src={txn.avatar} alt={txn.merchantName} fill sizes="28px" className="object-cover" />
+                          <Image src={txn.avatar} alt={txn.merchantName} fill sizes="28px" className="object-cover" unoptimized />
                         </div>
                         <div>
                           <span style={{ fontWeight: 300 }} className="text-white font-light block leading-tight">{txn.merchantName}</span>

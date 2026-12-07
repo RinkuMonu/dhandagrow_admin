@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -29,7 +29,8 @@ import {
   Zap,
   Edit3
 } from 'lucide-react';
-import { PlanConfig, BillingCycle, PLAN_PRICING } from '@/lib/types';
+import { PlanConfig, BillingCycle, PLAN_PRICING, Transaction } from '@/lib/types';
+import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export interface RecentTxn {
   id: string;
@@ -207,32 +208,225 @@ const REVENUE_DATASETS: Record<
 
 export default function BillingManagementPage() {
   const [timeRange, setTimeRange] = useState<'Today' | 'This Week' | 'This Month' | 'This Year' | 'Custom'>('This Month');
+  const [customStartDate, setCustomStartDate] = useState<string>('');
+  const [customEndDate, setCustomEndDate] = useState<string>('');
+  const [showCustomPicker, setShowCustomPicker] = useState<boolean>(false);
+  const [loadingBilling, setLoadingBilling] = useState<boolean>(true);
+  const [transactions, setTransactions] = useState<RecentTxn[]>([]);
+  const [metrics, setMetrics] = useState({
+    totalRevenue: 0,
+    successfulPayments: 0,
+    failedPayments: 0,
+    pendingPayments: 0,
+    successRate: 0,
+    comparisonLabel: 'from last month',
+    revenueChangePct: null as string | null,
+    revenuePositive: true,
+    successChangePct: null as string | null,
+    successPositive: true,
+    failedChangePct: null as string | null,
+    failedPositive: false,
+    pendingChangePct: null as string | null,
+    pendingPositive: true
+  });
   const [revenueCycle, setRevenueCycle] = useState<'Weekly' | 'Monthly' | 'Yearly'>('Monthly');
   const [activePointIndex, setActivePointIndex] = useState<number>(4);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [plans, setPlans] = useState<PlanConfig[]>(OFFICIAL_PLANS);
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
   const [priceInput, setPriceInput] = useState<number>(0);
+  const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
+  const [apiRevenueDatasets, setApiRevenueDatasets] = useState<typeof REVENUE_DATASETS>(REVENUE_DATASETS);
+  const [planDistribution, setPlanDistribution] = useState<{
+    totalUsers: number;
+    items: { name: string; count: number; percentage: number; color: string }[];
+  }>({
+    totalUsers: 0,
+    items: [
+      { name: 'Basic Plan', count: 848, percentage: 68, color: '#9333ea' },
+      { name: 'Pro Plan', count: 274, percentage: 22, color: '#06b6d4' },
+      { name: 'Business Plan', count: 126, percentage: 10, color: '#f97316' }
+    ]
+  });
+
+  const fetchBillingData = useCallback(
+    async (
+      range: 'Today' | 'This Week' | 'This Month' | 'This Year' | 'Custom',
+      startDate?: string,
+      endDate?: string
+    ) => {
+      try {
+        setLoadingBilling(true);
+        const params = new URLSearchParams();
+        params.set('range', range);
+        if (range === 'Custom') {
+          if (startDate) params.set('startDate', startDate);
+          if (endDate) params.set('endDate', endDate);
+        }
+
+        const res = await fetch(`/api/admin/billing?${params.toString()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const rawTx: Transaction[] = Array.isArray(data.transactions) ? data.transactions : [];
+        const mappedTx: RecentTxn[] = rawTx.map((t) => {
+          const parsedDate = new Date(t.date);
+          const formattedDate = Number.isNaN(parsedDate.getTime())
+            ? t.date
+            : parsedDate.toLocaleString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+              });
+          const statusLabel: RecentTxn['status'] =
+            t.status === 'failed'
+              ? 'Failed'
+              : t.status === 'pending'
+              ? 'Pending'
+              : 'Paid';
+
+          return {
+            id: t.id,
+            user: t.userName || 'Active Merchant',
+            email: t.userEmail || 'billing@dhandagrow.com',
+            avatar: getSafeAvatarUrl(undefined, t.userName || 'User'),
+            plan: t.planName || 'Pro',
+            amount: Number(t.amount) || 0,
+            status: statusLabel,
+            date: formattedDate
+          };
+        });
+
+        setTransactions(mappedTx);
+        if (Array.isArray(data.plans) && data.plans.length > 0) {
+          setPlans(data.plans);
+        }
+        if (data.revenueDatasets) {
+          setApiRevenueDatasets(data.revenueDatasets);
+        }
+        if (data.planDistribution && Array.isArray(data.planDistribution.items)) {
+          setPlanDistribution(data.planDistribution);
+        }
+        if (data.metrics) {
+          setMetrics({
+            totalRevenue: Number(data.metrics.totalRevenue) || 0,
+            successfulPayments: Number(data.metrics.successfulPayments) || 0,
+            failedPayments: Number(data.metrics.failedPayments) || 0,
+            pendingPayments: Number(data.metrics.pendingPayments) || 0,
+            successRate: Number(data.metrics.successRate) || 0,
+            comparisonLabel: String(data.metrics.comparisonLabel || 'overall'),
+            revenueChangePct: data.metrics.revenueChangePct ?? null,
+            revenuePositive: Boolean(data.metrics.revenuePositive ?? true),
+            successChangePct: data.metrics.successChangePct ?? null,
+            successPositive: Boolean(data.metrics.successPositive ?? true),
+            failedChangePct: data.metrics.failedChangePct ?? null,
+            failedPositive: Boolean(data.metrics.failedPositive ?? false),
+            pendingChangePct: data.metrics.pendingChangePct ?? null,
+            pendingPositive: Boolean(data.metrics.pendingPositive ?? true)
+          });
+        }
+      } catch {
+        // ignore network errors
+      } finally {
+        setLoadingBilling(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (timeRange !== 'Custom') {
+      fetchBillingData(timeRange);
+    }
+  }, [timeRange, fetchBillingData]);
+
+  // Dynamic Revenue Chart Datasets for Weekly, Monthly, Yearly
+  const REVENUE_CHART_DATA = useMemo(() => {
+    switch (revenueCycle) {
+      case 'Weekly':
+        return {
+          yLabels: ['₹2.5L', '₹1.8L', '₹90K', '₹0'],
+          points: [
+            { label: 'Mon', val: '₹52,000', x: 30, y: 155.6 },
+            { label: 'Tue', val: '₹68,000', x: 120, y: 145.0 },
+            { label: 'Wed', val: '₹74,000', x: 210, y: 141.0 },
+            { label: 'Thu', val: '₹95,000', x: 300, y: 127.2 },
+            { label: 'Fri', val: '₹1,42,000', x: 390, y: 96.2 },
+            { label: 'Sat', val: '₹1,85,000', x: 480, y: 67.8, defaultActive: true },
+            { label: 'Sun', val: '₹1,60,000', x: 570, y: 84.3 },
+          ],
+          curve: 'M 30,155.6 C 55.2,152.6 69.6,149.1 120,145.0 C 170.4,140.9 159.6,146.0 210,141.0 C 260.4,136.0 249.6,139.7 300,127.2 C 350.4,114.7 339.6,112.8 390,96.2 C 440.4,79.6 429.6,71.1 480,67.8 C 530.4,64.5 544.8,79.7 570,84.3',
+          area: 'M 30,155.6 C 55.2,152.6 69.6,149.1 120,145.0 C 170.4,140.9 159.6,146.0 210,141.0 C 260.4,136.0 249.6,139.7 300,127.2 C 350.4,114.7 339.6,112.8 390,96.2 C 440.4,79.6 429.6,71.1 480,67.8 C 530.4,64.5 544.8,79.7 570,84.3 L 570,190 L 30,190 Z',
+          growth: '+14.2% vs last week',
+        };
+      case 'Yearly':
+        return {
+          yLabels: ['₹75L', '₹50L', '₹25L', '₹0'],
+          points: [
+            { label: '2021', val: '₹12.5L', x: 30, y: 162.5 },
+            { label: '2022', val: '₹21.8L', x: 138, y: 142.0 },
+            { label: '2023', val: '₹34.2L', x: 246, y: 114.7 },
+            { label: '2024', val: '₹48.5L', x: 354, y: 83.3 },
+            { label: '2025', val: '₹58.0L', x: 462, y: 62.4, defaultActive: true },
+            { label: '2026', val: '₹64.5L', x: 570, y: 48.1 },
+          ],
+          curve: 'M 30,162.5 C 60.2,156.8 77.5,155.4 138,142.0 C 198.5,128.6 185.5,131.1 246,114.7 C 306.5,98.3 293.5,97.9 354,83.3 C 414.5,68.7 401.5,72.3 462,62.4 C 522.5,52.5 539.8,52.1 570,48.1',
+          area: 'M 30,162.5 C 60.2,156.8 77.5,155.4 138,142.0 C 198.5,128.6 185.5,131.1 246,114.7 C 306.5,98.3 293.5,97.9 354,83.3 C 414.5,68.7 401.5,72.3 462,62.4 C 522.5,52.5 539.8,52.1 570,48.1 L 570,190 L 30,190 Z',
+          growth: '+28.6% Annual Growth',
+        };
+      case 'Monthly':
+      default:
+        return {
+          yLabels: ['₹6L', '₹4L', '₹2L', '₹0'],
+          points: [
+            { label: 'Jan', val: '₹1,25,000', x: 30, y: 155.6 },
+            { label: 'Feb', val: '₹2,10,000', x: 138, y: 132.3 },
+            { label: 'Mar', val: '₹2,45,000', x: 246, y: 122.6 },
+            { label: 'Apr', val: '₹3,20,000', x: 354, y: 102.0 },
+            { label: 'May', val: '₹4,85,000', x: 462, y: 56.6, defaultActive: true },
+            { label: 'Jun', val: '₹4,30,000', x: 570, y: 71.8 },
+          ],
+          curve: 'M 30,155.6 C 60.2,149.1 77.5,141.5 138,132.3 C 198.5,123.1 185.5,131.1 246,122.6 C 306.5,114.1 293.5,120.5 354,102.0 C 414.5,83.5 401.5,65.1 462,56.6 C 522.5,48.1 539.8,67.5 570,71.8',
+          area: 'M 30,155.6 C 60.2,149.1 77.5,141.5 138,132.3 C 198.5,123.1 185.5,131.1 246,122.6 C 306.5,114.1 293.5,120.5 354,102.0 C 414.5,83.5 401.5,65.1 462,56.6 C 522.5,48.1 539.8,67.5 570,71.8 L 570,190 L 30,190 Z',
+          growth: '+18.4% vs last period',
+        };
+    }
+  }, [revenueCycle]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleUpdatePrice = (e: React.FormEvent) => {
+  const handleUpdatePrice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPlan) return;
-    setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
-    setEditingPlan(null);
-    showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
+    try {
+      const res = await fetch('/api/admin/billing', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editingPlan.id, price: priceInput })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update plan price');
+        return;
+      }
+      setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
+      setEditingPlan(null);
+      showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
+    } catch {
+      showToast('Failed to update plan price');
+    }
   };
 
   const handleExportPlanDistributionCSV = () => {
     const csvContent = [
-      'Plan Name,Share Percentage,Active Subscribers,Description',
-      'Basic Plan,68%,848,Essential AI & Credits',
-      'Pro Plan,22%,274,Full AI Studio & High Credits',
-      'Business Plan,10%,126,Enterprise Suite & GST B2B'
+      'Plan Name,Share Percentage,Active Subscribers',
+      ...planDistribution.items.map(item => `${item.name},${item.percentage}%,${item.count}`)
     ].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -247,7 +441,7 @@ export default function BillingManagementPage() {
   };
 
   // Dynamic Chart calculations based on cycle & active hover
-  const currentRevenueData = REVENUE_DATASETS[revenueCycle];
+  const currentRevenueData = apiRevenueDatasets[revenueCycle] || REVENUE_DATASETS[revenueCycle];
   const safeActiveIndex = Math.min(activePointIndex, currentRevenueData.points.length - 1);
 
   const chartCoords = useMemo(() => {
@@ -287,15 +481,15 @@ export default function BillingManagementPage() {
   const activePoint = chartCoords[safeActiveIndex] || chartCoords[0];
 
   return (
-    <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5 overflow-hidden">
-      
+    <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 px-3 sm:px-4 lg:px-6 pb-12 font-normal space-y-3.5 sm:space-y-4 lg:space-y-5 overflow-x-hidden">
+
       {/* Background Ambient Glow Accents */}
       <div className="absolute top-0 left-1/4 w-[550px] h-[380px] bg-purple-600/[0.08] rounded-full blur-[140px] pointer-events-none -z-10" />
       <div className="absolute top-52 right-1/4 w-[500px] h-[380px] bg-blue-600/[0.07] rounded-full blur-[140px] pointer-events-none -z-10" />
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -325,28 +519,68 @@ export default function BillingManagementPage() {
           </div>
 
           {/* Right Side: Date Range Filter Bar (Color: #081226 matching Image 2) */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#081226] border border-purple-500/40 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0 shadow-inner">
-            {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
-              const isSelected = timeRange === period;
-              return (
+          <div className="flex flex-col items-start lg:items-end gap-2 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0">
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[#081226] border border-purple-500/40 shadow-inner flex-wrap">
+              {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
+                const isSelected = timeRange === period;
+                return (
+                  <button
+                    key={period}
+                    onClick={() => {
+                      setTimeRange(period);
+                      if (period === 'Custom') {
+                        setShowCustomPicker((prev) => !prev || timeRange !== 'Custom');
+                      } else {
+                        setShowCustomPicker(false);
+                        showToast(`Showing billing data for ${period}`);
+                      }
+                    }}
+                    style={{ fontWeight: 300 }}
+                    className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-light ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-light shadow-[0_0_15px_rgba(147,51,234,0.45)]'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                      }`}
+                  >
+                    <span style={{ fontWeight: 300 }} className="font-light">{period}</span>
+                    {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {timeRange === 'Custom' && showCustomPicker && (
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-[#081226] border border-purple-500/40 shadow-xl">
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="bg-[#0e1628] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                />
+                <span className="text-xs text-slate-400">to</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="bg-[#0e1628] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                />
                 <button
-                  key={period}
+                  type="button"
                   onClick={() => {
-                    setTimeRange(period);
-                    showToast(`Showing billing data for ${period}`);
+                    if (!customStartDate && !customEndDate) {
+                      showToast('Please select a start or end date');
+                      return;
+                    }
+                    fetchBillingData('Custom', customStartDate, customEndDate);
+                    setShowCustomPicker(false);
+                    showToast('Showing billing data for Custom range');
                   }}
-                  style={{ fontWeight: 300 }}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-light ${
-                    isSelected
-                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-light shadow-[0_0_15px_rgba(147,51,234,0.45)]'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                  }`}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 transition cursor-pointer"
                 >
-                  <span style={{ fontWeight: 300 }} className="font-light">{period}</span>
-                  {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
+                  Apply
                 </button>
-              );
-            })}
+              </div>
+            )}
           </div>
 
         </div>
@@ -367,10 +601,10 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              ₹4,85,000
+              {loadingBilling ? '...' : `₹${metrics.totalRevenue.toLocaleString('en-IN')}`}
             </span>
             <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              +12.5% MoM
+              {timeRange}
             </span>
           </div>
 
@@ -381,8 +615,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-emerald-400 font-light" style={{ fontWeight: 300 }}>+12.5% from last month</span>
+              {metrics.revenuePositive ? (
+                <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.revenuePositive ? 'text-emerald-400' : 'text-rose-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.revenueChangePct
+                  ? `${metrics.revenueChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-slate-500 font-light text-[10px]">Verified</span>
           </div>
@@ -400,10 +645,10 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              1,248
+              {loadingBilling ? '...' : metrics.successfulPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-cyan-200 bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              98.4% Rate
+              {metrics.successRate}% Rate
             </span>
           </div>
 
@@ -414,8 +659,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-cyan-400 shrink-0" />
-              <span className="text-cyan-400 font-light" style={{ fontWeight: 300 }}>+8.2% from last month</span>
+              {metrics.successPositive ? (
+                <ArrowUpRight className="w-3 h-3 text-cyan-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.successPositive ? 'text-cyan-400' : 'text-rose-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.successChangePct
+                  ? `${metrics.successChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-slate-500 font-light text-[10px]">Instant Settled</span>
           </div>
@@ -433,10 +689,10 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              42
+              {loadingBilling ? '...' : metrics.failedPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
-              -5.1% Drop
+              {timeRange}
             </span>
           </div>
 
@@ -447,8 +703,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
-              <span className="text-rose-400 font-light" style={{ fontWeight: 300 }}>-5.1% from last month</span>
+              {metrics.failedPositive ? (
+                <ArrowUpRight className="w-3 h-3 text-rose-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.failedPositive ? 'text-rose-400' : 'text-emerald-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.failedChangePct
+                  ? `${metrics.failedChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-purple-400/80 font-light text-[10px]">Auto-Retry OK</span>
           </div>
@@ -466,7 +733,7 @@ export default function BillingManagementPage() {
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
-              18
+              {loadingBilling ? '...' : metrics.pendingPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
               Queue Active
@@ -480,8 +747,19 @@ export default function BillingManagementPage() {
 
           <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
             <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
-              <ArrowUpRight className="w-3 h-3 text-amber-400 shrink-0" />
-              <span className="text-amber-400 font-light" style={{ fontWeight: 300 }}>+2.3% from last month</span>
+              {metrics.pendingPositive ? (
+                <ArrowUpRight className="w-3 h-3 text-amber-400 shrink-0" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-emerald-400 shrink-0" />
+              )}
+              <span
+                className={`${metrics.pendingPositive ? 'text-amber-400' : 'text-emerald-400'} font-light`}
+                style={{ fontWeight: 300 }}
+              >
+                {metrics.pendingChangePct
+                  ? `${metrics.pendingChangePct} ${metrics.comparisonLabel}`
+                  : `${metrics.comparisonLabel}`}
+              </span>
             </p>
             <span className="text-amber-400/80 font-light text-[10px]">Under Review</span>
           </div>
@@ -496,9 +774,9 @@ export default function BillingManagementPage() {
         <div className="lg:col-span-7 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
           
           {/* Card Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center shadow-[0_0_12px_rgba(168,85,247,0.3)]">
                 <BarChart2 className="w-4 h-4" />
               </div>
               <div>
@@ -514,7 +792,7 @@ export default function BillingManagementPage() {
                   key={cycle}
                   onClick={() => {
                     setRevenueCycle(cycle);
-                    setActivePointIndex(REVENUE_DATASETS[cycle].defaultActiveIndex);
+                    setActivePointIndex((apiRevenueDatasets[cycle] || REVENUE_DATASETS[cycle]).defaultActiveIndex);
                     showToast(`Updated revenue chart to ${cycle} view`);
                   }}
                   className={`px-3 py-1 rounded-full text-xs transition cursor-pointer font-medium ${
@@ -551,7 +829,11 @@ export default function BillingManagementPage() {
               </div>
 
               {/* Area SVG */}
-              <svg viewBox="0 0 600 220" className="w-full h-full overflow-visible" preserveAspectRatio="none">
+              <svg
+                viewBox="0 0 600 215"
+                className="w-full h-[88%]"
+                preserveAspectRatio="none"
+              >
                 <defs>
                   <linearGradient id="revenueAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
@@ -694,7 +976,7 @@ export default function BillingManagementPage() {
                 <p className="text-[11px] text-slate-400 font-light">Active subscriber volume breakdown</p>
               </div>
             </div>
-            
+
             <button
               onClick={handleExportPlanDistributionCSV}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
@@ -711,83 +993,69 @@ export default function BillingManagementPage() {
             <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 {/* Background Ring */}
-                <circle cx="50" cy="50" r="38" fill="transparent" stroke="#17223b" strokeWidth="12" />
+                <circle cx="50" cy="50" r="38" fill="transparent" stroke="#131e36" strokeWidth="10" />
 
-                {/* Basic Plan Segment (68%) -> circumference ~ 238.76 -> 68% = 162.35 */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="transparent"
-                  stroke="#9333ea"
-                  strokeWidth="12"
-                  strokeDasharray="162.3 238.8"
-                  strokeDashoffset="0"
-                  strokeLinecap="round"
-                  className="transition-all duration-700 hover:opacity-90"
-                />
-
-                {/* Pro Plan Segment (22%) -> 52.5 */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="transparent"
-                  stroke="#06b6d4"
-                  strokeWidth="12"
-                  strokeDasharray="52.5 238.8"
-                  strokeDashoffset="-164"
-                  strokeLinecap="round"
-                  className="transition-all duration-700 hover:opacity-90"
-                />
-
-                {/* Business Plan Segment (10%) -> 23.8 */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="transparent"
-                  stroke="#f97316"
-                  strokeWidth="12"
-                  strokeDasharray="23.8 238.8"
-                  strokeDashoffset="-218"
-                  strokeLinecap="round"
-                  className="transition-all duration-700 hover:opacity-90"
-                />
+                {(() => {
+                  const circumference = 238.8;
+                  let accumulatedOffset = 0;
+                  const visibleItems = planDistribution.items.filter(item => item.percentage > 0);
+                  return visibleItems.map((item) => {
+                    const rawLen = (item.percentage / 100) * circumference;
+                    const gap = visibleItems.length > 1 ? 6 : 0;
+                    const dashLen = Math.max(4, rawLen - gap);
+                    const offset = accumulatedOffset;
+                    accumulatedOffset += rawLen;
+                    return (
+                      <circle
+                        key={item.name}
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="transparent"
+                        stroke={item.color}
+                        strokeWidth="10"
+                        strokeDasharray={`${dashLen.toFixed(1)} ${circumference}`}
+                        strokeDashoffset={-offset}
+                        strokeLinecap="round"
+                        className="transition-all duration-700 hover:opacity-90"
+                      />
+                    );
+                  });
+                })()}
               </svg>
 
               {/* Center Donut Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none">68%</span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-light mt-1">Total Users</span>
+                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none">
+                  {planDistribution.items[0]?.percentage ?? 0}%
+                </span>
+                <span className="text-[10px] sm:text-xs text-slate-400 font-light mt-1">
+                  {planDistribution.totalUsers > 0
+                    ? `${planDistribution.totalUsers.toLocaleString()} Users`
+                    : 'Total Users'}
+                </span>
               </div>
             </div>
 
             {/* Legend Labels: flex-1 min-w-0 ensures no clipping or overflow */}
             <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5">
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/40 transition">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#9333ea] shadow-[0_0_6px_rgba(147,51,234,0.6)] shrink-0" />
-                  <span className="text-slate-200 text-xs font-light truncate">Basic Plan</span>
+              {planDistribution.items.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/40 transition"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}99` }}
+                    />
+                    <span className="text-slate-200 text-xs font-light truncate">{item.name}</span>
+                  </div>
+                  <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">
+                    {item.percentage}% <span className="text-slate-400 font-normal">({item.count})</span>
+                  </span>
                 </div>
-                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">68%</span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-cyan-500/40 transition">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shadow-[0_0_6px_rgba(6,182,212,0.6)] shrink-0" />
-                  <span className="text-slate-200 text-xs font-light truncate">Pro Plan</span>
-                </div>
-                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">22%</span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-orange-500/40 transition">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] shadow-[0_0_6px_rgba(249,115,22,0.6)] shrink-0" />
-                  <span className="text-slate-200 text-xs font-light truncate">Business Plan</span>
-                </div>
-                <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">10%</span>
-              </div>
+              ))}
             </div>
 
           </div>
@@ -795,7 +1063,9 @@ export default function BillingManagementPage() {
           {/* Bottom Banner Strip */}
           <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2 text-xs shadow-inner">
             <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />
-            <span className="text-amber-300 font-medium">Pro Plan is the most popular plan!</span>
+            <span className="text-amber-300 font-medium">
+              {planDistribution.items[0]?.name || 'Pro Plan'} is the most popular plan!
+            </span>
           </div>
 
         </div>
@@ -803,17 +1073,17 @@ export default function BillingManagementPage() {
       </div>
 
       {/* Bottom Row: Recent Transactions Table (Left) & Grow Your Business Banner (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-5 w-full">
+
         {/* Left Card (8 cols): Recent Transactions */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)]">
-          
-          <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)]">
+
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                 <Receipt className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Recent Transactions</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight">Recent Transactions</h2>
             </div>
 
             <Link
@@ -825,147 +1095,179 @@ export default function BillingManagementPage() {
             </Link>
           </div>
 
-          {/* Transactions Table */}
-          <div className="overflow-x-auto">
+          {/* Transactions Table with Responsive Horizontal Scroll */}
+          <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/20 text-slate-400 text-[11px] uppercase tracking-wider">
-                  <th className="py-2.5 px-3 font-normal">User</th>
-                  <th className="py-2.5 px-3 font-normal">Plan</th>
-                  <th className="py-2.5 px-3 font-normal">Amount</th>
-                  <th className="py-2.5 px-3 font-normal">Status</th>
-                  <th className="py-2.5 px-3 font-normal text-right">Date</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">User</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Plan</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Amount</th>
+                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Status</th>
+                  <th className="py-2.5 px-3 font-normal text-right whitespace-nowrap">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-500/10">
-                {RECENT_TRANSACTIONS.map((txn) => {
-                  const isPaid = txn.status === 'Paid';
-                  return (
-                    <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors">
-                      {/* User with Avatar */}
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
-                            <Image src={txn.avatar} alt={txn.user} fill sizes="28px" className="object-cover" />
+                {loadingBilling ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                      Loading billing transactions...
+                    </td>
+                  </tr>
+                ) : transactions.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                      No transactions found for {timeRange}.
+                    </td>
+                  </tr>
+                ) : (
+                  transactions.slice(0, 10).map((txn) => {
+                    const isPaid = txn.status === 'Paid';
+                    const isFailed = txn.status === 'Failed';
+                    return (
+                      <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors">
+                        {/* User with Avatar */}
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
+                              <Image src={txn.avatar} alt={txn.user} fill sizes="28px" unoptimized className="object-cover" />
+                            </div>
+                            <div>
+                              <span className="text-white font-medium block leading-tight">{txn.user}</span>
+                              <span className="text-[10px] text-slate-400 font-light">{txn.email}</span>
+                            </div>
                           </div>
-                          <div>
-                            <span className="text-white font-medium block leading-tight">{txn.user}</span>
-                            <span className="text-[10px] text-slate-400 font-light">{txn.email}</span>
-                          </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Plan */}
-                      <td className="py-3 px-3 text-slate-300 font-light">
-                        {txn.plan}
-                      </td>
+                        {/* Plan */}
+                        <td className="py-3 px-3 text-slate-300 font-light whitespace-nowrap">
+                          {txn.plan}
+                        </td>
 
-                      {/* Amount */}
-                      <td className="py-3 px-3 font-mono text-white font-semibold">
-                        ₹{txn.amount.toLocaleString('en-IN')}
-                      </td>
+                        {/* Amount */}
+                        <td className="py-3 px-3 font-mono text-white font-semibold whitespace-nowrap">
+                          ₹{txn.amount.toLocaleString('en-IN')}
+                        </td>
 
-                      {/* Status */}
-                      <td className="py-3 px-3">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
-                          isPaid
-                            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                        }`}>
-                          {txn.status}
-                        </span>
-                      </td>
+                        {/* Status */}
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                              isPaid
+                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                : isFailed
+                                ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                            }`}
+                          >
+                            {txn.status}
+                          </span>
+                        </td>
 
-                      {/* Date */}
-                      <td className="py-3 px-3 text-right font-light text-slate-400 text-[11px] whitespace-nowrap">
-                        {txn.date}
-                      </td>
-                    </tr>
-                  );
-                })}
+                        {/* Date */}
+                        <td className="py-3 px-3 text-right font-light text-slate-400 text-[11px] whitespace-nowrap">
+                          {txn.date}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
 
         </div>
 
-        {/* Right Card (4 cols): Grow Your Business with DhandaGrow Banner (Image 3) */}
-        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#120a2e] via-[#0d1633] to-[#081226] border border-purple-500/40 p-6 relative shadow-[0_0_30px_rgba(125,54,250,0.18)] flex items-center justify-between overflow-hidden">
-          
-          {/* Left Text & CTA Button */}
-          <div className="space-y-2 relative z-10 max-w-[200px]">
+        {/* Right Card (4 cols): Grow Your Business with DhandaGrow Banner */}
+        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#120a2e] via-[#0d1633] to-[#081226] border border-purple-500/40 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_30px_rgba(125,54,250,0.18)] flex flex-col justify-between overflow-hidden group">
+
+          {/* Ambient Glow in Background */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-purple-600/15 rounded-full blur-2xl pointer-events-none" />
+
+          {/* Top: Header & Text */}
+          <div className="relative z-10 space-y-1.5 sm:space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px] font-medium w-fit">
+              <Sparkles className="w-3 h-3 text-purple-400" />
+              <span>Growth Suite</span>
+            </div>
+
             <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
               Grow Your Business with{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-300">
                 DhandaGrow
               </span>
             </h3>
 
             <p className="text-xs text-slate-300 leading-relaxed font-light">
-              Track payments, manage subscriptions and focus on what matters.
+              Track payments, manage subscriptions and scale your business effortlessly.
             </p>
-
-            <Link
-              href="/dashboard/billing/invoices"
-              className="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/35 flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105"
-            >
-              <span>View Reports</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
 
-          {/* Right Visual 3D Graphic: Bar Chart + Golden Arrow + Rupee Coin */}
-          <div className="relative w-32 h-32 shrink-0 select-none">
-            <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-[0_8px_20px_rgba(147,51,234,0.45)]">
-              <defs>
-                <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#0284c7" />
-                </linearGradient>
-                <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#818cf8" />
-                  <stop offset="100%" stopColor="#4f46e5" />
-                </linearGradient>
-                <linearGradient id="barGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#c084fc" />
-                  <stop offset="100%" stopColor="#7e22ce" />
-                </linearGradient>
-                <linearGradient id="goldCoinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#fef08a" />
-                  <stop offset="50%" stopColor="#eab308" />
-                  <stop offset="100%" stopColor="#a16207" />
-                </linearGradient>
-              </defs>
+          {/* Center: 3D Visual Artwork */}
+          <div className="relative my-auto py-3 flex items-center justify-center select-none z-10">
+            <div className="relative w-28 h-28 sm:w-32 sm:h-32 group-hover:scale-105 transition-transform duration-300">
+              <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-[0_10px_25px_rgba(147,51,234,0.5)]">
+                <defs>
+                  <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#38bdf8" />
+                    <stop offset="100%" stopColor="#0284c7" />
+                  </linearGradient>
+                  <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#818cf8" />
+                    <stop offset="100%" stopColor="#4f46e5" />
+                  </linearGradient>
+                  <linearGradient id="barGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#c084fc" />
+                    <stop offset="100%" stopColor="#7e22ce" />
+                  </linearGradient>
+                  <linearGradient id="goldCoinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fef08a" />
+                    <stop offset="50%" stopColor="#eab308" />
+                    <stop offset="100%" stopColor="#a16207" />
+                  </linearGradient>
+                </defs>
 
-              {/* Bar 1 (Short) */}
-              <rect x="20" y="70" width="14" height="35" rx="3" fill="url(#barGrad1)" />
-              {/* Bar 2 (Medium) */}
-              <rect x="40" y="50" width="14" height="55" rx="3" fill="url(#barGrad2)" />
-              {/* Bar 3 (Tall) */}
-              <rect x="60" y="30" width="14" height="75" rx="3" fill="url(#barGrad3)" />
+                {/* Bar 1 (Short) */}
+                <rect x="20" y="70" width="14" height="35" rx="3" fill="url(#barGrad1)" />
+                {/* Bar 2 (Medium) */}
+                <rect x="40" y="50" width="14" height="55" rx="3" fill="url(#barGrad2)" />
+                {/* Bar 3 (Tall) */}
+                <rect x="60" y="30" width="14" height="75" rx="3" fill="url(#barGrad3)" />
 
-              {/* Upward Golden Arrow */}
-              <path
-                d="M 22,78 Q 45,55 85,22"
-                fill="none"
-                stroke="#facc15"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <polygon points="92,16 80,24 88,32" fill="#facc15" />
+                {/* Upward Golden Arrow */}
+                <path
+                  d="M 22,78 Q 45,55 85,22"
+                  fill="none"
+                  stroke="#facc15"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <polygon points="92,16 80,24 88,32" fill="#facc15" />
 
-              {/* Sparkles */}
-              <path d="M 85,8 L 87,14 L 93,16 L 87,18 L 85,24 L 83,18 L 77,16 L 83,14 Z" fill="#ffffff" opacity="0.9" />
-              <path d="M 18,48 L 19,52 L 23,53 L 19,54 L 18,58 L 17,54 L 13,53 L 17,52 Z" fill="#ffffff" opacity="0.8" />
+                {/* Sparkles */}
+                <path d="M 85,8 L 87,14 L 93,16 L 87,18 L 85,24 L 83,18 L 77,16 L 83,14 Z" fill="#ffffff" opacity="0.9" />
+                <path d="M 18,48 L 19,52 L 23,53 L 19,54 L 18,58 L 17,54 L 13,53 L 17,52 Z" fill="#ffffff" opacity="0.8" />
 
-              {/* Big Golden Rupee Coin in Foreground */}
-              <g transform="translate(68, 70)">
-                <circle cx="18" cy="18" r="16" fill="#78350f" />
-                <circle cx="18" cy="16" r="16" fill="url(#goldCoinGrad)" stroke="#fef08a" strokeWidth="1.2" />
-                <circle cx="18" cy="16" r="12" fill="none" stroke="#ca8a04" strokeWidth="1" strokeDasharray="3 2" />
-                <text x="18" y="21" fontSize="13" fontWeight="bold" fill="#78350f" textAnchor="middle">₹</text>
-              </g>
-            </svg>
+                {/* Big Golden Rupee Coin in Foreground */}
+                <g transform="translate(68, 70)">
+                  <circle cx="18" cy="18" r="16" fill="#78350f" />
+                  <circle cx="18" cy="16" r="16" fill="url(#goldCoinGrad)" stroke="#fef08a" strokeWidth="1.2" />
+                  <circle cx="18" cy="16" r="12" fill="none" stroke="#ca8a04" strokeWidth="1" strokeDasharray="3 2" />
+                  <text x="18" y="21" fontSize="13" fontWeight="bold" fill="#78350f" textAnchor="middle">₹</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          {/* Bottom: Clean CTA Button */}
+          <div className="relative z-10 pt-2">
+            <Link
+              href="/dashboard/billing/invoices"
+              className="w-full py-2 sm:py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/35 flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02]"
+            >
+              <span className="whitespace-nowrap">View Financial Reports</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
           </div>
 
         </div>
