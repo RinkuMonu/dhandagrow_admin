@@ -1181,7 +1181,7 @@ export default function SupportManagementPage() {
                 {totalTicketsMetric}
               </p>
               <p style={{ fontWeight: 300 }} className="text-xs text-emerald-400 font-light flex items-center gap-1 pt-0.5">
-                <span>↑</span> <span>+12.5% vs last month</span>
+                <span>•</span> <span>{totalTicketsMetric} in selected range</span>
               </p>
             </div>
           </div>
@@ -1223,7 +1223,7 @@ export default function SupportManagementPage() {
                 {resolvedTicketsMetric}
               </p>
               <p style={{ fontWeight: 300 }} className="text-xs text-emerald-400 font-light flex items-center gap-1 pt-0.5">
-                <span>↑</span> <span>+18.2% vs last month</span>
+                <span>✓</span> <span>{totalTicketsMetric > 0 ? Math.round((resolvedTicketsMetric / totalTicketsMetric) * 100) : 0}% resolution rate</span>
               </p>
             </div>
           </div>
@@ -1265,7 +1265,7 @@ export default function SupportManagementPage() {
                 {pendingTicketsMetric}
               </p>
               <p style={{ fontWeight: 300 }} className="text-xs text-amber-400 font-light flex items-center gap-1 pt-0.5">
-                <span>↑</span> <span>-5.1% vs last month</span>
+                <span>•</span> <span>{totalTicketsMetric > 0 ? Math.round((pendingTicketsMetric / totalTicketsMetric) * 100) : 0}% pending queue</span>
               </p>
             </div>
           </div>
@@ -1307,7 +1307,7 @@ export default function SupportManagementPage() {
                 {avgResponseTimeMetric}
               </p>
               <p style={{ fontWeight: 300 }} className="text-xs text-blue-400 font-light flex items-center gap-1 pt-0.5">
-                <span>↓</span> <span>-20% vs last month</span>
+                <span>•</span> <span>{tickets.filter(t => t.isSlaBreached).length} SLA breached</span>
               </p>
             </div>
           </div>
