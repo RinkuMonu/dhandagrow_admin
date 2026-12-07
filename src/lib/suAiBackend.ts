@@ -45,6 +45,22 @@ const SU_AI_JWT_SECRET =
   process.env.SU_AI_JWT_SECRET || 'your_super_secret_access_key';
 
 let cachedAdminBackendId: string | null = null;
+let cachedBackendToken: { token: string; expiresAt: number } | null = null;
+const TOKEN_CACHE_TTL_MS = 15 * 60 * 1000;
+
+let cachedHealth: { value: BackendHealth; expiresAt: number } | null = null;
+let inflightHealth: Promise<BackendHealth> | null = null;
+const HEALTH_CACHE_TTL_MS = 15_000;
+
+const GET_CACHE_TTL_MS = 4_000;
+const getResponseCache = new Map<
+  string,
+  { res: { data: any; error: string | null; status: number }; expiresAt: number }
+>();
+const inflightGets = new Map<
+  string,
+  Promise<{ data: any; error: string | null; status: number }>
+>();
 
 async function resolveAdminBackendId(): Promise<string> {
   if (process.env.SU_AI_ADMIN_ID) return process.env.SU_AI_ADMIN_ID;
@@ -77,9 +93,12 @@ async function resolveAdminBackendId(): Promise<string> {
 export async function generateAdminBackendToken(
   adminId?: string
 ): Promise<string> {
+  if (!adminId && cachedBackendToken && Date.now() < cachedBackendToken.expiresAt) {
+    return cachedBackendToken.token;
+  }
   const resolvedId = adminId || (await resolveAdminBackendId());
   const secretKey = new TextEncoder().encode(SU_AI_JWT_SECRET);
-  return new SignJWT({
+  const token = await new SignJWT({
     sub: resolvedId,
     system_admin: true
   })
@@ -87,95 +106,152 @@ export async function generateAdminBackendToken(
     .setIssuedAt()
     .setExpirationTime('24h')
     .sign(secretKey);
+
+  if (!adminId) {
+    cachedBackendToken = { token, expiresAt: Date.now() + TOKEN_CACHE_TTL_MS };
+  }
+  return token;
 }
 
 /**
- * Ping SU_AI_Backend and report health, latency and metadata
+ * Ping SU_AI_Backend lightweight /health endpoint with 15s memory cache
  */
 export async function checkBackendHealth(): Promise<BackendHealth> {
-  const start = Date.now();
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
+  if (cachedHealth && Date.now() < cachedHealth.expiresAt) {
+    return cachedHealth.value;
+  }
+  if (inflightHealth) {
+    return inflightHealth;
+  }
 
-    const res = await fetch(`${SU_AI_BACKEND_URL}/openapi.json`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-      cache: 'no-store'
-    });
-    clearTimeout(timeout);
+  inflightHealth = (async () => {
+    const start = Date.now();
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3000);
 
-    if (!res.ok) {
-      return {
+      const res = await fetch(`${SU_AI_BACKEND_URL}/health`, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const failed: BackendHealth = {
+          connected: false,
+          url: SU_AI_BACKEND_URL,
+          latencyMs: Date.now() - start,
+          timestamp: new Date().toISOString(),
+          error: `HTTP ${res.status}: ${res.statusText}`
+        };
+        cachedHealth = { value: failed, expiresAt: Date.now() + 5000 };
+        return failed;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      const okHealth: BackendHealth = {
+        connected: true,
+        url: SU_AI_BACKEND_URL,
+        latencyMs: Date.now() - start,
+        version: data?.version || '1.0.0',
+        title: data?.service || 'Dhanda Grow API',
+        timestamp: new Date().toISOString()
+      };
+      cachedHealth = { value: okHealth, expiresAt: Date.now() + HEALTH_CACHE_TTL_MS };
+      return okHealth;
+    } catch (err: any) {
+      const errHealth: BackendHealth = {
         connected: false,
         url: SU_AI_BACKEND_URL,
         latencyMs: Date.now() - start,
         timestamp: new Date().toISOString(),
-        error: `HTTP ${res.status}: ${res.statusText}`
+        error: err?.message || 'Connection refused or timeout'
       };
+      cachedHealth = { value: errHealth, expiresAt: Date.now() + 5000 };
+      return errHealth;
+    } finally {
+      inflightHealth = null;
     }
+  })();
 
-    const data = await res.json();
-    const totalEndpoints = data.paths ? Object.keys(data.paths).length : 0;
-
-    return {
-      connected: true,
-      url: SU_AI_BACKEND_URL,
-      latencyMs: Date.now() - start,
-      version: data?.info?.version || '1.0.0',
-      title: data?.info?.title || 'Dhanda Grow API',
-      totalEndpoints,
-      timestamp: new Date().toISOString()
-    };
-  } catch (err: any) {
-    return {
-      connected: false,
-      url: SU_AI_BACKEND_URL,
-      latencyMs: Date.now() - start,
-      timestamp: new Date().toISOString(),
-      error: err?.message || 'Connection refused or timeout'
-    };
-  }
+  return inflightHealth;
 }
 
 /**
- * Safe fetch wrapper with authorization and timeout
+ * Safe fetch wrapper with authorization, GET deduplication, and 4s micro-cache
  */
 export async function fetchFromBackend<T = any>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<{ data: T | null; error: string | null; status: number }> {
-  try {
-    const token = await generateAdminBackendToken();
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
+  const method = (options.method || 'GET').toUpperCase();
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const isCacheableGet = method === 'GET' && !options.body;
 
-    const url = `${SU_AI_BACKEND_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-
-    const headers = new Headers(options.headers || {});
-    headers.set('Authorization', `Bearer ${token}`);
-    if (!headers.has('Content-Type') && options.body) {
-      headers.set('Content-Type', 'application/json');
+  if (!isCacheableGet) {
+    getResponseCache.clear();
+  } else {
+    const hit = getResponseCache.get(normalizedEndpoint);
+    if (hit && Date.now() < hit.expiresAt) {
+      return hit.res;
     }
-
-    const res = await fetch(url, {
-      ...options,
-      headers,
-      signal: controller.signal,
-      cache: 'no-store'
-    });
-    clearTimeout(timeout);
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      return { data: null, error: errText || `HTTP ${res.status}`, status: res.status };
+    const inflight = inflightGets.get(normalizedEndpoint);
+    if (inflight) {
+      return inflight;
     }
-
-    const data = await res.json();
-    return { data, error: null, status: res.status };
-  } catch (err: any) {
-    return { data: null, error: err?.message || 'Network error', status: 500 };
   }
+
+  const runFetch = async (): Promise<{ data: T | null; error: string | null; status: number }> => {
+    try {
+      const token = await generateAdminBackendToken();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+
+      const url = `${SU_AI_BACKEND_URL}${normalizedEndpoint}`;
+
+      const headers = new Headers(options.headers || {});
+      headers.set('Authorization', `Bearer ${token}`);
+      if (!headers.has('Content-Type') && options.body) {
+        headers.set('Content-Type', 'application/json');
+      }
+
+      const res = await fetch(url, {
+        ...options,
+        headers,
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        return { data: null, error: errText || `HTTP ${res.status}`, status: res.status };
+      }
+
+      const data = await res.json();
+      const result = { data, error: null, status: res.status };
+      if (isCacheableGet && data !== null) {
+        getResponseCache.set(normalizedEndpoint, {
+          res: result,
+          expiresAt: Date.now() + GET_CACHE_TTL_MS,
+        });
+      }
+      return result;
+    } catch (err: any) {
+      return { data: null, error: err?.message || 'Network error', status: 500 };
+    } finally {
+      if (isCacheableGet) {
+        inflightGets.delete(normalizedEndpoint);
+      }
+    }
+  };
+
+  const promise = runFetch();
+  if (isCacheableGet) {
+    inflightGets.set(normalizedEndpoint, promise);
+  }
+  return promise;
 }
 
 /**
@@ -358,5 +434,3 @@ export async function deleteBackendBlog(id: string): Promise<boolean> {
   });
   return !error && (status === 200 || status === 204);
 }
-
-

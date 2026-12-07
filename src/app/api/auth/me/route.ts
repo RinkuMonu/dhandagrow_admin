@@ -3,6 +3,9 @@ import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getMongoDb } from '@/lib/mongo';
 
+const profileCache = new Map<string, { data: any; expiresAt: number }>();
+const PROFILE_CACHE_TTL_MS = 60_000;
+
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
@@ -20,16 +23,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Admin account not found' }, { status: 404 });
   }
 
-  let savedProfile: any = null;
-  try {
-    const mongoDb = await getMongoDb();
-    if (mongoDb) {
-      savedProfile = await mongoDb
-        .collection('admin_profiles')
-        .findOne({ adminId: admin.id });
+  const cached = profileCache.get(admin.id);
+  let savedProfile: any = cached && Date.now() < cached.expiresAt ? cached.data : null;
+
+  if (!savedProfile) {
+    try {
+      const mongoDb = await getMongoDb();
+      if (mongoDb) {
+        savedProfile = await mongoDb
+          .collection('admin_profiles')
+          .findOne({ adminId: admin.id });
+        profileCache.set(admin.id, {
+          data: savedProfile || {},
+          expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
+        });
+      }
+    } catch {
+      // Fallback to in-memory admin record
     }
-  } catch {
-    // Fallback to in-memory admin record
   }
 
   return NextResponse.json({
@@ -88,6 +99,10 @@ export async function PATCH(request: NextRequest) {
         },
         { upsert: true }
       );
+      profileCache.set(admin.id, {
+        data: { adminId: admin.id, name, email, phone },
+        expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
+      });
     }
   } catch {
     return NextResponse.json({ error: 'Failed to persist profile' }, { status: 500 });
