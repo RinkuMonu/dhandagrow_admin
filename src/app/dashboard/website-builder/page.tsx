@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Globe,
@@ -198,7 +198,8 @@ const INITIAL_WEBSITES: ClientWebsite[] = [
 ];
 
 export default function WebsiteBuilderManagementPage() {
-  const [websites, setWebsites] = useState<ClientWebsite[]>(INITIAL_WEBSITES);
+  const [websites, setWebsites] = useState<ClientWebsite[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<'All' | 'Live' | 'Draft'>('All');
   const [industryFilter, setIndustryFilter] = useState<string>('All');
@@ -227,6 +228,25 @@ export default function WebsiteBuilderManagementPage() {
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/website-builder');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.websites)) setWebsites(data.websites);
+      } catch {
+        // ignore network error
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   // Filtered Websites
   const filteredWebsites = useMemo(() => {
@@ -268,9 +288,19 @@ export default function WebsiteBuilderManagementPage() {
   const customDomainCount = websites.filter((w) => Boolean(w.customDomain)).length;
 
   // Handle Save Edit
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingSite) return;
+
+    try {
+      await fetch('/api/admin/website-builder', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editingSite),
+      });
+    } catch {
+      // optimistic fallback
+    }
 
     setWebsites((prev) =>
       prev.map((site) => (site.id === editingSite.id ? { ...editingSite, lastUpdated: 'Just now' } : site))
@@ -281,17 +311,18 @@ export default function WebsiteBuilderManagementPage() {
   };
 
   // Handle Deploy New Website
-  const handleDeployNew = (e: React.FormEvent) => {
+  const handleDeployNew = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deployTitle.trim() || !deploySubdomain.trim()) return;
 
-    const newSite: ClientWebsite = {
+    const cleanSub = `${deploySubdomain.toLowerCase().replace(/[^a-z0-9-]/g, '')}.dhandagrow.site`;
+    let createdSite: ClientWebsite = {
       id: `ws-${Date.now()}`,
       businessName: deployBusiness,
       userName: deployBusiness === 'Dmart.Com' ? 'Radhakishan Damani' : 'Business Owner',
       storeTitle: deployTitle,
       tagline: 'Modern AI-Powered Storefront',
-      subdomain: `${deploySubdomain.toLowerCase().replace(/[^a-z0-9-]/g, '')}.dhandagrow.site`,
+      subdomain: cleanSub,
       hasSSL: true,
       industry: deployIndustry,
       templateName: deployTemplate,
@@ -306,17 +337,42 @@ export default function WebsiteBuilderManagementPage() {
       lastUpdated: 'Just now'
     };
 
-    setWebsites((prev) => [newSite, ...prev]);
+    try {
+      const res = await fetch('/api/admin/website-builder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessName: deployBusiness,
+          storeTitle: deployTitle,
+          subdomain: cleanSub,
+          industry: deployIndustry,
+          templateName: deployTemplate,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.website) {
+        createdSite = data.website;
+      }
+    } catch {
+      // optimistic fallback
+    }
+
+    setWebsites((prev) => [createdSite, ...prev]);
     setIsDeployModalOpen(false);
     setDeployTitle('');
     setDeploySubdomain('');
-    setToastMessage(`🚀 Storefront "${newSite.storeTitle}" successfully deployed & published!`);
+    setToastMessage(`🚀 Storefront "${createdSite.storeTitle}" successfully deployed & published!`);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
   // Handle Delete
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const site = websites.find((w) => w.id === id);
+    try {
+      await fetch(`/api/admin/website-builder?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch {
+      // optimistic fallback
+    }
     setWebsites((prev) => prev.filter((w) => w.id !== id));
     setDeletingId(null);
     setToastMessage(`Removed website "${site?.storeTitle || 'store'}".`);

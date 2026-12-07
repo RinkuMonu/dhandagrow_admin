@@ -381,7 +381,16 @@ export default function BlogCMSPage() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-            <span>+12% vs last month</span>
+            <span>
+              {(() => {
+                const thirtyDaysAgo = Date.now() - 30 * 86400000;
+                const recent = posts.filter((p) => {
+                  const t = new Date(p.created_at || p.publishedAt || 0).getTime();
+                  return !Number.isNaN(t) && t >= thirtyDaysAgo;
+                }).length;
+                return `${recent} added last 30d`;
+              })()}
+            </span>
           </div>
         </div>
 
@@ -407,7 +416,7 @@ export default function BlogCMSPage() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-            <span>+33% vs last month</span>
+            <span>{stats.total > 0 ? Math.round((stats.published / stats.total) * 100) : 0}% publish rate</span>
           </div>
         </div>
 
@@ -433,7 +442,7 @@ export default function BlogCMSPage() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-400/90 font-light" style={{ fontWeight: 300 }}>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            <span>0% vs last month</span>
+            <span>{stats.total > 0 ? Math.round((stats.drafts / stats.total) * 100) : 0}% in drafts</span>
           </div>
         </div>
 
@@ -447,7 +456,7 @@ export default function BlogCMSPage() {
               <div>
                 <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Total Readers</span>
                 <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
-                  {(stats.total_views || 1810).toLocaleString()}
+                  {(stats.total_views ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -459,7 +468,7 @@ export default function BlogCMSPage() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-            <span>+18% vs last month</span>
+            <span>{stats.published > 0 ? Math.round((stats.total_views || 0) / stats.published).toLocaleString() : 0} avg views / post</span>
           </div>
         </div>
       </div>

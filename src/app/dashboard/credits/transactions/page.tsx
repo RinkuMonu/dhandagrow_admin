@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Coins,
@@ -16,13 +16,11 @@ import {
   Receipt,
   Zap
 } from 'lucide-react';
-import {
-  CreditTransaction,
-  INITIAL_CREDIT_TRANSACTIONS
-} from '@/lib/creditTransactions';
+import { CreditTransaction } from '@/lib/creditTransactions';
 
 export default function CreditTransactionsPage() {
-  const [transactions] = useState<CreditTransaction[]>(INITIAL_CREDIT_TRANSACTIONS);
+  const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [tierFilter, setTierFilter] = useState<string>('ALL');
@@ -33,6 +31,25 @@ export default function CreditTransactionsPage() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  const fetchCredits = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/admin/credits');
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.transactions)) {
+        setTransactions(data.transactions);
+      }
+    } catch {
+      // keep empty state
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCredits();
+  }, [fetchCredits]);
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
@@ -263,7 +280,13 @@ export default function CreditTransactionsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {filteredTransactions.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="py-10 text-center text-slate-400 text-xs">
+                    Loading credit transactions from SU_AI_Backend...
+                  </td>
+                </tr>
+              ) : filteredTransactions.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-slate-400 text-xs">
                     No credit transactions found matching your filters.

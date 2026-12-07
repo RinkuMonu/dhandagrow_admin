@@ -13,6 +13,9 @@ const getBackendUrl = () => {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'd3', 'd3-sankey'],
+  },
   serverExternalPackages: ['mongodb'],
   outputFileTracingRoot: path.resolve(__dirname),
   turbopack: {

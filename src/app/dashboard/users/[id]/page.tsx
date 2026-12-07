@@ -28,10 +28,13 @@ import {
   Layers,
   ShoppingBag,
   Sliders,
-  Lock
+  Lock,
+  Bell,
+  Send
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
+import SendNotificationModal from '@/components/SendNotificationModal';
 
 export default function UserDetailPage() {
   const params = useParams();
@@ -43,6 +46,20 @@ export default function UserDetailPage() {
   const [copiedId, setCopiedId] = useState(false);
   const [activeTab, setActiveTab] = useState<'profile' | 'business' | 'ai' | 'security'>('profile');
   const [statusUpdating, setStatusUpdating] = useState(false);
+  const [showSendModal, setShowSendModal] = useState(false);
+  const [sentHistory, setSentHistory] = useState<any[]>([]);
+  const [notifToast, setNotifToast] = useState<string | null>(null);
+
+  const loadSentHistory = (uid: string) => {
+    fetch(`/api/admin/notifications/send?userId=${encodeURIComponent(uid)}&limit=20`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.notifications)) {
+          setSentHistory(data.notifications);
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
     if (!userId) return;
@@ -60,6 +77,8 @@ export default function UserDetailPage() {
         console.error(err);
         setLoading(false);
       });
+
+    loadSentHistory(userId);
   }, [userId]);
 
   const copyToClipboard = (text: string) => {
@@ -119,6 +138,14 @@ export default function UserDetailPage() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowSendModal(true)}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition border border-purple-400/30 shadow-md shadow-purple-900/40 cursor-pointer"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>Send Notification</span>
+          </button>
+
           <button
             onClick={() => copyToClipboard(window.location.href)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs transition border border-white/5"
@@ -565,6 +592,90 @@ export default function UserDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Toast Notification */}
+      {notifToast && (
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#0e1f38]/95 border border-purple-500/40 text-purple-200 text-xs font-medium shadow-2xl flex items-center gap-2 backdrop-blur-md">
+          <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
+          <span>{notifToast}</span>
+        </div>
+      )}
+
+      {/* Direct Notifications Sent History */}
+      <div className="glass-card p-6 border-white/10 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Bell className="w-4 h-4 text-purple-400" />
+            <h3 className="text-sm font-bold text-white">Direct Notifications Sent</h3>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/10">
+              {sentHistory.length}
+            </span>
+          </div>
+          <button
+            onClick={() => setShowSendModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 text-purple-300 border border-purple-500/30 text-xs font-semibold transition cursor-pointer"
+          >
+            <Send className="w-3 h-3" />
+            <span>New Message</span>
+          </button>
+        </div>
+
+        {sentHistory.length === 0 ? (
+          <p className="text-xs text-slate-500 py-3">
+            No direct notifications have been sent to this account yet.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {sentHistory.map((item) => (
+              <div
+                key={item.id}
+                className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-white">{item.title}</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/25">
+                      {item.messageTypeLabel}
+                    </span>
+                    <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 border border-white/10">
+                      {item.moduleLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400">{item.message}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0 text-[11px]">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                      item.isRead
+                        ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                        : 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                    }`}
+                  >
+                    {item.isRead ? 'Read' : 'Unread'}
+                  </span>
+                  <span className="text-slate-500">{item.timestamp || 'Just now'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <SendNotificationModal
+        isOpen={showSendModal}
+        onClose={() => setShowSendModal(false)}
+        initialUser={{
+          id: String(user.id || user._id || userId),
+          name: displayName,
+          email: user.email,
+          role,
+        }}
+        onSuccess={({ title }) => {
+          setNotifToast(`Notification "${title}" sent to ${displayName}`);
+          setTimeout(() => setNotifToast(null), 3500);
+          loadSentHistory(String(user.id || user._id || userId));
+        }}
+      />
     </div>
   );
 }

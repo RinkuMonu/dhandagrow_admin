@@ -213,14 +213,14 @@ const RANGE_DATA_MAP: Record<
   },
   'Last 30 Days': {
     kpis: {
-      totalUsers: '12,480',
-      usersTrend: '↑ 12.5%',
-      totalRevenue: '₹1,54,320',
-      revenueTrend: '↑ 18.2%',
-      activeSubscriptions: '3,270',
-      subsTrend: '↑ 10.1%',
-      monthlyRevenue: '₹45,210',
-      mrrTrend: '↑ 8.4%'
+      totalUsers: '0',
+      usersTrend: '0%',
+      totalRevenue: '₹0',
+      revenueTrend: '0%',
+      activeSubscriptions: '0',
+      subsTrend: '0%',
+      monthlyRevenue: '₹0',
+      mrrTrend: '0%'
     },
     maxRevenueVal: 200000,
     chartData: [
@@ -381,7 +381,23 @@ export default function ReportsPage() {
     };
   }, [dateRange, selectedCategory, customStartDate, customEndDate, customFocus, customRole, customPlan]);
 
-  const currentRangeData = apiData || RANGE_DATA_MAP[dateRange] || RANGE_DATA_MAP['Last 30 Days'];
+  const currentRangeData = apiData || {
+    kpis: {
+      totalUsers: '0',
+      usersTrend: '0%',
+      totalRevenue: '₹0',
+      revenueTrend: '0%',
+      activeSubscriptions: '0',
+      subsTrend: '0%',
+      monthlyRevenue: '₹0',
+      mrrTrend: '0%',
+    },
+    maxRevenueVal: 1000,
+    chartData: [
+      { date: 'Start', revenue: 0, mrr: 0, revenueFormatted: '₹0', mrrFormatted: '₹0' },
+      { date: 'Now', revenue: 0, mrr: 0, revenueFormatted: '₹0', mrrFormatted: '₹0' },
+    ],
+  };
   const chartData = currentRangeData.chartData;
   const kpis = currentRangeData.kpis;
   const chartMeta = apiData?.chartMeta || {
@@ -980,8 +996,11 @@ export default function ReportsPage() {
           </div>
 
           <div className="space-y-2.5">
-            {(apiData?.topPlans && apiData.topPlans.length > 0
-              ? apiData.topPlans.map((p, idx) => ({
+            {(!apiData?.topPlans || apiData.topPlans.length === 0) ? (
+              <div className="py-6 text-center text-xs text-slate-400">
+                {!apiData ? 'Loading top performing plans...' : 'No plan data available.'}
+              </div>
+            ) : apiData.topPlans.map((p, idx) => ({
                   ...p,
                   icon: idx === 0 ? Crown : idx === 1 ? Briefcase : Sparkles,
                   color:
@@ -990,34 +1009,7 @@ export default function ReportsPage() {
                       : idx === 1
                       ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
                       : 'text-sky-400 bg-sky-500/15 border-sky-500/30'
-                }))
-              : [
-                  {
-                    title: 'Pro Plan',
-                    revenue: '₹40,000',
-                    growth: '+22.4%',
-                    users: '1,240 subscribers',
-                    icon: Crown,
-                    color: 'text-purple-400 bg-purple-500/15 border-purple-500/30',
-                  },
-                  {
-                    title: 'Business Plan',
-                    revenue: '₹72,500',
-                    growth: '+18.2%',
-                    users: '820 subscribers',
-                    icon: Briefcase,
-                    color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
-                  },
-                  {
-                    title: 'Enterprise Plan',
-                    revenue: '₹41,820',
-                    growth: '+31.5%',
-                    users: '180 subscribers',
-                    icon: Sparkles,
-                    color: 'text-sky-400 bg-sky-500/15 border-sky-500/30',
-                  },
-                ]
-            ).map((plan, idx) => {
+                })).map((plan, idx) => {
               const IconC = plan.icon;
               return (
                 <div

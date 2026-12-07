@@ -123,7 +123,9 @@ const INITIAL_INFLUENCERS: InfluencerRecord[] = [
 ];
 
 export default function InfluencersPage() {
-  const [influencers, setInfluencers] = useState<InfluencerRecord[]>(INITIAL_INFLUENCERS);
+  const [influencers, setInfluencers] = useState<InfluencerRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState({ audienceReach: '0', attributedRevenue: '₹0' });
   const [searchQuery, setSearchQuery] = useState('');
   const [platformFilter, setPlatformFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -152,26 +154,55 @@ export default function InfluencersPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [modalOpen]);
 
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/influencers');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.influencers)) setInfluencers(data.influencers);
+        if (data.summary) setSummary(data.summary);
+      } catch {
+        // ignore network error
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleStatusChange = (id: string, newStatus: InfluencerRecord['status']) => {
+  const handleStatusChange = async (id: string, newStatus: InfluencerRecord['status']) => {
     setInfluencers((prev) =>
       prev.map((inf) => (inf.id === id ? { ...inf, status: newStatus } : inf))
     );
     showToast(`Creator status updated to ${newStatus}`);
+    try {
+      await fetch('/api/admin/influencers', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+    } catch {
+      // ignore
+    }
   };
 
-  const handleAddInfluencer = (e?: React.FormEvent) => {
+  const handleAddInfluencer = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
     const nameToSave = newName.trim() || 'Ramesh Soni (Creator)';
     const rawHandle = newHandle.trim() || 'surat_vyapar';
     const handleToSave = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
 
-    const newCreator: InfluencerRecord = {
+    let newCreator: InfluencerRecord = {
       id: `inf-${Date.now()}`,
       name: nameToSave,
       handle: handleToSave,
@@ -186,6 +217,20 @@ export default function InfluencersPage() {
       contactEmail: newEmail.trim() || 'creator@domain.com',
       contactPhone: newPhone.trim() || '+91 98765 43210',
     };
+
+    try {
+      const res = await fetch('/api/admin/influencers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newCreator),
+      });
+      const data = await res.json();
+      if (res.ok && data.influencer) {
+        newCreator = data.influencer;
+      }
+    } catch {
+      // optimistic fallback
+    }
 
     setInfluencers([newCreator, ...influencers]);
     setModalOpen(false);
@@ -342,7 +387,7 @@ export default function InfluencersPage() {
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-400 tracking-tight">
-            1.39M
+            {summary.audienceReach}
           </div>
           <div className="text-[10px] sm:text-xs text-slate-400 mt-1.5 font-normal truncate">
             Tier 2 & 3 Indian merchants
@@ -361,7 +406,7 @@ export default function InfluencersPage() {
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
-            ₹13.5 Lakhs
+            {summary.attributedRevenue}
           </div>
           <div className="text-[10px] sm:text-xs text-slate-400 mt-1.5 font-normal truncate">
             Direct subscription conversions
@@ -450,7 +495,12 @@ export default function InfluencersPage() {
 
       {/* Influencers Cards Grid - Fully Responsive */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-        {filteredInfluencers.length === 0 ? (
+        {loading ? (
+          <div className="col-span-full rounded-2xl bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
+            <UserCheck className="w-10 h-10 text-purple-400/60 mx-auto mb-3 animate-pulse" />
+            <p className="text-xs text-slate-400">Loading creators from SU_AI_Backend...</p>
+          </div>
+        ) : filteredInfluencers.length === 0 ? (
           <div className="col-span-full rounded-2xl bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
             <UserCheck className="w-12 h-12 text-purple-400/50 mx-auto mb-3" />
             <h3 className="text-base font-semibold text-white">No creators match your filter</h3>
