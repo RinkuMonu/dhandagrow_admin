@@ -120,6 +120,11 @@ export default function NotificationsPage() {
     nightlyDigest: false
   });
 
+  const [backendStatus, setBackendStatus] = useState<{ connected: boolean; latencyMs: number }>({
+    connected: true,
+    latencyMs: 0,
+  });
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
@@ -127,8 +132,19 @@ export default function NotificationsPage() {
 
   const fetchNotifications = async (isCancelled = () => false) => {
     try {
-      const res = await fetch('/api/admin/notifications', { cache: 'no-store' });
+      const [res, healthRes] = await Promise.all([
+        fetch('/api/admin/notifications', { cache: 'no-store' }),
+        fetch('/api/admin/backend-status', { cache: 'no-store' }).catch(() => null),
+      ]);
       const data = res.ok ? await res.json() : null;
+      const healthData = healthRes && healthRes.ok ? await healthRes.json() : null;
+      if (!isCancelled() && healthData) {
+        const h = healthData.health || healthData;
+        setBackendStatus({
+          connected: Boolean(h.connected),
+          latencyMs: Number(h.latencyMs || 0),
+        });
+      }
       if (!isCancelled() && data) {
         if (Array.isArray(data.notifications)) {
           setNotifications(data.notifications);
@@ -243,13 +259,20 @@ export default function NotificationsPage() {
       });
   }, [notifications, categoryFilter, searchQuery]);
 
-  // Separate Today vs Earlier
-  const todayNotifications = filteredNotifications.filter(
-    (n) => !n.timestamp.toLowerCase().includes('yesterday')
-  );
-  const earlierNotifications = filteredNotifications.filter((n) =>
-    n.timestamp.toLowerCase().includes('yesterday')
-  );
+  // Separate Today vs Yesterday & Earlier using actual createdAt date
+  const isNotificationToday = (n: ExtendedNotification & { createdAt?: string }) => {
+    if (n.createdAt) {
+      const d = new Date(n.createdAt);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toDateString() === new Date().toDateString();
+      }
+    }
+    const ts = (n.timestamp || '').toLowerCase();
+    return ts.includes('just now') || ts.includes('min') || ts.includes('hour');
+  };
+
+  const todayNotifications = filteredNotifications.filter(isNotificationToday);
+  const earlierNotifications = filteredNotifications.filter((n) => !isNotificationToday(n));
 
   const getNotificationCategoryBadge = (category: string) => {
     switch (category.toLowerCase()) {
@@ -474,12 +497,18 @@ export default function NotificationsPage() {
 
           <div className="my-2 sm:my-3">
             <div className="text-2xl sm:text-3xl font-bold text-[#10b981] font-mono tracking-tight">
-              99.98%
+              {backendStatus.connected
+                ? `${Math.max(90, 100 - securityCount * 0.25).toFixed(2).replace(/\.00$/, '')}%`
+                : 'Offline'}
             </div>
           </div>
 
           <div className="flex items-end justify-between">
-            <span className="text-[10px] sm:text-xs text-slate-400 truncate">All nodes ok</span>
+            <span className="text-[10px] sm:text-xs text-slate-400 truncate">
+              {backendStatus.connected
+                ? `SU AI Backend (${backendStatus.latencyMs}ms)`
+                : 'Backend Unreachable'}
+            </span>
             <div className="w-14 sm:w-20 h-5 sm:h-7 shrink-0">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 100 35">
                 <path

@@ -67,7 +67,8 @@ async function resolveAdminBackendId(): Promise<string> {
   } catch {
     // Fallback to default id
   }
-  return '6afc2246d7fbb9a519beb1b2';
+  cachedAdminBackendId = '6afc2246d7fbb9a519beb1b2';
+  return cachedAdminBackendId;
 }
 
 /**

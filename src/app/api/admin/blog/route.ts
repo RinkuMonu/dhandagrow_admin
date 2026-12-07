@@ -67,62 +67,59 @@ export async function GET(request: NextRequest) {
     total_views: 0
   };
 
-  // 1. Direct MongoDB Atlas Fetch
+  // 1. Try SU_AI_Backend FastAPI endpoint first
   try {
-    const mongoDb = await getMongoDb();
-    if (mongoDb) {
-      let query: any = {};
-      if (statusFilter !== 'all') {
-        query.published = statusFilter === 'published';
-      }
-      if (categoryFilter !== 'all') {
-        query.category = { $regex: new RegExp(`^${categoryFilter}$`, 'i') };
-      }
-      if (search) {
-        query.$or = [
-          { title: { $regex: search, $options: 'i' } },
-          { excerpt: { $regex: search, $options: 'i' } },
-          { author: { $regex: search, $options: 'i' } }
-        ];
-      }
-
-      const docs = await mongoDb.collection('blogs').find(query).sort({ created_at: -1 }).toArray();
-      if (Array.isArray(docs) && docs.length > 0) {
-        rawPosts = docs;
-
-        // Calculate global stats
-        const total = await mongoDb.collection('blogs').countDocuments({});
-        const published = await mongoDb.collection('blogs').countDocuments({ published: true });
-        const drafts = await mongoDb.collection('blogs').countDocuments({ published: false });
-        const viewsRes = await mongoDb.collection('blogs').aggregate([{ $group: { _id: null, sum: { $sum: '$views' } } }]).toArray();
-        const total_views = viewsRes[0]?.sum || 0;
-
-        stats = { total, published, drafts, total_views };
+    const backendRes = await getBackendAdminBlogs({
+      status: statusFilter,
+      category: categoryFilter,
+      search: search
+    });
+    if (backendRes?.posts && Array.isArray(backendRes.posts)) {
+      rawPosts = backendRes.posts;
+      if (backendRes.stats) {
+        stats = backendRes.stats;
       }
     }
   } catch (err) {
-    console.error('Direct MongoDB blog fetch error:', err);
+    console.error('Backend blogs fetch error:', err);
   }
 
-  // 2. Fallback to SU_AI_Backend FastAPI endpoint
+  // 2. Fallback to Direct MongoDB Atlas Fetch only if SU_AI_Backend returned nothing
   if (rawPosts.length === 0) {
     try {
-      const health = await checkBackendHealth();
-      if (health.connected) {
-        const backendRes = await getBackendAdminBlogs({
-          status: statusFilter,
-          category: categoryFilter,
-          search: search
-        });
-        if (backendRes?.posts && Array.isArray(backendRes.posts)) {
-          rawPosts = backendRes.posts;
-          if (backendRes.stats) {
-            stats = backendRes.stats;
-          }
+      const mongoDb = await getMongoDb();
+      if (mongoDb) {
+        let query: any = {};
+        if (statusFilter !== 'all') {
+          query.published = statusFilter === 'published';
+        }
+        if (categoryFilter !== 'all') {
+          query.category = { $regex: new RegExp(`^${categoryFilter}$`, 'i') };
+        }
+        if (search) {
+          query.$or = [
+            { title: { $regex: search, $options: 'i' } },
+            { excerpt: { $regex: search, $options: 'i' } },
+            { author: { $regex: search, $options: 'i' } }
+          ];
+        }
+
+        const docs = await mongoDb.collection('blogs').find(query).sort({ created_at: -1 }).toArray();
+        if (Array.isArray(docs) && docs.length > 0) {
+          rawPosts = docs;
+
+          // Calculate global stats
+          const total = await mongoDb.collection('blogs').countDocuments({});
+          const published = await mongoDb.collection('blogs').countDocuments({ published: true });
+          const drafts = await mongoDb.collection('blogs').countDocuments({ published: false });
+          const viewsRes = await mongoDb.collection('blogs').aggregate([{ $group: { _id: null, sum: { $sum: '$views' } } }]).toArray();
+          const total_views = viewsRes[0]?.sum || 0;
+
+          stats = { total, published, drafts, total_views };
         }
       }
     } catch (err) {
-      console.error('Backend blogs fallback error:', err);
+      console.error('Direct MongoDB blog fetch error:', err);
     }
   }
 
