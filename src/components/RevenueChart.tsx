@@ -48,7 +48,7 @@ export function RevenueChart({
 }: RevenueChartProps) {
   const [activeTab, setActiveTab] = useState<'flow' | 'trend' | 'both'>('flow');
   const [activeRange, setActiveRange] = useState<'6m' | '12m'>('6m');
-  const [hoveredPoint, setHoveredPoint] = useState<MonthlyData | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const currentData = activeRange === '6m' ? trendData.slice(-6) : trendData.slice(-12);
   const maxRevenue = Math.max(1, ...currentData.map((d) => Number(d.revenue) || 0));
@@ -80,6 +80,9 @@ export function RevenueChart({
     return { x, y, data: d };
   });
 
+  const activePoint = hoveredIndex !== null ? points[hoveredIndex] ?? null : null;
+  const hoveredPoint = activePoint?.data ?? null;
+
   const pathD = points.reduce((acc, p, index) => {
     return `${acc} ${index === 0 ? 'M' : 'L'} ${p.x} ${p.y}`;
   }, '');
@@ -88,6 +91,12 @@ export function RevenueChart({
     points.length > 0
       ? `${pathD} L ${points[points.length - 1].x} ${height - paddingY} L ${points[0].x} ${height - paddingY} Z`
       : '';
+
+  const activeLeftPct = activePoint ? (activePoint.x / width) * 100 : 50;
+  const activeTopPct = activePoint ? (activePoint.y / height) * 100 : 50;
+  const showBelowPoint = activeTopPct < 42;
+  const translateX =
+    activeLeftPct < 18 ? '-15%' : activeLeftPct > 82 ? '-85%' : '-50%';
 
   return (
     <div className="bg-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 relative shadow-lg shadow-black/20 h-full flex flex-col justify-between">
@@ -173,7 +182,10 @@ export function RevenueChart({
           {(activeTab === 'trend' || activeTab === 'both') && (
             <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10 animate-in fade-in duration-150">
               <button
-                onClick={() => setActiveRange('6m')}
+                onClick={() => {
+                  setActiveRange('6m');
+                  setHoveredIndex(null);
+                }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                   activeRange === '6m'
                     ? 'bg-white/15 text-white border border-white/20'
@@ -183,7 +195,10 @@ export function RevenueChart({
                 6M
               </button>
               <button
-                onClick={() => setActiveRange('12m')}
+                onClick={() => {
+                  setActiveRange('12m');
+                  setHoveredIndex(null);
+                }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                   activeRange === '12m'
                     ? 'bg-white/15 text-white border border-white/20'
@@ -220,7 +235,7 @@ export function RevenueChart({
 
       {/* VIEW 2: MONTHLY GROWTH TREND (LINE CHART) */}
       {(activeTab === 'trend' || activeTab === 'both') && (
-        <div className="relative w-full flex-1 flex flex-col justify-between overflow-hidden animate-in fade-in duration-150">
+        <div className="relative w-full flex-1 flex flex-col justify-between overflow-visible animate-in fade-in duration-150">
           <div className="h-10 mb-2 flex items-center justify-between text-xs gap-2">
             {hoveredPoint ? (
               <div className="flex items-center gap-3 sm:gap-4 bg-white/[0.06] px-3 py-1.5 rounded-xl border border-white/15 animate-in fade-in overflow-hidden">
@@ -240,7 +255,7 @@ export function RevenueChart({
               </div>
             ) : (
               <div className="text-slate-500 italic text-[11px] flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" /> Hover over any data point to inspect live monthly metrics
+                <Calendar className="w-3.5 h-3.5" /> Hover over any line point to inspect live monthly metrics
               </div>
             )}
             <div className="text-right font-mono text-[11px] text-slate-400 shrink-0">
@@ -253,57 +268,161 @@ export function RevenueChart({
               No monthly revenue history recorded yet.
             </div>
           ) : (
-            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 sm:h-56 select-none overflow-visible">
-              <defs>
-                <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#c084fc" stopOpacity="0.3" />
-                  <stop offset="60%" stopColor="#7d36fa" stopOpacity="0.1" />
-                  <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
-                </linearGradient>
-                <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#a855f7" />
-                  <stop offset="50%" stopColor="#c084fc" />
-                  <stop offset="100%" stopColor="#e879f9" />
-                </linearGradient>
-              </defs>
-
-              <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="rgba(255,255,255,0.1)" />
-
-              {areaD && <path d={areaD} fill="url(#revenueGradient)" />}
-              {pathD && (
-                <path
-                  d={pathD}
-                  fill="none"
-                  stroke="url(#lineStroke)"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+            <div className="relative w-full h-48 sm:h-56 select-none">
+              {/* Floating Tooltip Popup (Reports style) */}
+              {activePoint && (
+                <div
+                  className="absolute pointer-events-none z-30 flex flex-col items-center transition-all duration-150"
+                  style={{
+                    left: `${activeLeftPct}%`,
+                    top: `${activeTopPct}%`,
+                    transform: showBelowPoint
+                      ? `translate(${translateX}, 16px)`
+                      : `translate(${translateX}, calc(-100% - 16px))`,
+                  }}
+                >
+                  {showBelowPoint && (
+                    <div className="w-2.5 h-2.5 bg-[#0b1426] border-l border-t border-purple-500/60 transform rotate-45 -mb-1.5 z-10" />
+                  )}
+                  <div className="bg-[#0b1426]/95 border border-purple-500/60 rounded-xl px-3.5 py-2 shadow-2xl shadow-purple-950/90 backdrop-blur-md min-w-[145px]">
+                    <div className="text-[11px] text-slate-400 font-medium text-center">
+                      {activePoint.data.month}
+                    </div>
+                    <div className="text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-1.5 mt-0.5">
+                      <span className="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7]" />
+                      <span>₹{Math.round(activePoint.data.revenue).toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="text-[10px] font-semibold text-sky-400 flex items-center justify-center gap-1.5 mt-1 whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                      <span>
+                        Txns: {activePoint.data.transactions || 0} • Users: {activePoint.data.users || 0}
+                      </span>
+                    </div>
+                    {typeof activePoint.data.aiJobs === 'number' && (
+                      <div className="text-[10px] text-emerald-400 text-center mt-0.5 font-medium">
+                        AI Jobs: {activePoint.data.aiJobs}
+                      </div>
+                    )}
+                  </div>
+                  {!showBelowPoint && (
+                    <div className="w-2.5 h-2.5 bg-[#0b1426] border-r border-b border-purple-500/60 transform rotate-45 -mt-1.5" />
+                  )}
+                </div>
               )}
 
-              {points.map((p, i) => (
-                <g key={i} className="cursor-pointer" onMouseEnter={() => setHoveredPoint(p.data)} onMouseLeave={() => setHoveredPoint(null)}>
-                  <circle
-                    cx={p.x}
-                    cy={p.y}
-                    r="6"
-                    className="fill-[#081226] stroke-[#c084fc] stroke-[2.5px] hover:r-8 hover:stroke-white transition-all"
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                preserveAspectRatio="none"
+                className="w-full h-full select-none overflow-visible"
+                onMouseLeave={() => setHoveredIndex(null)}
+              >
+                <defs>
+                  <filter id="dash-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#a855f7" floodOpacity="0.85" />
+                  </filter>
+                  <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#c084fc" stopOpacity="0.3" />
+                    <stop offset="60%" stopColor="#7d36fa" stopOpacity="0.1" />
+                    <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#a855f7" />
+                    <stop offset="50%" stopColor="#c084fc" />
+                    <stop offset="100%" stopColor="#e879f9" />
+                  </linearGradient>
+                </defs>
+
+                <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="rgba(255,255,255,0.1)" />
+
+                {areaD && <path d={areaD} fill="url(#revenueGradient)" />}
+                {pathD && (
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke="url(#lineStroke)"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    filter="url(#dash-neon-glow)"
                   />
-                  <text
-                    x={p.x}
-                    y={height - 10}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fill="#94a3b8"
-                    className="font-medium"
-                  >
-                    {p.data.month}
-                  </text>
-                </g>
-              ))}
-            </svg>
+                )}
+
+                {/* Vertical Dashed Guideline on Hover */}
+                {activePoint && (
+                  <line
+                    x1={activePoint.x}
+                    y1={activePoint.y}
+                    x2={activePoint.x}
+                    y2={height - paddingY}
+                    stroke="#a855f7"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 3"
+                    opacity="0.85"
+                  />
+                )}
+
+                {/* Data Points & X-Axis Labels */}
+                {points.map((p, i) => {
+                  const isActive = i === hoveredIndex;
+                  return (
+                    <g key={i}>
+                      {isActive && (
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r="12"
+                          fill="rgba(192, 132, 252, 0.2)"
+                          stroke="#c084fc"
+                          strokeWidth="1.5"
+                          className="animate-pulse"
+                        />
+                      )}
+                      <circle
+                        cx={p.x}
+                        cy={p.y}
+                        r={isActive ? 6.5 : 5.5}
+                        fill={isActive ? '#ffffff' : '#081226'}
+                        stroke={isActive ? '#a855f7' : '#c084fc'}
+                        strokeWidth={isActive ? 3.5 : 2.5}
+                        filter={isActive ? 'url(#dash-neon-glow)' : undefined}
+                        className="transition-all duration-150"
+                      />
+                      <text
+                        x={p.x}
+                        y={height - 10}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fill={isActive ? '#d8b4fe' : '#94a3b8'}
+                        className={isActive ? 'font-bold transition-colors' : 'font-medium transition-colors'}
+                      >
+                        {p.data.month}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Full-Width Hover Columns */}
+                {points.map((p, i) => {
+                  const leftEdge = i === 0 ? 0 : (points[i - 1].x + p.x) / 2;
+                  const rightEdge = i === points.length - 1 ? width : (p.x + points[i + 1].x) / 2;
+                  return (
+                    <rect
+                      key={`hover-${i}`}
+                      x={leftEdge}
+                      y={0}
+                      width={Math.max(1, rightEdge - leftEdge)}
+                      height={height}
+                      fill="transparent"
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredIndex(i)}
+                      onClick={() => setHoveredIndex(i)}
+                    />
+                  );
+                })}
+              </svg>
+            </div>
           )}
 
           {/* Footer Summary stats for Trend View */}
