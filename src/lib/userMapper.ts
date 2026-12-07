@@ -44,11 +44,44 @@ export function mapMongoUserToBusinessUser(u: any, idx = 0): BusinessUser {
     u.logo ||
     u.logo_url;
 
-  // Plan
-  const plan =
-    u.plan ||
+  // Plan (normalize strictly from backend/MongoDB subscription data; never invent Pro or paid tiers)
+  const rawPlan = String(
+    u.raw_plan_id ||
+    u.plan_id ||
+    u.active_plan_id ||
     u.subscription_plan ||
-    (role === 'influencer' ? 'Pro Plus' : (role === 'admin' ? 'Enterprise' : 'Pro'));
+    u.plan ||
+    ''
+  ).trim();
+  const planUp = rawPlan.toUpperCase();
+  let plan = 'Free';
+  if (role === 'admin' && !rawPlan) {
+    plan = 'Enterprise';
+  } else if (!rawPlan || planUp === 'FREE' || planUp === 'NONE' || planUp === 'NULL') {
+    plan = 'Free';
+  } else if (['PRO_STARTER', 'STARTER', 'BASIC', 'PRO_MONTHLY'].includes(planUp)) {
+    plan = 'Pro';
+  } else if (['PRO_PLUS', 'PRO PLUS', 'GROWTH', 'PRO', 'PRO_ANNUAL'].includes(planUp)) {
+    // Preserve already-formatted 'Pro' from backend subscription_plan when raw_plan_id was STARTER
+    plan = u.subscription_plan === 'Pro' && rawPlan === 'Pro' ? 'Pro' : 'Pro Plus';
+  } else if (['BUSINESS', 'BUSINESS_PRO'].includes(planUp)) {
+    plan = 'Business';
+  } else if (['BUSINESS_PREMIUM', 'BUSINESS PREMIUM', 'ENTERPRISE', 'INFLUENCER'].includes(planUp)) {
+    plan = 'Business Premium';
+  } else if (['TEST_PLAN', 'TEST', 'TEST PLAN'].includes(planUp)) {
+    plan = 'Test Plan';
+  } else {
+    plan = rawPlan;
+  }
+
+  // Billing Cycle
+  const rawCycle = String(u.billing_cycle || u.billingCycle || 'Monthly').toLowerCase();
+  const billingCycle =
+    rawCycle === 'yearly' || rawCycle === 'annual'
+      ? 'Yearly'
+      : rawCycle === 'quarterly'
+      ? 'Quarterly'
+      : 'Monthly';
 
   // Status
   let status: 'active' | 'inactive' | 'suspended' = 'active';
@@ -61,7 +94,26 @@ export function mapMongoUserToBusinessUser(u: any, idx = 0): BusinessUser {
   // Dates
   const joinedDate = u.created_at
     ? new Date(u.created_at).toISOString().split('T')[0]
-    : '2026-11-13';
+    : 'Not recorded';
+
+  const lastActive = u.last_login_at
+    ? new Date(u.last_login_at).toISOString().split('T')[0]
+    : u.updated_at
+    ? new Date(u.updated_at).toISOString().split('T')[0]
+    : 'N/A';
+
+  const creditsTotal =
+    typeof u.credits_total === 'number'
+      ? u.credits_total
+      : role === 'admin'
+      ? 0
+      : 50;
+  const creditsUsed =
+    typeof u.credits_used === 'number'
+      ? u.credits_used
+      : typeof u.credits_remaining === 'number'
+      ? Math.max(0, creditsTotal - u.credits_remaining)
+      : 0;
 
   return {
     id: uId,
@@ -80,17 +132,17 @@ export function mapMongoUserToBusinessUser(u: any, idx = 0): BusinessUser {
     followerCount: u.follower_count || undefined,
     website: u.website || u.website_url || undefined,
     plan,
-    billingCycle: u.billing_cycle || 'Monthly',
-    planAmount: u.plan_amount || (role === 'influencer' ? 1499 : (role === 'admin' ? 0 : 799)),
+    billingCycle,
+    planAmount: typeof u.plan_amount === 'number' ? u.plan_amount : 0,
     status,
     joinedDate,
-    lastActive: 'Today',
-    aiCreditsUsed: u.credits_used || (role === 'admin' ? 0 : 45),
-    aiCreditsTotal: u.credits_total || (role === 'influencer' ? 1550 : 350),
-    revenueGenerated: u.revenue || (role === 'influencer' ? 15000 : 25000),
+    lastActive,
+    aiCreditsUsed: creditsUsed,
+    aiCreditsTotal: creditsTotal,
+    revenueGenerated: typeof u.revenue === 'number' ? u.revenue : 0,
     socialAccountsConnected: Array.isArray(u.authProviders)
       ? u.authProviders.length
-      : (u.social_connections_count || 1),
+      : (u.social_connections_count || 0),
     firstName: u.firstName || undefined,
     lastName: u.lastName || undefined,
     emailVerified: Boolean(u.email_verified),

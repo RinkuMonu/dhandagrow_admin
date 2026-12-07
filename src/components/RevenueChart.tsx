@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Calendar, ArrowUpRight, TrendingUp, Workflow, Sparkles, Layers } from 'lucide-react';
+import type { RevenueFlowData, RevenueFlowStats } from './RevenueFlow';
 
 const RevenueFlow = dynamic(() => import('./RevenueFlow'), {
   ssr: false,
@@ -13,57 +14,89 @@ const RevenueFlow = dynamic(() => import('./RevenueFlow'), {
   ),
 });
 
-interface MonthlyData {
+export interface MonthlyData {
+  monthKey?: string;
   month: string;
-  revenue: number; // in INR
+  revenue: number;
+  baseRevenue?: number;
+  gst?: number;
+  transactions?: number;
+  payingUsers?: number;
   users: number;
-  aiTokensMillions: number;
+  aiJobs?: number;
 }
 
-export function RevenueChart() {
+export interface RevenueChartStats extends RevenueFlowStats {
+  total_revenue?: number;
+  total_base_revenue?: number;
+  total_gst_collected?: number;
+  paid_subscriptions?: number;
+}
+
+interface RevenueChartProps {
+  trendData?: MonthlyData[];
+  flowData?: RevenueFlowData | null;
+  stats?: RevenueChartStats | null;
+  loading?: boolean;
+}
+
+export function RevenueChart({
+  trendData = [],
+  flowData = null,
+  stats = null,
+  loading = false,
+}: RevenueChartProps) {
   const [activeTab, setActiveTab] = useState<'flow' | 'trend' | 'both'>('flow');
   const [activeRange, setActiveRange] = useState<'6m' | '12m'>('6m');
-  const [hoveredPoint, setHoveredPoint] = useState<MonthlyData | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const data6m: MonthlyData[] = [
-    { month: 'Jun', revenue: 680000, users: 920, aiTokensMillions: 12.4 },
-    { month: 'Jul', revenue: 840000, users: 1140, aiTokensMillions: 16.8 },
-    { month: 'Aug', revenue: 990000, users: 1320, aiTokensMillions: 19.5 },
-    { month: 'Sep', revenue: 1150000, users: 1540, aiTokensMillions: 22.1 },
-    { month: 'Oct', revenue: 1320000, users: 1710, aiTokensMillions: 26.4 },
-    { month: 'Nov', revenue: 1482500, users: 1842, aiTokensMillions: 31.8 }
-  ];
+  const currentData = activeRange === '6m' ? trendData.slice(-6) : trendData.slice(-12);
+  const maxRevenue = Math.max(1, ...currentData.map((d) => Number(d.revenue) || 0));
 
-  const data12m: MonthlyData[] = [
-    { month: 'Dec', revenue: 320000, users: 410, aiTokensMillions: 5.2 },
-    { month: 'Jan', revenue: 410000, users: 560, aiTokensMillions: 7.1 },
-    { month: 'Feb', revenue: 520000, users: 700, aiTokensMillions: 9.3 },
-    { month: 'Mar', revenue: 610000, users: 810, aiTokensMillions: 10.9 },
-    { month: 'Apr', revenue: 650000, users: 880, aiTokensMillions: 11.5 },
-    { month: 'May', revenue: 660000, users: 900, aiTokensMillions: 11.9 },
-    ...data6m
-  ];
+  const totalRevenue = Number(stats?.total_revenue ?? flowData?.totalRevenue ?? 0);
+  const netRevenue = Number(stats?.total_base_revenue ?? flowData?.netRevenue ?? 0);
+  const netSharePct = totalRevenue > 0 ? ((netRevenue / totalRevenue) * 100).toFixed(0) : '0';
 
-  const currentData = activeRange === '6m' ? data6m : data12m;
-  const maxRevenue = Math.max(...currentData.map((d) => d.revenue));
+  const formatCompactINR = (val: number) => {
+    if (val >= 100000) return `₹${(val / 100000).toFixed(2)}L`;
+    if (val >= 1000) return `₹${(val / 1000).toFixed(1)}K`;
+    return `₹${Math.round(val)}`;
+  };
 
-  // Compute SVG polyline / path coordinates
+  // Compute SVG polyline coordinates safely for 0, 1, or N points
   const width = 640;
   const height = 220;
-  const paddingX = 40;
+  const paddingX = 48;
   const paddingY = 30;
 
   const points = currentData.map((d, index) => {
-    const x = paddingX + (index / (currentData.length - 1)) * (width - 2 * paddingX);
-    const y = height - paddingY - (d.revenue / maxRevenue) * (height - 2 * paddingY);
+    const denom = Math.max(1, currentData.length - 1);
+    const x =
+      currentData.length === 1
+        ? width / 2
+        : paddingX + (index / denom) * (width - 2 * paddingX);
+    const y =
+      height - paddingY - ((Number(d.revenue) || 0) / maxRevenue) * (height - 2 * paddingY);
     return { x, y, data: d };
   });
+
+  const activePoint = hoveredIndex !== null ? points[hoveredIndex] ?? null : null;
+  const hoveredPoint = activePoint?.data ?? null;
 
   const pathD = points.reduce((acc, p, index) => {
     return `${acc} ${index === 0 ? 'M' : 'L'} ${p.x} ${p.y}`;
   }, '');
 
-  const areaD = `${pathD} L ${points[points.length - 1].x} ${height - paddingY} L ${points[0].x} ${height - paddingY} Z`;
+  const areaD =
+    points.length > 0
+      ? `${pathD} L ${points[points.length - 1].x} ${height - paddingY} L ${points[0].x} ${height - paddingY} Z`
+      : '';
+
+  const activeLeftPct = activePoint ? (activePoint.x / width) * 100 : 50;
+  const activeTopPct = activePoint ? (activePoint.y / height) * 100 : 50;
+  const showBelowPoint = activeTopPct < 42;
+  const translateX =
+    activeLeftPct < 18 ? '-15%' : activeLeftPct > 82 ? '-85%' : '-50%';
 
   return (
     <div className="bg-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 relative shadow-lg shadow-black/20 h-full flex flex-col justify-between">
@@ -76,7 +109,7 @@ export function RevenueChart() {
                 ? 'Revenue & Cash Distribution'
                 : activeTab === 'both'
                 ? 'Revenue & Flow Analytics'
-                : 'Revenue & Business Growth'}
+                : 'Monthly Revenue & Growth'}
             </h2>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-medium flex items-center gap-1 border shrink-0 ${
@@ -87,25 +120,26 @@ export function RevenueChart() {
             >
               {activeTab === 'flow' ? (
                 <>
-                  <Sparkles className="w-3 h-3" /> ₹6.5L Net (65%)
+                  <Sparkles className="w-3 h-3" />{' '}
+                  {loading ? 'Syncing...' : `${formatCompactINR(netRevenue)} Base (${netSharePct}%)`}
                 </>
               ) : (
                 <>
-                  <ArrowUpRight className="w-3 h-3" /> +24.8% MoM
+                  <ArrowUpRight className="w-3 h-3" />{' '}
+                  {loading ? 'Syncing...' : `${stats?.successful_transactions || 0} Paid Txns`}
                 </>
               )}
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1 truncate">
             {activeTab === 'flow'
-              ? 'Real-time Sankey mapping of subscription & AI sales into operations and net margin'
-              : 'Monthly merchant billing records and AI token add-ons collected across India'}
+              ? 'Live MongoDB Sankey mapping across plan tiers, gateways, base revenue & GST'
+              : 'Verified monthly collections, user signups and AI activity from SU AI Backend'}
           </p>
         </div>
 
         {/* View Switcher & Range Buttons */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          {/* View Tabs: Flow vs Trend vs Both */}
           <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10">
             <button
               onClick={() => setActiveTab('flow')}
@@ -145,11 +179,13 @@ export function RevenueChart() {
             </button>
           </div>
 
-          {/* Time Range Selector (shown when Trend or Both is active) */}
           {(activeTab === 'trend' || activeTab === 'both') && (
             <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10 animate-in fade-in duration-150">
               <button
-                onClick={() => setActiveRange('6m')}
+                onClick={() => {
+                  setActiveRange('6m');
+                  setHoveredIndex(null);
+                }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                   activeRange === '6m'
                     ? 'bg-white/15 text-white border border-white/20'
@@ -159,7 +195,10 @@ export function RevenueChart() {
                 6M
               </button>
               <button
-                onClick={() => setActiveRange('12m')}
+                onClick={() => {
+                  setActiveRange('12m');
+                  setHoveredIndex(null);
+                }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                   activeRange === '12m'
                     ? 'bg-white/15 text-white border border-white/20'
@@ -176,7 +215,12 @@ export function RevenueChart() {
       {/* VIEW 1: REVENUE FLOW (SANKEY) */}
       {(activeTab === 'flow' || activeTab === 'both') && (
         <div className="w-full flex-1 flex flex-col justify-between">
-          <RevenueFlow standalone={false} />
+          <RevenueFlow
+            standalone={false}
+            flowData={flowData}
+            stats={stats}
+            loading={loading}
+          />
         </div>
       )}
 
@@ -191,108 +235,229 @@ export function RevenueChart() {
 
       {/* VIEW 2: MONTHLY GROWTH TREND (LINE CHART) */}
       {(activeTab === 'trend' || activeTab === 'both') && (
-        <div className="relative w-full flex-1 flex flex-col justify-between overflow-hidden animate-in fade-in duration-150">
-          {/* Hover details badge */}
-          <div className="h-10 mb-2 flex items-center justify-between text-xs">
+        <div className="relative w-full flex-1 flex flex-col justify-between overflow-visible animate-in fade-in duration-150">
+          <div className="h-10 mb-2 flex items-center justify-between text-xs gap-2">
             {hoveredPoint ? (
-              <div className="flex items-center gap-3 sm:gap-4 bg-white/[0.06] px-3 py-1.5 rounded-xl border border-white/15 animate-in fade-in">
-                <span className="font-bold text-white">{hoveredPoint.month} 2026:</span>
-                <span className="text-[#c084fc] font-mono font-bold">
-                  ₹{hoveredPoint.revenue.toLocaleString('en-IN')}
+              <div className="flex items-center gap-3 sm:gap-4 bg-white/[0.06] px-3 py-1.5 rounded-xl border border-white/15 animate-in fade-in overflow-hidden">
+                <span className="font-bold text-white shrink-0">{hoveredPoint.month}:</span>
+                <span className="text-[#c084fc] font-mono font-bold shrink-0">
+                  ₹{Math.round(hoveredPoint.revenue).toLocaleString('en-IN')}
                 </span>
-                <span className="text-slate-400">
-                  Active Users: <strong className="text-white">{hoveredPoint.users}</strong>
+                <span className="text-slate-400 shrink-0">
+                  Txns: <strong className="text-white">{hoveredPoint.transactions || 0}</strong>
                 </span>
-                <span className="text-slate-400 hidden sm:inline">
-                  AI Tokens: <strong className="text-purple-300">{hoveredPoint.aiTokensMillions}M</strong>
+                <span className="text-slate-400 hidden sm:inline shrink-0">
+                  Signups: <strong className="text-emerald-300">{hoveredPoint.users || 0}</strong>
+                </span>
+                <span className="text-slate-400 hidden md:inline shrink-0">
+                  AI Jobs: <strong className="text-purple-300">{hoveredPoint.aiJobs || 0}</strong>
                 </span>
               </div>
             ) : (
               <div className="text-slate-500 italic text-[11px] flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" /> Hover over any data point to inspect month-end metrics
+                <Calendar className="w-3.5 h-3.5" /> Hover over any line point to inspect live monthly metrics
               </div>
             )}
-            <div className="text-right font-mono text-[11px] text-slate-400">
-              Peak: ₹{(maxRevenue / 100000).toFixed(2)} Lakhs
+            <div className="text-right font-mono text-[11px] text-slate-400 shrink-0">
+              Peak: {formatCompactINR(maxRevenue)}
             </div>
           </div>
 
-          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 sm:h-56 select-none overflow-visible">
-            <defs>
-              <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#c084fc" stopOpacity="0.3" />
-                <stop offset="60%" stopColor="#7d36fa" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
-              </linearGradient>
-              <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#a855f7" />
-                <stop offset="50%" stopColor="#c084fc" />
-                <stop offset="100%" stopColor="#e879f9" />
-              </linearGradient>
-            </defs>
-
-            {/* Grid lines */}
-            <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-            <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-            <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="rgba(255,255,255,0.1)" />
-
-            {/* Shaded Area */}
-            <path d={areaD} fill="url(#revenueGradient)" />
-
-            {/* Main Trend Line */}
-            <path
-              d={pathD}
-              fill="none"
-              stroke="url(#lineStroke)"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Interactive Data Points */}
-            {points.map((p, i) => (
-              <g key={i} className="cursor-pointer" onMouseEnter={() => setHoveredPoint(p.data)} onMouseLeave={() => setHoveredPoint(null)}>
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r="6"
-                  className="fill-[#081226] stroke-[#c084fc] stroke-[2.5px] hover:r-8 hover:stroke-white transition-all"
-                />
-                <text
-                  x={p.x}
-                  y={height - 10}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fill="#94a3b8"
-                  className="font-medium"
+          {points.length === 0 ? (
+            <div className="h-48 sm:h-56 flex items-center justify-center text-xs text-slate-400">
+              No monthly revenue history recorded yet.
+            </div>
+          ) : (
+            <div className="relative w-full h-48 sm:h-56 select-none">
+              {/* Floating Tooltip Popup (Reports style) */}
+              {activePoint && (
+                <div
+                  className="absolute pointer-events-none z-30 flex flex-col items-center transition-all duration-150"
+                  style={{
+                    left: `${activeLeftPct}%`,
+                    top: `${activeTopPct}%`,
+                    transform: showBelowPoint
+                      ? `translate(${translateX}, 16px)`
+                      : `translate(${translateX}, calc(-100% - 16px))`,
+                  }}
                 >
-                  {p.data.month}
-                </text>
-              </g>
-            ))}
-          </svg>
+                  {showBelowPoint && (
+                    <div className="w-2.5 h-2.5 bg-[#0b1426] border-l border-t border-purple-500/60 transform rotate-45 -mb-1.5 z-10" />
+                  )}
+                  <div className="bg-[#0b1426]/95 border border-purple-500/60 rounded-xl px-3.5 py-2 shadow-2xl shadow-purple-950/90 backdrop-blur-md min-w-[145px]">
+                    <div className="text-[11px] text-slate-400 font-medium text-center">
+                      {activePoint.data.month}
+                    </div>
+                    <div className="text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-1.5 mt-0.5">
+                      <span className="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7]" />
+                      <span>₹{Math.round(activePoint.data.revenue).toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="text-[10px] font-semibold text-sky-400 flex items-center justify-center gap-1.5 mt-1 whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                      <span>
+                        Txns: {activePoint.data.transactions || 0} • Users: {activePoint.data.users || 0}
+                      </span>
+                    </div>
+                    {typeof activePoint.data.aiJobs === 'number' && (
+                      <div className="text-[10px] text-emerald-400 text-center mt-0.5 font-medium">
+                        AI Jobs: {activePoint.data.aiJobs}
+                      </div>
+                    )}
+                  </div>
+                  {!showBelowPoint && (
+                    <div className="w-2.5 h-2.5 bg-[#0b1426] border-r border-b border-purple-500/60 transform rotate-45 -mt-1.5" />
+                  )}
+                </div>
+              )}
+
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                preserveAspectRatio="none"
+                className="w-full h-full select-none overflow-visible"
+                onMouseLeave={() => setHoveredIndex(null)}
+              >
+                <defs>
+                  <filter id="dash-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#a855f7" floodOpacity="0.85" />
+                  </filter>
+                  <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#c084fc" stopOpacity="0.3" />
+                    <stop offset="60%" stopColor="#7d36fa" stopOpacity="0.1" />
+                    <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#a855f7" />
+                    <stop offset="50%" stopColor="#c084fc" />
+                    <stop offset="100%" stopColor="#e879f9" />
+                  </linearGradient>
+                </defs>
+
+                <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="rgba(255,255,255,0.1)" />
+
+                {areaD && <path d={areaD} fill="url(#revenueGradient)" />}
+                {pathD && (
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke="url(#lineStroke)"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    filter="url(#dash-neon-glow)"
+                  />
+                )}
+
+                {/* Vertical Dashed Guideline on Hover */}
+                {activePoint && (
+                  <line
+                    x1={activePoint.x}
+                    y1={activePoint.y}
+                    x2={activePoint.x}
+                    y2={height - paddingY}
+                    stroke="#a855f7"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 3"
+                    opacity="0.85"
+                  />
+                )}
+
+                {/* Data Points & X-Axis Labels */}
+                {points.map((p, i) => {
+                  const isActive = i === hoveredIndex;
+                  return (
+                    <g key={i}>
+                      {isActive && (
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r="12"
+                          fill="rgba(192, 132, 252, 0.2)"
+                          stroke="#c084fc"
+                          strokeWidth="1.5"
+                          className="animate-pulse"
+                        />
+                      )}
+                      <circle
+                        cx={p.x}
+                        cy={p.y}
+                        r={isActive ? 6.5 : 5.5}
+                        fill={isActive ? '#ffffff' : '#081226'}
+                        stroke={isActive ? '#a855f7' : '#c084fc'}
+                        strokeWidth={isActive ? 3.5 : 2.5}
+                        filter={isActive ? 'url(#dash-neon-glow)' : undefined}
+                        className="transition-all duration-150"
+                      />
+                      <text
+                        x={p.x}
+                        y={height - 10}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fill={isActive ? '#d8b4fe' : '#94a3b8'}
+                        className={isActive ? 'font-bold transition-colors' : 'font-medium transition-colors'}
+                      >
+                        {p.data.month}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Full-Width Hover Columns */}
+                {points.map((p, i) => {
+                  const leftEdge = i === 0 ? 0 : (points[i - 1].x + p.x) / 2;
+                  const rightEdge = i === points.length - 1 ? width : (p.x + points[i + 1].x) / 2;
+                  return (
+                    <rect
+                      key={`hover-${i}`}
+                      x={leftEdge}
+                      y={0}
+                      width={Math.max(1, rightEdge - leftEdge)}
+                      height={height}
+                      fill="transparent"
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredIndex(i)}
+                      onClick={() => setHoveredIndex(i)}
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+          )}
 
           {/* Footer Summary stats for Trend View */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3.5 border-t border-white/[0.08] mt-3">
             <div className="p-3.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
-              <span className="text-[11px] text-slate-400 block font-medium">Total GMV</span>
-              <span className="text-base sm:text-lg font-bold text-white font-mono mt-1 block">₹64.6 Lakhs</span>
-              <span className="text-[10px] text-purple-400 block mt-0.5">Cumulative directory records</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Total Gross Revenue</span>
+              <span className="text-base sm:text-lg font-bold text-white font-mono mt-1 block">
+                {formatCompactINR(totalRevenue)}
+              </span>
+              <span className="text-[10px] text-purple-400 block mt-0.5">
+                Verified paid ledger
+              </span>
             </div>
             <div className="p-3.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-emerald-500/30 transition shadow-sm">
-              <span className="text-[11px] text-slate-400 block font-medium">Avg Subscription</span>
-              <span className="text-base sm:text-lg font-bold text-emerald-400 font-mono mt-1 block">₹118 / mo</span>
-              <span className="text-[10px] text-emerald-400/80 block mt-0.5">ARPU per merchant</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Avg Order Value</span>
+              <span className="text-base sm:text-lg font-bold text-emerald-400 font-mono mt-1 block">
+                ₹{Math.round(stats?.avg_order_value || 0).toLocaleString('en-IN')}
+              </span>
+              <span className="text-[10px] text-emerald-400/80 block mt-0.5">Per paid transaction</span>
             </div>
             <div className="p-3.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
-              <span className="text-[11px] text-slate-400 block font-medium">Active Subscriptions</span>
-              <span className="text-base sm:text-lg font-bold text-purple-300 font-mono mt-1 block">1,842 Shops</span>
-              <span className="text-[10px] text-purple-400/80 block mt-0.5">+142 added this month</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Paid Subscriptions</span>
+              <span className="text-base sm:text-lg font-bold text-purple-300 font-mono mt-1 block">
+                {(stats?.paid_subscriptions || 0).toLocaleString('en-IN')}
+              </span>
+              <span className="text-[10px] text-purple-400/80 block mt-0.5">Active non-free plans</span>
             </div>
             <div className="p-3.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-sky-500/30 transition shadow-sm">
               <span className="text-[11px] text-slate-400 block font-medium">Payment Success Rate</span>
-              <span className="text-base sm:text-lg font-bold text-sky-400 font-mono mt-1 block">99.4%</span>
-              <span className="text-[10px] text-sky-400/80 block mt-0.5">Razorpay Gateway sync</span>
+              <span className="text-base sm:text-lg font-bold text-sky-400 font-mono mt-1 block">
+                {stats?.payment_success_rate ?? 0}%
+              </span>
+              <span className="text-[10px] text-sky-400/80 block mt-0.5">
+                {stats?.successful_transactions || 0} settled txns
+              </span>
             </div>
           </div>
         </div>

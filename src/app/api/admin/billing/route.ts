@@ -1,209 +1,104 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
 import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/security';
-import { getBackendTransactions, checkBackendHealth, fetchFromBackend } from '@/lib/suAiBackend';
-import { Transaction } from '@/lib/types';
-import { createAdminNotification } from '@/lib/notifications';
+import { checkBackendHealth, getBackendBillingOverview } from '@/lib/suAiBackend';
+import { getMongoDb } from '@/lib/mongo';
+import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-
-function getDateRangeBounds(
-  range: string | null,
-  startDateParam: string | null,
-  endDateParam: string | null
-): {
-  start: Date;
-  end: Date;
-  prevStart: Date | null;
-  prevEnd: Date | null;
-  comparisonLabel: string;
-} | null {
-  const now = new Date();
-  const normalized = (range || '').trim().toLowerCase();
-
-  if (!normalized || normalized === 'all') return null;
-
-  if (normalized === 'today') {
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    const prevStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
-    const prevEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
-    return { start, end, prevStart, prevEnd, comparisonLabel: 'from yesterday' };
-  }
-
-  if (normalized === 'this week') {
-    const day = now.getDay();
-    const diffToMonday = day === 0 ? 6 : day - 1;
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday, 0, 0, 0, 0);
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    const prevStart = new Date(start);
-    prevStart.setDate(prevStart.getDate() - 7);
-    const prevEnd = new Date(start);
-    prevEnd.setMilliseconds(-1);
-    return { start, end, prevStart, prevEnd, comparisonLabel: 'from last week' };
-  }
-
-  if (normalized === 'this month') {
-    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-    const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
-    const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
-    return { start, end, prevStart, prevEnd, comparisonLabel: 'from last month' };
-  }
-
-  if (normalized === 'this year') {
-    const start = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
-    const end = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
-    const prevStart = new Date(now.getFullYear() - 1, 0, 1, 0, 0, 0, 0);
-    const prevEnd = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59, 999);
-    return { start, end, prevStart, prevEnd, comparisonLabel: 'from last year' };
-  }
-
-  if (normalized === 'custom') {
-    const start = startDateParam
-      ? new Date(`${startDateParam}T00:00:00.000`)
-      : new Date(0);
-    const end = endDateParam
-      ? new Date(`${endDateParam}T23:59:59.999`)
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
-    return { start, end, prevStart: null, prevEnd: null, comparisonLabel: 'in selected range' };
-  }
-
-  return null;
-}
-
-function formatPctChange(current: number, previous: number): { text: string; isPositive: boolean } {
-  if (previous === 0) {
-    if (current === 0) return { text: '0%', isPositive: true };
-    return { text: '+100%', isPositive: true };
-  }
-  const pct = Math.round(((current - previous) / previous) * 1000) / 10;
-  return {
-    text: `${pct >= 0 ? '+' : ''}${pct}%`,
-    isPositive: pct >= 0
-  };
-}
 
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const url = new URL(request.url);
-  const backendRes = await fetchFromBackend<Record<string, unknown>>(`/api/v1/admin/billing${url.search}`);
-  if (!backendRes.error && backendRes.data) {
-    return NextResponse.json(backendRes.data);
+  const health = await checkBackendHealth();
+  if (health.connected) {
+    const billingOverview = await getBackendBillingOverview().catch(() => null);
+    if (billingOverview && billingOverview.metrics) {
+      return NextResponse.json({
+        plans: billingOverview.plans || [],
+        transactions: billingOverview.transactions || [],
+        backendConnected: true,
+        metrics: {
+          ...billingOverview.metrics,
+          churnRate: `${(100 - (billingOverview.metrics.paymentSuccessRate || 100)).toFixed(1)}%`
+        }
+      });
+    }
   }
 
-  const range = url.searchParams.get('range');
-  const startDate = url.searchParams.get('startDate');
-  const endDate = url.searchParams.get('endDate');
-
-  const plans = db.getPlans();
-  let transactions: Transaction[] = [...db.getTransactions()];
-  let backendConnected = false;
-
+  // Fallback directly to MongoDB payment_transactions & subscriptions
   try {
-    const health = await checkBackendHealth();
-    backendConnected = health.connected;
-    if (backendConnected) {
-      const remoteTx = await getBackendTransactions().catch(() => null);
-      if (Array.isArray(remoteTx) && remoteTx.length > 0) {
-        const mappedRemote: Transaction[] = remoteTx.map((t: any, idx: number) => ({
-          id: String(t.id || t._id || `tx-backend-${idx}`),
-          invoiceNumber: t.invoice_number || `INV-2026-${String(idx + 1).padStart(4, '0')}`,
-          userName: t.user_name || t.business_name || 'Active Merchant',
-          userEmail: t.user_email || t.email || 'billing@dhandagrow.com',
-          planName: t.plan || t.plan_name || 'Pro',
-          amount: Number(t.amount) || 1199,
-          tax: Number(t.tax || t.gst) || Math.round((Number(t.amount) || 1199) * 0.18),
-          status: (
-            t.status === 'failed' || t.status === 'refunded' || t.status === 'pending'
-              ? t.status
-              : 'paid'
-          ) as 'paid' | 'pending' | 'failed' | 'refunded',
-          paymentMethod: 'Razorpay' as const,
-          date: t.created_at ? new Date(t.created_at).toISOString() : new Date().toISOString()
-        }));
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const [txDocs, aggDocs, activePaidSubs] = await Promise.all([
+        mongoDb.collection('payment_transactions').find({}).sort({ _id: -1 }).limit(150).toArray(),
+        mongoDb
+          .collection('payment_transactions')
+          .aggregate([
+            { $match: { status: 'success' } },
+            {
+              $group: {
+                _id: null,
+                gross: { $sum: { $ifNull: ['$amount', 0] } },
+                gst: { $sum: { $ifNull: ['$gst_amount', 0] } },
+                count: { $sum: 1 },
+              },
+            },
+          ])
+          .toArray(),
+        mongoDb.collection('subscriptions').countDocuments({
+          status: 'active',
+          plan_id: { $nin: [null, '', 'FREE', 'free'] },
+        }),
+      ]);
 
-        const existingIds = new Set(mappedRemote.map(t => t.id));
-        const uniqueLocal = transactions.filter(t => !existingIds.has(t.id));
-        transactions = [...mappedRemote, ...uniqueLocal];
-      }
+      const agg = aggDocs[0] || { gross: 0, gst: 0, count: 0 };
+      const totalRevenue = Number(agg.gross || 0);
+      const totalTax = Number(agg.gst || 0);
+
+      const transactions = txDocs.map((t: any) => ({
+        id: String(t._id),
+        invoiceNumber: t.invoice_number || t.order_id || `ORD-${String(t._id).slice(-6).toUpperCase()}`,
+        userName: t.user_name || 'DhandaGrow Merchant',
+        userEmail: t.user_email || t.invoice_email_recipient || 'billing@dhandagrow.com',
+        planName: t.plan_name || t.plan_id || 'Pro',
+        amount: Number(t.amount || 0),
+        tax: Number(t.gst_amount || 0),
+        status: (t.status === 'success' ? 'paid' : t.status === 'refunded' ? 'refunded' : t.status === 'failed' ? 'failed' : 'pending') as any,
+        paymentMethod: t.payment_mode || t.payment_gateway || 'Cashfree / PG',
+        date: t.created_at ? new Date(t.created_at).toISOString() : '',
+      }));
+
+      return NextResponse.json({
+        plans: db.getPlans(),
+        transactions,
+        backendConnected: false,
+        metrics: {
+          monthlyRecurringRevenue: totalRevenue,
+          totalRevenue,
+          totalTax,
+          activePaidSubscribers: activePaidSubs,
+          successfulTransactions: Number(agg.count || 0),
+          averageRevenuePerUser: activePaidSubs > 0 ? Math.round((totalRevenue / activePaidSubs) * 100) / 100 : 0,
+        },
+      });
     }
   } catch (err) {
-    // Graceful fallback
+    console.error('Billing MongoDB fallback error:', err);
   }
 
-  const bounds = getDateRangeBounds(range, startDate, endDate);
-  const filterByBounds = (txs: Transaction[], start: Date, end: Date) =>
-    txs.filter((t) => {
-      const txDate = new Date(t.date);
-      if (Number.isNaN(txDate.getTime())) return false;
-      return txDate >= start && txDate <= end;
-    });
-
-  const filteredTransactions = (
-    bounds ? filterByBounds(transactions, bounds.start, bounds.end) : transactions
-  ).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  const prevTransactions =
-    bounds && bounds.prevStart && bounds.prevEnd
-      ? filterByBounds(transactions, bounds.prevStart, bounds.prevEnd)
-      : [];
-
-  const paidTransactions = filteredTransactions.filter((t) => t.status === 'paid');
-  const totalRevenue = paidTransactions.reduce((acc, curr) => acc + curr.amount, 0);
-  const totalTax = paidTransactions.reduce((acc, curr) => acc + curr.tax, 0);
-  const successfulPayments = paidTransactions.length;
-  const failedPayments = filteredTransactions.filter((t) => t.status === 'failed').length;
-  const pendingPayments = filteredTransactions.filter((t) => t.status === 'pending').length;
-  const refundedPayments = filteredTransactions.filter((t) => t.status === 'refunded').length;
-  const totalCount = filteredTransactions.length;
-  const successRate =
-    totalCount > 0 ? Math.round((successfulPayments / totalCount) * 1000) / 10 : 0;
-
-  const prevPaid = prevTransactions.filter((t) => t.status === 'paid');
-  const prevRevenue = prevPaid.reduce((acc, curr) => acc + curr.amount, 0);
-  const prevSuccess = prevPaid.length;
-  const prevFailed = prevTransactions.filter((t) => t.status === 'failed').length;
-  const prevPending = prevTransactions.filter((t) => t.status === 'pending').length;
-
-  const hasComparison = Boolean(bounds && bounds.prevStart && bounds.prevEnd);
-  const revenueDelta = hasComparison ? formatPctChange(totalRevenue, prevRevenue) : null;
-  const successDelta = hasComparison ? formatPctChange(successfulPayments, prevSuccess) : null;
-  const failedDelta = hasComparison ? formatPctChange(failedPayments, prevFailed) : null;
-  const pendingDelta = hasComparison ? formatPctChange(pendingPayments, prevPending) : null;
-
   return NextResponse.json({
-    plans,
-    transactions: filteredTransactions,
-    backendConnected,
-    range: range || 'All',
+    plans: db.getPlans(),
+    transactions: [],
+    backendConnected: false,
     metrics: {
-      monthlyRecurringRevenue: totalRevenue,
-      totalRevenue,
-      totalTax,
-      successfulPayments,
-      failedPayments,
-      pendingPayments,
-      refundedPayments,
-      totalTransactions: totalCount,
-      successRate,
-      comparisonLabel: bounds?.comparisonLabel || 'overall',
-      revenueChangePct: revenueDelta?.text ?? null,
-      revenuePositive: revenueDelta?.isPositive ?? true,
-      successChangePct: successDelta?.text ?? null,
-      successPositive: successDelta?.isPositive ?? true,
-      failedChangePct: failedDelta?.text ?? null,
-      failedPositive: failedDelta?.isPositive ?? false,
-      pendingChangePct: pendingDelta?.text ?? null,
-      pendingPositive: pendingDelta?.isPositive ?? true,
-      activePaidSubscribers: 1842,
-      averageRevenuePerUser: 100.16,
-      churnRate: '1.2%'
-    }
+      monthlyRecurringRevenue: 0,
+      totalRevenue: 0,
+      totalTax: 0,
+      activePaidSubscribers: 0,
+      averageRevenuePerUser: 0,
+    },
   });
 }
 
@@ -216,14 +111,6 @@ export async function PATCH(request: NextRequest) {
   const { id, price, description, features } = body;
 
   if (!id) return NextResponse.json({ error: 'Plan ID is required' }, { status: 400 });
-
-  const backendRes = await fetchFromBackend<Record<string, unknown>>('/api/v1/admin/billing', {
-    method: 'PATCH',
-    body: JSON.stringify(body)
-  });
-  if (!backendRes.error && backendRes.data) {
-    return NextResponse.json(backendRes.data);
-  }
 
   const updated = db.updatePlan(id, {
     ...(price !== undefined ? { price: Number(price) } : {}),
@@ -243,14 +130,6 @@ export async function PATCH(request: NextRequest) {
     request.headers.get('user-agent') || 'Browser',
     `New price: ${updated.price}`
   );
-
-  await createAdminNotification({
-    title: `Pricing Plan Updated: ${updated.name}`,
-    message: `Plan price updated to ₹${updated.price} by ${admin?.name || 'Admin'}.`,
-    type: 'info',
-    category: 'Billing',
-    actionUrl: '/dashboard/billing'
-  });
 
   return NextResponse.json({ success: true, plan: updated });
 }

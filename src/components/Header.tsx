@@ -22,13 +22,19 @@ import { SearchModal } from './SearchModal';
 interface HeaderProps {
   onToggleMobileMenu: () => void;
   adminName?: string;
+  adminEmail?: string;
+  adminPhone?: string;
   adminRole?: string;
+  onProfileUpdate?: (updated: { name: string; email: string; phone: string }) => void;
 }
 
 export function Header({
   onToggleMobileMenu,
   adminName = 'Super Admin',
-  adminRole = 'SUPER_ADMIN'
+  adminEmail = '',
+  adminPhone = '',
+  adminRole = 'SUPER_ADMIN',
+  onProfileUpdate
 }: HeaderProps) {
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -36,10 +42,17 @@ export function Header({
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [name, setName] = useState(adminName);
-  const [email, setEmail] = useState('admin@dhandagrow.com');
-  const [phone, setPhone] = useState('+91 98765 43210');
+  const [email, setEmail] = useState(adminEmail);
+  const [phone, setPhone] = useState(adminPhone);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [backendStatus, setBackendStatus] = useState<{ connected: boolean; latencyMs?: number; title?: string } | null>(null);
+
+  useEffect(() => {
+    setName(adminName);
+    if (adminEmail !== undefined) setEmail(adminEmail);
+    if (adminPhone !== undefined) setPhone(adminPhone);
+  }, [adminName, adminEmail, adminPhone]);
 
   useEffect(() => {
     fetch('/api/admin/backend-status')
@@ -103,7 +116,7 @@ export function Header({
           );
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -222,7 +235,7 @@ export function Header({
                               body: JSON.stringify({ action: 'markRead', id: n.id })
                             })
                               .then(() => window.dispatchEvent(new Event('dhandagrow-notifications-updated')))
-                              .catch(() => {});
+                              .catch(() => { });
                           }
                           if (n.actionUrl) {
                             router.push(n.actionUrl);
@@ -230,11 +243,10 @@ export function Header({
                             router.push('/dashboard/notifications');
                           }
                         }}
-                        className={`p-2.5 rounded-xl transition flex items-start gap-2.5 cursor-pointer border ${
-                          n.read
-                            ? 'bg-white/[0.02] hover:bg-white/[0.06] border-white/5'
-                            : 'bg-purple-500/[0.08] hover:bg-purple-500/[0.14] border-purple-500/30'
-                        }`}
+                        className={`p-2.5 rounded-xl transition flex items-start gap-2.5 cursor-pointer border ${n.read
+                          ? 'bg-white/[0.02] hover:bg-white/[0.06] border-white/5'
+                          : 'bg-purple-500/[0.08] hover:bg-purple-500/[0.14] border-purple-500/30'
+                          }`}
                       >
                         {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
                         {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
@@ -289,12 +301,12 @@ export function Header({
               className="flex items-center gap-2 lg:gap-2.5  pl-2 pr-2 lg:pr-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer max-w-[190px] xl:max-w-[220px] "
             >
               <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#fc9a5d] to-[#f0449b] flex items-center justify-center text-black font-bold text-xs shadow-md">
-                {adminName.charAt(0)}
+                {name.charAt(0) || 'S'}
               </div>
               <div className="hidden md:flex flex-col text-left">
                 <span className="text-xs font-semibold text-white leading-tight truncate max-w-[100px] xl:max-w-[130px]">
-                  {adminName}</span>
-
+                  {name}
+                </span>
                 <span className="text-[10px] text-[#fc9a5d] font-mono leading-tight">{adminRole}</span>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden md:block" />
@@ -310,7 +322,7 @@ export function Header({
                 <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-24px)] glass-card p-2 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-3 py-2 border-b border-white/10 mb-1">
                     <div className="text-xs font-normal text-white">{name}</div>
-                    <div className="text-[10px] text-slate-400 font-mono">{email}</div>
+                    <div className="text-[10px] text-slate-400 font-mono">{email || '—'}</div>
                   </div>
 
                   <button
@@ -396,7 +408,7 @@ export function Header({
                 </div>
                 <div className="min-w-0 flex-1">
                   <span className="text-xs sm:text-sm font-semibold text-white block truncate">{name}</span>
-                  <span className="text-[11px] sm:text-xs text-slate-400 font-mono truncate block">{email}</span>
+                  <span className="text-[11px] sm:text-xs text-slate-400 font-mono truncate block">{email || '—'}</span>
                 </div>
               </div>
               <span className="text-[9px] sm:text-[10px] font-mono px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase shrink-0 whitespace-nowrap">
@@ -405,11 +417,35 @@ export function Header({
             </div>
 
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                setProfileModalOpen(false);
-                setToastMessage('Profile settings saved successfully');
-                setTimeout(() => setToastMessage(null), 3000);
+                setSavingProfile(true);
+                try {
+                  const res = await fetch('/api/auth/me', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error || 'Failed to save');
+                  if (data.admin) {
+                    setName(data.admin.name);
+                    setEmail(data.admin.email);
+                    setPhone(data.admin.phone || '');
+                    onProfileUpdate?.({
+                      name: data.admin.name,
+                      email: data.admin.email,
+                      phone: data.admin.phone || '',
+                    });
+                  }
+                  setProfileModalOpen(false);
+                  setToastMessage('Profile settings saved to MongoDB');
+                } catch {
+                  setToastMessage('Failed to save profile settings');
+                } finally {
+                  setSavingProfile(false);
+                  setTimeout(() => setToastMessage(null), 3000);
+                }
               }}
               className="relative z-10 space-y-4 sm:space-y-5 overflow-y-auto purple-scrollbar pr-0.5 flex-1 min-h-0"
             >
@@ -487,10 +523,11 @@ export function Header({
                 </button>
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-full text-xs font-medium text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer flex items-center justify-center gap-2 active:scale-95 text-center"
+                  disabled={savingProfile}
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-full text-xs font-medium text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition border border-purple-500/40 shadow-lg shadow-purple-950/40 cursor-pointer flex items-center justify-center gap-2 active:scale-95 text-center disabled:opacity-60"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Save Profile</span>
+                  <span>{savingProfile ? 'Saving...' : 'Save Profile'}</span>
                 </button>
               </div>
             </form>
@@ -511,4 +548,3 @@ export function Header({
     </>
   );
 }
-

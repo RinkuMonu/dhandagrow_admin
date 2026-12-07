@@ -82,7 +82,7 @@ export const navSections: NavSection[] = [
         name: 'Businesses & Users',
         href: '/dashboard/users',
         icon: Users,
-        badge: '1.8k',
+        badge: null,
       },
       {
         name: 'Brand Kit Management',
@@ -205,7 +205,7 @@ export const navSections: NavSection[] = [
         name: 'Leads & Inquiries',
         href: '/dashboard/leads',
         icon: Inbox,
-        badge: '4 New',
+        badge: null,
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
       },
@@ -231,7 +231,7 @@ export const navSections: NavSection[] = [
         name: 'Support & Customers',
         href: '/dashboard/support',
         icon: Headphones,
-        badge: '5 Open',
+        badge: null,
         badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
         badgePulse: true,
         subItems: [
@@ -302,6 +302,32 @@ export function Sidebar({
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [disabledCategories, setDisabledCategories] = useState<string[]>([]);
+
+  const [liveCounts, setLiveCounts] = useState<{
+    users?: number;
+    newLeads?: number;
+    openTickets?: number;
+  }>({});
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      fetch('/api/admin/overview', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/admin/leads', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/admin/support', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ]).then(([ovRes, leadsRes, supRes]) => {
+      if (!active) return;
+      const ov = ovRes.status === 'fulfilled' ? ovRes.value : null;
+      const ld = leadsRes.status === 'fulfilled' ? leadsRes.value : null;
+      const sp = supRes.status === 'fulfilled' ? supRes.value : null;
+      setLiveCounts({
+        users: typeof ov?.stats?.total_users === 'number' ? ov.stats.total_users : undefined,
+        newLeads: typeof ld?.summary?.newLeads === 'number' ? ld.summary.newLeads : undefined,
+        openTickets: typeof sp?.stats?.open === 'number' ? sp.stats.open : undefined,
+      });
+    });
+    return () => { active = false; };
+  }, []);
 
   // Submenu expansion state
   const [expandedSubmenus, setExpandedSubmenus] = useState<Record<string, boolean>>({
@@ -485,8 +511,8 @@ export function Sidebar({
               onClick={onCloseMobile}
               aria-label={item.name}
               className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
-                  ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
-                  : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
+                ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
+                : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
                 }`}
               style={
                 active
@@ -550,8 +576,8 @@ export function Sidebar({
           >
             <div
               className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${active
-                  ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-                  : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+                ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+                : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
                 }`}
               style={
                 active
@@ -621,8 +647,8 @@ export function Sidebar({
                       href={sub.href}
                       onClick={onCloseMobile}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 ${subActive
-                          ? 'text-white bg-purple-500/20 border border-purple-500/40 font-semibold'
-                          : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                        ? 'text-white bg-purple-500/20 border border-purple-500/40 font-semibold'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                         }`}
                     >
                       {SubIcon && <SubIcon className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
@@ -653,8 +679,8 @@ export function Sidebar({
           href={item.href}
           onClick={onCloseMobile}
           className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${active
-              ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-              : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+            ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+            : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
             }`}
           style={
             active
@@ -718,8 +744,8 @@ export function Sidebar({
       {/* Brand Header */}
       <div
         className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed
-            ? 'h-16 lg:h-[68px] xl:h-[72px] p-2.5 xl:p-3 justify-center'
-            : 'h-16 lg:h-[68px] xl:h-[72px] px-3 lg:px-3.5 xl:px-4 py-3 justify-between'
+          ? 'h-16 lg:h-[68px] xl:h-[72px] p-2.5 xl:p-3 justify-center'
+          : 'h-16 lg:h-[68px] xl:h-[72px] px-3 lg:px-3.5 xl:px-4 py-3 justify-between'
           }`}
       >
         {collapsed ? (
@@ -793,98 +819,111 @@ export function Sidebar({
         const visibleNavSections = navSections
           .map((section) => ({
             ...section,
-            items: section.items.filter((item) => {
-              const catId = SIDEBAR_HREF_TO_CATEGORY[item.href];
-              return !catId || !disabledCategories.includes(catId);
-            }),
+            items: section.items
+              .filter((item) => {
+                const catId = SIDEBAR_HREF_TO_CATEGORY[item.href];
+                return !catId || !disabledCategories.includes(catId);
+              })
+              .map((item) => {
+                if (item.href === '/dashboard/users' && liveCounts.users !== undefined) {
+                  return { ...item, badge: liveCounts.users.toLocaleString('en-IN') };
+                }
+                if (item.href === '/dashboard/leads' && liveCounts.newLeads && liveCounts.newLeads > 0) {
+                  return { ...item, badge: `${liveCounts.newLeads} New` };
+                }
+                if (item.href === '/dashboard/support' && liveCounts.openTickets && liveCounts.openTickets > 0) {
+                  return { ...item, badge: `${liveCounts.openTickets} Open` };
+                }
+                return item;
+              }),
           }))
           .filter((section) => section.items.length > 0);
         return (
-      <motion.div
-        style={
-          !isMobile && !prefersReducedMotion && isSidebarHovered
-            ? {
-              x: parallaxX,
-              y: parallaxY,
+          <motion.div
+            style={
+              !isMobile && !prefersReducedMotion && isSidebarHovered
+                ? {
+                  x: parallaxX,
+                  y: parallaxY,
+                }
+                : undefined
             }
-            : undefined
-        }
-        className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2.5 transition-transform duration-75 ${collapsed ? 'px-1.5 xl:px-2' : 'px-2 lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5'
-          }`}
-      >
-        {visibleNavSections.map((section, idx) => (
-          <div key={section.title} className="space-y-1">
-            {collapsed ? (
-              idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2" />
-            ) : (
-              <div className="px-2 lg:px-2 xl:px-2.5 pt-1.5 pb-0.5 text-[9px] xl:text-[10px] font-bold uppercase tracking-wider text-[#F5F5F5]/60 flex items-center justify-between">
-                <span>{section.title}</span>
-                <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
-              </div>
-            )}
-
-            <div className="space-y-1">
-              {section.items.map((item) => renderNavItem(item, collapsed))}
-            </div>
-          </div>
-        ))}
-
-        {/* External Portal Link */}
-        <div className="pt-2 pb-1">
-          {collapsed ? (
-            <div className="relative group flex justify-center py-1">
-              <motion.div
-                whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-              >
-                <a
-                  href="https://dhandagrow.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Live dhandagrow.com"
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </motion.div>
-              <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
-                <span>Live dhandagrow.com</span>
-                <span className="text-[10px] text-purple-400 font-mono">External &rarr;</span>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                <span>External Access</span>
-                <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
-              </div>
-              <motion.div
-                whileHover={prefersReducedMotion ? undefined : { x: 3 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-              >
-                <a
-                  href="https://dhandagrow.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-1 rounded-lg text-slate-400 group-hover:text-purple-400 transition-all">
-                      <ExternalLink className="w-4 h-4" />
-                    </div>
-                    <span className="font-medium group-hover:translate-x-0.5 transition-transform duration-200">
-                      Live dhandagrow.com
-                    </span>
+            className={`relative z-10 flex-1 min-h-0 overflow-y-auto sidebar-scrollbar py-2 lg:py-2.5 transition-transform duration-75 ${collapsed ? 'px-1.5 xl:px-2' : 'px-2 lg:px-2.5 xl:px-3 space-y-2 lg:space-y-2.5'
+              }`}
+          >
+            {visibleNavSections.map((section, idx) => (
+              <div key={section.title} className="space-y-1">
+                {collapsed ? (
+                  idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2" />
+                ) : (
+                  <div className="px-2 lg:px-2 xl:px-2.5 pt-1.5 pb-0.5 text-[9px] xl:text-[10px] font-bold uppercase tracking-wider text-[#F5F5F5]/60 flex items-center justify-between">
+                    <span>{section.title}</span>
+                    <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
                   </div>
-                  <span className="flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 transition-all">
-                    Live <ArrowUpRight className="w-2.5 h-2.5" />
-                  </span>
-                </a>
-              </motion.div>
-            </>
-          )}
-        </div>
-      </motion.div>
+                )}
+
+                <div className="space-y-1">
+                  {section.items.map((item) => renderNavItem(item, collapsed))}
+                </div>
+              </div>
+            ))}
+
+            {/* External Portal Link */}
+            <div className="pt-2 pb-1">
+              {collapsed ? (
+                <div className="relative group flex justify-center py-1">
+                  <motion.div
+                    whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  >
+                    <a
+                      href="https://dhandagrow.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Live dhandagrow.com"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  </motion.div>
+                  <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
+                    <span>Live dhandagrow.com</span>
+                    <span className="text-[10px] text-purple-400 font-mono">External &rarr;</span>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                    <span>External Access</span>
+                    <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
+                  </div>
+                  <motion.div
+                    whileHover={prefersReducedMotion ? undefined : { x: 3 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                  >
+                    <a
+                      href="https://dhandagrow.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1 rounded-lg text-slate-400 group-hover:text-purple-400 transition-all">
+                          <ExternalLink className="w-4 h-4" />
+                        </div>
+                        <span className="font-medium group-hover:translate-x-0.5 transition-transform duration-200">
+                          Live dhandagrow.com
+                        </span>
+                      </div>
+                      <span className="flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 transition-all">
+                        Live <ArrowUpRight className="w-2.5 h-2.5" />
+                      </span>
+                    </a>
+                  </motion.div>
+                </>
+              )}
+            </div>
+          </motion.div>
         );
       })()}
 

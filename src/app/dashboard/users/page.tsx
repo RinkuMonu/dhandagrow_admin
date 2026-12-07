@@ -40,9 +40,11 @@ import {
   User,
   ChevronDown,
   LayoutGrid,
-  List
+  List,
+  Bell
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/types';
+import SendNotificationModal, { NotificationRecipientUser } from '@/components/SendNotificationModal';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export default function UsersManagementPage() {
@@ -86,6 +88,7 @@ export default function UsersManagementPage() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; role?: string } | null>(null);
   const [deletingUser, setDeletingUser] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [notifyTarget, setNotifyTarget] = useState<NotificationRecipientUser | null>(null);
 
   const fetchUsers = async () => {
     try {
@@ -458,7 +461,7 @@ export default function UsersManagementPage() {
             users.map((user) => {
               const usagePercentage = Math.round((user.aiCreditsUsed / (user.aiCreditsTotal || 1)) * 100) || 0;
               const cycle = (user.billingCycle || 'Monthly') as BillingCycle;
-              const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 799);
+              const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 0);
               const isInfluencer = user.role === 'influencer';
 
               return (
@@ -562,6 +565,21 @@ export default function UsersManagementPage() {
                     </button>
 
                     <button
+                      onClick={() =>
+                        setNotifyTarget({
+                          id: user.id,
+                          name: user.businessName || user.ownerName || 'User',
+                          email: user.email,
+                          role: user.role,
+                        })
+                      }
+                      className="p-1.5 rounded-lg text-amber-400 hover:text-white hover:bg-amber-500/20 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      title="Send Notification"
+                    >
+                      <Bell className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
                       onClick={() => setViewingUser(user)}
                       className="p-1.5 rounded-lg text-purple-400 hover:text-white hover:bg-purple-500/20 bg-white/[0.03] border border-white/10 cursor-pointer transition"
                       title="Inspect Details"
@@ -630,7 +648,7 @@ export default function UsersManagementPage() {
                 users.map((user) => {
                   const usagePercentage = Math.round((user.aiCreditsUsed / (user.aiCreditsTotal || 1)) * 100) || 0;
                   const cycle = (user.billingCycle || 'Monthly') as BillingCycle;
-                  const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 799);
+                  const effectiveAmount = user.planAmount !== undefined ? user.planAmount : (PLAN_PRICING[user.plan]?.[cycle] ?? 0);
                   const isInfluencer = user.role === 'influencer';
 
                   return (
@@ -772,6 +790,21 @@ export default function UsersManagementPage() {
                           >
                             <Palette className="w-3.5 h-3.5 text-purple-400" />
                             <span>View Brandkit</span>
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setNotifyTarget({
+                                id: user.id,
+                                name: user.businessName || user.ownerName || 'User',
+                                email: user.email,
+                                role: user.role,
+                              });
+                            }}
+                            title="Send Notification"
+                            className="p-1.5 rounded-lg text-amber-400 hover:text-white hover:bg-amber-500/20 transition cursor-pointer"
+                          >
+                            <Bell className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={(e) => {
@@ -1357,9 +1390,9 @@ export default function UsersManagementPage() {
                   <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
                     <div className="text-[10px] text-slate-400 uppercase font-semibold">Amount</div>
                     <div className="text-xs font-bold text-white mt-0.5 font-mono truncate">
-                      ₹{(viewingUser.planAmount || 799).toLocaleString('en-IN')}
+                      ₹{(viewingUser.planAmount ?? 0).toLocaleString('en-IN')}
                     </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">Est. Bill</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5">Plan Price</div>
                   </div>
                 </div>
 
@@ -1563,6 +1596,14 @@ export default function UsersManagementPage() {
           </div>
         </div>
       )}
+      <SendNotificationModal
+        isOpen={Boolean(notifyTarget)}
+        onClose={() => setNotifyTarget(null)}
+        initialUser={notifyTarget}
+        onSuccess={({ title }) => {
+          showToast(`Notification "${title}" sent to ${notifyTarget?.name || 'user'}`);
+        }}
+      />
     </div>
   );
 }
