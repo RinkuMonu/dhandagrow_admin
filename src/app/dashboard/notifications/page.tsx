@@ -16,9 +16,12 @@ import {
   X,
   Pin,
   Activity,
-  Sliders
+  Sliders,
+  Send,
+  Users
 } from 'lucide-react';
 import { SystemNotification } from '@/lib/types';
+import SendNotificationModal from '@/components/SendNotificationModal';
 
 interface ExtendedNotification extends SystemNotification {
   pinned?: boolean;
@@ -105,6 +108,8 @@ export default function NotificationsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showSendModal, setShowSendModal] = useState(false);
+  const [sentNotifications, setSentNotifications] = useState<any[]>([]);
 
   // Notification Settings Preferences State
   const [settings, setSettings] = useState<Record<string, boolean>>({
@@ -160,9 +165,23 @@ export default function NotificationsPage() {
     }
   };
 
+  const fetchSentNotifications = async (isCancelled = () => false) => {
+    try {
+      const res = await fetch('/api/admin/notifications/send?limit=50', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!isCancelled() && Array.isArray(data?.notifications)) {
+        setSentNotifications(data.notifications);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     fetchNotifications(() => cancelled);
+    fetchSentNotifications(() => cancelled);
     return () => {
       cancelled = true;
     };
@@ -353,6 +372,14 @@ export default function NotificationsPage() {
         {/* Quick Action Buttons (Responsive flex-wrap on mobile) */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
           <button
+            onClick={() => setShowSendModal(true)}
+            className="flex-1 sm:flex-none justify-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-400/30 text-[11px] sm:text-xs font-semibold text-white shadow-md shadow-purple-900/40 transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <Send className="w-3.5 h-3.5 shrink-0" />
+            <span className="whitespace-nowrap">Send Notification</span>
+          </button>
+
+          <button
             onClick={markAllAsRead}
             disabled={unreadCount === 0}
             className="flex-1 sm:flex-none justify-center px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#0e1628] hover:bg-[#142038] border border-[#1e2a42] text-[11px] sm:text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
@@ -540,7 +567,8 @@ export default function NotificationsPage() {
             { id: 'ai engine', label: 'AI Engine' },
             { id: 'security', label: 'Security' },
             { id: 'campaigns', label: 'Campaigns' },
-            { id: 'system', label: 'System' }
+            { id: 'system', label: 'System' },
+            { id: 'sent', label: `Sent to Users (${sentNotifications.length})` }
           ].map((tab) => {
             const isActive = categoryFilter === tab.id;
             return (
@@ -582,7 +610,66 @@ export default function NotificationsPage() {
 
       {/* Notifications List with Timeline Dividers */}
       <div className="space-y-4">
-        {loading ? (
+        {categoryFilter === 'sent' ? (
+          sentNotifications.length === 0 ? (
+            <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl p-8 sm:p-12 text-center shadow-lg">
+              <Send className="w-8 h-8 sm:w-10 sm:h-10 text-slate-600 mx-auto mb-3" />
+              <h3 className="text-sm font-semibold text-white">No user notifications sent yet</h3>
+              <p className="text-xs text-slate-400 mt-1">
+                Click &quot;Send Notification&quot; above to send offers, updates, or alerts to users.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5 sm:space-y-3">
+              {sentNotifications
+                .filter((sn) => {
+                  if (!searchQuery.trim()) return true;
+                  const q = searchQuery.toLowerCase();
+                  return (
+                    (sn.title || '').toLowerCase().includes(q) ||
+                    (sn.message || '').toLowerCase().includes(q) ||
+                    (sn.moduleLabel || '').toLowerCase().includes(q) ||
+                    (sn.messageTypeLabel || '').toLowerCase().includes(q) ||
+                    (sn.targetUserName || '').toLowerCase().includes(q)
+                  );
+                })
+                .map((sn) => (
+                  <div
+                    key={sn.id}
+                    className="relative bg-[#0B101D] border border-[#1b253b] rounded-2xl p-4 sm:p-5 transition hover:border-purple-500/35 overflow-hidden"
+                  >
+                    <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-gradient-to-b from-purple-400 to-purple-600" />
+                    <div className="pl-2.5 sm:pl-3 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-xs sm:text-sm font-semibold text-white">{sn.title}</h3>
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-950/60 text-purple-300 border border-purple-500/30">
+                            {sn.messageTypeLabel}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/80 text-slate-300 border border-white/10">
+                            {sn.moduleLabel}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                          <Users className="w-3 h-3" />
+                          {sn.target === 'single_user'
+                            ? sn.targetUserName || '1 User'
+                            : `${sn.recipientCount || 0} Users (${String(sn.target || '').replace('_', ' ')})`}
+                        </span>
+                      </div>
+                      <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">{sn.message}</p>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 pt-0.5">
+                        <span>{sn.timestamp || 'Just now'}</span>
+                        {sn.actionUrl && (
+                          <span className="font-mono text-[10px] text-purple-400">{sn.actionUrl}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )
+        ) : loading ? (
           <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl p-8 sm:p-12 text-center shadow-lg">
             <Bell className="w-8 h-8 text-purple-400/60 mx-auto mb-3 animate-pulse" />
             <p className="text-xs sm:text-sm text-slate-400">Loading notifications...</p>
@@ -764,6 +851,14 @@ export default function NotificationsPage() {
           </div>
         </div>
       )}
+      <SendNotificationModal
+        isOpen={showSendModal}
+        onClose={() => setShowSendModal(false)}
+        onSuccess={({ recipientCount, title }) => {
+          showToast(`Notification "${title}" sent to ${recipientCount} user${recipientCount === 1 ? '' : 's'}`);
+          fetchSentNotifications();
+        }}
+      />
     </div>
   );
 }
