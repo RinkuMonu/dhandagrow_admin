@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   CreditCard,
@@ -86,22 +86,43 @@ const OFFICIAL_PLANS: PlanConfig[] = [
 ];
 
 export default function PlansPage() {
-  const [plans, setPlans] = useState<PlanConfig[]>(OFFICIAL_PLANS);
+  const [plans, setPlans] = useState<PlanConfig[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('Monthly');
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
   const [priceInput, setPriceInput] = useState<number>(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/billing?range=This%20Month');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        if (Array.isArray(data.plans) && data.plans.length > 0) {
+          setPlans(data.plans);
+        }
+      } catch {
+        // ignore network error
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const getCyclePrice = (planName: string, fallbackPrice: number) => {
-    if (PLAN_PRICING[planName] && PLAN_PRICING[planName][selectedCycle] !== undefined) {
-      return PLAN_PRICING[planName][selectedCycle];
-    }
-    return fallbackPrice;
+  const getCyclePrice = (planName: string, monthlyPrice: number) => {
+    if (selectedCycle === 'Quarterly') return Math.round(monthlyPrice * 3 * 0.9);
+    if (selectedCycle === 'Yearly') return Math.round(monthlyPrice * 12 * 0.8);
+    return monthlyPrice || (PLAN_PRICING[planName]?.Monthly ?? 0);
   };
 
   const getCyclePeriod = () => {
@@ -110,12 +131,26 @@ export default function PlansPage() {
     return '/month';
   };
 
-  const handleUpdatePrice = (e: React.FormEvent) => {
+  const handleUpdatePrice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPlan) return;
-    setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
-    setEditingPlan(null);
-    showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
+    try {
+      const res = await fetch('/api/admin/billing', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editingPlan.id, price: priceInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update plan price');
+        return;
+      }
+      setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
+      setEditingPlan(null);
+      showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
+    } catch {
+      showToast('Failed to update plan price');
+    }
   };
 
   return (

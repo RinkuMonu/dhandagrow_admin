@@ -28,7 +28,31 @@ function getSupportRangeStart(rangeParam: string | null): Date | null {
   return null;
 }
 
-function computeTicketStats(tickets: any[]) {
+function computeAvgResponseTime(tickets: any[], backendStats?: any): string {
+  if (backendStats?.avg_response_time) return String(backendStats.avg_response_time);
+  if (tickets.length === 0) return '0 hrs';
+
+  const diffsHours: number[] = [];
+  for (const t of tickets) {
+    const startRaw = t.createdAt || t.created_at;
+    const msgs = Array.isArray(t.messages) ? t.messages : [];
+    const firstReply = msgs.find((m: any) => m.sender === 'admin' || m.role === 'admin' || m.is_admin);
+    const endRaw = firstReply?.timestamp || firstReply?.created_at || t.updatedAt || t.updated_at;
+    if (!startRaw || !endRaw) continue;
+    const s = new Date(startRaw).getTime();
+    const e = new Date(endRaw).getTime();
+    if (!Number.isNaN(s) && !Number.isNaN(e) && e > s) {
+      diffsHours.push((e - s) / (1000 * 60 * 60));
+    }
+  }
+
+  if (diffsHours.length === 0) return '0 hrs';
+  const avg = diffsHours.reduce((a, b) => a + b, 0) / diffsHours.length;
+  if (avg < 1) return `${Math.max(1, Math.round(avg * 60))} mins`;
+  return `${avg.toFixed(1)} hrs`;
+}
+
+function computeTicketStats(tickets: any[], backendStats?: any) {
   const total = tickets.length;
   const open = tickets.filter((t) => t.status === 'Open').length;
   const inProgress = tickets.filter((t) => t.status === 'In Progress').length;
@@ -46,7 +70,7 @@ function computeTicketStats(tickets: any[]) {
     closed,
     pending,
     slaBreached,
-    avgResponseTime: total === 0 ? '0 hrs' : '2.4 hrs'
+    avgResponseTime: computeAvgResponseTime(tickets, backendStats)
   };
 }
 
@@ -84,7 +108,7 @@ export async function GET(request: NextRequest) {
     const filtered = filterTicketsByRange(ticketsRes.data || [], rangeStart);
     return NextResponse.json({
       tickets: filtered,
-      stats: computeTicketStats(filtered),
+      stats: computeTicketStats(filtered, statsRes.data),
       backendStats: statsRes.data || null,
     });
   }

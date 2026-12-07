@@ -366,7 +366,7 @@ export async function GET(request: NextRequest) {
       return {
         title: `${planName} Plan`,
         revenue: `₹${estRevenue.toLocaleString('en-IN')}`,
-        growth: planName.toLowerCase().includes('business') ? '+22.4%' : '+14.8%',
+        growth: `${totalRevenue > 0 ? Math.round((estRevenue / totalRevenue) * 1000) / 10 : 0}% share`,
         users: `${count.toLocaleString('en-IN')} subscribers`,
         rawCount: count,
         rawRevenue: estRevenue

@@ -329,6 +329,10 @@ export default function CreditsManagementPage() {
     availableCirculation: 0,
     expiredReclaimed: 0,
     activeWallets: 0,
+    issuedTrend: '0% this month',
+    consumedTrend: '0% this month',
+    circulationTrend: '0% active',
+    expiredTrend: '0% reclaimed',
   });
   const [merchants, setMerchants] = useState<{ email: string; name: string; businessName: string }[]>([]);
   const [apiChartDataMap, setApiChartDataMap] = useState<Record<'7D' | '30D' | '90D' | '1Y', { labels: string[]; issued: number[]; consumed: number[]; available: number[] }> | null>(null);
@@ -801,7 +805,7 @@ export default function CreditsManagementPage() {
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-              <span>+18.4% this month</span>
+              <span>{kpis.issuedTrend || '0% this month'}</span>
             </div>
           </div>
           {/* Purple Sparkline SVG */}
@@ -830,7 +834,7 @@ export default function CreditsManagementPage() {
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-              <span>+12.6% this month</span>
+              <span>{kpis.consumedTrend || '0% this month'}</span>
             </div>
           </div>
           {/* Emerald Sparkline SVG */}
@@ -859,7 +863,7 @@ export default function CreditsManagementPage() {
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-              <span>+8.1% this month</span>
+              <span>{kpis.circulationTrend || '0% active'}</span>
             </div>
           </div>
           {/* Amber Sparkline SVG */}
@@ -888,7 +892,7 @@ export default function CreditsManagementPage() {
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-              <span>+5.3% this month</span>
+              <span>{kpis.expiredTrend || '0% reclaimed'}</span>
             </div>
           </div>
           {/* Blue/Indigo Sparkline SVG */}
