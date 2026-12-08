@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
+import { resolveAuthenticatedAdmin } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { getMongoDb } from '@/lib/mongo';
 
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
   }
 
-  const admin = db.findAdminById(payload.id);
+  const admin = await resolveAuthenticatedAdmin(payload);
   if (!admin) {
     return NextResponse.json({ error: 'Admin account not found' }, { status: 404 });
   }
@@ -32,14 +33,14 @@ export async function GET(request: NextRequest) {
       if (mongoDb) {
         savedProfile = await mongoDb
           .collection('admin_profiles')
-          .findOne({ adminId: admin.id });
+          .findOne({ $or: [{ adminId: admin.id }, { email: admin.email }] });
         profileCache.set(admin.id, {
           data: savedProfile || {},
           expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
         });
       }
     } catch {
-      // Fallback to in-memory admin record
+      // Fallback to resolved admin record
     }
   }
 
@@ -70,7 +71,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
   }
 
-  const admin = db.findAdminById(payload.id);
+  const admin = await resolveAuthenticatedAdmin(payload);
   if (!admin) {
     return NextResponse.json({ error: 'Admin account not found' }, { status: 404 });
   }
@@ -80,8 +81,11 @@ export async function PATCH(request: NextRequest) {
   const email = typeof body.email === 'string' && body.email.trim() ? body.email.trim() : admin.email;
   const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
 
-  admin.name = name;
-  admin.email = email;
+  const localAdmin = db.findAdminById(admin.id) || db.findAdminByEmail(admin.email);
+  if (localAdmin) {
+    localAdmin.name = name;
+    localAdmin.email = email;
+  }
 
   try {
     const mongoDb = await getMongoDb();

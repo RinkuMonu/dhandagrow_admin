@@ -11,8 +11,6 @@ import {
   AlertCircle,
   Cpu,
   ArrowRight,
-  Check,
-  Zap,
 } from 'lucide-react';
 
 export default function LoginPage() {
@@ -26,7 +24,6 @@ export default function LoginPage() {
   const [capsLockActive, setCapsLockActive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [autoFilledToast, setAutoFilledToast] = useState(false);
 
   // Background Interactive Canvas Animation
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -166,14 +163,6 @@ export default function LoginPage() {
     };
   }, []);
 
-  // Hydration-safe: set demo credentials only on the client after mount
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
-      setEmail('admin@dhandagrow.com');
-      setPassword('DhandaGrow@2026!');
-    }
-  }, []);
-
   // Check caps lock
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     setCapsLockActive(e.getModifierState('CapsLock'));
@@ -181,15 +170,6 @@ export default function LoginPage() {
 
   const handleKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
     setCapsLockActive(e.getModifierState('CapsLock'));
-  };
-
-  // Fill demo credentials
-  const fillDemoCredentials = () => {
-    setEmail('admin@dhandagrow.com');
-    setPassword('DhandaGrow@2026!');
-    setError(null);
-    setAutoFilledToast(true);
-    setTimeout(() => setAutoFilledToast(false), 2200);
   };
 
 
@@ -337,14 +317,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Autofill Notification Toast */}
-        {autoFilledToast && (
-          <div className="mb-4 py-2 px-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in duration-200">
-            <Check className="w-4 h-4 text-emerald-400" />
-            <span className="font-medium">Demo credentials loaded!</span>
-          </div>
-        )}
-
         {/* Error Message */}
         {error && (
           <div className="mb-4 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5 animate-in fade-in duration-200">
@@ -376,20 +348,9 @@ export default function LoginPage() {
 
           {/* Password Field */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Security Passcode
-              </label>
-              <button
-                type="button"
-                onClick={fillDemoCredentials}
-                suppressHydrationWarning
-                className="inline-flex items-center gap-1 text-xs text-[#fc9a5d] hover:text-[#fc9a5d]/80 transition-colors font-medium cursor-pointer"
-              >
-                <Zap className="w-3 h-3" />
-                <span>Use Demo Credentials</span>
-              </button>
-            </div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Security Passcode
+            </label>
             <div className="relative group">
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-[#fc9a5d] transition-colors" />
               <input

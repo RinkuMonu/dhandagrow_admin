@@ -15,7 +15,7 @@ import {
 import bcrypt from 'bcryptjs';
 
 const initialAdminPassword =
-  process.env.ADMIN_INITIAL_PASSWORD || 'DhandaGrow@2026!';
+  process.env.ADMIN_INITIAL_PASSWORD || 'Dhandagrow@0041';
 
 const DEFAULT_HASH = bcrypt.hashSync(initialAdminPassword, 10);
 

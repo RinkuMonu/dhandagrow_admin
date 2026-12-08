@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AUTH_COOKIE_NAME, verifyAdminToken, hashPassword, verifyPassword } from '@/lib/auth';
-import { db } from '@/lib/db';
+import { resolveAuthenticatedAdmin, updateAdminPasswordEverywhere } from '@/lib/adminAuth';
 import { validatePasswordStrength, logAuditEvent } from '@/lib/security';
 
 export async function POST(request: NextRequest) {
@@ -17,8 +17,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'All fields are required' }, { status: 400 });
   }
 
-  const admin = db.findAdminById(payload.id);
-  if (!admin) return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+  const admin = await resolveAuthenticatedAdmin(payload);
+  if (!admin || !admin.passwordHash) {
+    return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+  }
 
   const isCurrentValid = await verifyPassword(currentPassword, admin.passwordHash);
 
@@ -32,7 +34,7 @@ export async function POST(request: NextRequest) {
   }
 
   const newHash = await hashPassword(newPassword);
-  db.updateAdminPassword(admin.id, newHash);
+  await updateAdminPasswordEverywhere(admin, newHash);
 
   logAuditEvent(
     admin.name,

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyPassword, createAdminToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { authenticateAdminViaBackend } from '@/lib/adminAuth';
 import { checkRateLimit, isLoginIpBlocked, recordFailedAttempt, resetRateLimit, logAuditEvent } from '@/lib/security';
 
 export async function POST(request: NextRequest) {
@@ -54,71 +55,126 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Lookup admin
-    const admin = db.findAdminByEmail(normalizedEmail);
+    // Authenticate via SU_AI_Backend (/api/v1/auth/login) or MongoDB backend users collection
+    const backendAuth = await authenticateAdminViaBackend(normalizedEmail, password);
 
-    if (!admin) {
+    let admin: {
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      avatar?: string;
+      twoFactorEnabled: boolean;
+      authSource: string;
+    } | null = null;
+
+    if (backendAuth.outcome === 'authenticated') {
+      admin = {
+        id: backendAuth.admin.id,
+        name: backendAuth.admin.name,
+        email: backendAuth.admin.email,
+        role: backendAuth.admin.role,
+        avatar: backendAuth.admin.avatar,
+        twoFactorEnabled: backendAuth.admin.twoFactorEnabled,
+        authSource: backendAuth.admin.source,
+      };
+    } else if (backendAuth.outcome === 'rejected' || backendAuth.outcome === 'forbidden') {
       const lockStatus = recordFailedAttempt(rateKey);
       logAuditEvent(
-        'Anonymous / Unknown',
-        email,
-        `Failed Login Attempt: Unknown email`,
+        'Admin Portal',
+        normalizedEmail,
+        `Failed Backend Admin Login: ${backendAuth.error}`,
         'AUTH',
-        'WARNING',
+        backendAuth.outcome === 'forbidden' ? 'CRITICAL' : 'WARNING',
         ip,
         userAgent,
-        `Remaining attempts: ${lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1}`
+        `Remaining attempts: ${lockStatus.locked ? 0 : Math.max(0, rateCheck.remainingAttempts - 1)}`
       );
 
       return NextResponse.json(
         {
-          error: 'Invalid credentials or account does not exist',
-          remainingAttempts: lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1
+          error: backendAuth.error,
+          remainingAttempts: lockStatus.locked ? 0 : Math.max(0, rateCheck.remainingAttempts - 1),
         },
-        { status: 401 }
+        { status: backendAuth.status }
       );
-    }
+    } else {
+      // Fallback only when both SU_AI_Backend and MongoDB are unreachable
+      const localAdmin = db.findAdminByEmail(normalizedEmail);
 
-    if (admin.status === 'suspended') {
-      logAuditEvent(
-        admin.name,
-        admin.email,
-        `Suspended admin login attempt`,
-        'AUTH',
-        'CRITICAL',
-        ip,
-        userAgent,
-        `Login blocked because admin status is suspended.`
-      );
+      if (!localAdmin) {
+        const lockStatus = recordFailedAttempt(rateKey);
+        logAuditEvent(
+          'Anonymous / Unknown',
+          email,
+          `Failed Login Attempt: Unknown email`,
+          'AUTH',
+          'WARNING',
+          ip,
+          userAgent,
+          `Remaining attempts: ${lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1}`
+        );
 
-      return NextResponse.json(
-        { error: 'This admin account has been suspended by the Super Admin.' },
-        { status: 403 }
-      );
-    }
+        return NextResponse.json(
+          {
+            error: 'Invalid credentials or account does not exist',
+            remainingAttempts: lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1
+          },
+          { status: 401 }
+        );
+      }
 
-    const isPasswordValid = await verifyPassword(password, admin.passwordHash);
+      if (localAdmin.status === 'suspended') {
+        logAuditEvent(
+          localAdmin.name,
+          localAdmin.email,
+          `Suspended admin login attempt`,
+          'AUTH',
+          'CRITICAL',
+          ip,
+          userAgent,
+          `Login blocked because admin status is suspended.`
+        );
 
-    if (!isPasswordValid) {
-      const lockStatus = recordFailedAttempt(rateKey);
-      logAuditEvent(
-        admin.name,
-        admin.email,
-        `Failed Login Attempt: Bad password`,
-        'AUTH',
-        'WARNING',
-        ip,
-        userAgent,
-        `Incorrect password entered. Remaining attempts: ${lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1}`
-      );
+        return NextResponse.json(
+          { error: 'This admin account has been suspended by the Super Admin.' },
+          { status: 403 }
+        );
+      }
 
-      return NextResponse.json(
-        {
-          error: 'Invalid password. Check credentials and retry.',
-          remainingAttempts: lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1
-        },
-        { status: 401 }
-      );
+      const isPasswordValid = await verifyPassword(password, localAdmin.passwordHash);
+
+      if (!isPasswordValid) {
+        const lockStatus = recordFailedAttempt(rateKey);
+        logAuditEvent(
+          localAdmin.name,
+          localAdmin.email,
+          `Failed Login Attempt: Bad password`,
+          'AUTH',
+          'WARNING',
+          ip,
+          userAgent,
+          `Incorrect password entered. Remaining attempts: ${lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1}`
+        );
+
+        return NextResponse.json(
+          {
+            error: 'Invalid password. Check credentials and retry.',
+            remainingAttempts: lockStatus.locked ? 0 : rateCheck.remainingAttempts - 1
+          },
+          { status: 401 }
+        );
+      }
+
+      admin = {
+        id: localAdmin.id,
+        name: localAdmin.name,
+        email: localAdmin.email,
+        role: localAdmin.role,
+        avatar: localAdmin.avatar,
+        twoFactorEnabled: localAdmin.twoFactorEnabled,
+        authSource: 'local',
+      };
     }
 
     // Reset rate limiter on valid password
