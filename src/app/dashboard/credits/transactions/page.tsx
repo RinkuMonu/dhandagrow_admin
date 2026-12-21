@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Coins,
   Search,
@@ -35,9 +36,12 @@ export default function CreditTransactionsPage() {
   const fetchCredits = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/credits');
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.transactions)) {
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<{ transactions?: CreditTransaction[] }>(
+        '/api/admin/credits',
+        5000
+      );
+      if (data && Array.isArray(data.transactions)) {
         setTransactions(data.transactions);
       }
     } catch {
@@ -125,6 +129,20 @@ export default function CreditTransactionsPage() {
     document.body.removeChild(link);
     showToast(`Exported ${filteredTransactions.length} credit transactions`);
   };
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, typeFilter, tierFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedTransactions = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredTransactions.slice(start, start + PAGE_SIZE);
+  }, [filteredTransactions, safePage]);
 
   return (
     <div className="space-y-6 pb-12 w-full max-w-full overflow-x-hidden">
@@ -293,7 +311,7 @@ export default function CreditTransactionsPage() {
                   </td>
                 </tr>
               ) : (
-                filteredTransactions.map((txn) => {
+                paginatedTransactions.map((txn) => {
                   const isAddition = txn.credits > 0;
                   return (
                     <tr
@@ -360,6 +378,19 @@ export default function CreditTransactionsPage() {
             </tbody>
           </table>
         </div>
+
+        {/* 10-per-page Pagination Bar */}
+        {!loading && (
+          <PaginationBar
+            currentPage={safePage}
+            totalItems={filteredTransactions.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+            itemLabel="transactions"
+            variant="inline"
+            className="border-white/[0.06] bg-white/[0.01]"
+          />
+        )}
       </div>
 
       {/* Transaction Audit Detail Modal */}

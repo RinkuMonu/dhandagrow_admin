@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   FileText,
   Download,
@@ -91,9 +92,12 @@ export default function InvoicesPage() {
   const fetchInvoices = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/billing/invoices');
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.invoices)) {
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<{ invoices?: InvoiceItem[] }>(
+        '/api/admin/billing/invoices',
+        5000
+      );
+      if (data && Array.isArray(data.invoices)) {
         setInvoices(data.invoices);
       }
     } catch {
@@ -238,6 +242,15 @@ export default function InvoicesPage() {
     showToast(`Downloaded GSTR-1 CSV for ${invoices.length} invoices`);
   };
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(invoices.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedInvoices = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return invoices.slice(start, start + PAGE_SIZE);
+  }, [invoices, safePage]);
+
   return (
     <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
       
@@ -310,7 +323,7 @@ export default function InvoicesPage() {
                     No invoices found.
                   </td>
                 </tr>
-              ) : invoices.map((inv) => (
+              ) : paginatedInvoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-purple-500/[0.04] transition-colors">
                   <td className="py-3.5 px-4 font-mono text-purple-300">
                     {inv.invoiceNo}
@@ -344,6 +357,19 @@ export default function InvoicesPage() {
             </tbody>
           </table>
         </div>
+
+        {/* 10-per-page Pagination Bar */}
+        {!loading && (
+          <PaginationBar
+            currentPage={safePage}
+            totalItems={invoices.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+            itemLabel="invoices"
+            variant="inline"
+            className="border-white/[0.06] bg-white/[0.01]"
+          />
+        )}
       </div>
 
     </div>

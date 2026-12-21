@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   CreditCard,
   IndianRupee,
@@ -188,9 +189,12 @@ export default function TransactionsPage() {
   const fetchTransactions = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/billing/transactions');
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.transactions)) {
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<{ transactions?: CashfreeTransaction[] }>(
+        '/api/admin/billing/transactions',
+        5000
+      );
+      if (data && Array.isArray(data.transactions)) {
         setTransactions(data.transactions);
       }
     } catch {
@@ -273,6 +277,20 @@ export default function TransactionsPage() {
       return true;
     });
   }, [transactions, statusFilter, methodFilter, searchQuery]);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, methodFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedTransactions = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
 
   return (
     <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
@@ -403,7 +421,7 @@ export default function TransactionsPage() {
                     No matching transactions found.
                   </td>
                 </tr>
-              ) : filtered.map((txn) => {
+              ) : paginatedTransactions.map((txn) => {
                 const isSuccess = txn.status === 'SUCCESS';
                 const isPending = txn.status === 'PENDING';
                 return (
@@ -457,6 +475,19 @@ export default function TransactionsPage() {
             </tbody>
           </table>
         </div>
+
+        {/* 10-per-page Pagination Bar */}
+        {!loading && (
+          <PaginationBar
+            currentPage={safePage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+            itemLabel="transactions"
+            variant="inline"
+            className="border-white/[0.06] bg-white/[0.01]"
+          />
+        )}
       </div>
 
       {/* Inspect Modal */}

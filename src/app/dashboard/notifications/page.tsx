@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Bell,
   CheckCircle2,
@@ -290,8 +291,22 @@ export default function NotificationsPage() {
     return ts.includes('just now') || ts.includes('min') || ts.includes('hour');
   };
 
-  const todayNotifications = filteredNotifications.filter(isNotificationToday);
-  const earlierNotifications = filteredNotifications.filter((n) => !isNotificationToday(n));
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredNotifications.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedNotifications = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredNotifications.slice(start, start + PAGE_SIZE);
+  }, [filteredNotifications, safePage]);
+
+  const todayNotifications = paginatedNotifications.filter(isNotificationToday);
+  const earlierNotifications = paginatedNotifications.filter((n) => !isNotificationToday(n));
 
   const getNotificationCategoryBadge = (category: string) => {
     switch (category.toLowerCase()) {
@@ -736,6 +751,17 @@ export default function NotificationsPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* 8-per-page Pagination Bar */}
+        {categoryFilter !== 'sent' && !loading && (
+          <PaginationBar
+            currentPage={safePage}
+            totalItems={filteredNotifications.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+            itemLabel="notifications"
+          />
         )}
       </div>
 

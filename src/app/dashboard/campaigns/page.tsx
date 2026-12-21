@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Megaphone,
   Plus,
@@ -347,9 +348,12 @@ export default function CampaignsPage() {
   const fetchCampaigns = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/campaigns');
-      if (res.ok) {
-        const data = await res.json();
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<{ campaigns?: Campaign[]; summary?: any }>(
+        '/api/admin/campaigns',
+        5000
+      );
+      if (data) {
         if (Array.isArray(data.campaigns)) {
           const enriched = data.campaigns.map((c: Campaign, idx: number) => {
             const fallback = INITIAL_FALLBACK_CAMPAIGNS[idx] || INITIAL_FALLBACK_CAMPAIGNS[0];
@@ -503,6 +507,20 @@ export default function CampaignsPage() {
 
   // Tooltip horizontal clamp (between 14% and 86% so it never clips off-screen)
   const tooltipLeftPercent = Math.max(14, Math.min(86, (hoverState.x / 500) * 100));
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 9;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, statusFilter, channelFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCampaigns.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedCampaigns = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredCampaigns.slice(start, start + PAGE_SIZE);
+  }, [filteredCampaigns, safePage]);
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-12 font-sans w-full max-w-full overflow-hidden">
@@ -929,7 +947,7 @@ export default function CampaignsPage() {
               No campaigns found matching your filter criteria.
             </div>
           ) : (
-            filteredCampaigns.map((camp) => {
+            paginatedCampaigns.map((camp) => {
               const isScheduled = camp.status === 'scheduled';
               const isPaused = camp.status === 'paused';
 
@@ -1082,7 +1100,7 @@ export default function CampaignsPage() {
                   </td>
                 </tr>
               ) : (
-                filteredCampaigns.map((camp) => {
+                paginatedCampaigns.map((camp) => {
                   const isScheduled = camp.status === 'scheduled';
                   const isPaused = camp.status === 'paused';
 
@@ -1199,6 +1217,17 @@ export default function CampaignsPage() {
           </table>
         </div>
       </div>
+
+      {/* 9-per-page Pagination Bar */}
+      {!loading && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={filteredCampaigns.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="campaigns"
+        />
+      )}
 
       {/* MODAL 1: Create New Campaign (Responsive) */}
       {showAddModal && (

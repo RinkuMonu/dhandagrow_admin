@@ -1121,7 +1121,7 @@ export default function BillingManagementPage() {
                     </td>
                   </tr>
                 ) : (
-                  transactions.slice(0, 10).map((txn) => {
+                  transactions.slice(0, 6).map((txn) => {
                     const isPaid = txn.status === 'Paid';
                     const isFailed = txn.status === 'Failed';
                     return (

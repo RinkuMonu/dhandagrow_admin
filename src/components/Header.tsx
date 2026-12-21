@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Menu,
@@ -18,6 +18,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
+import { cachedAdminFetch, clearAdminFetchCache } from '@/lib/adminFetch';
 
 interface HeaderProps {
   onToggleMobileMenu: () => void;
@@ -40,6 +41,8 @@ export function Header({
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const notificationsRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [name, setName] = useState(adminName);
   const [email, setEmail] = useState(adminEmail);
@@ -55,18 +58,20 @@ export function Header({
   }, [adminName, adminEmail, adminPhone]);
 
   useEffect(() => {
-    fetch('/api/admin/backend-status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.health) {
-          setBackendStatus({
-            connected: d.health.connected,
-            latencyMs: d.health.latencyMs,
-            title: d.health.title
-          });
-        }
-      })
-      .catch(() => setBackendStatus({ connected: false }));
+    cachedAdminFetch<{ health?: { connected: boolean; latencyMs?: number; title?: string } }>(
+      '/api/admin/backend-status',
+      15000
+    ).then((d) => {
+      if (d?.health) {
+        setBackendStatus({
+          connected: d.health.connected,
+          latencyMs: d.health.latencyMs,
+          title: d.health.title,
+        });
+      } else {
+        setBackendStatus({ connected: false });
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -93,41 +98,74 @@ export function Header({
   >([]);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
 
-  const loadNotifications = useCallback(() => {
-    fetch('/api/admin/notifications', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && Array.isArray(d.notifications)) {
-          setNotifications(
-            d.notifications.slice(0, 5).map((n: any) => ({
-              id: n.id,
-              title: n.title,
-              desc: n.message,
-              time: n.timestamp,
-              type: n.type || 'info',
-              read: Boolean(n.read),
-              actionUrl: n.actionUrl
-            }))
-          );
-          setUnreadNotificationsCount(
-            typeof d.unreadCount === 'number'
-              ? d.unreadCount
-              : d.notifications.filter((n: any) => !n.read).length
-          );
-        }
-      })
-      .catch(() => { });
+  const loadNotifications = useCallback((forceRefresh: boolean = false) => {
+    if (forceRefresh) {
+      clearAdminFetchCache('/api/admin/notifications');
+    }
+    cachedAdminFetch<{ notifications?: any[]; unreadCount?: number }>(
+      '/api/admin/notifications',
+      8000
+    ).then((d) => {
+      if (d && Array.isArray(d.notifications)) {
+        setNotifications(
+          d.notifications.slice(0, 5).map((n: any) => ({
+            id: n.id,
+            title: n.title,
+            desc: n.message,
+            time: n.timestamp,
+            type: n.type || 'info',
+            read: Boolean(n.read),
+            actionUrl: n.actionUrl
+          }))
+        );
+        setUnreadNotificationsCount(
+          typeof d.unreadCount === 'number'
+            ? d.unreadCount
+            : d.notifications.filter((n: any) => !n.read).length
+        );
+      }
+    });
   }, []);
 
   useEffect(() => {
-    loadNotifications();
-    const interval = setInterval(loadNotifications, 25000);
-    window.addEventListener('dhandagrow-notifications-updated', loadNotifications);
+    loadNotifications(false);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        loadNotifications(false);
+      }
+    };
+    const handleNotifEvent = () => loadNotifications(true);
+    window.addEventListener('dhandagrow-notifications-updated', handleNotifEvent);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      clearInterval(interval);
-      window.removeEventListener('dhandagrow-notifications-updated', loadNotifications);
+      window.removeEventListener('dhandagrow-notifications-updated', handleNotifEvent);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [loadNotifications]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (notificationsRef.current && !notificationsRef.current.contains(target)) {
+        setNotificationsOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setProfileOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNotificationsOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -182,7 +220,7 @@ export function Header({
           </div>
 
           {/* Notification Button & Popover */}
-          <div className="relative">
+          <div className="relative" ref={notificationsRef}>
             <button
               type="button"
               suppressHydrationWarning
@@ -206,12 +244,6 @@ export function Header({
             </button>
 
             {notificationsOpen && (
-              <>
-                {/* Backdrop for click outside */}
-                <div
-                  className="fixed inset-0 z-40 cursor-default"
-                  onClick={() => setNotificationsOpen(false)}
-                />
                 <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[68px] sm:top-full sm:mt-2 w-auto sm:w-[360px] lg:w-[380px] max-w-[calc(100vw-24px)] max-h-[85vh] flex flex-col glass-card p-3 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1 shrink-0">
                     <span className="text-xs font-bold text-white uppercase tracking-wider">
@@ -285,12 +317,11 @@ export function Header({
                     </button>
                   </div>
                 </div>
-              </>
             )}
           </div>
 
           {/* Admin User Profile Dropdown */}
-          <div className="relative">
+          <div className="relative" ref={profileRef}>
             <button
               type="button"
               suppressHydrationWarning
@@ -313,12 +344,6 @@ export function Header({
             </button>
 
             {profileOpen && (
-              <>
-                {/* Backdrop for click outside */}
-                <div
-                  className="fixed inset-0 z-40 cursor-default"
-                  onClick={() => setProfileOpen(false)}
-                />
                 <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-24px)] glass-card p-2 shadow-2xl border border-white/15 z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-3 py-2 border-b border-white/10 mb-1">
                     <div className="text-xs font-normal text-white">{name}</div>
@@ -355,7 +380,6 @@ export function Header({
                     <span>End Session (Logout)</span>
                   </button>
                 </div>
-              </>
             )}
           </div>
         </div>

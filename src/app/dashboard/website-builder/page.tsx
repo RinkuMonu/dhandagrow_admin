@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Globe,
   Layout,
@@ -234,10 +235,12 @@ export default function WebsiteBuilderManagementPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/website-builder');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active) return;
+        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const data = await cachedAdminFetch<{ websites?: any[] }>(
+          '/api/admin/website-builder',
+          5000
+        );
+        if (!active || !data) return;
         if (Array.isArray(data.websites)) setWebsites(data.websites);
       } catch {
         // ignore network error
@@ -378,6 +381,20 @@ export default function WebsiteBuilderManagementPage() {
     setToastMessage(`Removed website "${site?.storeTitle || 'store'}".`);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 8;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [typeFilter, industryFilter, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredWebsites.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedWebsites = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredWebsites.slice(start, start + PAGE_SIZE);
+  }, [filteredWebsites, safePage]);
 
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-16 font-roboto px-3 sm:px-4 lg:px-6">
@@ -616,7 +633,7 @@ export default function WebsiteBuilderManagementPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
-              {filteredWebsites.map((site) => {
+              {paginatedWebsites.map((site) => {
                 return (
                   <tr key={site.id} className="hover:bg-white/[0.02] transition-colors group">
                     {/* Storefront & Thumbnail */}
@@ -830,6 +847,19 @@ export default function WebsiteBuilderManagementPage() {
             </tbody>
           </table>
         </div>
+
+        {/* 8-per-page Pagination Bar */}
+        {!loading && (
+          <PaginationBar
+            currentPage={safePage}
+            totalItems={filteredWebsites.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+            itemLabel="storefronts"
+            variant="inline"
+            className="border-white/[0.06] bg-white/[0.01]"
+          />
+        )}
       </div>
 
       {/* MULTI-DEVICE LIVE PREVIEW DRAWER (Desktop / Tablet / Mobile) */}

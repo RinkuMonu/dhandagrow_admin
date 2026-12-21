@@ -56,6 +56,10 @@ export default function UsersManagementPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [roleTab, setRoleTab] = useState<'all' | 'businessman' | 'influencer'>('all');
   const [counts, setCounts] = useState({ all: 0, businessmen: 0, influencers: 0 });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalFiltered, setTotalFiltered] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const PAGE_SIZE = 10;
   const [mobileLayout, setMobileLayout] = useState<'cards' | 'table'>('cards');
 
   // Modals state
@@ -90,10 +94,12 @@ export default function UsersManagementPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [notifyTarget, setNotifyTarget] = useState<NotificationRecipientUser | null>(null);
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (targetPage = currentPage) => {
     try {
       setLoading(true);
       const query = new URLSearchParams();
+      query.set('page', String(targetPage));
+      query.set('limit', String(PAGE_SIZE));
       if (searchTerm) query.set('search', searchTerm);
       if (planFilter !== 'all') query.set('plan', planFilter);
       if (statusFilter !== 'all') query.set('status', statusFilter);
@@ -103,6 +109,11 @@ export default function UsersManagementPage() {
       if (res.ok) {
         const data = await res.json();
         setUsers(data.users || []);
+        setTotalFiltered(typeof data.total === 'number' ? data.total : (data.users || []).length);
+        setTotalPages(typeof data.totalPages === 'number' ? Math.max(1, data.totalPages) : 1);
+        if (typeof data.page === 'number' && data.page !== currentPage) {
+          setCurrentPage(data.page);
+        }
         if (data.counts) {
           setCounts(data.counts);
         }
@@ -115,8 +126,16 @@ export default function UsersManagementPage() {
   };
 
   useEffect(() => {
-    fetchUsers();
+    setCurrentPage(1);
+    fetchUsers(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm, planFilter, statusFilter, roleTab]);
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
+    setCurrentPage(nextPage);
+    fetchUsers(nextPage);
+  };
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -845,6 +864,64 @@ export default function UsersManagementPage() {
             </tbody>
           </table>
         </div>
+
+        {/* 10-per-page Pagination Bar */}
+        {!loading && totalFiltered > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-white/[0.06] bg-white/[0.01]">
+            <span className="text-xs text-slate-400">
+              Showing{' '}
+              <span className="text-white font-semibold">
+                {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, totalFiltered)}
+              </span>{' '}
+              of <span className="text-white font-semibold">{totalFiltered}</span> accounts
+            </span>
+
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                >
+                  Prev
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+                  .map((p, idx, arr) => {
+                    const prev = arr[idx - 1];
+                    const showEllipsis = prev !== undefined && p - prev > 1;
+                    return (
+                      <React.Fragment key={p}>
+                        {showEllipsis && (
+                          <span className="px-1.5 text-xs text-slate-500">...</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handlePageChange(p)}
+                          className={`min-w-[30px] px-2 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                            p === currentPage
+                              ? 'bg-purple-600/30 border-purple-500/60 text-white'
+                              : 'bg-white/[0.03] border-white/10 text-slate-400 hover:bg-white/[0.08] hover:text-white'
+                          }`}
+                        >
+                          {p}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Add User / Creator Modal */}

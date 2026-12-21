@@ -7,6 +7,15 @@ import { fetchFromBackend } from '@/lib/suAiBackend';
 
 export const dynamic = 'force-dynamic';
 
+const DEFAULT_LOGO_URL =
+  'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80';
+
+function safeAssetUrl(val: unknown, fallback: string | null = null): string | null {
+  if (typeof val !== 'string' || !val.trim()) return fallback;
+  if (val.startsWith('data:image/') && val.length > 16000) return fallback;
+  return val;
+}
+
 function mapMongoBrandKit(doc: any) {
   const id = String(doc._id || doc.id);
   const completion =
@@ -52,11 +61,8 @@ function mapMongoBrandKit(doc: any) {
     status,
     lastUpdated: doc.updated_at ? formatRelativeTime(doc.updated_at) : doc.lastUpdated || 'Recently',
     aiSynced: Boolean(doc.aiSynced ?? doc.brand_kit_completed ?? true),
-    logoUrl:
-      doc.logoUrl ||
-      doc.logo_url ||
-      'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
-    bannerUrl: doc.bannerUrl || null,
+    logoUrl: safeAssetUrl(doc.logoUrl || doc.logo_url, DEFAULT_LOGO_URL) as string,
+    bannerUrl: safeAssetUrl(doc.bannerUrl, null),
     watermarkOpacity: typeof doc.watermarkOpacity === 'number' ? doc.watermarkOpacity : 30,
     colors: doc.colors || {
       primary: doc.primary_color || '#7d36fa',
@@ -159,6 +165,7 @@ export async function GET(request: NextRequest) {
       .collection('brand_kits')
       .find({})
       .sort({ updated_at: -1, created_at: -1 })
+      .limit(100)
       .toArray();
 
     return NextResponse.json({

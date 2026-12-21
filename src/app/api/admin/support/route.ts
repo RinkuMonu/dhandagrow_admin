@@ -74,6 +74,26 @@ function computeTicketStats(tickets: any[], backendStats?: any) {
   };
 }
 
+function trimInlineDataUrls(value: any): any {
+  if (typeof value === 'string') {
+    if (value.startsWith('data:image/') && value.length > 16000) {
+      return null;
+    }
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(trimInlineDataUrls);
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = trimInlineDataUrls(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 function filterTicketsByRange(tickets: any[], rangeStart: Date | null): any[] {
   if (!rangeStart) return tickets;
   return tickets.filter((t) => {
@@ -90,6 +110,21 @@ export async function GET(request: NextRequest) {
   if (!token) return unauthorized();
 
   const { searchParams } = new URL(request.url);
+  if (searchParams.get('summary') === '1') {
+    try {
+      const mongoDb = await getMongoDb();
+      if (mongoDb) {
+        const openCount = await mongoDb.collection('support_tickets').countDocuments({ status: 'Open' });
+        return NextResponse.json({ stats: { open: openCount } });
+      }
+    } catch {
+      // Fall through to backend stats endpoint
+    }
+    const statsRes = await fetchFromBackend<any>('/api/v1/support/admin/stats');
+    const openVal = Number(statsRes.data?.open ?? statsRes.data?.open_tickets ?? 0);
+    return NextResponse.json({ stats: { open: Number.isFinite(openVal) ? openVal : 0 } });
+  }
+
   const rangeParam = searchParams.get('range');
   const rangeStart = getSupportRangeStart(rangeParam);
   const query = new URLSearchParams();
@@ -106,8 +141,9 @@ export async function GET(request: NextRequest) {
 
   if (!ticketsRes.error) {
     const filtered = filterTicketsByRange(ticketsRes.data || [], rangeStart);
+    const slimTickets = filtered.slice(0, 100).map(trimInlineDataUrls);
     return NextResponse.json({
-      tickets: filtered,
+      tickets: slimTickets,
       stats: computeTicketStats(filtered, statsRes.data),
       backendStats: statsRes.data || null,
     });
@@ -138,12 +174,15 @@ export async function GET(request: NextRequest) {
         .collection('support_tickets')
         .find(filter)
         .sort({ created_at: -1, createdAt: -1 })
+        .limit(100)
         .toArray();
 
-      const mapped = docs.map((d: any) => ({
-        ...d,
-        id: String(d.id || d.ticket_number || d._id)
-      }));
+      const mapped = docs.map((d: any) =>
+        trimInlineDataUrls({
+          ...d,
+          id: String(d.id || d.ticket_number || d._id),
+        })
+      );
 
       const filtered = filterTicketsByRange(mapped, rangeStart);
       return NextResponse.json({

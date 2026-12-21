@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { cachedAdminFetch } from '@/lib/adminFetch';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   FileText,
   Plus,
@@ -99,9 +101,11 @@ export default function BlogCMSPage() {
       if (statusFilter !== 'all') params.set('status', statusFilter);
       if (search.trim()) params.set('search', search.trim());
 
-      const res = await fetch(`/api/admin/blog?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
+      const data = await cachedAdminFetch<{ posts?: BlogPost[]; stats?: any }>(
+        `/api/admin/blog?${params.toString()}`,
+        5000
+      );
+      if (data) {
         setPosts(data.posts || []);
         if (data.stats) {
           setStats(data.stats);
@@ -125,6 +129,20 @@ export default function BlogCMSPage() {
     }, 350);
     return () => clearTimeout(timer);
   }, [search]);
+
+  const PAGE_SIZE = 9;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, statusFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedPosts = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return posts.slice(start, start + PAGE_SIZE);
+  }, [posts, safePage]);
 
   // Auto-generate slug from title
   const handleTitleChange = (val: string) => {
@@ -611,7 +629,7 @@ export default function BlogCMSPage() {
       ) : viewMode === 'grid' ? (
         /* Grid Cards View */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {posts.map((post) => (
+          {paginatedPosts.map((post) => (
             <div
               key={post.id}
               onClick={() => setReadingPost(post)}
@@ -739,7 +757,7 @@ export default function BlogCMSPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {posts.map((post) => (
+                {paginatedPosts.map((post) => (
                   <tr
                     key={post.id}
                     onClick={() => setReadingPost(post)}
@@ -836,6 +854,17 @@ export default function BlogCMSPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {/* 9-per-page Pagination Bar */}
+      {!loading && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={posts.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="articles"
+        />
       )}
 
       {/* CREATE / EDIT ARTICLE MODAL */}

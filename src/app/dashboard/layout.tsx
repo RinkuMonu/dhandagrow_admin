@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
+import { cachedAdminFetch } from '@/lib/adminFetch';
 
 export default function DashboardLayout({
   children,
@@ -25,26 +26,21 @@ export default function DashboardLayout({
   });
 
   useEffect(() => {
-    // Fetch authenticated user profile
-    fetch('/api/auth/me', { cache: 'no-store' })
-      .then((res) => {
-        if (res.ok) return res.json();
-        throw new Error('Not authenticated');
-      })
-      .then((data) => {
-        if (data.admin) {
-          setAdminUser({
-            name: data.admin.name,
-            email: data.admin.email,
-            phone: data.admin.phone,
-            role: data.admin.role,
-            avatar: data.admin.avatar
-          });
-        }
-      })
-      .catch(() => {
-        // Handled by middleware redirect
-      });
+    // Fetch authenticated user profile (deduped across StrictMode double-mount)
+    cachedAdminFetch<{ admin?: { name: string; email?: string; phone?: string; role: string; avatar?: string } }>(
+      '/api/auth/me',
+      15000
+    ).then((data) => {
+      if (data?.admin) {
+        setAdminUser({
+          name: data.admin.name,
+          email: data.admin.email,
+          phone: data.admin.phone,
+          role: data.admin.role,
+          avatar: data.admin.avatar,
+        });
+      }
+    });
   }, []);
 
   return (

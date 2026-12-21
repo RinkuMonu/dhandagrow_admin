@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { cachedAdminFetch } from '@/lib/adminFetch';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   UserCheck,
   Search,
@@ -159,10 +161,11 @@ export default function InfluencersPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/influencers');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active) return;
+        const data = await cachedAdminFetch<{ influencers?: InfluencerRecord[]; summary?: any }>(
+          '/api/admin/influencers',
+          5000
+        );
+        if (!active || !data) return;
         if (Array.isArray(data.influencers)) setInfluencers(data.influencers);
         if (data.summary) setSummary(data.summary);
       } catch {
@@ -284,6 +287,20 @@ export default function InfluencersPage() {
 
     return matchesSearch && matchesPlatform && matchesStatus;
   });
+
+  const PAGE_SIZE = 9;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, platformFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredInfluencers.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedInfluencers = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredInfluencers.slice(start, start + PAGE_SIZE);
+  }, [filteredInfluencers, safePage]);
 
   const getPlatformIcon = (platform: InfluencerRecord['platform']) => {
     switch (platform) {
@@ -515,7 +532,7 @@ export default function InfluencersPage() {
             </button>
           </div>
         ) : (
-          filteredInfluencers.map((creator) => (
+          paginatedInfluencers.map((creator) => (
             <div
               key={creator.id}
               className="rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-[#0a1329]/90 to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-4 sm:p-5 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.25)] transition-all duration-300 relative group"
@@ -661,6 +678,17 @@ export default function InfluencersPage() {
           ))
         )}
       </div>
+
+      {/* 9-per-page Pagination Bar */}
+      {!loading && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={filteredInfluencers.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="creators"
+        />
+      )}
 
       {/* Add Influencer Modal */}
       {modalOpen && (

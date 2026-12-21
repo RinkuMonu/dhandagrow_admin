@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
+import { cachedAdminFetch } from '@/lib/adminFetch';
 import {
   motion,
   AnimatePresence,
@@ -311,19 +312,15 @@ export function Sidebar({
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([
-      fetch('/api/admin/overview', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/admin/leads', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/admin/support', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
-    ]).then(([ovRes, leadsRes, supRes]) => {
-      if (!active) return;
-      const ov = ovRes.status === 'fulfilled' ? ovRes.value : null;
-      const ld = leadsRes.status === 'fulfilled' ? leadsRes.value : null;
-      const sp = supRes.status === 'fulfilled' ? supRes.value : null;
+    cachedAdminFetch<{ users?: number; newLeads?: number; openTickets?: number }>(
+      '/api/admin/sidebar-counts',
+      10000
+    ).then((counts) => {
+      if (!active || !counts) return;
       setLiveCounts({
-        users: typeof ov?.stats?.total_users === 'number' ? ov.stats.total_users : undefined,
-        newLeads: typeof ld?.summary?.newLeads === 'number' ? ld.summary.newLeads : undefined,
-        openTickets: typeof sp?.stats?.open === 'number' ? sp.stats.open : undefined,
+        users: typeof counts.users === 'number' ? counts.users : undefined,
+        newLeads: typeof counts.newLeads === 'number' ? counts.newLeads : undefined,
+        openTickets: typeof counts.openTickets === 'number' ? counts.openTickets : undefined,
       });
     });
     return () => { active = false; };

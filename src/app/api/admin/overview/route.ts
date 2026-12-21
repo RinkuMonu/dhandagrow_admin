@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
           .collection('businesses')
           .find({ name: { $nin: [null, '', 'Unknown'] } })
           .sort({ _id: -1 })
-          .limit(8)
+          .limit(10)
           .toArray(),
         mongoDb.collection('refresh_sessions').countDocuments({ isRevoked: { $ne: true } }),
         mongoDb.collection('payment_transactions').countDocuments({ status: 'failed' }),

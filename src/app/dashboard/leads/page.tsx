@@ -33,6 +33,8 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { LeadInquiry } from '@/lib/types';
+import { cachedAdminFetch } from '@/lib/adminFetch';
+import { PaginationBar } from '@/components/PaginationBar';
 
 export default function LeadsCRMPage() {
   const [leads, setLeads] = useState<LeadInquiry[]>([]);
@@ -63,9 +65,8 @@ export default function LeadsCRMPage() {
   const fetchLeads = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/leads');
-      if (res.ok) {
-        const data = await res.json();
+      const data = await cachedAdminFetch<{ leads?: LeadInquiry[] }>('/api/admin/leads', 5000);
+      if (data) {
         setLeads(data.leads || []);
       }
     } catch {
@@ -237,6 +238,20 @@ export default function LeadsCRMPage() {
       return true;
     });
   }, [leads, statusFilter, sourceFilter, searchQuery]);
+
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, sourceFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLeads.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedLeads = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredLeads.slice(start, start + PAGE_SIZE);
+  }, [filteredLeads, safePage]);
 
   // Export to CSV
   const handleExportCSV = () => {
@@ -659,7 +674,7 @@ export default function LeadsCRMPage() {
       {/* Grid Mode: Modern Responsive Cards */}
       {viewMode === 'grid' && filteredLeads.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          {filteredLeads.map((lead) => {
+          {paginatedLeads.map((lead) => {
             const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
             const statusConfig = getStatusBadgeStyle(lead.status);
 
@@ -874,7 +889,7 @@ export default function LeadsCRMPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06] text-slate-300">
-                {filteredLeads.map((lead) => {
+                {paginatedLeads.map((lead) => {
                   const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
                   const statusConfig = getStatusBadgeStyle(lead.status);
 
@@ -982,6 +997,17 @@ export default function LeadsCRMPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {/* 8-per-page Pagination Bar */}
+      {!loading && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={filteredLeads.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="leads"
+        />
       )}
 
       {/* Modal: Add Inbound Lead */}

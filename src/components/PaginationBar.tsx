@@ -1,0 +1,92 @@
+'use client';
+
+import React from 'react';
+
+interface PaginationBarProps {
+  currentPage: number;
+  totalItems: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  itemLabel?: string;
+  variant?: 'card' | 'inline';
+  className?: string;
+}
+
+export function PaginationBar({
+  currentPage,
+  totalItems,
+  pageSize,
+  onPageChange,
+  itemLabel = 'items',
+  variant = 'card',
+  className = '',
+}: PaginationBarProps) {
+  if (totalItems <= 0) return null;
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const start = (safePage - 1) * pageSize + 1;
+  const end = Math.min(safePage * pageSize, totalItems);
+
+  const baseClass =
+    variant === 'inline'
+      ? 'flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-white/10 bg-[#0B101D]/60'
+      : 'flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#0B101D] border border-[#1b253b]';
+
+  return (
+    <div className={`${baseClass} ${className}`.trim()}>
+      <span className="text-xs text-slate-400">
+        Showing{' '}
+        <span className="text-white font-semibold">
+          {start}–{end}
+        </span>{' '}
+        of <span className="text-white font-semibold">{totalItems}</span> {itemLabel}
+      </span>
+
+      {totalPages > 1 && (
+        <div className="flex items-center gap-1.5 flex-wrap justify-center">
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => onPageChange(Math.max(1, safePage - 1))}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            Prev
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1)
+            .filter((p) => p === 1 || p === totalPages || Math.abs(p - safePage) <= 1)
+            .map((p, idx, arr) => {
+              const prev = arr[idx - 1];
+              const showEllipsis = prev !== undefined && p - prev > 1;
+              return (
+                <React.Fragment key={p}>
+                  {showEllipsis && (
+                    <span className="px-1.5 text-xs text-slate-500">...</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onPageChange(p)}
+                    className={`min-w-[30px] px-2 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                      p === safePage
+                        ? 'bg-purple-600/30 border-purple-500/60 text-white'
+                        : 'bg-white/[0.03] border-white/10 text-slate-400 hover:bg-white/[0.08] hover:text-white'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

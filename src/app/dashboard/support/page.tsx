@@ -736,12 +736,12 @@ export default function SupportManagementPage() {
 
   const fetchAdminTickets = async (rangeVal = dateRange) => {
     try {
-      const res = await fetch(
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<{ tickets?: any[]; stats?: any }>(
         `/api/admin/support?range=${encodeURIComponent(rangeVal)}`,
-        { cache: 'no-store' }
+        4000
       );
-      if (!res.ok) return;
-      const data = await res.json();
+      if (!data) return;
       const mapped = Array.isArray(data.tickets) ? data.tickets.map(mapBackendTicket) : [];
       setTickets(mapped);
       if (data.stats) {

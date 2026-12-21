@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Palette,
   Search,
@@ -428,8 +429,8 @@ function BrandKitContent() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/admin/brandkit', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
+    import('@/lib/adminFetch')
+      .then(({ cachedAdminFetch }) => cachedAdminFetch<any>('/api/admin/brandkit', 5000))
       .then((data) => {
         if (!cancelled) {
           if (data && Array.isArray(data.brandKits) && data.brandKits.length > 0) {
@@ -540,6 +541,20 @@ function BrandKitContent() {
       return matchesSearch && matchesIndustry && matchesStatus;
     });
   }, [brandKits, searchQuery, selectedIndustry, selectedStatus]);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 9;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedIndustry, selectedStatus]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredKits.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedKits = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredKits.slice(start, start + PAGE_SIZE);
+  }, [filteredKits, safePage]);
 
   // Statistics
   const totalKits = brandKits.length;
@@ -859,7 +874,7 @@ function BrandKitContent() {
         </div>
       ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-        {filteredKits.map((kit) => (
+        {paginatedKits.map((kit) => (
           <div
             key={kit.id}
             onClick={() => handleOpenStudio(kit)}
@@ -980,6 +995,18 @@ function BrandKitContent() {
           </div>
         ))}
       </div>
+      )}
+
+      {/* 9-per-page Pagination Bar */}
+      {!loading && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={filteredKits.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="brand kits"
+          className="bg-[#0c162b] border-white/10"
+        />
       )}
 
       {/* Empty State */}

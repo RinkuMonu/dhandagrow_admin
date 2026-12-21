@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { cachedAdminFetch } from '@/lib/adminFetch';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Shield,
   ShieldCheck,
@@ -54,9 +56,8 @@ export default function SecurityCenterPage() {
 
   const fetchSecurityData = async () => {
     try {
-      const res = await fetch('/api/admin/security');
-      if (res.ok) {
-        const data = await res.json();
+      const data = await cachedAdminFetch<any>('/api/admin/security', 5000);
+      if (data) {
         setAuditLogs(data.auditLogs || []);
         setSessions(data.sessions || []);
         setSecurityStats(data.securityStats || null);
@@ -182,6 +183,20 @@ export default function SecurityCenterPage() {
     const matchSev = severityFilter === 'ALL' || log.severity === severityFilter;
     return matchCat && matchSev;
   });
+
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, severityFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedLogs = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredLogs.slice(start, start + PAGE_SIZE);
+  }, [filteredLogs, safePage]);
 
   const exportAuditLogs = () => {
     const jsonStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(auditLogs, null, 2));
@@ -547,7 +562,7 @@ export default function SecurityCenterPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 font-normal">
-              {filteredLogs.map((log) => (
+              {paginatedLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-white/[0.02] transition">
                   <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px] whitespace-nowrap">
                     {new Date(log.timestamp).toLocaleDateString('en-IN', {
@@ -595,6 +610,16 @@ export default function SecurityCenterPage() {
             </tbody>
           </table>
         </div>
+
+        {/* 8-per-page Pagination Bar */}
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={filteredLogs.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="events"
+          variant="inline"
+        />
       </div>
     </div>
   );

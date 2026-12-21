@@ -311,7 +311,7 @@ export default function DashboardOverviewPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.05] font-normal">
-                  {recentBusinesses.slice(0, 5).map((biz) => {
+                  {recentBusinesses.slice(0, 10).map((biz) => {
                     const planName = biz.plan || 'Free';
                     const targetHref = biz.owner_id ? `/dashboard/users/${biz.owner_id}` : '/dashboard/users';
                     return (

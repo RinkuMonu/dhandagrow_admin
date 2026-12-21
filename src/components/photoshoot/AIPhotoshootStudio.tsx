@@ -2,6 +2,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PaginationBar } from '@/components/PaginationBar';
 import { usePathname } from 'next/navigation';
 import {
   Sparkles,
@@ -404,10 +405,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/photoshoot');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active) return;
+        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const data = await cachedAdminFetch<{ items?: any[]; models?: any[] }>(
+          '/api/admin/photoshoot',
+          5000
+        );
+        if (!active || !data) return;
         if (Array.isArray(data.items)) setItems(data.items);
         if (Array.isArray(data.models) && data.models.length > 0) setAvatarModels(data.models);
       } catch {
@@ -547,6 +550,20 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     setToastMessage(`Deleted photoshoot session for "${itemToDelete?.productName || 'product'}".`);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 8;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedTypeFilter, businessFilter, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredItems.slice(start, start + PAGE_SIZE);
+  }, [filteredItems, safePage]);
 
   return (
     <div className="space-y-3.5 sm:space-y-4 max-w-7xl mx-auto pb-10 font-roboto">
@@ -876,7 +893,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
-                  {filteredItems.map((item) => (
+                  {paginatedItems.map((item) => (
                     <tr
                       key={item.id}
                       className="hover:bg-purple-950/20 transition-colors group"
@@ -1038,6 +1055,19 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 </tbody>
               </table>
             </div>
+
+            {/* 8-per-page Pagination Bar */}
+            {!loading && (
+              <PaginationBar
+                currentPage={safePage}
+                totalItems={filteredItems.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setCurrentPage}
+                itemLabel="sessions"
+                variant="inline"
+                className="border-white/[0.06] bg-white/[0.01]"
+              />
+            )}
           </div>
         </div>
       )}

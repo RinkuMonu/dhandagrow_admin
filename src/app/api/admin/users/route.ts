@@ -164,9 +164,23 @@ export async function GET(request: NextRequest) {
     users = users.filter((u) => u.status === status);
   }
 
+  const filteredTotal = users.length;
+  const pageParam = url.searchParams.get('page');
+  const limitParam = url.searchParams.get('limit');
+  const shouldPaginate = pageParam !== null || limitParam !== null;
+  const limit = Math.max(1, Math.min(100, Number(limitParam || 10) || 10));
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / limit));
+  const page = Math.max(1, Math.min(totalPages, Number(pageParam || 1) || 1));
+  const pagedUsers = shouldPaginate
+    ? users.slice((page - 1) * limit, page * limit)
+    : users;
+
   return NextResponse.json({
-    users,
-    total: users.length,
+    users: pagedUsers,
+    total: filteredTotal,
+    page,
+    limit,
+    totalPages,
     counts: {
       all: totalAll,
       businessmen: totalBusinessmen,
