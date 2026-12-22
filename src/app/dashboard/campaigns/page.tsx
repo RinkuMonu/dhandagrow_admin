@@ -386,7 +386,7 @@ export default function CampaignsPage() {
   const fetchCampaigns = async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
       const params = new URLSearchParams({
         page: String(currentPage),
         limit: String(PAGE_SIZE),
@@ -398,7 +398,7 @@ export default function CampaignsPage() {
 
       const data = await cachedAdminFetch<{ campaigns?: Campaign[]; total?: number; summary?: any }>(
         `/api/admin/campaigns?${params.toString()}`,
-        5000
+        30000
       );
       if (data) {
         if (Array.isArray(data.campaigns)) {
@@ -411,7 +411,13 @@ export default function CampaignsPage() {
             };
           });
           setCampaigns(enriched);
-          setTotalItems(typeof data.total === 'number' ? data.total : enriched.length);
+          const tot = typeof data.total === 'number' ? data.total : enriched.length;
+          setTotalItems(tot);
+          if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set('page', String(currentPage + 1));
+            prefetchAdminFetch(`/api/admin/campaigns?${nextParams.toString()}`, 30000);
+          }
         }
         if (data.summary) {
           setSummary(data.summary);

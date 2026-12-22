@@ -1,4 +1,4 @@
-const DEFAULT_TTL_MS = 5000;
+const DEFAULT_TTL_MS = 30000;
 const SNAPSHOT_PREFIX = 'dg_admin_cache:';
 
 const inFlight = new Map<string, Promise<unknown>>();
@@ -139,4 +139,15 @@ export async function cachedAdminFetch<T = unknown>(
 
   inFlight.set(url, req);
   return req;
+}
+
+/**
+ * Quietly prefetches the next page into shortCache in the background so page switches feel instant.
+ */
+export function prefetchAdminFetch(url: string, ttlMs: number = DEFAULT_TTL_MS): void {
+  const now = Date.now();
+  const cached = shortCache.get(url);
+  if (cached && cached.expiresAt > now) return;
+  if (inFlight.has(url)) return;
+  void cachedAdminFetch(url, ttlMs);
 }

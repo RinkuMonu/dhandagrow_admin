@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { cachedAdminFetch } from '@/lib/adminFetch';
+import { cachedAdminFetch, prefetchAdminFetch } from '@/lib/adminFetch';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
   FileText,
@@ -122,13 +122,19 @@ export default function BlogCMSPage() {
 
       const data = await cachedAdminFetch<{ posts?: BlogPost[]; total?: number; stats?: any }>(
         `/api/admin/blog?${params.toString()}`,
-        5000
+        30000
       );
       if (data) {
         setPosts(data.posts || []);
-        setTotalItems(typeof data.total === 'number' ? data.total : (data.posts || []).length);
+        const totalVal = typeof data.total === 'number' ? data.total : (data.posts || []).length;
+        setTotalItems(totalVal);
         if (data.stats) {
           setStats(data.stats);
+        }
+        if (currentPage * PAGE_SIZE < totalVal) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/blog?${nextParams.toString()}`, 30000);
         }
       }
     } catch (err) {

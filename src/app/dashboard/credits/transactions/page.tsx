@@ -55,7 +55,7 @@ export default function CreditTransactionsPage() {
   const fetchCredits = useCallback(async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
       const params = new URLSearchParams({
         page: String(currentPage),
         limit: String(PAGE_SIZE),
@@ -68,11 +68,17 @@ export default function CreditTransactionsPage() {
         transactions?: CreditTransaction[];
         total?: number;
         ledgerStats?: { totalCount: number; totalAdded: number; totalConsumed: number; totalRevenue: number };
-      }>(`/api/admin/credits?${params.toString()}`, 5000);
+      }>(`/api/admin/credits?${params.toString()}`, 30000);
       if (data && Array.isArray(data.transactions)) {
         setTransactions(data.transactions);
-        setTotalItems(typeof data.total === 'number' ? data.total : data.transactions.length);
+        const tot = typeof data.total === 'number' ? data.total : data.transactions.length;
+        setTotalItems(tot);
         if (data.ledgerStats) setLedgerStats(data.ledgerStats);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/credits?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // keep empty state
@@ -104,7 +110,26 @@ export default function CreditTransactionsPage() {
     };
   }, [ledgerStats, transactions, totalItems]);
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    let exportRows = filteredTransactions;
+    try {
+      showToast('Preparing full credit ledger CSV...');
+      const params = new URLSearchParams();
+      if (typeFilter !== 'ALL') params.set('tx_type', typeFilter);
+      if (tierFilter !== 'ALL') params.set('tier', tierFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/credits${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.transactions) && data.transactions.length > 0) {
+          exportRows = data.transactions;
+        }
+      }
+    } catch {
+      // fallback to currently loaded rows
+    }
+
     const headers = [
       'Transaction ID',
       'Merchant',
@@ -118,27 +143,30 @@ export default function CreditTransactionsPage() {
       'Status',
       'Timestamp'
     ];
-    const rows = filteredTransactions.map((t) => [
+    const rows = exportRows.map((t) => [
       `"${t.id}"`,
-      `"${t.merchantName}"`,
+      `"${t.merchantName.replace(/"/g, '""')}"`,
       `"${t.merchantEmail}"`,
-      `"${t.businessName}"`,
+      `"${t.businessName.replace(/"/g, '""')}"`,
       `"${t.businessTier}"`,
       `"${t.type}"`,
-      `"${t.serviceName || ''}"`,
+      `"${(t.serviceName || '').replace(/"/g, '""')}"`,
       t.credits,
       t.amount || 0,
       `"${t.status}"`,
       `"${t.timestamp}"`
     ]);
-    const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csv));
+    link.href = url;
     link.setAttribute('download', `credit_transactions_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast(`Exported ${filteredTransactions.length} credit transactions`);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${exportRows.length} credit transactions`);
   };
 
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));

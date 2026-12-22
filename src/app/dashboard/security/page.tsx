@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { cachedAdminFetch } from '@/lib/adminFetch';
+import { cachedAdminFetch, prefetchAdminFetch } from '@/lib/adminFetch';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
   Shield,
@@ -71,13 +71,19 @@ export default function SecurityCenterPage() {
       if (categoryFilter !== 'ALL') params.set('category', categoryFilter);
       if (severityFilter !== 'ALL') params.set('severity', severityFilter);
 
-      const data = await cachedAdminFetch<any>(`/api/admin/security?${params.toString()}`, 5000);
+      const data = await cachedAdminFetch<any>(`/api/admin/security?${params.toString()}`, 30000);
       if (data) {
         setAuditLogs(data.auditLogs || []);
-        setTotalLogs(typeof data.totalLogs === 'number' ? data.totalLogs : (data.auditLogs || []).length);
+        const totalVal = typeof data.totalLogs === 'number' ? data.totalLogs : (data.auditLogs || []).length;
+        setTotalLogs(totalVal);
         setSessions(data.sessions || []);
         setSecurityStats(data.securityStats || null);
         setBlockedLoginIps(data.blockedLoginIps || []);
+        if (currentPage * PAGE_SIZE < totalVal) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/security?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // ignore
@@ -199,14 +205,33 @@ export default function SecurityCenterPage() {
   const safePage = Math.min(currentPage, totalPages);
   const paginatedLogs = auditLogs;
 
-  const exportAuditLogs = () => {
-    const jsonStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(auditLogs, null, 2));
+  const exportAuditLogs = async () => {
+    let exportLogs = auditLogs;
+    try {
+      const params = new URLSearchParams();
+      if (categoryFilter !== 'ALL') params.set('category', categoryFilter);
+      if (severityFilter !== 'ALL') params.set('severity', severityFilter);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/security${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.auditLogs) && data.auditLogs.length > 0) {
+          exportLogs = data.auditLogs;
+        }
+      }
+    } catch {
+      // fallback to currently loaded logs
+    }
+
+    const blob = new Blob([JSON.stringify(exportLogs, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', jsonStr);
+    downloadAnchor.setAttribute('href', url);
     downloadAnchor.setAttribute('download', `dhandagrow-security-audit-${new Date().toISOString().split('T')[0]}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    URL.revokeObjectURL(url);
   };
 
   // Password strength check

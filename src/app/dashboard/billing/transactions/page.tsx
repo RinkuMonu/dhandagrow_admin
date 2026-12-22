@@ -202,7 +202,7 @@ export default function TransactionsPage() {
   const fetchTransactions = useCallback(async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
       const params = new URLSearchParams({
         page: String(currentPage),
         limit: String(PAGE_SIZE),
@@ -213,11 +213,17 @@ export default function TransactionsPage() {
 
       const data = await cachedAdminFetch<{ transactions?: CashfreeTransaction[]; total?: number }>(
         `/api/admin/billing/transactions?${params.toString()}`,
-        5000
+        30000
       );
       if (data && Array.isArray(data.transactions)) {
         setTransactions(data.transactions);
-        setTotalItems(typeof data.total === 'number' ? data.total : data.transactions.length);
+        const tot = typeof data.total === 'number' ? data.total : data.transactions.length;
+        setTotalItems(tot);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/billing/transactions?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // keep empty state on network error
@@ -230,7 +236,26 @@ export default function TransactionsPage() {
     fetchTransactions();
   }, [fetchTransactions]);
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    let exportRows = filtered.length > 0 ? filtered : transactions;
+    try {
+      showToast('Preparing full CSV export...');
+      const params = new URLSearchParams();
+      if (statusFilter !== 'All') params.set('status', statusFilter);
+      if (methodFilter !== 'All') params.set('method', methodFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/billing/transactions${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.transactions) && data.transactions.length > 0) {
+          exportRows = data.transactions;
+        }
+      }
+    } catch {
+      // fallback to currently loaded rows
+    }
+
     const headers = [
       'Order ID',
       'Cashfree Payment ID',
@@ -250,7 +275,7 @@ export default function TransactionsPage() {
       'Invoice Number'
     ];
 
-    const rows = (filtered.length > 0 ? filtered : transactions).map(t => [
+    const rows = exportRows.map(t => [
       `"${t.orderId}"`,
       `"${t.cfPaymentId}"`,
       `"${t.timestamp}"`,
@@ -279,7 +304,7 @@ export default function TransactionsPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(`Downloaded ${(filtered.length > 0 ? filtered : transactions).length} transactions as CSV`);
+    showToast(`Downloaded ${exportRows.length} transactions as CSV`);
   };
 
   const filtered = transactions;

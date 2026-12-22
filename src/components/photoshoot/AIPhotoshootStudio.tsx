@@ -457,7 +457,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     (async () => {
       try {
         setLoading(true);
-        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
         const params = new URLSearchParams({
           page: String(currentPage),
           limit: String(PAGE_SIZE),
@@ -469,12 +469,18 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
         const data = await cachedAdminFetch<{ items?: any[]; models?: any[]; businesses?: string[]; total?: number }>(
           `/api/admin/photoshoot?${params.toString()}`,
-          5000
+          30000
         );
         if (!active || !data) return;
         if (Array.isArray(data.items)) {
           setItems(data.items);
-          setTotalItems(typeof data.total === 'number' ? data.total : data.items.length);
+          const tot = typeof data.total === 'number' ? data.total : data.items.length;
+          setTotalItems(tot);
+          if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set('page', String(currentPage + 1));
+            prefetchAdminFetch(`/api/admin/photoshoot?${nextParams.toString()}`, 30000);
+          }
         }
         if (Array.isArray(data.businesses)) setApiBusinesses(data.businesses);
         if (Array.isArray(data.models) && data.models.length > 0) setAvatarModels(data.models);

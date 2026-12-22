@@ -95,18 +95,22 @@ export default function InvoicesPage() {
   const fetchInvoices = useCallback(async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
       const params = new URLSearchParams({
         page: String(currentPage),
         limit: String(PAGE_SIZE),
       });
       const data = await cachedAdminFetch<{ invoices?: InvoiceItem[]; total?: number }>(
         `/api/admin/billing/invoices?${params.toString()}`,
-        5000
+        30000
       );
       if (data && Array.isArray(data.invoices)) {
         setInvoices(data.invoices);
-        setTotalItems(typeof data.total === 'number' ? data.total : data.invoices.length);
+        const tot = typeof data.total === 'number' ? data.total : data.invoices.length;
+        setTotalItems(tot);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          prefetchAdminFetch(`/api/admin/billing/invoices?page=${currentPage + 1}&limit=${PAGE_SIZE}`, 30000);
+        }
       }
     } catch {
       // keep empty state on network error
@@ -196,7 +200,21 @@ export default function InvoicesPage() {
     showToast(`Downloaded invoice ${inv.invoiceNo}.pdf`);
   };
 
-  const handleExportGSTR1CSV = () => {
+  const handleExportGSTR1CSV = async () => {
+    let exportInvoices = invoices;
+    try {
+      showToast('Preparing full GSTR-1 CSV export...');
+      const res = await fetch('/api/admin/billing/invoices', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.invoices) && data.invoices.length > 0) {
+          exportInvoices = data.invoices;
+        }
+      }
+    } catch {
+      // fallback to currently loaded invoices
+    }
+
     const headers = [
       'GSTIN / UIN',
       'Invoice Number',
@@ -215,7 +233,7 @@ export default function InvoicesPage() {
       'Plan'
     ];
 
-    const rows = invoices.map(inv => {
+    const rows = exportInvoices.map(inv => {
       const cgst = inv.gstAmount / 2;
       const sgst = inv.gstAmount / 2;
       return [
@@ -247,7 +265,7 @@ export default function InvoicesPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(`Downloaded GSTR-1 CSV for ${invoices.length} invoices`);
+    showToast(`Downloaded GSTR-1 CSV for ${exportInvoices.length} invoices`);
   };
 
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));

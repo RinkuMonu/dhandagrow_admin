@@ -271,7 +271,7 @@ export default function WebsiteBuilderManagementPage() {
     (async () => {
       try {
         setLoading(true);
-        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
         const params = new URLSearchParams({
           page: String(currentPage),
           limit: String(PAGE_SIZE),
@@ -283,12 +283,18 @@ export default function WebsiteBuilderManagementPage() {
 
         const data = await cachedAdminFetch<{ websites?: any[]; total?: number; stats?: any }>(
           `/api/admin/website-builder?${params.toString()}`,
-          5000
+          30000
         );
         if (!active || !data) return;
         if (Array.isArray(data.websites)) {
           setWebsites(data.websites);
-          setTotalItems(typeof data.total === 'number' ? data.total : data.websites.length);
+          const tot = typeof data.total === 'number' ? data.total : data.websites.length;
+          setTotalItems(tot);
+          if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set('page', String(currentPage + 1));
+            prefetchAdminFetch(`/api/admin/website-builder?${nextParams.toString()}`, 30000);
+          }
         }
         if (data.stats) setApiStats(data.stats);
       } catch {

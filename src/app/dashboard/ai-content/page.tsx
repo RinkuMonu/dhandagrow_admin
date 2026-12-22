@@ -233,7 +233,7 @@ function AIContentManagementContent() {
     (async () => {
       try {
         setLoading(true);
-        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
         const params = new URLSearchParams({
           page: String(currentPage),
           limit: String(PAGE_SIZE),
@@ -245,12 +245,18 @@ function AIContentManagementContent() {
 
         const data = await cachedAdminFetch<{ items?: any[]; total?: number; stats?: any }>(
           `/api/admin/ai-content?${params.toString()}`,
-          5000
+          30000
         );
         if (!active || !data) return;
         if (Array.isArray(data.items)) {
           setContentList(data.items);
-          setTotalItems(typeof data.total === 'number' ? data.total : data.items.length);
+          const tot = typeof data.total === 'number' ? data.total : data.items.length;
+          setTotalItems(tot);
+          if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set('page', String(currentPage + 1));
+            prefetchAdminFetch(`/api/admin/ai-content?${nextParams.toString()}`, 30000);
+          }
         }
         if (data.stats) setApiStats(data.stats);
       } catch {

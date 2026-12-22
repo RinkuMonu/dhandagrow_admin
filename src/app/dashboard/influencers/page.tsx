@@ -183,14 +183,21 @@ export default function InfluencersPage() {
         if (statusFilter !== 'all') params.set('status', statusFilter);
         if (debouncedSearch) params.set('search', debouncedSearch);
 
-        const data = await cachedAdminFetch<{ influencers?: InfluencerRecord[]; total?: number; summary?: any }>(
+        const { cachedAdminFetch: _c, prefetchAdminFetch } = await import('@/lib/adminFetch');
+        const data = await _c<{ influencers?: InfluencerRecord[]; total?: number; summary?: any }>(
           `/api/admin/influencers?${params.toString()}`,
-          5000
+          30000
         );
         if (!active || !data) return;
         if (Array.isArray(data.influencers)) {
           setInfluencers(data.influencers);
-          setTotalItems(typeof data.total === 'number' ? data.total : data.influencers.length);
+          const tot = typeof data.total === 'number' ? data.total : data.influencers.length;
+          setTotalItems(tot);
+          if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set('page', String(currentPage + 1));
+            prefetchAdminFetch(`/api/admin/influencers?${nextParams.toString()}`, 30000);
+          }
         }
         if (data.summary) setSummary(data.summary);
       } catch {

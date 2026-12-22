@@ -172,7 +172,7 @@ export default function NotificationsPage() {
   const fetchNotifications = async (isCancelled = () => false) => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
       const params = new URLSearchParams({
         page: String(currentPage),
         limit: String(PAGE_SIZE),
@@ -181,7 +181,7 @@ export default function NotificationsPage() {
       if (debouncedSearch) params.set('search', debouncedSearch);
 
       const [data, healthData] = await Promise.all([
-        cachedAdminFetch<any>(`/api/admin/notifications?${params.toString()}`, 3000),
+        cachedAdminFetch<any>(`/api/admin/notifications?${params.toString()}`, 30000),
         cachedAdminFetch<any>('/api/admin/backend-status', 10000).catch(() => null),
       ]);
       if (!isCancelled() && healthData) {
@@ -192,9 +192,16 @@ export default function NotificationsPage() {
         });
       }
       if (!isCancelled() && data) {
+        let totalVal = 0;
         if (Array.isArray(data.notifications)) {
           setNotifications(data.notifications);
-          setTotalItems(typeof data.total === 'number' ? data.total : data.notifications.length);
+          totalVal = typeof data.total === 'number' ? data.total : data.notifications.length;
+          setTotalItems(totalVal);
+        }
+        if (currentPage * PAGE_SIZE < totalVal) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/notifications?${nextParams.toString()}`, 30000);
         }
         if (typeof data.totalCount === 'number') setApiTotalCount(data.totalCount);
         if (typeof data.unreadCount === 'number') setApiUnreadCount(data.unreadCount);

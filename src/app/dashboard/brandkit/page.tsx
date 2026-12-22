@@ -454,13 +454,24 @@ function BrandKitContent() {
     if (debouncedSearch) params.set('search', debouncedSearch);
 
     import('@/lib/adminFetch')
-      .then(({ cachedAdminFetch }) => cachedAdminFetch<any>(`/api/admin/brandkit?${params.toString()}`, 5000))
-      .then((data) => {
+      .then(({ cachedAdminFetch, prefetchAdminFetch }) =>
+        cachedAdminFetch<any>(`/api/admin/brandkit?${params.toString()}`, 30000).then((data) => ({
+          data,
+          prefetchAdminFetch,
+        }))
+      )
+      .then(({ data, prefetchAdminFetch }) => {
         if (!cancelled) {
           if (data && Array.isArray(data.brandKits)) {
             setBrandKits(data.brandKits);
-            setTotalItems(typeof data.total === 'number' ? data.total : data.brandKits.length);
+            const tot = typeof data.total === 'number' ? data.total : data.brandKits.length;
+            setTotalItems(tot);
             if (data.stats) setApiStats(data.stats);
+            if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+              const nextParams = new URLSearchParams(params);
+              nextParams.set('page', String(currentPage + 1));
+              prefetchAdminFetch(`/api/admin/brandkit?${nextParams.toString()}`, 30000);
+            }
           } else if (!data || data.source === 'fallback') {
             setBrandKits(INITIAL_BRAND_KITS);
             setTotalItems(INITIAL_BRAND_KITS.length);

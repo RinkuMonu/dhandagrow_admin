@@ -87,13 +87,20 @@ export default function LeadsCRMPage() {
       if (sourceFilter !== 'all') params.set('source', sourceFilter);
       if (debouncedSearch) params.set('search', debouncedSearch);
 
+      const { prefetchAdminFetch } = await import('@/lib/adminFetch');
       const data = await cachedAdminFetch<{ leads?: LeadInquiry[]; total?: number }>(
         `/api/admin/leads?${params.toString()}`,
-        5000
+        30000
       );
       if (data) {
         setLeads(data.leads || []);
-        setTotalItems(typeof data.total === 'number' ? data.total : (data.leads || []).length);
+        const tot = typeof data.total === 'number' ? data.total : (data.leads || []).length;
+        setTotalItems(tot);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/leads?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // ignore
@@ -251,13 +258,32 @@ export default function LeadsCRMPage() {
   const paginatedLeads = leads;
 
   // Export to CSV
-  const handleExportCSV = () => {
-    if (filteredLeads.length === 0) {
+  const handleExportCSV = async () => {
+    let exportRows = filteredLeads;
+    try {
+      showToast('Preparing full leads CSV export...');
+      const params = new URLSearchParams();
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (sourceFilter !== 'all') params.set('source', sourceFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/leads${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.leads)) {
+          exportRows = data.leads;
+        }
+      }
+    } catch {
+      // fallback to currently loaded rows
+    }
+
+    if (exportRows.length === 0) {
       showToast('No leads available to export');
       return;
     }
     const headers = ['ID,Name,Business Name,Phone,Email,Source,Status,Notes,Submitted At'];
-    const rows = filteredLeads.map((l) =>
+    const rows = exportRows.map((l) =>
       [
         `"${l.id}"`,
         `"${l.name.replace(/"/g, '""')}"`,
@@ -266,19 +292,21 @@ export default function LeadsCRMPage() {
         `"${l.email}"`,
         `"${l.source}"`,
         `"${l.status}"`,
-        `"${l.notes.replace(/"/g, '""')}"`,
+        `"${(l.notes || '').replace(/"/g, '""')}"`,
         `"${l.submittedAt}"`
       ].join(',')
     );
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers, ...rows].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers, ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.href = url;
     link.setAttribute('download', `dhandagrow_leads_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast(`Exported ${filteredLeads.length} leads to CSV`);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${exportRows.length} leads to CSV`);
   };
 
   // KPI Metrics Calculation
