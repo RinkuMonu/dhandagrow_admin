@@ -602,8 +602,8 @@ export function Sidebar({
                   className={`w-4 h-4 shrink-0 transition-colors duration-150 ${parentSolidActive
                     ? 'text-white'
                     : parentSubtleActive
-                    ? 'text-purple-600 dark:text-purple-300'
-                    : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:text-slate-900 dark:group-hover:text-white'
+                    ? 'text-purple-700 dark:text-purple-300'
+                    : 'text-slate-600 dark:text-[#F5F5F5]/75 group-hover:text-slate-900 dark:group-hover:text-white'
                     }`}
                 />
                 <span
@@ -611,8 +611,8 @@ export function Sidebar({
                   className={`truncate tracking-normal ${parentSolidActive
                     ? 'font-bold text-white'
                     : parentSubtleActive
-                    ? 'font-semibold text-purple-800 dark:text-purple-200'
-                    : 'font-normal text-slate-700 dark:text-[#F5F5F5]/85 group-hover:text-slate-900 dark:group-hover:text-white'
+                    ? 'font-bold text-purple-800 dark:text-purple-200'
+                    : 'font-semibold text-slate-800 dark:text-[#F5F5F5]/90 group-hover:text-slate-950 dark:group-hover:text-white'
                     }`}
                 >
                   {item.name}
@@ -671,10 +671,10 @@ export function Sidebar({
                       style={subActive ? activeGradientStyle : undefined}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs transition-all duration-150 ${subActive
                         ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_4px_14px_rgba(125,54,250,0.28)] font-semibold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
+                        : 'font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                         }`}
                     >
-                      {SubIcon && <SubIcon className={`w-3.5 h-3.5 shrink-0 ${subActive ? 'text-white' : 'text-slate-400'}`} />}
+                      {SubIcon && <SubIcon className={`w-3.5 h-3.5 shrink-0 ${subActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />}
                       <span className="truncate">{sub.name}</span>
                     </Link>
                   );
@@ -700,12 +700,12 @@ export function Sidebar({
           {/* Left Side: Bare Icon & Title */}
           <div className="relative z-10 flex items-center gap-2 min-w-0 flex-1">
             <Icon
-              className={`w-4 h-4 shrink-0 transition-colors duration-150 ${active ? 'text-white' : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:text-slate-900 dark:group-hover:text-white'
+              className={`w-4 h-4 shrink-0 transition-colors duration-150 ${active ? 'text-white' : 'text-slate-600 dark:text-[#F5F5F5]/75 group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
             />
             <span
               title={item.name}
-              className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-slate-700 dark:text-[#F5F5F5]/85 group-hover:text-slate-900 dark:group-hover:text-white'
+              className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-semibold text-slate-800 dark:text-[#F5F5F5]/90 group-hover:text-slate-950 dark:group-hover:text-white'
                 }`}
             >
               {item.name}
@@ -860,7 +860,7 @@ export function Sidebar({
                 {collapsed ? (
                   idx > 0 && <div className="w-6 h-px mx-auto bg-slate-200 dark:bg-white/[0.08] my-2" />
                 ) : (
-                  <div className="px-2 lg:px-2 xl:px-2.5 pt-1.5 pb-0.5 text-[9px] xl:text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#F5F5F5]/60 flex items-center justify-between">
+                  <div className="px-2 lg:px-2 xl:px-2.5 pt-1.5 pb-0.5 text-[9.5px] xl:text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#F5F5F5]/60 flex items-center justify-between">
                     <span>{section.title}</span>
                     <span className="h-px flex-1 ml-3 bg-gradient-to-r from-slate-200 dark:from-white/[0.07] to-transparent" />
                   </div>
@@ -897,7 +897,7 @@ export function Sidebar({
                 </div>
               ) : (
                 <>
-                  <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                  <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#F5F5F5]/60 flex items-center justify-between">
                     <span>External Access</span>
                     <span className="h-px flex-1 ml-3 bg-gradient-to-r from-slate-200 dark:from-white/[0.07] to-transparent" />
                   </div>
@@ -906,13 +906,13 @@ export function Sidebar({
                       href="https://dhandagrow.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] border border-transparent hover:border-slate-200 dark:hover:border-white/[0.07] transition-colors duration-150 group"
+                      className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[13px] text-slate-800 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] border border-transparent hover:border-slate-200 dark:hover:border-white/[0.07] transition-colors duration-150 group"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="p-1 rounded-lg text-slate-500 dark:text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                        <div className="p-1 rounded-lg text-slate-600 dark:text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                           <ExternalLink className="w-4 h-4" />
                         </div>
-                        <span className="font-medium">
+                        <span className="font-semibold">
                           Live dhandagrow.com
                         </span>
                       </div>
@@ -1040,7 +1040,7 @@ export function Sidebar({
         onMouseLeave={handleMouseLeave}
         className={`hidden lg:flex flex-col shrink-0 bg-white/95 dark:bg-[#081226]/95 backdrop-blur-2xl border-r border-slate-200/80 dark:border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-[width,box-shadow,border-color] duration-200
           ${isSidebarHovered ? 'shadow-[8px_0_32px_rgba(125,54,250,0.08)] dark:shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''}
-          ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[264px] lg:w-[272px] xl:w-[282px] 2xl:w-[292px]'}`}
+          ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[268px] lg:w-[278px] xl:w-[288px] 2xl:w-[296px]'}`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}
       </aside>
