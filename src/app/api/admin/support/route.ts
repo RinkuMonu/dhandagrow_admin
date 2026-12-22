@@ -105,6 +105,59 @@ function filterTicketsByRange(tickets: any[], rangeStart: Date | null): any[] {
   });
 }
 
+function applyTicketFilters(tickets: any[], statusParam: string | null, searchParam: string | null): any[] {
+  const statusVal = statusParam?.trim();
+  const searchVal = searchParam?.trim().toLowerCase();
+  return tickets.filter((t) => {
+    if (statusVal && statusVal !== 'All' && t.status !== statusVal) {
+      return false;
+    }
+    if (searchVal) {
+      const fields = [
+        t.id,
+        t.ticket_number,
+        t.customerName,
+        t.customer_name,
+        t.customerEmail,
+        t.customer_email,
+        t.subject,
+        t.category,
+        t.description,
+      ];
+      const matched = fields.some((f) => typeof f === 'string' && f.toLowerCase().includes(searchVal));
+      if (!matched) return false;
+    }
+    return true;
+  });
+}
+
+function buildPaginatedSupportResponse(
+  rangeFiltered: any[],
+  searchParams: URLSearchParams,
+  backendStats?: any
+) {
+  const page = Math.max(1, Number(searchParams.get('page') || 1) || 1);
+  const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') || 5) || 5));
+  const stats = computeTicketStats(rangeFiltered, backendStats);
+  const matched = applyTicketFilters(
+    rangeFiltered,
+    searchParams.get('status'),
+    searchParams.get('search')
+  );
+  const total = matched.length;
+  const start = (page - 1) * limit;
+  const paged = matched.slice(start, start + limit).map(trimInlineDataUrls);
+
+  return NextResponse.json({
+    tickets: paged,
+    total,
+    page,
+    limit,
+    stats,
+    backendStats: backendStats || null,
+  });
+}
+
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return unauthorized();
@@ -128,7 +181,7 @@ export async function GET(request: NextRequest) {
   const rangeParam = searchParams.get('range');
   const rangeStart = getSupportRangeStart(rangeParam);
   const query = new URLSearchParams();
-  for (const key of ['status', 'priority', 'category', 'search', 'sla_breached']) {
+  for (const key of ['priority', 'category', 'sla_breached']) {
     const val = searchParams.get(key);
     if (val && val !== 'All') query.set(key, val);
   }
@@ -140,13 +193,8 @@ export async function GET(request: NextRequest) {
   ]);
 
   if (!ticketsRes.error) {
-    const filtered = filterTicketsByRange(ticketsRes.data || [], rangeStart);
-    const slimTickets = filtered.slice(0, 100).map(trimInlineDataUrls);
-    return NextResponse.json({
-      tickets: slimTickets,
-      stats: computeTicketStats(filtered, statsRes.data),
-      backendStats: statsRes.data || null,
-    });
+    const rangeFiltered = filterTicketsByRange(ticketsRes.data || [], rangeStart);
+    return buildPaginatedSupportResponse(rangeFiltered, searchParams, statsRes.data);
   }
 
   // Fallback: read support_tickets directly from MongoDB if backend auth/service fails
@@ -154,27 +202,16 @@ export async function GET(request: NextRequest) {
     const mongoDb = await getMongoDb();
     if (mongoDb) {
       const filter: Record<string, any> = {};
-      const statusVal = searchParams.get('status');
       const priorityVal = searchParams.get('priority');
       const categoryVal = searchParams.get('category');
-      const searchVal = searchParams.get('search')?.trim();
-      if (statusVal && statusVal !== 'All') filter.status = statusVal;
       if (priorityVal && priorityVal !== 'All') filter.priority = priorityVal;
       if (categoryVal && categoryVal !== 'All') filter.category = categoryVal;
-      if (searchVal) {
-        filter.$or = [
-          { subject: { $regex: searchVal, $options: 'i' } },
-          { customerName: { $regex: searchVal, $options: 'i' } },
-          { customerEmail: { $regex: searchVal, $options: 'i' } },
-          { ticket_number: { $regex: searchVal, $options: 'i' } }
-        ];
-      }
 
       const docs = await mongoDb
         .collection('support_tickets')
         .find(filter)
         .sort({ created_at: -1, createdAt: -1 })
-        .limit(100)
+        .limit(250)
         .toArray();
 
       const mapped = docs.map((d: any) =>
@@ -184,12 +221,8 @@ export async function GET(request: NextRequest) {
         })
       );
 
-      const filtered = filterTicketsByRange(mapped, rangeStart);
-      return NextResponse.json({
-        tickets: filtered,
-        stats: computeTicketStats(filtered),
-        backendStats: statsRes.data || null,
-      });
+      const rangeFiltered = filterTicketsByRange(mapped, rangeStart);
+      return buildPaginatedSupportResponse(rangeFiltered, searchParams, statsRes.data);
     }
   } catch (err) {
     console.error('MongoDB support_tickets fallback error:', err);

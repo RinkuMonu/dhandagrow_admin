@@ -28,9 +28,9 @@ export default function AIEnginePage() {
 
   const fetchAITools = async () => {
     try {
-      const res = await fetch('/api/admin/ai-tools');
-      if (res.ok) {
-        const data = await res.json();
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<any>('/api/admin/ai-tools', 5000);
+      if (data) {
         setTools(data.aiTools || []);
         if (data.summary) setSummary(data.summary);
       }

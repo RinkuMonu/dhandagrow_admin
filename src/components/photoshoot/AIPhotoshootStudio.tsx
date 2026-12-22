@@ -437,19 +437,52 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [totalItems, setTotalItems] = useState(0);
+  const [apiBusinesses, setApiBusinesses] = useState<string[]>([]);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 8;
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedTypeFilter, businessFilter, statusFilter, debouncedSearch]);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         setLoading(true);
-        const { cachedAdminFetch } = await import('@/lib/adminFetch');
-        const data = await cachedAdminFetch<{ items?: any[]; models?: any[] }>(
-          '/api/admin/photoshoot',
-          5000
+        const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          limit: String(PAGE_SIZE),
+        });
+        if (selectedTypeFilter !== 'all') params.set('photoshoot_type', selectedTypeFilter);
+        if (businessFilter !== 'All') params.set('business', businessFilter);
+        if (statusFilter !== 'All') params.set('status', statusFilter);
+        if (debouncedSearch) params.set('search', debouncedSearch);
+
+        const data = await cachedAdminFetch<{ items?: any[]; models?: any[]; businesses?: string[]; total?: number }>(
+          `/api/admin/photoshoot?${params.toString()}`,
+          30000
         );
         if (!active || !data) return;
-        if (Array.isArray(data.items)) setItems(data.items);
+        if (Array.isArray(data.items)) {
+          setItems(data.items);
+          const tot = typeof data.total === 'number' ? data.total : data.items.length;
+          setTotalItems(tot);
+          if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set('page', String(currentPage + 1));
+            prefetchAdminFetch(`/api/admin/photoshoot?${nextParams.toString()}`, 30000);
+          }
+        }
+        if (Array.isArray(data.businesses)) setApiBusinesses(data.businesses);
         if (Array.isArray(data.models) && data.models.length > 0) setAvatarModels(data.models);
       } catch {
         // ignore network error
@@ -458,43 +491,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [currentPage, selectedTypeFilter, businessFilter, statusFilter, debouncedSearch]);
 
-  // Filtered List
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      // Type filter
-      if (selectedTypeFilter !== 'all' && item.photoshootType !== selectedTypeFilter) {
-        return false;
-      }
-      // Business filter
-      if (businessFilter !== 'All' && item.businessName !== businessFilter) {
-        return false;
-      }
-      // Status filter
-      if (statusFilter !== 'All' && item.status !== statusFilter) {
-        return false;
-      }
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesProduct = item.productName.toLowerCase().includes(q);
-        const matchesBusiness = item.businessName.toLowerCase().includes(q);
-        const matchesUser = item.userName.toLowerCase().includes(q);
-        const matchesModel = item.selectedModelName.toLowerCase().includes(q);
-        const matchesCat = item.productCategory.toLowerCase().includes(q);
-        if (!matchesProduct && !matchesBusiness && !matchesUser && !matchesModel && !matchesCat) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [items, selectedTypeFilter, businessFilter, statusFilter, searchQuery]);
+  // Server-paginated List
+  const filteredItems = items;
 
   // Unique businesses
   const allBusinesses = useMemo(() => {
+    if (apiBusinesses.length > 0) return apiBusinesses;
     return Array.from(new Set(items.map((i) => i.businessName)));
-  }, [items]);
+  }, [apiBusinesses, items]);
 
   // KPI calculations
   const totalCount = items.length;
@@ -589,19 +595,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 8;
-
   const [openActionMenu, setOpenActionMenu] = useState<{
     item: ClientPhotoshootItem;
     top: number;
     left: number;
     openUp: boolean;
   } | null>(null);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedTypeFilter, businessFilter, statusFilter, searchQuery]);
 
   useEffect(() => {
     if (!openActionMenu) return;
@@ -619,12 +618,9 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     };
   }, [openActionMenu]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedItems = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredItems.slice(start, start + PAGE_SIZE);
-  }, [filteredItems, safePage]);
+  const paginatedItems = items;
 
   return (
     <div className="space-y-3.5 sm:space-y-4 max-w-7xl mx-auto pb-10 font-roboto">
@@ -833,7 +829,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             }`}
         >
           <Camera className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-          <span>Client Products & Model Selections ({filteredItems.length})</span>
+          <span>Client Products & Model Selections ({totalItems})</span>
         </button>
 
         <button
@@ -1131,7 +1127,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {!loading && (
               <PaginationBar
                 currentPage={safePage}
-                totalItems={filteredItems.length}
+                totalItems={totalItems}
                 pageSize={PAGE_SIZE}
                 onPageChange={setCurrentPage}
                 itemLabel="sessions"

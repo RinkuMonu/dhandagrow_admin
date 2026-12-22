@@ -81,6 +81,9 @@ const INVOICE_LIST: InvoiceItem[] = [
 
 export default function InvoicesPage() {
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [loading, setLoading] = useState<boolean>(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -92,20 +95,29 @@ export default function InvoicesPage() {
   const fetchInvoices = useCallback(async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
-      const data = await cachedAdminFetch<{ invoices?: InvoiceItem[] }>(
-        '/api/admin/billing/invoices',
-        5000
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      const data = await cachedAdminFetch<{ invoices?: InvoiceItem[]; total?: number }>(
+        `/api/admin/billing/invoices?${params.toString()}`,
+        30000
       );
       if (data && Array.isArray(data.invoices)) {
         setInvoices(data.invoices);
+        const tot = typeof data.total === 'number' ? data.total : data.invoices.length;
+        setTotalItems(tot);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          prefetchAdminFetch(`/api/admin/billing/invoices?page=${currentPage + 1}&limit=${PAGE_SIZE}`, 30000);
+        }
       }
     } catch {
       // keep empty state on network error
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     fetchInvoices();
@@ -188,7 +200,21 @@ export default function InvoicesPage() {
     showToast(`Downloaded invoice ${inv.invoiceNo}.pdf`);
   };
 
-  const handleExportGSTR1CSV = () => {
+  const handleExportGSTR1CSV = async () => {
+    let exportInvoices = invoices;
+    try {
+      showToast('Preparing full GSTR-1 CSV export...');
+      const res = await fetch('/api/admin/billing/invoices', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.invoices) && data.invoices.length > 0) {
+          exportInvoices = data.invoices;
+        }
+      }
+    } catch {
+      // fallback to currently loaded invoices
+    }
+
     const headers = [
       'GSTIN / UIN',
       'Invoice Number',
@@ -207,7 +233,7 @@ export default function InvoicesPage() {
       'Plan'
     ];
 
-    const rows = invoices.map(inv => {
+    const rows = exportInvoices.map(inv => {
       const cgst = inv.gstAmount / 2;
       const sgst = inv.gstAmount / 2;
       return [
@@ -239,17 +265,12 @@ export default function InvoicesPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(`Downloaded GSTR-1 CSV for ${invoices.length} invoices`);
+    showToast(`Downloaded GSTR-1 CSV for ${exportInvoices.length} invoices`);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-  const totalPages = Math.max(1, Math.ceil(invoices.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedInvoices = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return invoices.slice(start, start + PAGE_SIZE);
-  }, [invoices, safePage]);
+  const paginatedInvoices = invoices;
 
   return (
     <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-2 sm:px-4 lg:px-5 pb-14 font-normal space-y-5">
@@ -366,7 +387,7 @@ export default function InvoicesPage() {
         {!loading && (
           <PaginationBar
             currentPage={safePage}
-            totalItems={invoices.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
             itemLabel="invoices"

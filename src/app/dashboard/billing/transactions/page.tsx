@@ -174,10 +174,14 @@ const ALL_TRANSACTIONS: CashfreeTransaction[] = [
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<CashfreeTransaction[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [methodFilter, setMethodFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [selectedTxnDetails, setSelectedTxnDetails] = useState<CashfreeTransaction | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -186,29 +190,72 @@ export default function TransactionsPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, methodFilter, debouncedSearch]);
+
   const fetchTransactions = useCallback(async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
-      const data = await cachedAdminFetch<{ transactions?: CashfreeTransaction[] }>(
-        '/api/admin/billing/transactions',
-        5000
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (statusFilter !== 'All') params.set('status', statusFilter);
+      if (methodFilter !== 'All') params.set('method', methodFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const data = await cachedAdminFetch<{ transactions?: CashfreeTransaction[]; total?: number }>(
+        `/api/admin/billing/transactions?${params.toString()}`,
+        30000
       );
       if (data && Array.isArray(data.transactions)) {
         setTransactions(data.transactions);
+        const tot = typeof data.total === 'number' ? data.total : data.transactions.length;
+        setTotalItems(tot);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/billing/transactions?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // keep empty state on network error
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, statusFilter, methodFilter, debouncedSearch]);
 
   useEffect(() => {
     fetchTransactions();
   }, [fetchTransactions]);
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    let exportRows = filtered.length > 0 ? filtered : transactions;
+    try {
+      showToast('Preparing full CSV export...');
+      const params = new URLSearchParams();
+      if (statusFilter !== 'All') params.set('status', statusFilter);
+      if (methodFilter !== 'All') params.set('method', methodFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/billing/transactions${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.transactions) && data.transactions.length > 0) {
+          exportRows = data.transactions;
+        }
+      }
+    } catch {
+      // fallback to currently loaded rows
+    }
+
     const headers = [
       'Order ID',
       'Cashfree Payment ID',
@@ -228,7 +275,7 @@ export default function TransactionsPage() {
       'Invoice Number'
     ];
 
-    const rows = (filtered.length > 0 ? filtered : transactions).map(t => [
+    const rows = exportRows.map(t => [
       `"${t.orderId}"`,
       `"${t.cfPaymentId}"`,
       `"${t.timestamp}"`,
@@ -257,40 +304,13 @@ export default function TransactionsPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(`Downloaded ${(filtered.length > 0 ? filtered : transactions).length} transactions as CSV`);
+    showToast(`Downloaded ${exportRows.length} transactions as CSV`);
   };
 
-  const filtered = useMemo(() => {
-    return transactions.filter(t => {
-      if (statusFilter !== 'All' && t.status !== statusFilter) return false;
-      if (methodFilter !== 'All' && t.paymentMethod !== methodFilter) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        return (
-          t.orderId.toLowerCase().includes(q) ||
-          t.cfPaymentId.toLowerCase().includes(q) ||
-          t.merchantName.toLowerCase().includes(q) ||
-          t.businessName.toLowerCase().includes(q) ||
-          t.planOrItem.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [transactions, statusFilter, methodFilter, searchQuery]);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [statusFilter, methodFilter, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const filtered = transactions;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedTransactions = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, safePage]);
+  const paginatedTransactions = transactions;
 
   return (
     <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-2 sm:px-4 lg:px-5 pb-14 font-normal space-y-5">
@@ -477,7 +497,7 @@ export default function TransactionsPage() {
         {!loading && (
           <PaginationBar
             currentPage={safePage}
-            totalItems={filtered.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
             itemLabel="transactions"

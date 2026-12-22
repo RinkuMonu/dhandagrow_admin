@@ -152,14 +152,38 @@ export default function NotificationsPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [apiTotalCount, setApiTotalCount] = useState<number | null>(null);
+  const [apiUnreadCount, setApiUnreadCount] = useState<number | null>(null);
+  const [apiSecurityCount, setApiSecurityCount] = useState<number | null>(null);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, debouncedSearch]);
+
   const fetchNotifications = async (isCancelled = () => false) => {
     try {
-      const [res, healthRes] = await Promise.all([
-        fetch('/api/admin/notifications', { cache: 'no-store' }),
-        fetch('/api/admin/backend-status', { cache: 'no-store' }).catch(() => null),
+      setLoading(true);
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (categoryFilter !== 'all' && categoryFilter !== 'sent') params.set('category', categoryFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const [data, healthData] = await Promise.all([
+        cachedAdminFetch<any>(`/api/admin/notifications?${params.toString()}`, 30000),
+        cachedAdminFetch<any>('/api/admin/backend-status', 10000).catch(() => null),
       ]);
-      const data = res.ok ? await res.json() : null;
-      const healthData = healthRes && healthRes.ok ? await healthRes.json() : null;
       if (!isCancelled() && healthData) {
         const h = healthData.health || healthData;
         setBackendStatus({
@@ -168,9 +192,20 @@ export default function NotificationsPage() {
         });
       }
       if (!isCancelled() && data) {
+        let totalVal = 0;
         if (Array.isArray(data.notifications)) {
           setNotifications(data.notifications);
+          totalVal = typeof data.total === 'number' ? data.total : data.notifications.length;
+          setTotalItems(totalVal);
         }
+        if (currentPage * PAGE_SIZE < totalVal) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/notifications?${nextParams.toString()}`, 30000);
+        }
+        if (typeof data.totalCount === 'number') setApiTotalCount(data.totalCount);
+        if (typeof data.unreadCount === 'number') setApiUnreadCount(data.unreadCount);
+        if (typeof data.securityCount === 'number') setApiSecurityCount(data.securityCount);
         if (data.settings) {
           setSettings((prev) => ({ ...prev, ...data.settings }));
         }
@@ -184,9 +219,8 @@ export default function NotificationsPage() {
 
   const fetchSentNotifications = async (isCancelled = () => false) => {
     try {
-      const res = await fetch('/api/admin/notifications/send?limit=50', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
+      const { cachedAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<any>('/api/admin/notifications/send?limit=50', 5000);
       if (!isCancelled() && Array.isArray(data?.notifications)) {
         setSentNotifications(data.notifications);
       }
@@ -198,6 +232,13 @@ export default function NotificationsPage() {
   useEffect(() => {
     let cancelled = false;
     fetchNotifications(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [currentPage, categoryFilter, debouncedSearch]);
+
+  useEffect(() => {
+    let cancelled = false;
     fetchSentNotifications(() => cancelled);
     return () => {
       cancelled = true;
@@ -264,36 +305,12 @@ export default function NotificationsPage() {
   };
 
   // Metrics
-  const totalCount = notifications.length;
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  const securityCount = notifications.filter((n) => n.category.toLowerCase() === 'security').length;
+  const totalCount = apiTotalCount ?? notifications.length;
+  const unreadCount = apiUnreadCount ?? notifications.filter((n) => !n.read).length;
+  const securityCount = apiSecurityCount ?? notifications.filter((n) => n.category.toLowerCase() === 'security').length;
 
-  // Filtered Notifications
-  const filteredNotifications = useMemo(() => {
-    return notifications
-      .filter((n) => {
-        if (categoryFilter === 'unread') {
-          if (n.read) return false;
-        } else if (categoryFilter !== 'all') {
-          if (n.category.toLowerCase() !== categoryFilter.toLowerCase()) return false;
-        }
-
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          const matchesTitle = n.title.toLowerCase().includes(q);
-          const matchesMsg = n.message.toLowerCase().includes(q);
-          const matchesCat = n.category.toLowerCase().includes(q);
-          if (!matchesTitle && !matchesMsg && !matchesCat) return false;
-        }
-
-        return true;
-      })
-      .sort((a, b) => {
-        if (a.pinned && !b.pinned) return -1;
-        if (!a.pinned && b.pinned) return 1;
-        return 0;
-      });
-  }, [notifications, categoryFilter, searchQuery]);
+  // Server-paginated Notifications
+  const filteredNotifications = notifications;
 
   // Separate Today vs Yesterday & Earlier using actual createdAt date
   const isNotificationToday = (n: ExtendedNotification & { createdAt?: string }) => {
@@ -307,19 +324,9 @@ export default function NotificationsPage() {
     return ts.includes('just now') || ts.includes('min') || ts.includes('hour');
   };
 
-  const PAGE_SIZE = 8;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [categoryFilter, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredNotifications.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedNotifications = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredNotifications.slice(start, start + PAGE_SIZE);
-  }, [filteredNotifications, safePage]);
+  const paginatedNotifications = notifications;
 
   const todayNotifications = paginatedNotifications.filter(isNotificationToday);
   const earlierNotifications = paginatedNotifications.filter((n) => !isNotificationToday(n));
@@ -810,7 +817,7 @@ export default function NotificationsPage() {
         {categoryFilter !== 'sent' && !loading && (
           <PaginationBar
             currentPage={safePage}
-            totalItems={filteredNotifications.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
             itemLabel="notifications"

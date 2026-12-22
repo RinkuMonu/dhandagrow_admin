@@ -146,11 +146,16 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const backendRes = await fetchFromBackend<any>('/api/v1/admin/brand-kits');
+  const url = new URL(request.url);
+  const backendRes = await fetchFromBackend<any>(`/api/v1/admin/brand-kits${url.search}`);
   if (!backendRes.error && Array.isArray(backendRes.data?.brandKits)) {
     return NextResponse.json({
       brandKits: backendRes.data.brandKits.map(mapMongoBrandKit),
-      total: backendRes.data.brandKits.length,
+      total: backendRes.data.total ?? backendRes.data.brandKits.length,
+      page: backendRes.data.page ?? 1,
+      limit: backendRes.data.limit ?? backendRes.data.brandKits.length,
+      totalPages: backendRes.data.totalPages ?? 1,
+      stats: backendRes.data.stats,
       source: 'su_ai_backend'
     });
   }

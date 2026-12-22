@@ -8,8 +8,9 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  const url = new URL(request.url);
   const res = await fetchFromBackend<{ invoices: unknown[]; total: number }>(
-    '/api/v1/admin/billing/invoices'
+    `/api/v1/admin/billing/invoices${url.search}`
   );
 
   if (res.error || !res.data) {

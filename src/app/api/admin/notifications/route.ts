@@ -103,8 +103,9 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const backendRes = await fetchFromBackend<any>('/api/v1/admin/notifications');
-  if (!backendRes.error && Array.isArray(backendRes.data?.notifications) && backendRes.data.notifications.length > 0) {
+  const url = new URL(request.url);
+  const backendRes = await fetchFromBackend<any>(`/api/v1/admin/notifications${url.search}`);
+  if (!backendRes.error && Array.isArray(backendRes.data?.notifications)) {
     return NextResponse.json(backendRes.data);
   }
 

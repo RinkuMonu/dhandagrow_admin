@@ -21,10 +21,20 @@ import { CreditTransaction } from '@/lib/creditTransactions';
 
 export default function CreditTransactionsPage() {
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [ledgerStats, setLedgerStats] = useState<{
+    totalCount: number;
+    totalAdded: number;
+    totalConsumed: number;
+    totalRevenue: number;
+  } | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [tierFilter, setTierFilter] = useState<string>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [selectedTxnDetails, setSelectedTxnDetails] = useState<CreditTransaction | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -33,51 +43,58 @@ export default function CreditTransactionsPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, typeFilter, tierFilter]);
+
   const fetchCredits = useCallback(async () => {
     try {
       setLoading(true);
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
-      const data = await cachedAdminFetch<{ transactions?: CreditTransaction[] }>(
-        '/api/admin/credits',
-        5000
-      );
+      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (typeFilter !== 'ALL') params.set('tx_type', typeFilter);
+      if (tierFilter !== 'ALL') params.set('tier', tierFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const data = await cachedAdminFetch<{
+        transactions?: CreditTransaction[];
+        total?: number;
+        ledgerStats?: { totalCount: number; totalAdded: number; totalConsumed: number; totalRevenue: number };
+      }>(`/api/admin/credits?${params.toString()}`, 30000);
       if (data && Array.isArray(data.transactions)) {
         setTransactions(data.transactions);
+        const tot = typeof data.total === 'number' ? data.total : data.transactions.length;
+        setTotalItems(tot);
+        if (data.ledgerStats) setLedgerStats(data.ledgerStats);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/credits?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // keep empty state
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, typeFilter, tierFilter, debouncedSearch]);
 
   useEffect(() => {
     fetchCredits();
   }, [fetchCredits]);
 
-  const filteredTransactions = useMemo(() => {
-    return transactions.filter((t) => {
-      const q = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        t.id.toLowerCase().includes(q) ||
-        t.merchantName.toLowerCase().includes(q) ||
-        t.businessName.toLowerCase().includes(q) ||
-        t.merchantEmail.toLowerCase().includes(q) ||
-        (t.serviceName && t.serviceName.toLowerCase().includes(q));
-
-      const matchesType =
-        typeFilter === 'ALL' ||
-        (typeFilter === 'CREDITS_IN' && t.credits > 0) ||
-        (typeFilter === 'CREDITS_OUT' && t.credits < 0) ||
-        t.type === typeFilter;
-
-      const matchesTier = tierFilter === 'ALL' || t.businessTier === tierFilter;
-      return matchesSearch && matchesType && matchesTier;
-    });
-  }, [transactions, searchQuery, typeFilter, tierFilter]);
+  const filteredTransactions = transactions;
 
   const stats = useMemo(() => {
+    if (ledgerStats) return ledgerStats;
     const totalAdded = transactions
       .filter((t) => t.credits > 0)
       .reduce((sum, t) => sum + t.credits, 0);
@@ -86,14 +103,33 @@ export default function CreditTransactionsPage() {
       .reduce((sum, t) => sum + Math.abs(t.credits), 0);
     const totalRevenue = transactions.reduce((sum, t) => sum + (t.amount || 0), 0);
     return {
-      totalCount: transactions.length,
+      totalCount: totalItems || transactions.length,
       totalAdded,
       totalConsumed,
       totalRevenue
     };
-  }, [transactions]);
+  }, [ledgerStats, transactions, totalItems]);
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    let exportRows = filteredTransactions;
+    try {
+      showToast('Preparing full credit ledger CSV...');
+      const params = new URLSearchParams();
+      if (typeFilter !== 'ALL') params.set('tx_type', typeFilter);
+      if (tierFilter !== 'ALL') params.set('tier', tierFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/credits${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.transactions) && data.transactions.length > 0) {
+          exportRows = data.transactions;
+        }
+      }
+    } catch {
+      // fallback to currently loaded rows
+    }
+
     const headers = [
       'Transaction ID',
       'Merchant',
@@ -107,42 +143,35 @@ export default function CreditTransactionsPage() {
       'Status',
       'Timestamp'
     ];
-    const rows = filteredTransactions.map((t) => [
+    const rows = exportRows.map((t) => [
       `"${t.id}"`,
-      `"${t.merchantName}"`,
+      `"${t.merchantName.replace(/"/g, '""')}"`,
       `"${t.merchantEmail}"`,
-      `"${t.businessName}"`,
+      `"${t.businessName.replace(/"/g, '""')}"`,
       `"${t.businessTier}"`,
       `"${t.type}"`,
-      `"${t.serviceName || ''}"`,
+      `"${(t.serviceName || '').replace(/"/g, '""')}"`,
       t.credits,
       t.amount || 0,
       `"${t.status}"`,
       `"${t.timestamp}"`
     ]);
-    const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csv));
+    link.href = url;
     link.setAttribute('download', `credit_transactions_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast(`Exported ${filteredTransactions.length} credit transactions`);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${exportRows.length} credit transactions`);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, typeFilter, tierFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedTransactions = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredTransactions.slice(start, start + PAGE_SIZE);
-  }, [filteredTransactions, safePage]);
+  const paginatedTransactions = transactions;
 
   return (
     <div className="space-y-6 pb-12 w-full max-w-full overflow-x-hidden">
@@ -389,7 +418,7 @@ export default function CreditTransactionsPage() {
         {!loading && (
           <PaginationBar
             currentPage={safePage}
-            totalItems={filteredTransactions.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
             itemLabel="transactions"

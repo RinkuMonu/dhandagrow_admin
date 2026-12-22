@@ -98,10 +98,9 @@ export default function PlansPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/billing?range=This%20Month');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active) return;
+        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const data = await cachedAdminFetch<any>('/api/admin/billing?range=This%20Month', 5000);
+        if (!active || !data) return;
         if (Array.isArray(data.plans) && data.plans.length > 0) {
           setPlans(data.plans);
         }

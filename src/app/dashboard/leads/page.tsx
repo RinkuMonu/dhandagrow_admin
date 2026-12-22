@@ -61,13 +61,46 @@ export default function LeadsCRMPage() {
   const [newStatus, setNewStatus] = useState<LeadInquiry['status']>('new');
   const [newNotes, setNewNotes] = useState('');
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, sourceFilter, debouncedSearch]);
+
   // Fetch leads
   const fetchLeads = async () => {
     try {
       setLoading(true);
-      const data = await cachedAdminFetch<{ leads?: LeadInquiry[] }>('/api/admin/leads', 5000);
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (sourceFilter !== 'all') params.set('source', sourceFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const { prefetchAdminFetch } = await import('@/lib/adminFetch');
+      const data = await cachedAdminFetch<{ leads?: LeadInquiry[]; total?: number }>(
+        `/api/admin/leads?${params.toString()}`,
+        30000
+      );
       if (data) {
         setLeads(data.leads || []);
+        const tot = typeof data.total === 'number' ? data.total : (data.leads || []).length;
+        setTotalItems(tot);
+        if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('page', String(currentPage + 1));
+          prefetchAdminFetch(`/api/admin/leads?${nextParams.toString()}`, 30000);
+        }
       }
     } catch {
       // ignore
@@ -78,7 +111,7 @@ export default function LeadsCRMPage() {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [currentPage, statusFilter, sourceFilter, debouncedSearch]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -218,49 +251,39 @@ export default function LeadsCRMPage() {
     setNewNotes('Looking for AI automated order taking on WhatsApp during Diwali festive rush.');
   };
 
-  // Filtered Leads calculation
-  const filteredLeads = useMemo(() => {
-    return leads.filter((lead) => {
-      // Status filter
-      if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
-      // Source filter
-      if (sourceFilter !== 'all' && lead.source !== sourceFilter) return false;
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesName = lead.name.toLowerCase().includes(q);
-        const matchesBusiness = lead.businessName.toLowerCase().includes(q);
-        const matchesPhone = lead.phone.toLowerCase().includes(q);
-        const matchesEmail = lead.email.toLowerCase().includes(q);
-        const matchesNotes = lead.notes?.toLowerCase().includes(q);
-        return matchesName || matchesBusiness || matchesPhone || matchesEmail || matchesNotes;
-      }
-      return true;
-    });
-  }, [leads, statusFilter, sourceFilter, searchQuery]);
-
-  const PAGE_SIZE = 8;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [statusFilter, sourceFilter, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredLeads.length / PAGE_SIZE));
+  // Server-paginated Leads
+  const filteredLeads = leads;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedLeads = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredLeads.slice(start, start + PAGE_SIZE);
-  }, [filteredLeads, safePage]);
+  const paginatedLeads = leads;
 
   // Export to CSV
-  const handleExportCSV = () => {
-    if (filteredLeads.length === 0) {
+  const handleExportCSV = async () => {
+    let exportRows = filteredLeads;
+    try {
+      showToast('Preparing full leads CSV export...');
+      const params = new URLSearchParams();
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (sourceFilter !== 'all') params.set('source', sourceFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/leads${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.leads)) {
+          exportRows = data.leads;
+        }
+      }
+    } catch {
+      // fallback to currently loaded rows
+    }
+
+    if (exportRows.length === 0) {
       showToast('No leads available to export');
       return;
     }
     const headers = ['ID,Name,Business Name,Phone,Email,Source,Status,Notes,Submitted At'];
-    const rows = filteredLeads.map((l) =>
+    const rows = exportRows.map((l) =>
       [
         `"${l.id}"`,
         `"${l.name.replace(/"/g, '""')}"`,
@@ -269,19 +292,21 @@ export default function LeadsCRMPage() {
         `"${l.email}"`,
         `"${l.source}"`,
         `"${l.status}"`,
-        `"${l.notes.replace(/"/g, '""')}"`,
+        `"${(l.notes || '').replace(/"/g, '""')}"`,
         `"${l.submittedAt}"`
       ].join(',')
     );
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers, ...rows].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers, ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.href = url;
     link.setAttribute('download', `dhandagrow_leads_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast(`Exported ${filteredLeads.length} leads to CSV`);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${exportRows.length} leads to CSV`);
   };
 
   // KPI Metrics Calculation
@@ -1003,7 +1028,7 @@ export default function LeadsCRMPage() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredLeads.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="leads"

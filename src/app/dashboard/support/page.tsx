@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Headphones,
   Search,
@@ -724,6 +725,11 @@ export default function SupportManagementPage() {
 
   const [activeStatusTab, setActiveStatusTab] = useState<'All' | 'Open' | 'In Progress' | 'Resolved' | 'Closed'>('All');
   const [dateRange, setDateRange] = useState('Last 30 Days');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [totalTickets, setTotalTickets] = useState(0);
+  const pageSize = 5;
   const [apiStats, setApiStats] = useState<{
     total: number;
     open: number;
@@ -734,32 +740,72 @@ export default function SupportManagementPage() {
     avgResponseTime: string;
   } | null>(null);
 
-  const fetchAdminTickets = async (rangeVal = dateRange) => {
+  const buildSupportUrl = (
+    pageVal: number,
+    rangeVal: string,
+    statusVal: string,
+    searchVal: string
+  ) => {
+    const params = new URLSearchParams({
+      page: String(pageVal),
+      limit: String(pageSize),
+      range: rangeVal,
+    });
+    if (statusVal && statusVal !== 'All') params.set('status', statusVal);
+    if (searchVal.trim()) params.set('search', searchVal.trim());
+    return `/api/admin/support?${params.toString()}`;
+  };
+
+  const fetchAdminTickets = async (
+    pageVal = currentPage,
+    rangeVal = dateRange,
+    statusVal = activeStatusTab,
+    searchVal = debouncedSearch,
+    forceRefresh = false
+  ) => {
     try {
-      const { cachedAdminFetch } = await import('@/lib/adminFetch');
-      const data = await cachedAdminFetch<{ tickets?: any[]; stats?: any }>(
-        `/api/admin/support?range=${encodeURIComponent(rangeVal)}`,
-        4000
+      const { cachedAdminFetch, clearAdminFetchCache, prefetchAdminFetch } = await import('@/lib/adminFetch');
+      if (forceRefresh) {
+        clearAdminFetchCache('/api/admin/support');
+      }
+      const url = buildSupportUrl(pageVal, rangeVal, statusVal, searchVal);
+      const data = await cachedAdminFetch<{ tickets?: any[]; total?: number; stats?: any }>(
+        url,
+        30000
       );
       if (!data) return;
       const mapped = Array.isArray(data.tickets) ? data.tickets.map(mapBackendTicket) : [];
       setTickets(mapped);
+      const totalVal = typeof data.total === 'number' ? data.total : mapped.length;
+      setTotalTickets(totalVal);
       if (data.stats) {
         setApiStats(data.stats);
       }
       setSelectedTicket((prev) => (prev ? mapped.find((m: SupportTicket) => m.id === prev.id) || prev : null));
+      if (pageVal * pageSize < totalVal) {
+        prefetchAdminFetch(buildSupportUrl(pageVal + 1, rangeVal, statusVal, searchVal), 30000);
+      }
     } catch (err) {
       console.error('Failed to fetch support tickets:', err);
     }
   };
 
   useEffect(() => {
-    fetchAdminTickets(dateRange);
-    const interval = setInterval(() => fetchAdminTickets(dateRange), 8000);
-    return () => clearInterval(interval);
-  }, [dateRange]);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [dateRange, activeStatusTab, debouncedSearch]);
+
+  useEffect(() => {
+    fetchAdminTickets(currentPage, dateRange, activeStatusTab, debouncedSearch);
+  }, [currentPage, dateRange, activeStatusTab, debouncedSearch]);
+
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [openActionMenu, setOpenActionMenu] = useState<{
     ticket: SupportTicket;
     top: number;
@@ -782,7 +828,6 @@ export default function SupportManagementPage() {
       window.removeEventListener('keydown', onKey);
     };
   }, [openActionMenu]);
-  const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Modals & Active Selections
@@ -859,38 +904,10 @@ export default function SupportManagementPage() {
   const countResolved = apiStats?.resolved ?? tickets.filter((t) => t.status === 'Resolved').length;
   const countClosed = apiStats?.closed ?? tickets.filter((t) => t.status === 'Closed').length;
 
-  // Filtered Tickets
-  const filteredTickets = useMemo(() => {
-    return tickets.filter(ticket => {
-      // Status tab filter
-      if (activeStatusTab !== 'All' && ticket.status !== activeStatusTab) {
-        return false;
-      }
-
-      // Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesId = ticket.id.toLowerCase().includes(q);
-        const matchesName = ticket.customerName.toLowerCase().includes(q);
-        const matchesEmail = ticket.customerEmail.toLowerCase().includes(q);
-        const matchesSubj = ticket.subject.toLowerCase().includes(q);
-        const matchesCat = ticket.category.toLowerCase().includes(q);
-        const matchesDesc = ticket.description.toLowerCase().includes(q);
-        if (!matchesId && !matchesName && !matchesEmail && !matchesSubj && !matchesCat && !matchesDesc) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [tickets, activeStatusTab, searchQuery]);
-
-  const pageSize = 5;
-  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize));
-  const paginatedTickets = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredTickets.slice(start, start + pageSize);
-  }, [filteredTickets, currentPage]);
+  // Tickets already filtered and paginated by the API route
+  const filteredTickets = tickets;
+  const totalPages = Math.max(1, Math.ceil(totalTickets / pageSize));
+  const paginatedTickets = tickets;
 
   // Action: Add Internal Staff Note
   const handleAddInternalNote = async (e: React.FormEvent) => {
@@ -1700,46 +1717,15 @@ export default function SupportManagementPage() {
         </div>
 
         {/* Table Footer with Dynamic Pagination */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#081226] text-xs text-slate-500 dark:text-slate-400">
-          <div  className="font-normal">
-            {filteredTickets.length === 0
-              ? 'Showing 0 of 0 tickets'
-              : `Showing ${(currentPage - 1) * pageSize + 1}–${
-                  (currentPage - 1) * pageSize + paginatedTickets.length
-                } of ${filteredTickets.length} tickets`}
-          </div>
-          {filteredTickets.length > 0 && totalPages > 1 && (
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
-                <button
-                  key={pageNum}
-                  onClick={() => setCurrentPage(pageNum)}
-              className={`w-7 h-7 rounded-lg text-xs font-normal transition cursor-pointer ${
-                    currentPage === pageNum
-                      ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
-                      : 'border border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-purple-500/40'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
-              <button
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
+        <PaginationBar
+          currentPage={currentPage}
+          totalItems={totalTickets}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          itemLabel="tickets"
+          variant="inline"
+          className="border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#081226]"
+        />
       </div>
 
       {/* MODAL 1: Ticket Details, Internal Notes & Resolution History Drawer */}

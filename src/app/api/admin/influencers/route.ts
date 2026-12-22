@@ -8,7 +8,10 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const res = await fetchFromBackend<Record<string, unknown>>('/api/v1/admin/influencers');
+  const url = new URL(request.url);
+  const res = await fetchFromBackend<Record<string, unknown>>(
+    `/api/v1/admin/influencers${url.search}`
+  );
   if (res.error || !res.data) {
     return NextResponse.json(
       { error: res.error || 'Failed to fetch influencers from backend' },
