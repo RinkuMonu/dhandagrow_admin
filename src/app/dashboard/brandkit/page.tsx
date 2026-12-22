@@ -1120,7 +1120,7 @@ function BrandKitContent() {
                       type="button"
                       onClick={() => setModalStep(s.step)}
                       className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer shrink-0 ${isActive
-                          ? 'text-slate-900 dark:text-white shadow-lg border border-purple-500/40'
+                          ? 'text-white font-semibold shadow-lg border border-purple-500/40'
                           : isCompleted
                             ? 'bg-slate-100/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10'
                             : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 border border-transparent'

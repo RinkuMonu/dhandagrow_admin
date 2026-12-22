@@ -1016,18 +1016,18 @@ export default function CampaignsPage() {
                     <div>{renderChannel(camp.platform)}</div>
                     <div>
                       {isScheduled ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#38230b]/80 border border-[#b45309]/40 text-[#fbbf24] flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b]" />
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 dark:bg-[#38230b]/80 border border-amber-500/30 dark:border-[#b45309]/40 text-amber-700 dark:text-[#fbbf24] inline-flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                           SCHEDULED
                         </span>
                       ) : isPaused ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100/90 dark:bg-slate-800/80 border border-slate-600/40 text-slate-300 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-600/40 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                           PAUSED
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#062c20]/80 border border-[#059669]/40 text-[#34d399] flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 dark:bg-[#062c20]/80 border border-emerald-500/30 dark:border-[#059669]/40 text-emerald-700 dark:text-[#34d399] inline-flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           ACTIVE
                         </span>
                       )}

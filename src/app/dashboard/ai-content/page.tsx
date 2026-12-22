@@ -788,8 +788,10 @@ function AIContentManagementContent() {
                   </div>
                 )}
 
-                <div className="absolute top-2 right-2 opacity-0 group-hover/copy:opacity-100 transition text-[10px] text-purple-700 dark:text-purple-300 bg-purple-500/15 dark:bg-purple-950/80 border border-purple-500/40 px-2 py-0.5 rounded-full pointer-events-none">
-                  Click to Edit ✏️
+                <div className="flex justify-end pt-1 opacity-0 group-hover/copy:opacity-100 transition pointer-events-none">
+                  <span className="text-[10px] font-medium text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/80 border border-purple-500/40 px-2.5 py-0.5 rounded-full shadow-xs">
+                    Click to Edit ✏️
+                  </span>
                 </div>
               </div>
 

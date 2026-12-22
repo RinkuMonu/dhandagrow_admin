@@ -389,22 +389,22 @@ export default function TransactionsPage() {
         </div>
       </div>
 
-      {/* Transactions Table (Non-bold, Light Typography throughout) */}
+      {/* Transactions Table */}
       <div className="bg-white dark:bg-[#0c152b] rounded-2xl border border-purple-500/30 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+          <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-purple-500/20 bg-white dark:bg-[#081024] text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider font-semibold">
-                <th className="py-3 px-4 font-semibold" >Order &amp; CF Ref</th>
-                <th className="py-3 px-4 font-semibold" >Merchant &amp; Business</th>
-                <th className="py-3 px-4 font-semibold" >Plan / Item</th>
-                <th className="py-3 px-4 font-semibold" >Method</th>
-                <th className="py-3 px-4 font-semibold" >Amount</th>
-                <th className="py-3 px-4 font-semibold" >Status</th>
-                <th className="py-3 px-4 font-semibold text-right" >Actions</th>
+              <tr className="border-b border-purple-500/20 bg-slate-50/90 dark:bg-[#081024] text-slate-600 dark:text-slate-400 uppercase text-[11px] tracking-wider font-semibold">
+                <th className="py-3 pl-4 pr-2 w-[158px] font-semibold whitespace-nowrap">Order &amp; CF Ref</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Merchant &amp; Business</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Plan / Item</th>
+                <th className="py-3 px-2 w-[92px] font-semibold whitespace-nowrap">Method</th>
+                <th className="py-3 px-2 w-[82px] font-semibold whitespace-nowrap">Amount</th>
+                <th className="py-3 px-2 w-[92px] font-semibold whitespace-nowrap">Status</th>
+                <th className="py-3 pl-2 pr-4 w-[82px] font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-purple-500/10">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-purple-500/10">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-slate-500 dark:text-slate-400 font-normal">
@@ -422,44 +422,46 @@ export default function TransactionsPage() {
                 const isPending = txn.status === 'PENDING';
                 return (
                   <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors cursor-pointer" onClick={() => setSelectedTxnDetails(txn)}>
-                    <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-300 font-normal" >
-                      {txn.orderId}
-                      <span className="block text-[11px] text-slate-500 font-sans font-normal">{txn.timestamp}</span>
+                    <td className="py-3.5 pl-4 pr-2 font-mono text-purple-700 dark:text-purple-300 font-medium">
+                      <span title={txn.orderId} className="block truncate">{txn.orderId}</span>
+                      <span title={txn.timestamp} className="block text-[10.5px] text-slate-500 font-sans font-normal truncate">{txn.timestamp}</span>
                     </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2.5">
+                    <td className="py-3.5 px-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-500/15 dark:bg-purple-900/40 relative shrink-0 border border-purple-500/30">
                           <Image src={txn.avatar} alt={txn.merchantName} fill sizes="28px" className="object-cover" unoptimized />
                         </div>
-                        <div>
-                          <span  className="text-slate-900 dark:text-white font-normal block leading-tight">{txn.merchantName}</span>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">{txn.businessName}</span>
+                        <div className="min-w-0 flex-1">
+                          <span title={txn.merchantName} className="text-slate-900 dark:text-white font-semibold block leading-tight truncate">{txn.merchantName}</span>
+                          <span title={txn.businessName} className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate">{txn.businessName}</span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-normal" >{txn.planOrItem}</td>
-                    <td className="py-3.5 px-4">
-                      <span  className="px-2 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-normal">
+                    <td className="py-3.5 px-2.5 text-slate-700 dark:text-slate-300 font-medium">
+                      <span title={txn.planOrItem} className="block truncate">{txn.planOrItem}</span>
+                    </td>
+                    <td className="py-3.5 px-2 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-medium inline-block max-w-full truncate">
                         {txn.paymentMethod}
                       </span>
                     </td>
-                    <td  className="py-3.5 px-4 font-mono font-normal text-slate-900 dark:text-white">
+                    <td className="py-3.5 px-2 font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                       ₹{txn.amount.toLocaleString('en-IN')}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <span  className={`px-2.5 py-0.5 rounded-full text-[10px] font-normal ${
+                    <td className="py-3.5 px-2 whitespace-nowrap">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold inline-block ${
                         isSuccess ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : isPending ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                       }`}>
                         {txn.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-3.5 pl-2 pr-4 text-right whitespace-nowrap">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedTxnDetails(txn);
                         }}
-              className="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-[11px] transition-all font-normal"
+                        className="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-[11px] transition-all font-medium cursor-pointer"
                       >
                         Inspect
                       </button>

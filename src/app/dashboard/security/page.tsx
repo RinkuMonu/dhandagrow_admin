@@ -549,22 +549,22 @@ export default function SecurityCenterPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto purple-scrollbar">
-          <table className="w-full text-left text-xs min-w-[760px]">
-            <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
+        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+          <table className="w-full text-left text-xs min-w-[740px] lg:min-w-0 lg:table-fixed">
+            <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
               <tr>
-                <th className="py-3 px-4 font-normal">Timestamp</th>
-                <th className="py-3 px-4 font-normal">Administrator</th>
-                <th className="py-3 px-4 font-normal">Action & Details</th>
-                <th className="py-3 px-4 font-normal">Category</th>
-                <th className="py-3 px-4 font-normal">Severity</th>
-                <th className="py-3 px-4 font-normal">IP & Device</th>
+                <th className="py-3 pl-4 pr-2.5 w-[124px] whitespace-nowrap">Timestamp</th>
+                <th className="py-3 px-2.5 whitespace-nowrap">Administrator</th>
+                <th className="py-3 px-2.5 whitespace-nowrap">Action &amp; Details</th>
+                <th className="py-3 px-2 w-[98px] whitespace-nowrap">Category</th>
+                <th className="py-3 px-2 w-[88px] whitespace-nowrap">Severity</th>
+                <th className="py-3 pl-2 pr-4 w-[138px] whitespace-nowrap">IP &amp; Device</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/5 font-normal">
               {paginatedLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition">
-                  <td className="py-3.5 px-4 font-mono text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                  <td className="py-3.5 pl-4 pr-2.5 font-mono text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
                     {new Date(log.timestamp).toLocaleDateString('en-IN', {
                       day: '2-digit',
                       month: 'short',
@@ -573,24 +573,24 @@ export default function SecurityCenterPage() {
                       second: '2-digit'
                     })}
                   </td>
-                  <td className="py-3.5 px-4">
-                    <div className="text-slate-900 dark:text-white font-normal">{log.adminName}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{log.adminEmail}</div>
+                  <td className="py-3.5 px-2.5">
+                    <div title={log.adminName} className="text-slate-900 dark:text-white font-semibold truncate">{log.adminName}</div>
+                    <div title={log.adminEmail} className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{log.adminEmail}</div>
                   </td>
-                  <td className="py-3.5 px-4 max-w-xs">
-                    <span className="text-slate-900 dark:text-white block font-normal">{log.action}</span>
+                  <td className="py-3.5 px-2.5">
+                    <span title={log.action} className="text-slate-900 dark:text-white block font-medium truncate">{log.action}</span>
                     {log.details && (
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal line-clamp-2">{log.details}</span>
+                      <span title={log.details} className="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate block">{log.details}</span>
                     )}
                   </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                  <td className="py-3.5 px-2">
+                    <span title={log.category} className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 inline-block max-w-full truncate">
                       {log.category}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-3.5 px-2 whitespace-nowrap">
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-normal ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold inline-block ${
                         log.severity === 'CRITICAL'
                           ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                           : log.severity === 'WARNING'
@@ -601,9 +601,9 @@ export default function SecurityCenterPage() {
                       {log.severity}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    <div>{log.ipAddress}</div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{log.device}</div>
+                  <td className="py-3.5 pl-2 pr-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    <div title={log.ipAddress} className="truncate">{log.ipAddress}</div>
+                    <div title={log.device} className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{log.device}</div>
                   </td>
                 </tr>
               ))}
