@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { cachedAdminFetch } from '@/lib/adminFetch';
+import { cachedAdminFetch, prefetchAdminFetch } from '@/lib/adminFetch';
 import { useTheme } from './ThemeProvider';
 import {
   motion,
@@ -272,6 +272,28 @@ export const navSections: NavSection[] = [
 // Flat export of all navigation items to preserve 100% backwards compatibility
 export const navigationItems: NavItem[] = navSections.flatMap((section) => section.items);
 
+const SIDEBAR_PREFETCH_API: Record<string, string> = {
+  '/dashboard': '/api/admin/overview',
+  '/dashboard/users': '/api/admin/users?page=1&limit=10',
+  '/dashboard/brandkit': '/api/admin/brandkit?page=1&limit=9',
+  '/dashboard/billing': '/api/admin/billing?range=This%20Month',
+  '/dashboard/billing/plans': '/api/admin/billing?range=This%20Month',
+  '/dashboard/billing/transactions': '/api/admin/billing/transactions?page=1&limit=10',
+  '/dashboard/billing/invoices': '/api/admin/billing/invoices?page=1&limit=10',
+  '/dashboard/credits': '/api/admin/credits?page=1&limit=10',
+  '/dashboard/credits/transactions': '/api/admin/credits?page=1&limit=10',
+  '/dashboard/ai-engine': '/api/admin/ai-tools',
+  '/dashboard/ai-content': '/api/admin/ai-content?page=1&limit=9',
+  '/dashboard/website-builder': '/api/admin/website-builder?page=1&limit=8',
+  '/dashboard/campaigns': '/api/admin/campaigns?page=1&limit=9',
+  '/dashboard/influencers': '/api/admin/influencers?page=1&limit=9',
+  '/dashboard/leads': '/api/admin/leads?page=1&limit=8',
+  '/dashboard/support': '/api/admin/support?page=1&limit=5&range=Last+30+Days',
+  '/dashboard/blog': '/api/admin/blog?page=1&limit=9',
+  '/dashboard/notifications': '/api/admin/notifications?page=1&limit=8',
+  '/dashboard/security': '/api/admin/security?page=1&limit=8',
+};
+
 interface SidebarProps {
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
@@ -298,6 +320,28 @@ export function Sidebar({
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [disabledCategories, setDisabledCategories] = useState<string[]>([]);
+  const hoverPrefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelHoverPrefetch = () => {
+    if (hoverPrefetchTimerRef.current) {
+      clearTimeout(hoverPrefetchTimerRef.current);
+      hoverPrefetchTimerRef.current = null;
+    }
+  };
+
+  const scheduleHoverPrefetch = (href: string) => {
+    if (!href || pathname === href) return;
+    cancelHoverPrefetch();
+    hoverPrefetchTimerRef.current = setTimeout(() => {
+      router.prefetch(href);
+      const apiUrl = SIDEBAR_PREFETCH_API[href];
+      if (apiUrl) {
+        prefetchAdminFetch(apiUrl, 30000);
+      }
+    }, 120);
+  };
+
+  useEffect(() => () => cancelHoverPrefetch(), []);
 
   const [liveCounts, setLiveCounts] = useState<{
     users?: number;
@@ -529,6 +573,8 @@ export function Sidebar({
             <Link
               href={item.href}
               onClick={onCloseMobile}
+              onMouseEnter={() => scheduleHoverPrefetch(item.href)}
+              onMouseLeave={cancelHoverPrefetch}
               aria-label={item.name}
               className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
                 ? 'text-white border border-purple-500/50 dark:border-[#3d197e]/60 shadow-[0_4px_16px_rgba(125,54,250,0.35)] dark:shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
@@ -568,6 +614,8 @@ export function Sidebar({
                     key={sub.href}
                     href={sub.href}
                     onClick={onCloseMobile}
+                    onMouseEnter={() => scheduleHoverPrefetch(sub.href)}
+                    onMouseLeave={cancelHoverPrefetch}
                     className="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.08] transition text-left text-xs"
                   >
                     {sub.name}
@@ -596,6 +644,8 @@ export function Sidebar({
               <Link
                 href={item.subItems?.[0]?.href ?? item.href}
                 onClick={onCloseMobile}
+                onMouseEnter={() => scheduleHoverPrefetch(item.subItems?.[0]?.href ?? item.href)}
+                onMouseLeave={cancelHoverPrefetch}
                 className="relative z-10 flex items-center gap-2 min-w-0 flex-1"
               >
                 <Icon
@@ -668,6 +718,8 @@ export function Sidebar({
                       key={sub.href}
                       href={sub.href}
                       onClick={onCloseMobile}
+                      onMouseEnter={() => scheduleHoverPrefetch(sub.href)}
+                      onMouseLeave={cancelHoverPrefetch}
                       style={subActive ? activeGradientStyle : undefined}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs transition-all duration-150 ${subActive
                         ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_4px_14px_rgba(125,54,250,0.28)] font-semibold'
@@ -691,6 +743,8 @@ export function Sidebar({
         <Link
           href={item.href}
           onClick={onCloseMobile}
+          onMouseEnter={() => scheduleHoverPrefetch(item.href)}
+          onMouseLeave={cancelHoverPrefetch}
           className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${active
             ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
             : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
