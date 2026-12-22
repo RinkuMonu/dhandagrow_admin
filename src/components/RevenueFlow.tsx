@@ -3,6 +3,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { sankey, sankeyLinkHorizontal } from 'd3-sankey';
 import { Sparkles, ArrowRight, IndianRupee, TrendingUp, Zap, ShieldCheck, Receipt } from 'lucide-react';
+import { useTheme } from './ThemeProvider';
 
 export interface RevenueFlowNode {
   id: string;
@@ -45,6 +46,8 @@ export function RevenueFlow({
   stats: propStats,
   loading: propLoading = false,
 }: RevenueFlowProps) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [fetchedFlow, setFetchedFlow] = useState<RevenueFlowData | null>(null);
   const [fetchedStats, setFetchedStats] = useState<RevenueFlowStats | null>(null);
   const [internalLoading, setInternalLoading] = useState(false);
@@ -143,47 +146,47 @@ export function RevenueFlow({
       <div className="flex items-center justify-between gap-2 mb-3 h-[38px] min-h-[38px] max-h-[38px] flex-nowrap overflow-hidden">
         <div className="min-w-0 max-w-[62%] sm:max-w-[70%] flex items-center">
           {hoveredLink ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-[#0b162c] border border-purple-500/40 px-2.5 sm:px-3 py-1 rounded-lg text-xs text-white shadow-md whitespace-nowrap overflow-hidden">
-              <span className="font-semibold text-purple-300 truncate max-w-[85px] sm:max-w-none">
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 dark:bg-[#0b162c] border border-purple-400/60 dark:border-purple-500/40 px-2.5 sm:px-3 py-1 rounded-lg text-xs text-slate-900 dark:text-white shadow-md whitespace-nowrap overflow-hidden">
+              <span className="font-semibold text-purple-700 dark:text-purple-300 truncate max-w-[85px] sm:max-w-none">
                 {hoveredLink.source.label || hoveredLink.source.id}
               </span>
               <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
-              <span className="font-semibold text-emerald-300 truncate max-w-[110px] sm:max-w-none">
+              <span className="font-semibold text-emerald-700 dark:text-emerald-300 truncate max-w-[110px] sm:max-w-none">
                 {hoveredLink.target.label || hoveredLink.target.id}:
               </span>
-              <span className="font-mono font-bold text-white shrink-0">
+              <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
                 {formatCurrency(hoveredLink.value)}
               </span>
-              <span className="text-[10px] text-purple-200 bg-purple-900/60 px-1.5 py-0.5 rounded font-mono font-medium shrink-0 hidden md:inline-block">
+              <span className="text-[10px] text-purple-800 dark:text-purple-200 bg-purple-100 dark:bg-purple-900/60 px-1.5 py-0.5 rounded font-mono font-medium shrink-0 hidden md:inline-block">
                 {((hoveredLink.value / safeTotal) * 100).toFixed(1)}% of total
               </span>
             </div>
           ) : hoveredNode ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-[#0b162c] border border-white/20 px-2.5 sm:px-3 py-1 rounded-lg text-xs text-white shadow-md whitespace-nowrap overflow-hidden">
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 dark:bg-[#0b162c] border border-slate-300 dark:border-white/20 px-2.5 sm:px-3 py-1 rounded-lg text-xs text-slate-900 dark:text-white shadow-md whitespace-nowrap overflow-hidden">
               <span
                 className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
                 style={{ backgroundColor: hoveredNode.color }}
               />
-              <span className="font-semibold text-white truncate max-w-[120px] sm:max-w-none">
+              <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[120px] sm:max-w-none">
                 {hoveredNode.label || hoveredNode.id}:
               </span>
-              <span className="font-mono font-bold text-emerald-400 shrink-0">
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                 {formatCurrency(hoveredNode.value)}
               </span>
-              <span className="text-[10px] text-slate-300 font-mono shrink-0 hidden md:inline-block">
+              <span className="text-[10px] text-slate-600 dark:text-slate-300 font-mono shrink-0 hidden md:inline-block">
                 ({((hoveredNode.value / safeTotal) * 100).toFixed(1)}% share)
               </span>
             </div>
           ) : (
-            <div className="text-slate-400 text-xs flex items-center gap-2 bg-[#0b162c]/60 border border-white/5 px-2.5 py-1 rounded-lg whitespace-nowrap overflow-hidden">
-              <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <div className="text-slate-500 dark:text-slate-400 text-xs flex items-center gap-2 bg-slate-100/80 dark:bg-[#0b162c]/60 border border-slate-200/80 dark:border-white/5 px-2.5 py-1 rounded-lg whitespace-nowrap overflow-hidden">
+              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
               <span className="truncate">Hover any stream or node for live breakdown</span>
             </div>
           )}
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] text-slate-400 font-medium shrink-0 whitespace-nowrap ml-auto">
+        <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0 whitespace-nowrap ml-auto">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0" /> Plans
           </span>
@@ -199,9 +202,9 @@ export function RevenueFlow({
       {/* SVG SANKEY CANVAS */}
       <div className="w-full flex-1 flex items-center justify-center overflow-hidden py-1 min-h-[240px]">
         {isLoading ? (
-          <div className="text-xs text-slate-400 animate-pulse">Loading live MongoDB payment flow...</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 animate-pulse">Loading live MongoDB payment flow...</div>
         ) : graph.nodes.length === 0 ? (
-          <div className="text-xs text-slate-400">No verified payment transactions recorded yet.</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">No verified payment transactions recorded yet.</div>
         ) : (
           <svg
             viewBox="0 0 760 328"
@@ -313,7 +316,7 @@ export function RevenueFlow({
                     height={nodeHeight}
                     rx="3"
                     fill={node.color}
-                    stroke={isHovered ? '#FFFFFF' : 'rgba(255,255,255,0.25)'}
+                    stroke={isHovered ? (isDark ? '#FFFFFF' : '#0F172A') : (isDark ? 'rgba(255,255,255,0.25)' : 'rgba(15,23,42,0.18)')}
                     strokeWidth={1.5}
                     opacity={isDimmed ? 0.25 : 1}
                     className="transition-opacity duration-150 shadow-md"
@@ -324,7 +327,7 @@ export function RevenueFlow({
                       <text
                         x={node.x0 - 10}
                         y={nodeCenterY - 9}
-                        fill={isHovered ? '#FFFFFF' : '#F1F5F9'}
+                        fill={isHovered ? (isDark ? '#FFFFFF' : '#0F172A') : (isDark ? '#F1F5F9' : '#1E293B')}
                         fontSize="11.5"
                         fontWeight="600"
                         textAnchor="end"
@@ -335,7 +338,7 @@ export function RevenueFlow({
                       <text
                         x={node.x0 - 10}
                         y={nodeCenterY + 6}
-                        fill={isHovered ? '#E2E8F0' : '#CBD5E1'}
+                        fill={isHovered ? (isDark ? '#E2E8F0' : '#0F172A') : (isDark ? '#CBD5E1' : '#334155')}
                         fontSize="10.5"
                         fontFamily="monospace"
                         fontWeight="600"
@@ -343,7 +346,7 @@ export function RevenueFlow({
                         dominantBaseline="middle"
                       >
                         {formatCompactINR(node.value)}{' '}
-                        <tspan fill="#A78BFA" fontWeight="500">
+                        <tspan fill={isDark ? '#A78BFA' : '#7C3AED'} fontWeight="500">
                           ({((node.value / safeTotal) * 100).toFixed(0)}%)
                         </tspan>
                       </text>
@@ -351,7 +354,7 @@ export function RevenueFlow({
                         <text
                           x={node.x0 - 10}
                           y={nodeCenterY + 20}
-                          fill="#64748B"
+                          fill={isDark ? '#64748B' : '#64748B'}
                           fontSize="9"
                           textAnchor="end"
                           dominantBaseline="middle"
@@ -368,15 +371,15 @@ export function RevenueFlow({
                         width={132}
                         height={16}
                         rx={8}
-                        fill="#081226"
-                        fillOpacity="0.9"
-                        stroke="rgba(255,255,255,0.16)"
+                        fill={isDark ? '#081226' : '#FFFFFF'}
+                        fillOpacity="0.95"
+                        stroke={isDark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.15)'}
                         strokeWidth={1}
                       />
                       <text
                         x={nodeCenterX}
                         y={node.y0 - 12}
-                        fill="#E2E8F0"
+                        fill={isDark ? '#E2E8F0' : '#1E293B'}
                         fontSize="9.5"
                         fontWeight="600"
                         textAnchor="middle"
@@ -392,10 +395,10 @@ export function RevenueFlow({
                         y={nodeCenterY - 7}
                         fill={
                           node.id === 'Net Base Revenue'
-                            ? '#34D399'
+                            ? (isDark ? '#34D399' : '#059669')
                             : isHovered
-                            ? '#FFFFFF'
-                            : '#F1F5F9'
+                            ? (isDark ? '#FFFFFF' : '#0F172A')
+                            : (isDark ? '#F1F5F9' : '#1E293B')
                         }
                         fontSize={node.id === 'Net Base Revenue' ? '12.5' : '11.5'}
                         fontWeight={node.id === 'Net Base Revenue' ? '700' : '600'}
@@ -409,10 +412,10 @@ export function RevenueFlow({
                         y={nodeCenterY + 8}
                         fill={
                           node.id === 'Net Base Revenue'
-                            ? '#10B981'
+                            ? (isDark ? '#10B981' : '#047857')
                             : isHovered
-                            ? '#E2E8F0'
-                            : '#94A3B8'
+                            ? (isDark ? '#E2E8F0' : '#0F172A')
+                            : (isDark ? '#94A3B8' : '#475569')
                         }
                         fontSize="10.5"
                         fontFamily="monospace"
@@ -435,63 +438,63 @@ export function RevenueFlow({
       </div>
 
       {/* Summary KPI Cards Grid (100% live from SU_AI_Backend) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-white/[0.08] mt-3">
-        <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-slate-200 dark:border-white/[0.08] mt-3">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Gross Collected</span>
-            <div className="p-1 rounded-md bg-purple-500/10 border border-purple-500/30 text-purple-300">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gross Collected</span>
+            <div className="p-1 rounded-md bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-300">
               <IndianRupee className="w-3 h-3" />
             </div>
           </div>
-          <span className="text-sm sm:text-base font-bold text-white font-mono block">
+          <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono block">
             {isLoading ? '—' : formatCurrency(totalRevenue)}
           </span>
-          <span className="text-[10px] text-purple-400 block mt-0.5">
+          <span className="text-[10px] text-purple-600 dark:text-purple-400 block mt-0.5">
             {(activeStats?.successful_transactions || 0).toLocaleString('en-IN')} paid transactions
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-emerald-500/30 transition shadow-sm">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Base Revenue</span>
-            <div className="p-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Base Revenue</span>
+            <div className="p-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
               <TrendingUp className="w-3 h-3" />
             </div>
           </div>
-          <span className="text-sm sm:text-base font-bold text-emerald-400 font-mono block">
+          <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono block">
             {isLoading ? '—' : formatCurrency(netRevenue)}
           </span>
-          <span className="text-[10px] text-emerald-400/80 block mt-0.5">
+          <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block mt-0.5">
             {totalRevenue > 0 ? `${basePct}% excl. GST` : 'Real ledger base'}
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-amber-500/30 transition shadow-sm">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-amber-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">GST Collected</span>
-            <div className="p-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">GST Collected</span>
+            <div className="p-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400">
               <Receipt className="w-3 h-3" />
             </div>
           </div>
-          <span className="text-sm sm:text-base font-bold text-amber-300 font-mono block">
+          <span className="text-sm sm:text-base font-bold text-amber-600 dark:text-amber-300 font-mono block">
             {isLoading ? '—' : formatCurrency(gstCollected)}
           </span>
-          <span className="text-[10px] text-amber-400/80 block mt-0.5">
+          <span className="text-[10px] text-amber-600/80 dark:text-amber-400/80 block mt-0.5">
             {totalRevenue > 0 ? `${gstPct}% statutory tax` : '18% GST ledger'}
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-sky-500/30 transition shadow-sm">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-sky-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
-            <span className="text-[11px] text-slate-400 font-medium">Success Rate</span>
-            <div className="p-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-400">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Success Rate</span>
+            <div className="p-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400">
               <ShieldCheck className="w-3 h-3" />
             </div>
           </div>
-          <span className="text-sm sm:text-base font-bold text-sky-400 font-mono block">
+          <span className="text-sm sm:text-base font-bold text-sky-600 dark:text-sky-400 font-mono block">
             {isLoading ? '—' : `${activeStats?.payment_success_rate ?? 0}%`}
           </span>
-          <span className="text-[10px] text-sky-400/80 block mt-0.5">
+          <span className="text-[10px] text-sky-600/80 dark:text-sky-400/80 block mt-0.5">
             Avg {formatCurrency(activeStats?.avg_order_value || 0)} / txn
           </span>
         </div>
@@ -504,18 +507,18 @@ export function RevenueFlow({
   }
 
   return (
-    <div className="w-full rounded-2xl border border-white/10 bg-[#081226] p-4 sm:p-5 shadow-lg shadow-black/20 overflow-hidden">
+    <div className="w-full rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] p-4 sm:p-5 shadow-sm dark:shadow-lg shadow-slate-200/60 dark:shadow-black/20 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-emerald-400" />
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             Revenue Distribution & Flow
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Live MongoDB inflows across plan tiers, payment gateways, base revenue & GST
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+        <span className="px-3 py-1 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
           Live Backend Sankey
         </span>
       </div>

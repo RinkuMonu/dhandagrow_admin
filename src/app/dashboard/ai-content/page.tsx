@@ -416,15 +416,15 @@ function AIContentManagementContent() {
   const paginatedContent = contentList;
 
   return (
-    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-12 font-normal space-y-4 sm:space-y-5">
+    <div className="min-h-screen bg-white dark:bg-[#081226] text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-12 font-normal space-y-4 sm:space-y-5">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#16203a] border border-purple-500/40 text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <Sparkles className="w-5 h-5 text-purple-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-50 dark:bg-[#16203a] border border-purple-500/40 text-purple-700 dark:text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
           <span className="text-sm font-normal">{toastMessage}</span>
           <button
             onClick={() => setToastMessage(null)}
-            className="p-1 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white"
+            className="p-1 hover:bg-slate-100/80 dark:hover:bg-white/10 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -432,18 +432,18 @@ function AIContentManagementContent() {
       )}
 
       {/* Header Banner - Sleek Dark Glass with Signature Gradient CTA */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-4.5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 via-slate-50 dark:via-[#0e172e] to-slate-100 dark:to-[#081226] border border-purple-500/35 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-4.5 shadow-[0_0_35px_rgba(125,54,250,0.18)]">
         {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping) */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-3">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-slate-400 font-normal shrink-0">AI Engine</span>
+            <span className="text-slate-500 dark:text-slate-400 font-normal shrink-0">AI Engine</span>
             <span className="text-slate-600 shrink-0">›</span>
-            <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium truncate">
-              <Wand2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 text-purple-700 dark:text-purple-300 font-medium truncate">
+              <Wand2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
               <span>AI Content Management</span>
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             SU AI Generation Hub
           </span>
@@ -452,10 +452,10 @@ function AIContentManagementContent() {
         {/* Row 2: Title & Subtitle on Left, CTA on Right */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl text-white font-bold tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl text-slate-900 dark:text-white font-bold tracking-tight">
               AI Content Management
             </h1>
-            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl font-normal leading-relaxed">
+            <p className="text-slate-700 dark:text-slate-300 text-xs sm:text-sm max-w-2xl font-normal leading-relaxed">
               Monitor, moderate, generate, and review AI-crafted marketing posts, festival greetings, reel scripts, and WhatsApp broadcast copies across all businesses.
             </p>
           </div>
@@ -477,148 +477,148 @@ function AIContentManagementContent() {
       {/* KPI Stats Overview Cards: Responsive Grid, Perfectly Aligned, Zero Clipping */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
         {/* Metric 1: Total AI Copies */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(125,54,250,0.14)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 group w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#121c3b]/90 via-slate-50 dark:via-[#0a152e] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(125,54,250,0.14)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 group w-full min-w-0">
           {/* Top Row: Label & Badge */}
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+            <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold truncate">
               Total AI Copies
             </span>
-            <span className="text-[10px] text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+            <span className="text-[10px] text-purple-700 dark:text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
               Generated
             </span>
           </div>
 
           {/* Metric Value Row: Big Number + Icon */}
           <div className="my-2.5 flex items-center justify-between gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-mono font-bold tracking-tight">
               {totalGenerations.toLocaleString()}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(168,85,247,0.3)]">
+            <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(168,85,247,0.3)]">
               <Layers className="w-4 h-4" />
             </div>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden mb-2.5">
+          <div className="w-full h-1.5 rounded-full bg-purple-500/15 dark:bg-purple-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 w-full" />
           </div>
 
           {/* Footer Row */}
-          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
-            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="text-emerald-400 font-medium truncate">+24% this week</span>
+          <div className="pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-500 dark:text-slate-400">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium truncate">+24% this week</span>
             </div>
             <span className="text-slate-500 text-[10px] whitespace-nowrap shrink-0 ml-2">Verified</span>
           </div>
         </div>
 
         {/* Metric 2: Published & Active */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 group w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 group w-full min-w-0">
           {/* Top Row: Label & Badge */}
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+            <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold truncate">
               Published & Active
             </span>
-            <span className="text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
               Live Campaigns
             </span>
           </div>
 
           {/* Metric Value Row: Big Number + Icon */}
           <div className="my-2.5 flex items-center justify-between gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-mono font-bold tracking-tight">
               {approvedCount.toLocaleString()}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(16,185,129,0.3)]">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden mb-2.5">
+          <div className="w-full h-1.5 rounded-full bg-emerald-500/15 dark:bg-emerald-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[84%]" />
           </div>
 
           {/* Footer Row */}
-          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
-            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="text-slate-300 font-medium truncate">WhatsApp, IG & Meta</span>
+          <div className="pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-500 dark:text-slate-400">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-slate-700 dark:text-slate-300 font-medium truncate">WhatsApp, IG & Meta</span>
             </div>
             <span className="text-emerald-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Multi-channel</span>
           </div>
         </div>
 
         {/* Metric 3: Pending Review */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 group w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#241c2e]/90 via-slate-50 dark:via-[#0d162e] to-slate-100 dark:to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 group w-full min-w-0">
           {/* Top Row: Label & Badge */}
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+            <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold truncate">
               Pending Review
             </span>
-            <span className="text-[10px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+            <span className="text-[10px] text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
               Awaiting Approval
             </span>
           </div>
 
           {/* Metric Value Row: Big Number + Icon */}
           <div className="my-2.5 flex items-center justify-between gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-mono font-bold tracking-tight">
               {pendingCount}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(245,158,11,0.3)]">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(245,158,11,0.3)]">
               <Clock className="w-4 h-4" />
             </div>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden mb-2.5">
+          <div className="w-full h-1.5 rounded-full bg-amber-500/15 dark:bg-amber-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[12%]" />
           </div>
 
           {/* Footer Row */}
-          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
-            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
-              <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="text-amber-300 font-medium truncate">Moderation filter</span>
+          <div className="pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-500 dark:text-slate-400">
+              <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span className="text-amber-700 dark:text-amber-300 font-medium truncate">Moderation filter</span>
             </div>
             <span className="text-amber-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Human Review</span>
           </div>
         </div>
 
         {/* Metric 4: Avg. AI Latency */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-[0_0_20px_rgba(236,72,153,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-pink-400/90 group w-full min-w-0">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#251325]/90 via-slate-50 dark:via-[#0d142b] to-slate-100 dark:to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-[0_0_20px_rgba(236,72,153,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-pink-400/90 group w-full min-w-0">
           {/* Top Row: Label & Badge */}
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate">
+            <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold truncate">
               Avg. AI Latency
             </span>
-            <span className="text-[10px] text-pink-300 bg-pink-500/15 border border-pink-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
+            <span className="text-[10px] text-pink-700 dark:text-pink-300 bg-pink-500/15 border border-pink-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 font-medium">
               Ultra-Fast Engine
             </span>
           </div>
 
           {/* Metric Value Row: Big Number + Icon */}
           <div className="my-2.5 flex items-center justify-between gap-2">
-            <span className="text-2xl sm:text-3xl text-white font-mono font-bold tracking-tight">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-mono font-bold tracking-tight">
               {avgLatency}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(236,72,153,0.3)]">
+            <div className="w-8 h-8 rounded-xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-700 dark:text-pink-300 shrink-0 group-hover:scale-110 transition-transform shadow-[0_0_12px_rgba(236,72,153,0.3)]">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-pink-950/60 overflow-hidden mb-2.5">
+          <div className="w-full h-1.5 rounded-full bg-pink-500/15 dark:bg-pink-950/60 overflow-hidden mb-2.5">
             <div className="h-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 w-[95%]" />
           </div>
 
           {/* Footer Row */}
-          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] min-w-0">
-            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-pink-400 shrink-0" />
-              <span className="text-pink-300 font-medium truncate">99.4% Generation Uptime</span>
+          <div className="pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px] min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-500 dark:text-slate-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-pink-600 dark:text-pink-400 shrink-0" />
+              <span className="text-pink-700 dark:text-pink-300 font-medium truncate">99.4% Generation Uptime</span>
             </div>
             <span className="text-pink-400/90 text-[10px] whitespace-nowrap shrink-0 ml-2">Fast Ray</span>
           </div>
@@ -633,10 +633,10 @@ function AIContentManagementContent() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs whitespace-nowrap transition cursor-pointer shrink-0 ${
+              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
                 isActive
-                  ? 'text-white shadow-md border border-purple-500/40'
-                  : 'bg-[#081226] text-slate-300 hover:text-white border border-purple-500/25 hover:border-purple-400/50 hover:bg-[#0c1836]'
+                  ? 'text-white font-semibold shadow-md border border-purple-500/40'
+                  : 'bg-white dark:bg-[#081226] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-purple-500/25 hover:border-purple-400/50 hover:bg-slate-50 dark:hover:bg-[#0c1836]'
               }`}
               style={
                 isActive
@@ -653,16 +653,16 @@ function AIContentManagementContent() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl sm:rounded-3xl bg-[#0a1329] border border-purple-500/30 p-3.5 sm:p-4.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 shadow-lg">
+      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-3.5 sm:p-4.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 shadow-lg">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search AI copy by topic, business name, user, keywords..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/30 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-400 shadow-inner transition"
+            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-400 shadow-inner transition"
           />
         </div>
 
@@ -671,10 +671,10 @@ function AIContentManagementContent() {
           <select
             value={selectedPlatform}
             onChange={(e) => setSelectedPlatform(e.target.value)}
-            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {PLATFORMS.map((p) => (
-              <option key={p} value={p} className="bg-[#081226]">
+              <option key={p} value={p} className="bg-white dark:bg-[#081226]">
                 {p}
               </option>
             ))}
@@ -683,10 +683,10 @@ function AIContentManagementContent() {
           <select
             value={selectedLanguage}
             onChange={(e) => setSelectedLanguage(e.target.value)}
-            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-[#081226] border border-purple-500/30 text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {LANGUAGES.map((l) => (
-              <option key={l} value={l} className="bg-[#081226]">
+              <option key={l} value={l} className="bg-white dark:bg-[#081226]">
                 {l}
               </option>
             ))}
@@ -699,30 +699,32 @@ function AIContentManagementContent() {
         {paginatedContent.map((item) => (
           <div
             key={item.id}
-            className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 hover:border-purple-500/50 transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-lg hover:shadow-[0_8px_30px_rgba(125,54,250,0.15)] group relative overflow-hidden"
+            className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 hover:border-purple-500/50 transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:shadow-lg hover:shadow-[0_10px_30px_rgba(125,54,250,0.14)] group relative overflow-hidden"
           >
             {/* Header: Business Logo, Business Name, User Name, Category Badge */}
             <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-2.5 min-w-0">
                 <div
                   onClick={() => handleOpenCreateModal(item)}
-                  className="flex items-center gap-3 min-w-0 cursor-pointer group/title"
-                  title="Click to view & edit copy"
+                  className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer group/title"
+                  title={`${item.businessName} — User: ${item.userName}`}
                 >
-                  <div className="w-11 h-11 rounded-xl overflow-hidden border border-white/15 bg-white/5 shrink-0 flex items-center justify-center group-hover/title:border-purple-500/50 transition">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 shrink-0 flex items-center justify-center group-hover/title:border-purple-500/50 transition">
                     {item.businessLogo ? (
                       <img src={item.businessLogo} alt={item.businessName} className="w-full h-full object-cover" />
                     ) : (
-                      <Building2 className="w-5 h-5 text-purple-400" />
+                      <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                     )}
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-base text-white truncate font-normal group-hover/title:text-purple-300 transition">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[15px] text-slate-900 dark:text-white truncate font-semibold group-hover/title:text-purple-700 dark:group-hover/title:text-purple-300 transition">
                       {item.businessName}
                     </h3>
-                    <p className="text-xs text-purple-300 truncate flex items-center gap-1">
-                      <User className="w-3 h-3 text-purple-400 shrink-0" />
-                      <span>User: <strong className="text-white font-normal">{item.userName}</strong></span>
+                    <p className="text-xs text-purple-700 dark:text-purple-300 flex items-center gap-1 min-w-0">
+                      <User className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                      <span className="truncate">
+                        User: <strong className="text-slate-900 dark:text-white font-medium">{item.userName}</strong>
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -730,23 +732,23 @@ function AIContentManagementContent() {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory(item.category)}
-                  className="text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 text-purple-300 font-medium shrink-0 cursor-pointer transition"
+                  className="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold shrink-0 max-w-[100px] truncate cursor-pointer transition"
                   title={`Filter by category: ${item.category}`}
                 >
-                  {item.category.split('&')[0]}
+                  {item.category.split('&')[0].trim()}
                 </button>
               </div>
 
               {/* Topic Title */}
               <div
                 onClick={() => handleOpenCreateModal(item)}
-                className="flex items-center gap-2 cursor-pointer group/topic"
-                title="Click to edit topic"
+                className="flex items-center gap-2 cursor-pointer group/topic min-w-0"
+                title={item.topic}
               >
-                <span className="text-xs text-slate-400 font-medium uppercase tracking-wider block">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider shrink-0">
                   Topic:
                 </span>
-                <span className="text-xs text-slate-200 font-medium truncate group-hover/topic:text-purple-300 transition">
+                <span className="text-xs text-slate-800 dark:text-slate-200 font-semibold truncate group-hover/topic:text-purple-700 dark:group-hover/topic:text-purple-300 transition">
                   {item.topic}
                 </span>
               </div>
@@ -754,16 +756,16 @@ function AIContentManagementContent() {
               {/* Copy Preview Box - Fully Clickable to open editor */}
               <div
                 onClick={() => handleOpenCreateModal(item)}
-                className="p-3.5 rounded-2xl bg-[#081226] border border-white/5 hover:border-purple-500/40 space-y-2 relative group/copy cursor-pointer transition shadow-inner"
+                className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-[#081226] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/40 space-y-2 relative group/copy cursor-pointer transition shadow-inner"
                 title="Click to open and edit this copy"
               >
-                <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed line-clamp-6">
+                <pre className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed line-clamp-6">
                   {item.copyText}
                 </pre>
 
                 {/* Hashtags - Clickable to copy */}
                 {item.hashtags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80 dark:border-white/5">
                     {item.hashtags.map((h, i) => (
                       <button
                         key={i}
@@ -773,7 +775,7 @@ function AIContentManagementContent() {
                           copyToClipboard(h, `${item.id}-hash-${i}`);
                           showToast(`Copied ${h} to clipboard!`);
                         }}
-                        className="text-[10px] text-purple-400 hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/25 px-1.5 py-0.5 rounded-lg font-mono transition cursor-pointer"
+                        className="text-[10px] text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/25 px-1.5 py-0.5 rounded-lg font-mono transition cursor-pointer"
                         title="Click to copy hashtag"
                       >
                         {h}
@@ -782,83 +784,94 @@ function AIContentManagementContent() {
                   </div>
                 )}
 
-                <div className="absolute top-2 right-2 opacity-0 group-hover/copy:opacity-100 transition text-[10px] text-purple-300 bg-purple-950/80 border border-purple-500/40 px-2 py-0.5 rounded-full pointer-events-none">
+                <div className="absolute top-2 right-2 opacity-0 group-hover/copy:opacity-100 transition text-[10px] text-purple-700 dark:text-purple-300 bg-purple-500/15 dark:bg-purple-950/80 border border-purple-500/40 px-2 py-0.5 rounded-full pointer-events-none">
                   Click to Edit ✏️
                 </div>
               </div>
 
               {/* Metadata row */}
-              <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+              <div className="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px] pt-1">
                 <button
                   type="button"
                   onClick={() => setSelectedPlatform(item.platform)}
-                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
                   title={`Filter by platform: ${item.platform}`}
                 >
-                  <Globe className="w-3 h-3 text-purple-400" />
-                  <span className="truncate">Platform: <strong className="text-slate-200 font-normal">{item.platform}</strong></span>
+                  <Globe className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                  <span className="truncate">
+                    Platform: <strong className="text-slate-800 dark:text-slate-200 font-medium capitalize">{item.platform}</strong>
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => showToast(`AI Model: ${item.aiModel}`)}
-                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
                   title={`AI Model: ${item.aiModel}`}
                 >
-                  <Sparkles className="w-3 h-3 text-purple-400" />
-                  <span className="truncate">Model: <strong className="text-slate-200 font-normal">{item.aiModel.split(' ')[0]}</strong></span>
+                  <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                  <span className="truncate">
+                    Model: <strong className="text-slate-800 dark:text-slate-200 font-medium">{item.aiModel.split(' ')[0]}</strong>
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => showToast(`Brand Tone: ${item.tone}`)}
-                  className="flex items-center gap-1.5 text-slate-400 hover:text-purple-300 text-left cursor-pointer transition"
+                  className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
                   title={`Brand Tone: ${item.tone}`}
                 >
-                  <Smile className="w-3 h-3 text-purple-400" />
-                  <span className="truncate">Tone: <strong className="text-slate-200 font-normal truncate">{item.tone.split(' ')[0]}</strong></span>
+                  <Smile className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                  <span className="truncate">
+                    Tone: <strong className="text-slate-800 dark:text-slate-200 font-medium">{item.tone.split(' ')[0]}</strong>
+                  </span>
                 </button>
-                <div className="flex items-center gap-1.5 text-slate-400">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                  <span className="truncate">Accuracy: <strong className="text-emerald-300 font-mono">{item.aiAccuracyScore}%</strong></span>
+                <div className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="truncate">
+                    Accuracy: <strong className="text-emerald-700 dark:text-emerald-300 font-mono font-semibold">{item.aiAccuracyScore}%</strong>
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
-              <span className="text-[10px] sm:text-[11px] text-slate-400 font-mono whitespace-nowrap truncate min-w-0">
-                {item.createdAt}
-              </span>
+            {/* Bottom Timestamp & Actions */}
+            <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                <span className="truncate">{item.createdAt}</span>
+              </div>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                {/* Copy Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    copyToClipboard(item.copyText, item.id);
-                  }}
-                  title="Copy Full AI Copy Text"
-                  className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 hover:text-white transition cursor-pointer border border-white/5 hover:border-white/15 flex items-center justify-center shrink-0"
-                >
-                  {copiedId === item.id ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {/* Copy Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      copyToClipboard(item.copyText, item.id);
+                    }}
+                    title="Copy Full AI Copy Text"
+                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 active:scale-95 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0"
+                  >
+                    {copiedId === item.id ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
 
-                {/* Delete Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setDeletingItem({ id: item.id, topic: item.topic, businessName: item.businessName });
-                  }}
-                  title="Delete Content Copy"
-                  className="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 active:scale-95 text-slate-300 hover:text-rose-400 transition cursor-pointer border border-white/5 hover:border-rose-500/30 flex items-center justify-center shrink-0"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                  {/* Delete Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeletingItem({ id: item.id, topic: item.topic, businessName: item.businessName });
+                    }}
+                    title="Delete Content Copy"
+                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-rose-500/15 active:scale-95 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer border border-slate-200 dark:border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
 
                 {/* Edit / Rewrite Button */}
                 <button
@@ -870,7 +883,7 @@ function AIContentManagementContent() {
                   style={{
                     background: SIGNATURE_GRADIENT,
                   }}
-                  className="h-8 px-2.5 sm:px-3 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition cursor-pointer font-medium whitespace-nowrap shrink-0"
+                  className="h-8 px-3 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition cursor-pointer font-semibold whitespace-nowrap shrink-0"
                 >
                   <Edit3 className="w-3.5 h-3.5 shrink-0" />
                   <span className="whitespace-nowrap">Edit / Rewrite</span>
@@ -889,16 +902,16 @@ function AIContentManagementContent() {
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="items"
-          className="bg-[#0b1528] border-white/10"
+          className="bg-slate-50 dark:bg-[#0b1528] border-slate-200/80 dark:border-white/10"
         />
       )}
 
       {/* Empty State */}
       {filteredContent.length === 0 && (
-        <div className="rounded-2xl sm:rounded-3xl bg-[#0b1528] border border-white/10 p-12 text-center space-y-3">
-          <Wand2 className="w-12 h-12 text-purple-400 mx-auto opacity-50" />
-          <h3 className="text-lg text-white font-normal">No AI content matches your filters</h3>
-          <p className="text-sm text-slate-400 max-w-md mx-auto">
+        <div className="rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 p-12 text-center space-y-3">
+          <Wand2 className="w-12 h-12 text-purple-600 dark:text-purple-400 mx-auto opacity-50" />
+          <h3 className="text-lg text-slate-900 dark:text-white font-normal">No AI content matches your filters</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             Try resetting your search query or generate new customized content for your business clients.
           </p>
           <button
@@ -908,7 +921,7 @@ function AIContentManagementContent() {
               setSelectedPlatform('All Platforms');
               setSelectedLanguage('All Languages');
             }}
-            className="px-4 py-2 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/40 transition cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-purple-600/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 text-xs hover:bg-purple-600/40 transition cursor-pointer"
           >
             Clear Filters
           </button>
@@ -919,28 +932,28 @@ function AIContentManagementContent() {
       {/* AI CONTENT GENERATOR / EDITOR MODAL */}
       {/* ------------------------------------------------------------- */}
       {isModalOpen && editingContent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-3xl max-h-[92vh] rounded-3xl bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+          <div className="relative w-full max-w-3xl max-h-[92vh] rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
             
             {/* Modal Top Header */}
-            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] flex items-start justify-between gap-4 shrink-0">
+            <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-white/10 bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 via-slate-50 dark:via-[#0e172e] to-slate-100 dark:to-[#081226] flex items-start justify-between gap-4 shrink-0">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-slate-400">AI Studio</span>
+                  <span className="text-slate-500 dark:text-slate-400">AI Studio</span>
                   <span className="text-slate-600">›</span>
-                  <span className="text-purple-300 font-medium">Generation Hub</span>
+                  <span className="text-purple-700 dark:text-purple-300 font-medium">Generation Hub</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl text-white font-normal flex items-center gap-2">
+                <h2 className="text-xl sm:text-2xl text-slate-900 dark:text-white font-normal flex items-center gap-2">
                   <span>{editingContent.businessName ? `${editingContent.businessName} - AI Marketing Studio` : 'Generate AI Content'}</span>
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Custom high-converting promotional copies, festival greetings, and reel scripts.
                 </p>
               </div>
 
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -950,34 +963,34 @@ function AIContentManagementContent() {
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1.5">Business Name</label>
+                  <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5">Business Name</label>
                   <input
                     type="text"
                     value={editingContent.businessName}
                     onChange={(e) => setEditingContent({ ...editingContent, businessName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1.5">User / Owner Name</label>
+                  <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5">User / Owner Name</label>
                   <input
                     type="text"
                     value={editingContent.userName}
                     onChange={(e) => setEditingContent({ ...editingContent, userName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1.5">Content Category</label>
+                  <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5">Content Category</label>
                   <select
                     value={editingContent.category}
                     onChange={(e) => setEditingContent({ ...editingContent, category: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
                   >
                     {CATEGORIES.filter((c) => c !== 'All Content').map((c) => (
-                      <option key={c} value={c} className="bg-[#081226]">
+                      <option key={c} value={c} className="bg-white dark:bg-[#081226]">
                         {c}
                       </option>
                     ))}
@@ -985,14 +998,14 @@ function AIContentManagementContent() {
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-300 block mb-1.5">Target Platform</label>
+                  <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5">Target Platform</label>
                   <select
                     value={editingContent.platform}
                     onChange={(e) => setEditingContent({ ...editingContent, platform: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
                   >
                     {PLATFORMS.filter((p) => p !== 'All Platforms').map((p) => (
-                      <option key={p} value={p} className="bg-[#081226]">
+                      <option key={p} value={p} className="bg-white dark:bg-[#081226]">
                         {p}
                       </option>
                     ))}
@@ -1000,49 +1013,49 @@ function AIContentManagementContent() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-xs text-slate-300 block mb-1.5">Topic / Occasion / Offer</label>
+                  <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5">Topic / Occasion / Offer</label>
                   <input
                     type="text"
                     value={editingContent.topic}
                     onChange={(e) => setEditingContent({ ...editingContent, topic: e.target.value })}
                     placeholder="e.g. Diwali Dhamaka 50% Off or Weekend Morning Grocery Blast"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60"
                   />
                 </div>
               </div>
 
               {/* Instant AI Generation Button */}
               <div className="pt-1 flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">Need fresh phrasing? Let SU AI craft your copy.</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Need fresh phrasing? Let SU AI craft your copy.</span>
                 <button
                   type="button"
                   onClick={handleSimulatedAIGenerate}
                   disabled={isGenerating}
-                  className="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs flex items-center gap-2 transition cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/40 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs flex items-center gap-2 transition cursor-pointer"
                 >
-                  <Sparkles className={`w-3.5 h-3.5 text-purple-400 ${isGenerating ? 'animate-spin' : ''}`} />
+                  <Sparkles className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${isGenerating ? 'animate-spin' : ''}`} />
                   <span>{isGenerating ? 'Generating Copy...' : 'Regenerate with SU AI'}</span>
                 </button>
               </div>
 
               {/* Copy Editor */}
               <div>
-                <label className="text-xs text-slate-300 block mb-1.5">Generated Content / Copy</label>
+                <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5">Generated Content / Copy</label>
                 <textarea
                   rows={6}
                   value={editingContent.copyText}
                   onChange={(e) => setEditingContent({ ...editingContent, copyText: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#0b1528] border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500/60 font-sans leading-relaxed resize-none"
+                  className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60 font-sans leading-relaxed resize-none"
                 />
               </div>
             </div>
 
             {/* Modal Bottom Actions */}
-            <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0a1429] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+            <div className="p-4 sm:p-5 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0a1429] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5 transition cursor-pointer text-center"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5 transition cursor-pointer text-center"
               >
                 Cancel
               </button>
@@ -1065,17 +1078,17 @@ function AIContentManagementContent() {
 
       {/* Delete Confirmation Modal */}
       {deletingItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
               <Trash2 className="w-6 h-6" />
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-lg text-white font-normal">
+              <h3 className="text-lg text-slate-900 dark:text-white font-normal">
                 Delete AI Content Copy?
               </h3>
-              <p className="text-xs text-slate-300 font-normal leading-relaxed">
+              <p className="text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed">
                 Are you sure you want to remove &quot;{deletingItem.topic}&quot; for {deletingItem.businessName}? This copy will be permanently deleted from the admin panel.
               </p>
             </div>
@@ -1084,7 +1097,7 @@ function AIContentManagementContent() {
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300 cursor-pointer transition text-center"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition text-center"
               >
                 Cancel
               </button>
@@ -1109,7 +1122,7 @@ function AIContentManagementContent() {
 
 export default function AIContentManagementPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#081226] text-white p-8">Loading AI Content Studio...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#081226] text-slate-900 dark:text-white p-8">Loading AI Content Studio...</div>}>
       <AIContentManagementContent />
     </Suspense>
   );

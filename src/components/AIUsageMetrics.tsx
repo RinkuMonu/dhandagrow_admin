@@ -25,34 +25,34 @@ function getToolAppearance(id: string, category: string) {
   if (id === 'ai-website' || catLower.includes('web')) {
     return {
       icon: Globe,
-      color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+      color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
       barColor: 'bg-emerald-500',
     };
   }
   if (id === 'ai-content' || catLower.includes('text') || catLower.includes('copy')) {
     return {
       icon: PenTool,
-      color: 'text-purple-300 bg-purple-500/10 border-purple-500/30',
+      color: 'text-purple-600 dark:text-purple-300 bg-purple-500/10 border-purple-500/30',
       barColor: 'bg-purple-500',
     };
   }
   if (id === 'ai-photoshoot' || catLower.includes('vision')) {
     return {
       icon: ImageIcon,
-      color: 'text-blue-400 bg-blue-500/10 border-blue-500/30',
+      color: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/30',
       barColor: 'bg-blue-500',
     };
   }
   if (id === 'ai-reels' || catLower.includes('video')) {
     return {
       icon: Video,
-      color: 'text-[#f0449b] bg-[#f0449b]/10 border-[#f0449b]/30',
+      color: 'text-[#e03289] dark:text-[#f0449b] bg-[#f0449b]/10 border-[#f0449b]/30',
       barColor: 'bg-[#f0449b]',
     };
   }
   return {
     icon: Zap,
-    color: 'text-[#be32ff] bg-[#be32ff]/10 border-[#be32ff]/30',
+    color: 'text-[#9d1ce0] dark:text-[#be32ff] bg-[#be32ff]/10 border-[#be32ff]/30',
     barColor: 'bg-[#be32ff]',
   };
 }
@@ -92,19 +92,19 @@ export function AIUsageMetrics({
   const isLoading = propLoading || internalLoading;
 
   return (
-    <div className="bg-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20 h-full flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#081226] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 relative overflow-hidden shadow-sm dark:shadow-lg shadow-slate-200/60 dark:shadow-black/20 h-full flex flex-col justify-between">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
-            <h2 className="text-base font-semibold text-white tracking-tight">AI Engine Workload & Tools</h2>
+            <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">AI Engine Workload & Tools</h2>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5 truncate">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
             Live MongoDB execution counts, models & credit usage
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium shrink-0 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-medium shrink-0 self-start sm:self-auto">
           <Activity className="w-3.5 h-3.5 animate-pulse" />
           <span>{backendConnected ? 'OpenAI Live' : 'DB Telemetry'}</span>
         </div>
@@ -113,11 +113,11 @@ export function AIUsageMetrics({
       {/* Tool Cards List */}
       <div className="space-y-2 flex-1 flex flex-col justify-between my-1">
         {isLoading && tools.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center text-xs text-slate-400 animate-pulse py-12">
+          <div className="flex-1 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400 animate-pulse py-12">
             Loading live AI telemetry...
           </div>
         ) : tools.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center text-xs text-slate-400 py-12">
+          <div className="flex-1 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400 py-12">
             No AI jobs recorded yet.
           </div>
         ) : (
@@ -129,7 +129,7 @@ export function AIUsageMetrics({
             return (
               <div
                 key={tool.id || index}
-                className="p-2.5 sm:p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 hover:bg-[#0c1830] transition group flex-1 flex flex-col justify-center"
+                className="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 hover:bg-slate-100/70 dark:hover:bg-[#0c1830] transition group flex-1 flex flex-col justify-center"
               >
                 {/* Row 1: Tool icon, Name, Category & Real Calls */}
                 <div className="flex items-start justify-between gap-2.5 mb-1.5">
@@ -138,10 +138,10 @@ export function AIUsageMetrics({
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold text-white block group-hover:text-purple-200 transition-colors truncate">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-white block group-hover:text-purple-700 dark:group-hover:text-purple-200 transition-colors truncate">
                         {tool.toolName}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-medium block truncate">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block truncate">
                         {tool.category}
                         {tool.subMetricLabel ? ` • ${tool.subMetricLabel}` : ''}
                       </span>
@@ -149,15 +149,15 @@ export function AIUsageMetrics({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-xs sm:text-sm font-bold font-mono text-white block">
+                    <span className="text-xs sm:text-sm font-bold font-mono text-slate-900 dark:text-white block">
                       {totalCalls.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-[9px] text-slate-400 block font-sans">total jobs</span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-sans">total jobs</span>
                   </div>
                 </div>
 
                 {/* Row 2: Workload Progress Bar */}
-                <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden mb-1.5">
+                <div className="w-full bg-slate-200 dark:bg-white/5 h-1.5 rounded-full overflow-hidden mb-1.5">
                   <div
                     className={`h-full rounded-full ${barColor} transition-all duration-500`}
                     style={{ width: `${sharePct}%` }}
@@ -165,24 +165,24 @@ export function AIUsageMetrics({
                 </div>
 
                 {/* Row 3: Live Sub-metrics (Model, Credits, Latency/Share) */}
-                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-400 pt-1 border-t border-white/[0.04]">
+                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/70 dark:border-white/[0.04]">
                   <div className="flex items-center gap-1 min-w-0">
-                    <span className="text-slate-500 text-[9px] font-sans">Model:</span>
-                    <span className="text-purple-300 font-medium truncate">
+                    <span className="text-slate-400 dark:text-slate-500 text-[9px] font-sans">Model:</span>
+                    <span className="text-purple-700 dark:text-purple-300 font-medium truncate">
                       {tool.model || 'gpt-4.1-mini'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-slate-500 text-[9px] font-sans">Credits:</span>
-                    <span className="text-emerald-400 font-medium">
+                    <span className="text-slate-400 dark:text-slate-500 text-[9px] font-sans">Credits:</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                       {(tool.creditsUsed ?? tool.tokensUsed ?? 0).toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-slate-500 text-[9px] font-sans">
+                    <span className="text-slate-400 dark:text-slate-500 text-[9px] font-sans">
                       {latencyMs ? 'Ping:' : 'Share:'}
                     </span>
-                    <span className="text-slate-300 font-medium">
+                    <span className="text-slate-700 dark:text-slate-300 font-medium">
                       {latencyMs ? `${latencyMs}ms` : `${sharePct}%`}
                     </span>
                   </div>

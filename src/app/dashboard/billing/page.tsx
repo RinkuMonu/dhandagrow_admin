@@ -481,7 +481,7 @@ export default function BillingManagementPage() {
   const activePoint = chartCoords[safeActiveIndex] || chartCoords[0];
 
   return (
-    <div className="relative min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 px-3 sm:px-4 lg:px-6 pb-12 font-normal space-y-3.5 sm:space-y-4 lg:space-y-5 overflow-x-hidden">
+    <div className="relative min-h-screen bg-white dark:bg-[#081226] text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 px-3 sm:px-4 lg:px-6 pb-12 font-normal space-y-3.5 sm:space-y-4 lg:space-y-5 overflow-x-hidden">
 
       {/* Background Ambient Glow Accents */}
       <div className="absolute top-0 left-1/4 w-[550px] h-[380px] bg-purple-600/[0.08] rounded-full blur-[140px] pointer-events-none -z-10" />
@@ -489,38 +489,37 @@ export default function BillingManagementPage() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Banner Hero (Logo Removed, Text Shifted to Left) */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#120a2e] border border-purple-500/35 p-5 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
+      <div className="rounded-3xl bg-gradient-to-r from-white dark:from-[#200f49] via-slate-50 dark:via-[#1a0f3d] to-slate-100 dark:to-[#120a2e] border border-purple-500/35 p-5 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           
           {/* Left Side: Headings Flush to Left */}
           <div className="space-y-2 min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-900/60 border border-purple-600/40 text-purple-200 text-xs font-light">
-              <CreditCard className="w-3.5 h-3.5 text-purple-300" />
-              <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-500/15 dark:bg-purple-900/60 border border-purple-600/40 text-purple-700 dark:text-purple-200 text-xs font-normal">
+              <CreditCard className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300" />
+              <span  className="font-normal">Payment &amp; Billing</span>
             </div>
 
             <h1 
-              style={{ fontWeight: 300 }} 
-              className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide whitespace-nowrap"
+              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide whitespace-nowrap"
             >
               Payment &amp; Billing Management
             </h1>
 
-            <p style={{ fontWeight: 300 }} className="text-xs sm:text-sm text-slate-300 font-light whitespace-nowrap">
+            <p  className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal whitespace-nowrap">
               Manage payments, subscriptions and billing information effortlessly.
             </p>
           </div>
 
           {/* Right Side: Date Range Filter Bar (Color: #081226 matching Image 2) */}
           <div className="flex flex-col items-start lg:items-end gap-2 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0">
-            <div className="flex items-center gap-1 p-1 rounded-full bg-[#081226] border border-purple-500/40 shadow-inner flex-wrap">
+            <div className="flex items-center gap-1 p-1 rounded-full bg-white dark:bg-[#081226] border border-purple-500/40 shadow-inner flex-wrap">
               {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
                 const isSelected = timeRange === period;
                 return (
@@ -535,34 +534,33 @@ export default function BillingManagementPage() {
                         showToast(`Showing billing data for ${period}`);
                       }
                     }}
-                    style={{ fontWeight: 300 }}
-                    className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-light ${
+              className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-normal ${
                       isSelected
-                        ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-light shadow-[0_0_15px_rgba(147,51,234,0.45)]'
-                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                        ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-normal shadow-[0_0_15px_rgba(147,51,234,0.45)]'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
                       }`}
                   >
-                    <span style={{ fontWeight: 300 }} className="font-light">{period}</span>
-                    {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-300" />}
+                    <span  className="font-normal">{period}</span>
+                    {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-700 dark:text-purple-300" />}
                   </button>
                 );
               })}
             </div>
 
             {timeRange === 'Custom' && showCustomPicker && (
-              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-[#081226] border border-purple-500/40 shadow-xl">
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/40 shadow-xl">
                 <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="bg-[#0e1628] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                  className="bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                 />
-                <span className="text-xs text-slate-400">to</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">to</span>
                 <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="bg-[#0e1628] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                  className="bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                 />
                 <button
                   type="button"
@@ -590,178 +588,178 @@ export default function BillingManagementPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
         
         {/* Card 1: Total Revenue */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
               TOTAL REVENUE
             </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 group-hover:scale-110 transition-transform font-bold text-sm">
+            <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform font-bold text-sm">
               ₹
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
               {loadingBilling ? '...' : `₹${metrics.totalRevenue.toLocaleString('en-IN')}`}
             </span>
-            <span className="text-[10px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
               {timeRange}
             </span>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-emerald-950/60 overflow-hidden">
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-emerald-500/15 dark:bg-emerald-950/60 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[88%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
               {metrics.revenuePositive ? (
-                <ArrowUpRight className="w-3 h-3 text-emerald-400 shrink-0" />
+                <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
-                <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+                <ArrowDownRight className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <span
-                className={`${metrics.revenuePositive ? 'text-emerald-400' : 'text-rose-400'} font-light`}
-                style={{ fontWeight: 300 }}
+                className={`${metrics.revenuePositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-normal`}
+                
               >
                 {metrics.revenueChangePct
                   ? `${metrics.revenueChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-slate-500 font-light text-[10px]">Verified</span>
+            <span className="text-slate-500 font-normal text-[10px]">Verified</span>
           </div>
         </div>
 
         {/* Card 2: Successful Payments */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-cyan-400/90 hover:shadow-[0_0_30px_rgba(6,182,212,0.25)] w-full min-w-0 group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-cyan-400/90 hover:shadow-[0_0_30px_rgba(6,182,212,0.25)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
               SUCCESSFUL PAYMENTS
             </span>
-            <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0 group-hover:scale-110 transition-transform">
+            <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0 group-hover:scale-110 transition-transform">
               <CreditCard className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
               {loadingBilling ? '...' : metrics.successfulPayments.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] text-cyan-200 bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-cyan-700 dark:text-cyan-200 bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
               {metrics.successRate}% Rate
             </span>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-cyan-950/60 overflow-hidden">
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-cyan-500/15 dark:bg-cyan-950/60 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 w-[94%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
               {metrics.successPositive ? (
-                <ArrowUpRight className="w-3 h-3 text-cyan-400 shrink-0" />
+                <ArrowUpRight className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
               ) : (
-                <ArrowDownRight className="w-3 h-3 text-rose-400 shrink-0" />
+                <ArrowDownRight className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <span
-                className={`${metrics.successPositive ? 'text-cyan-400' : 'text-rose-400'} font-light`}
-                style={{ fontWeight: 300 }}
+                className={`${metrics.successPositive ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'} font-normal`}
+                
               >
                 {metrics.successChangePct
                   ? `${metrics.successChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-slate-500 font-light text-[10px]">Instant Settled</span>
+            <span className="text-slate-500 font-normal text-[10px]">Instant Settled</span>
           </div>
         </div>
 
         {/* Card 3: Failed Payments */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(168,85,247,0.25)] w-full min-w-0 group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#251325]/90 via-slate-50 dark:via-[#0d142b] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(168,85,247,0.25)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
               FAILED PAYMENTS
             </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 group-hover:scale-110 transition-transform">
+            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 group-hover:scale-110 transition-transform">
               <RotateCcw className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
               {loadingBilling ? '...' : metrics.failedPayments.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-purple-700 dark:text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
               {timeRange}
             </span>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-purple-950/60 overflow-hidden">
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-purple-500/15 dark:bg-purple-950/60 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-400 w-[12%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
               {metrics.failedPositive ? (
-                <ArrowUpRight className="w-3 h-3 text-rose-400 shrink-0" />
+                <ArrowUpRight className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
               ) : (
-                <ArrowDownRight className="w-3 h-3 text-emerald-400 shrink-0" />
+                <ArrowDownRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <span
-                className={`${metrics.failedPositive ? 'text-rose-400' : 'text-emerald-400'} font-light`}
-                style={{ fontWeight: 300 }}
+                className={`${metrics.failedPositive ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} font-normal`}
+                
               >
                 {metrics.failedChangePct
                   ? `${metrics.failedChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-purple-400/80 font-light text-[10px]">Auto-Retry OK</span>
+            <span className="text-purple-400/80 font-normal text-[10px]">Auto-Retry OK</span>
           </div>
         </div>
 
         {/* Card 4: Pending Payments */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#241c2e]/90 via-[#0d162e] to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#241c2e]/90 via-slate-50 dark:via-[#0d162e] to-slate-100 dark:to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-xs uppercase tracking-wider text-slate-300 font-light !font-light whitespace-nowrap">
+            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
               PENDING PAYMENTS
             </span>
-            <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 group-hover:scale-110 transition-transform">
+            <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform">
               <Calendar className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light !font-light font-mono tracking-tight">
+            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
               {loadingBilling ? '...' : metrics.pendingPayments.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-light shrink-0">
+            <span className="text-[10px] text-amber-700 dark:text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
               Queue Active
             </span>
           </div>
 
           {/* Micro Progress Bar */}
-          <div className="mt-2.5 w-full h-1.5 rounded-full bg-amber-950/60 overflow-hidden">
+          <div className="mt-2.5 w-full h-1.5 rounded-full bg-amber-500/15 dark:bg-amber-950/60 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[6%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
               {metrics.pendingPositive ? (
-                <ArrowUpRight className="w-3 h-3 text-amber-400 shrink-0" />
+                <ArrowUpRight className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
               ) : (
-                <ArrowDownRight className="w-3 h-3 text-emerald-400 shrink-0" />
+                <ArrowDownRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <span
-                className={`${metrics.pendingPositive ? 'text-amber-400' : 'text-emerald-400'} font-light`}
-                style={{ fontWeight: 300 }}
+                className={`${metrics.pendingPositive ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} font-normal`}
+                
               >
                 {metrics.pendingChangePct
                   ? `${metrics.pendingChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-amber-400/80 font-light text-[10px]">Under Review</span>
+            <span className="text-amber-400/80 font-normal text-[10px]">Under Review</span>
           </div>
         </div>
 
@@ -771,22 +769,22 @@ export default function BillingManagementPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
         
         {/* Left Card (7 cols): Dynamic Revenue Overview */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-5 sm:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between">
           
           {/* Card Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center shadow-[0_0_12px_rgba(168,85,247,0.3)]">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-700 dark:text-purple-300 flex items-center justify-center shadow-[0_0_12px_rgba(168,85,247,0.3)]">
                 <BarChart2 className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-white tracking-tight">Revenue Overview</h2>
-                <p className="text-[11px] text-slate-400 font-light">Interactive trends &amp; inflow timeline</p>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">Revenue Overview</h2>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Interactive trends &amp; inflow timeline</p>
               </div>
             </div>
 
             {/* Cycle Switchers: Weekly | Monthly | Yearly */}
-            <div className="flex items-center gap-1 p-1 rounded-full bg-[#060a17] border border-white/10 self-start sm:self-auto shadow-inner">
+            <div className="flex items-center gap-1 p-1 rounded-full bg-white dark:bg-[#060a17] border border-slate-200/80 dark:border-white/10 self-start sm:self-auto shadow-inner">
               {(['Weekly', 'Monthly', 'Yearly'] as const).map((cycle) => (
                 <button
                   key={cycle}
@@ -798,7 +796,7 @@ export default function BillingManagementPage() {
                   className={`px-3 py-1 rounded-full text-xs transition cursor-pointer font-medium ${
                     revenueCycle === cycle
                       ? 'bg-purple-600 text-white shadow-md shadow-purple-600/50'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   {cycle}
@@ -811,7 +809,7 @@ export default function BillingManagementPage() {
           <div className="relative w-full h-64 sm:h-72">
             
             {/* Dynamic Y-Axis Labels */}
-            <div className="absolute left-0 top-0 bottom-6 w-11 flex flex-col justify-between text-[11px] text-slate-400 font-mono">
+            <div className="absolute left-0 top-0 bottom-6 w-11 flex flex-col justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
               {currentRevenueData.yLabels.map((lbl, idx) => (
                 <span key={idx}>{lbl}</span>
               ))}
@@ -822,10 +820,10 @@ export default function BillingManagementPage() {
               
               {/* Horizontal Grid Lines */}
               <div className="absolute inset-0 flex flex-col justify-between pointer-events-none pb-7">
-                <div className="border-b border-white/[0.06] w-full" />
-                <div className="border-b border-white/[0.06] w-full" />
-                <div className="border-b border-white/[0.06] w-full" />
-                <div className="border-b border-white/[0.06] w-full" />
+                <div className="border-b border-slate-200/80 dark:border-white/[0.06] w-full" />
+                <div className="border-b border-slate-200/80 dark:border-white/[0.06] w-full" />
+                <div className="border-b border-slate-200/80 dark:border-white/[0.06] w-full" />
+                <div className="border-b border-slate-200/80 dark:border-white/[0.06] w-full" />
               </div>
 
               {/* Area SVG */}
@@ -930,7 +928,7 @@ export default function BillingManagementPage() {
                     top: `${Math.max(0, ((activePoint.y - 42) / 220) * 100)}%`
                   }}
                 >
-                  <div className="px-3.5 py-1 rounded-full bg-[#12072b] border border-purple-400 text-white font-mono font-bold text-xs shadow-[0_0_18px_rgba(168,85,247,0.7)] whitespace-nowrap">
+                  <div className="px-3.5 py-1 rounded-full bg-slate-50 dark:bg-[#12072b] border border-purple-400 text-slate-900 dark:text-white font-mono font-bold text-xs shadow-[0_0_18px_rgba(168,85,247,0.7)] whitespace-nowrap">
                     {activePoint.displayValue}
                   </div>
                 </div>
@@ -948,8 +946,8 @@ export default function BillingManagementPage() {
                       onMouseEnter={() => setActivePointIndex(idx)}
                       className={`cursor-pointer transition-all ${
                         isActive
-                          ? 'text-white font-medium drop-shadow-[0_0_8px_rgba(168,85,247,0.9)] underline underline-offset-4 decoration-purple-400'
-                          : 'text-slate-400 font-light hover:text-purple-300'
+                          ? 'text-slate-900 dark:text-white font-medium drop-shadow-[0_0_8px_rgba(168,85,247,0.9)] underline underline-offset-4 decoration-purple-400'
+                          : 'text-slate-500 dark:text-slate-400 font-normal hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300'
                       }`}
                     >
                       {coord.label}
@@ -963,23 +961,23 @@ export default function BillingManagementPage() {
         </div>
 
         {/* Right Card (Expanded to 5 cols): Plan Distribution Donut Chart */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5.5 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between overflow-hidden">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5.5 relative shadow-[0_0_25px_rgba(125,54,250,0.12)] flex flex-col justify-between overflow-hidden">
           
           {/* Card Header */}
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-white tracking-tight">Plan Distribution</h2>
-                <p className="text-[11px] text-slate-400 font-light">Active subscriber volume breakdown</p>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">Plan Distribution</h2>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Active subscriber volume breakdown</p>
               </div>
             </div>
 
             <button
               onClick={handleExportPlanDistributionCSV}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+              className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
               title="Download Plan Distribution CSV"
             >
               <Download className="w-4 h-4" />
@@ -1026,10 +1024,10 @@ export default function BillingManagementPage() {
 
               {/* Center Donut Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl sm:text-2xl font-bold text-white font-mono leading-none">
+                <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-mono leading-none">
                   {planDistribution.items[0]?.percentage ?? 0}%
                 </span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-light mt-1">
+                <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-normal mt-1">
                   {planDistribution.totalUsers > 0
                     ? `${planDistribution.totalUsers.toLocaleString()} Users`
                     : 'Total Users'}
@@ -1042,17 +1040,17 @@ export default function BillingManagementPage() {
               {planDistribution.items.map((item) => (
                 <div
                   key={item.name}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/40 transition"
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/40 transition"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}99` }}
                     />
-                    <span className="text-slate-200 text-xs font-light truncate">{item.name}</span>
+                    <span className="text-slate-800 dark:text-slate-200 text-xs font-normal truncate">{item.name}</span>
                   </div>
-                  <span className="font-mono text-white font-semibold text-xs shrink-0 pl-1">
-                    {item.percentage}% <span className="text-slate-400 font-normal">({item.count})</span>
+                  <span className="font-mono text-slate-900 dark:text-white font-semibold text-xs shrink-0 pl-1">
+                    {item.percentage}% <span className="text-slate-500 dark:text-slate-400 font-normal">({item.count})</span>
                   </span>
                 </div>
               ))}
@@ -1061,9 +1059,9 @@ export default function BillingManagementPage() {
           </div>
 
           {/* Bottom Banner Strip */}
-          <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2 text-xs shadow-inner">
-            <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />
-            <span className="text-amber-300 font-medium">
+          <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-slate-50 dark:via-[#081024] to-purple-500/10 border border-amber-500/30 flex items-center justify-center gap-2 text-xs shadow-inner">
+            <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 animate-pulse" />
+            <span className="text-amber-700 dark:text-amber-300 font-medium">
               {planDistribution.items[0]?.name || 'Pro Plan'} is the most popular plan!
             </span>
           </div>
@@ -1076,47 +1074,47 @@ export default function BillingManagementPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-5 w-full">
 
         {/* Left Card (8 cols): Recent Transactions */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)]">
+        <div className="lg:col-span-8 rounded-2xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_25px_rgba(125,54,250,0.12)]">
 
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                 <Receipt className="w-4 h-4" />
               </div>
-              <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight">Recent Transactions</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white tracking-tight">Recent Transactions</h2>
             </div>
 
             <Link
               href="/dashboard/billing/transactions"
-              className="text-xs text-purple-400 hover:text-purple-300 transition flex items-center gap-1 font-light cursor-pointer"
+              className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition flex items-center gap-1 font-medium cursor-pointer"
             >
               <span>View All</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          {/* Transactions Table with Responsive Horizontal Scroll */}
-          <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-            <table className="w-full text-left border-collapse text-xs">
+          {/* Transactions Table */}
+          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[540px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-purple-500/20 text-slate-400 text-[11px] uppercase tracking-wider">
-                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">User</th>
-                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Plan</th>
-                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Amount</th>
-                  <th className="py-2.5 px-3 font-normal whitespace-nowrap">Status</th>
-                  <th className="py-2.5 px-3 font-normal text-right whitespace-nowrap">Date</th>
+                <tr className="border-b border-purple-500/20 text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+                  <th className="py-2.5 pl-1 pr-2 font-semibold whitespace-nowrap">User</th>
+                  <th className="py-2.5 px-2 w-[72px] font-semibold whitespace-nowrap">Plan</th>
+                  <th className="py-2.5 px-2 w-[76px] font-semibold whitespace-nowrap">Amount</th>
+                  <th className="py-2.5 px-2 w-[78px] font-semibold whitespace-nowrap">Status</th>
+                  <th className="py-2.5 pl-2 pr-1 w-[126px] font-semibold text-right whitespace-nowrap">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-purple-500/10">
+              <tbody className="divide-y divide-slate-200/70 dark:divide-purple-500/10">
                 {loadingBilling ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                    <td colSpan={5} className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
                       Loading billing transactions...
                     </td>
                   </tr>
                 ) : transactions.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                    <td colSpan={5} className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
                       No transactions found for {timeRange}.
                     </td>
                   </tr>
@@ -1127,37 +1125,37 @@ export default function BillingManagementPage() {
                     return (
                       <tr key={txn.id} className="hover:bg-purple-500/[0.04] transition-colors">
                         {/* User with Avatar */}
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-900/40 relative shrink-0 border border-purple-500/30">
+                        <td className="py-3 pl-1 pr-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-500/15 dark:bg-purple-900/40 relative shrink-0 border border-purple-500/30">
                               <Image src={txn.avatar} alt={txn.user} fill sizes="28px" unoptimized className="object-cover" />
                             </div>
-                            <div>
-                              <span className="text-white font-medium block leading-tight">{txn.user}</span>
-                              <span className="text-[10px] text-slate-400 font-light">{txn.email}</span>
+                            <div className="min-w-0 flex-1">
+                              <span title={txn.user} className="text-slate-900 dark:text-white font-semibold block leading-tight truncate">{txn.user}</span>
+                              <span title={txn.email} className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate">{txn.email}</span>
                             </div>
                           </div>
                         </td>
 
                         {/* Plan */}
-                        <td className="py-3 px-3 text-slate-300 font-light whitespace-nowrap">
-                          {txn.plan}
+                        <td className="py-3 px-2 text-slate-700 dark:text-slate-300 font-medium">
+                          <span title={txn.plan} className="block truncate">{txn.plan}</span>
                         </td>
 
                         {/* Amount */}
-                        <td className="py-3 px-3 font-mono text-white font-semibold whitespace-nowrap">
+                        <td className="py-3 px-2 font-mono text-slate-900 dark:text-white font-semibold whitespace-nowrap">
                           ₹{txn.amount.toLocaleString('en-IN')}
                         </td>
 
                         {/* Status */}
-                        <td className="py-3 px-3 whitespace-nowrap">
+                        <td className="py-3 px-2 whitespace-nowrap">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold inline-block ${
                               isPaid
-                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                                 : isFailed
-                                ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30'
+                                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                             }`}
                           >
                             {txn.status}
@@ -1165,8 +1163,8 @@ export default function BillingManagementPage() {
                         </td>
 
                         {/* Date */}
-                        <td className="py-3 px-3 text-right font-light text-slate-400 text-[11px] whitespace-nowrap">
-                          {txn.date}
+                        <td className="py-3 pl-2 pr-1 text-right font-normal text-slate-500 dark:text-slate-400 text-[10.5px] whitespace-nowrap">
+                          <span title={txn.date} className="block truncate">{txn.date}</span>
                         </td>
                       </tr>
                     );
@@ -1179,26 +1177,26 @@ export default function BillingManagementPage() {
         </div>
 
         {/* Right Card (4 cols): Grow Your Business with DhandaGrow Banner */}
-        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#120a2e] via-[#0d1633] to-[#081226] border border-purple-500/40 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_30px_rgba(125,54,250,0.18)] flex flex-col justify-between overflow-hidden group">
+        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-white dark:from-[#120a2e] via-slate-50 dark:via-[#0d1633] to-slate-100 dark:to-[#081226] border border-purple-500/40 p-4 sm:p-5 lg:p-6 relative shadow-[0_0_30px_rgba(125,54,250,0.18)] flex flex-col justify-between overflow-hidden group">
 
           {/* Ambient Glow in Background */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-purple-600/15 rounded-full blur-2xl pointer-events-none" />
 
           {/* Top: Header & Text */}
           <div className="relative z-10 space-y-1.5 sm:space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px] font-medium w-fit">
-              <Sparkles className="w-3 h-3 text-purple-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-[11px] font-medium w-fit">
+              <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
               <span>Growth Suite</span>
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
               Grow Your Business with{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-300">
                 DhandaGrow
               </span>
             </h3>
 
-            <p className="text-xs text-slate-300 leading-relaxed font-light">
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
               Track payments, manage subscriptions and scale your business effortlessly.
             </p>
           </div>
@@ -1276,30 +1274,30 @@ export default function BillingManagementPage() {
 
       {/* Edit Plan Price Modal (When needed) */}
       {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-[#0b1528] border border-purple-500/35 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-              <h2 className="text-base text-white font-medium flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-purple-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200/80 dark:border-white/10">
+              <h2 className="text-base text-slate-900 dark:text-white font-medium flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 Update {editingPlan.name} Price
               </h2>
-              <button onClick={() => setEditingPlan(null)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button onClick={() => setEditingPlan(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleUpdatePrice} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Price in INR (₹)</label>
+                <label className="block text-xs text-slate-700 dark:text-slate-300 mb-1">Price in INR (₹)</label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-slate-400" />
                   <input
                     type="number"
                     value={priceInput}
                     onChange={(e) => setPriceInput(Number(e.target.value))}
                     required
                     min={1}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#081226] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-purple-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-mono focus:outline-none focus:border-purple-500"
                   />
                 </div>
               </div>
@@ -1308,7 +1306,7 @@ export default function BillingManagementPage() {
                 <button
                   type="button"
                   onClick={() => setEditingPlan(null)}
-                  className="px-4 py-2 rounded-xl text-xs text-slate-300 hover:bg-white/5 border border-white/10 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5 border border-slate-200/80 dark:border-white/10 cursor-pointer"
                 >
                   Cancel
                 </button>

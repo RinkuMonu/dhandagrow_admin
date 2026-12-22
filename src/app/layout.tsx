@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
   title: 'DhandaGrow Admin | High-Security Enterprise Suite',
@@ -15,13 +16,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" data-theme="light" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
+                try {
+                  var savedTheme = null;
+                  try { savedTheme = localStorage.getItem('dhandagrow_admin_theme'); } catch(e) {}
+                  var theme = savedTheme === 'dark' ? 'dark' : 'light';
+                  var root = document.documentElement;
+                  if (root) {
+                    root.classList.remove('light', 'dark');
+                    root.classList.add(theme);
+                    root.setAttribute('data-theme', theme);
+                    root.style.colorScheme = theme;
+                  }
+                } catch(e) {}
                 try {
                   const origSetAttr = Element.prototype.setAttribute;
                   Element.prototype.setAttribute = function(name, val) {
@@ -47,8 +60,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-screen bg-[#081226] text-[#f8fafc] antialiased selection:bg-purple-500/30 selection:text-white">
-        {children}
+      <body suppressHydrationWarning className="min-h-screen bg-[#f4f7fb] dark:bg-[#081226] text-slate-900 dark:text-[#f8fafc] antialiased selection:bg-purple-500/25 selection:text-purple-950 dark:selection:text-white transition-colors duration-200">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

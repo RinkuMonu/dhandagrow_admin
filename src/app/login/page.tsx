@@ -12,9 +12,13 @@ import {
   Cpu,
   ArrowRight,
 } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   // Form states — initialize empty to avoid hydration mismatch
   const [email, setEmail] = useState('');
@@ -209,12 +213,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-4 bg-[#081226] overflow-hidden">
+    <div className="relative min-h-screen w-full flex items-center justify-center p-4 bg-[#f4f7fb] dark:bg-[#081226] overflow-hidden transition-colors duration-200">
+      {/* Top-right Theme Toggle */}
+      <ThemeToggle className="fixed top-4 right-4 z-30" />
+
       {/* 1. Fluid Floating Aurora Glow Blobs (Vivid Brand Palette Animations) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Blob 1: Sunset Amber / Orange (#fc9a5d) */}
         <div
-          className="absolute -top-28 -left-28 w-[550px] h-[550px] rounded-full blur-[140px] opacity-45 mix-blend-screen animate-aurora-1"
+          className="absolute -top-28 -left-28 w-[550px] h-[550px] rounded-full blur-[140px] opacity-25 dark:opacity-45 mix-blend-multiply dark:mix-blend-screen animate-aurora-1"
           style={{
             background: 'radial-gradient(circle, #fc9a5d 0%, rgba(252,154,93,0.2) 50%, transparent 70%)',
           }}
@@ -222,7 +229,7 @@ export default function LoginPage() {
 
         {/* Blob 2: Hot Neon Pink / Magenta (#f0449b) */}
         <div
-          className="absolute -bottom-36 -right-36 w-[600px] h-[600px] rounded-full blur-[150px] opacity-45 mix-blend-screen animate-aurora-2"
+          className="absolute -bottom-36 -right-36 w-[600px] h-[600px] rounded-full blur-[150px] opacity-20 dark:opacity-45 mix-blend-multiply dark:mix-blend-screen animate-aurora-2"
           style={{
             background: 'radial-gradient(circle, #f0449b 0%, rgba(240,68,155,0.2) 50%, transparent 70%)',
           }}
@@ -230,7 +237,7 @@ export default function LoginPage() {
 
         {/* Blob 3: Electric Purple (#be32ff) */}
         <div
-          className="absolute top-1/4 -right-24 w-[500px] h-[500px] rounded-full blur-[140px] opacity-40 mix-blend-screen animate-aurora-3"
+          className="absolute top-1/4 -right-24 w-[500px] h-[500px] rounded-full blur-[140px] opacity-20 dark:opacity-40 mix-blend-multiply dark:mix-blend-screen animate-aurora-3"
           style={{
             background: 'radial-gradient(circle, #be32ff 0%, rgba(190,50,255,0.2) 50%, transparent 70%)',
           }}
@@ -238,7 +245,7 @@ export default function LoginPage() {
 
         {/* Blob 4: Deep Royal Violet (#7d36fa) */}
         <div
-          className="absolute -bottom-28 left-1/4 w-[550px] h-[550px] rounded-full blur-[150px] opacity-50 mix-blend-screen animate-aurora-4"
+          className="absolute -bottom-28 left-1/4 w-[550px] h-[550px] rounded-full blur-[150px] opacity-20 dark:opacity-50 mix-blend-multiply dark:mix-blend-screen animate-aurora-4"
           style={{
             background: 'radial-gradient(circle, #7d36fa 0%, rgba(125,54,250,0.2) 50%, transparent 70%)',
           }}
@@ -246,7 +253,7 @@ export default function LoginPage() {
 
         {/* Blob 5: Ambient Cyan Glow in Center (#38bdf8) */}
         <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] rounded-full blur-[160px] opacity-25 mix-blend-screen animate-pulse-slow"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] rounded-full blur-[160px] opacity-15 dark:opacity-25 mix-blend-multiply dark:mix-blend-screen animate-pulse-slow"
           style={{
             background: 'radial-gradient(ellipse, #38bdf8 0%, rgba(56,189,248,0.15) 50%, transparent 70%)',
           }}
@@ -255,12 +262,17 @@ export default function LoginPage() {
 
       {/* 2. Cyber Tech Grid Pattern with Subtle Radial Mask */}
       <div
-        className="absolute inset-0 opacity-[0.14] pointer-events-none"
+        className="absolute inset-0 opacity-[0.22] dark:opacity-[0.14] pointer-events-none"
         style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px)
-          `,
+          backgroundImage: isDark
+            ? `
+              linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px)
+            `
+            : `
+              linear-gradient(to right, rgba(125, 54, 250, 0.12) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(125, 54, 250, 0.12) 1px, transparent 1px)
+            `,
           backgroundSize: '44px 44px',
           maskImage: 'radial-gradient(ellipse at 50% 50%, black 20%, transparent 80%)',
           WebkitMaskImage: 'radial-gradient(ellipse at 50% 50%, black 20%, transparent 80%)',
@@ -278,7 +290,7 @@ export default function LoginPage() {
         {Array.from({ length: 14 }).map((_, i) => (
           <span
             key={i}
-            className="absolute rounded-full bg-white animate-float-particle"
+            className="absolute rounded-full bg-purple-400 dark:bg-white animate-float-particle"
             style={{
               width: `${(i % 3) + 2}px`,
               height: `${(i % 3) + 2}px`,
@@ -297,12 +309,14 @@ export default function LoginPage() {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 50% 50%, transparent 35%, rgba(8, 18, 38, 0.75) 100%)',
+          background: isDark
+            ? 'radial-gradient(circle at 50% 50%, transparent 35%, rgba(8, 18, 38, 0.75) 100%)'
+            : 'radial-gradient(circle at 50% 50%, transparent 45%, rgba(226, 232, 240, 0.65) 100%)',
         }}
       />
 
       {/* Centered Login Card */}
-      <div className="relative z-10 w-full max-w-[460px] bg-[#0c1629]/95 border border-white/10 hover:border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-all">
+      <div className="relative z-10 w-full max-w-[460px] bg-white/95 dark:bg-[#0c1629]/95 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_20px_60px_rgba(15,23,42,0.12)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-all">
         {/* Official Brand Logo */}
         <div className="flex flex-col items-center justify-center mb-6">
           <div className="relative w-36 h-20 sm:w-40 sm:h-22 flex items-center justify-center">
@@ -319,8 +333,8 @@ export default function LoginPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-4 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5 animate-in fade-in duration-200">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+          <div className="mb-4 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5 animate-in fade-in duration-200">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-500 dark:text-red-400 mt-0.5" />
             {error}
           </div>
         )}
@@ -329,7 +343,7 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} className="space-y-4" suppressHydrationWarning>
           {/* Email Field */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
               Administrator Email
             </label>
             <div className="relative group">
@@ -341,14 +355,14 @@ export default function LoginPage() {
                 required
                 placeholder="admin@dhandagrow.com"
                 suppressHydrationWarning
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-[#081226] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#fc9a5d] focus:ring-1 focus:ring-[#fc9a5d] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#081226] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#fc9a5d] focus:ring-1 focus:ring-[#fc9a5d] transition-all"
               />
             </div>
           </div>
 
           {/* Password Field */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
               Security Passcode
             </label>
             <div className="relative group">
@@ -362,13 +376,13 @@ export default function LoginPage() {
                 required
                 placeholder="••••••••••••••"
                 suppressHydrationWarning
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl text-sm bg-[#081226] border border-white/10 text-white placeholder:text-slate-500 font-mono focus:outline-none focus:border-[#fc9a5d] focus:ring-1 focus:ring-[#fc9a5d] transition-all"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#081226] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono focus:outline-none focus:border-[#fc9a5d] focus:ring-1 focus:ring-[#fc9a5d] transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 suppressHydrationWarning
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
                 tabIndex={-1}
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
@@ -377,7 +391,7 @@ export default function LoginPage() {
             </div>
 
             {capsLockActive && (
-              <div className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-400">
+              <div className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>Caps Lock is ON</span>
               </div>
@@ -392,13 +406,13 @@ export default function LoginPage() {
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
                 suppressHydrationWarning
-                className="w-4 h-4 rounded bg-[#081226] border border-slate-700 text-[#fc9a5d] focus:ring-0 cursor-pointer accent-[#fc9a5d]"
+                className="w-4 h-4 rounded bg-slate-50 dark:bg-[#081226] border border-slate-300 dark:border-slate-700 text-[#fc9a5d] focus:ring-0 cursor-pointer accent-[#fc9a5d]"
               />
-              <span className="text-xs text-slate-300 group-hover:text-white transition-colors">
+              <span className="text-xs text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 Keep session active (7 days)
               </span>
             </label>
-            <span className="shrink-0 text-xs text-slate-400 font-mono flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+            <span className="shrink-0 text-xs text-slate-600 dark:text-slate-400 font-mono flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10">
               <Cpu className="w-3.5 h-3.5 text-[#fc9a5d]" /> Edge Shield
             </span>
           </div>

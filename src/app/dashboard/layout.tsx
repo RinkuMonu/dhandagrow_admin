@@ -41,10 +41,13 @@ export default function DashboardLayout({
         });
       }
     });
+
+    // Warm dashboard overview cache in background so clicking Dashboard renders instantaneously
+    void cachedAdminFetch('/api/admin/overview', 15000);
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#081226] flex">
+    <div className="min-h-screen bg-[#f4f7fb] dark:bg-[#081226] text-slate-900 dark:text-[#f8fafc] flex transition-colors duration-200">
       {/* Sidebar */}
       <Sidebar
         mobileOpen={mobileMenuOpen}
@@ -67,7 +70,7 @@ export default function DashboardLayout({
           }
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-5 lg:p-6 xl:p-7 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
