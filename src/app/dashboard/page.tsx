@@ -86,9 +86,10 @@ export default function DashboardOverviewPage() {
   const loadOverview = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     try {
-      const res = await fetch('/api/admin/overview', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
+      const { cachedAdminFetch, clearAdminFetchCache } = await import('@/lib/adminFetch');
+      if (isRefresh) clearAdminFetchCache('/api/admin/overview');
+      const data = await cachedAdminFetch<any>('/api/admin/overview', 5000);
+      if (data) {
         if (data.stats) setStats(data.stats);
         if (data.aiUsage) setAiUsage(data.aiUsage);
         if (Array.isArray(data.aiToolsBreakdown)) {

@@ -352,10 +352,9 @@ export default function CreditsManagementPage() {
     let active = true;
     (async () => {
       try {
-        const res = await fetch('/api/admin/credits');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active) return;
+        const { cachedAdminFetch } = await import('@/lib/adminFetch');
+        const data = await cachedAdminFetch<any>('/api/admin/credits?page=1&limit=10', 5000);
+        if (!active || !data) return;
         if (Array.isArray(data.transactions)) setTransactions(data.transactions);
         if (Array.isArray(data.services) && data.services.length > 0) setServices(data.services);
         if (Array.isArray(data.packages) && data.packages.length > 0) setPackages(data.packages);

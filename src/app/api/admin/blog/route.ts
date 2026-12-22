@@ -136,11 +136,30 @@ export async function GET(request: NextRequest) {
   }
 
   const posts = rawPosts.map(cleanMongoBlog);
+  const pageParam = request.nextUrl.searchParams.get('page');
+  const limitParam = request.nextUrl.searchParams.get('limit');
+  const total = posts.length;
+
+  if (pageParam || limitParam) {
+    const page = Math.max(1, Number(pageParam || 1));
+    const limit = Math.max(1, Math.min(200, Number(limitParam || 9)));
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * limit;
+    return NextResponse.json({
+      posts: posts.slice(start, start + limit),
+      stats,
+      total,
+      page: safePage,
+      limit,
+      totalPages
+    });
+  }
 
   return NextResponse.json({
     posts,
     stats,
-    total: posts.length
+    total
   });
 }
 

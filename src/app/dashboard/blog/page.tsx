@@ -93,20 +93,40 @@ export default function BlogCMSPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const PAGE_SIZE = 9;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, statusFilter, debouncedSearch]);
+
   const fetchPosts = async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
       if (categoryFilter !== 'All') params.set('category', categoryFilter);
       if (statusFilter !== 'all') params.set('status', statusFilter);
-      if (search.trim()) params.set('search', search.trim());
+      if (debouncedSearch) params.set('search', debouncedSearch);
 
-      const data = await cachedAdminFetch<{ posts?: BlogPost[]; stats?: any }>(
+      const data = await cachedAdminFetch<{ posts?: BlogPost[]; total?: number; stats?: any }>(
         `/api/admin/blog?${params.toString()}`,
         5000
       );
       if (data) {
         setPosts(data.posts || []);
+        setTotalItems(typeof data.total === 'number' ? data.total : (data.posts || []).length);
         if (data.stats) {
           setStats(data.stats);
         }
@@ -120,29 +140,11 @@ export default function BlogCMSPage() {
 
   useEffect(() => {
     fetchPosts();
-  }, [categoryFilter, statusFilter]);
+  }, [currentPage, categoryFilter, statusFilter, debouncedSearch]);
 
-  // Handle Search on Enter or debounced
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchPosts();
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  const PAGE_SIZE = 9;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [categoryFilter, statusFilter, search]);
-
-  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedPosts = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return posts.slice(start, start + PAGE_SIZE);
-  }, [posts, safePage]);
+  const paginatedPosts = posts;
 
   // Auto-generate slug from title
   const handleTitleChange = (val: string) => {
@@ -860,7 +862,7 @@ export default function BlogCMSPage() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={posts.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="articles"

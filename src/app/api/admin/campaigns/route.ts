@@ -8,7 +8,10 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const backendRes = await fetchFromBackend<Record<string, unknown>>('/api/v1/admin/campaigns');
+  const url = new URL(request.url);
+  const backendRes = await fetchFromBackend<Record<string, unknown>>(
+    `/api/v1/admin/campaigns${url.search}`
+  );
   if (!backendRes.error && backendRes.data) {
     return NextResponse.json(backendRes.data);
   }

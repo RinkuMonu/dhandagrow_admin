@@ -427,21 +427,51 @@ function BrandKitContent() {
     }, 3000);
   };
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [apiStats, setApiStats] = useState<{ totalKits: number; completeCount: number; inProgressCount: number } | null>(null);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 9;
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, selectedIndustry, selectedStatus]);
+
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    const params = new URLSearchParams({
+      page: String(currentPage),
+      limit: String(PAGE_SIZE),
+    });
+    if (selectedStatus !== 'All') params.set('status', selectedStatus);
+    if (selectedIndustry !== 'All Industries') params.set('industry', selectedIndustry);
+    if (debouncedSearch) params.set('search', debouncedSearch);
+
     import('@/lib/adminFetch')
-      .then(({ cachedAdminFetch }) => cachedAdminFetch<any>('/api/admin/brandkit', 5000))
+      .then(({ cachedAdminFetch }) => cachedAdminFetch<any>(`/api/admin/brandkit?${params.toString()}`, 5000))
       .then((data) => {
         if (!cancelled) {
-          if (data && Array.isArray(data.brandKits) && data.brandKits.length > 0) {
+          if (data && Array.isArray(data.brandKits)) {
             setBrandKits(data.brandKits);
+            setTotalItems(typeof data.total === 'number' ? data.total : data.brandKits.length);
+            if (data.stats) setApiStats(data.stats);
           } else if (!data || data.source === 'fallback') {
             setBrandKits(INITIAL_BRAND_KITS);
+            setTotalItems(INITIAL_BRAND_KITS.length);
           }
         }
       })
       .catch(() => {
-        if (!cancelled) setBrandKits(INITIAL_BRAND_KITS);
+        if (!cancelled) {
+          setBrandKits(INITIAL_BRAND_KITS);
+          setTotalItems(INITIAL_BRAND_KITS.length);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -449,7 +479,7 @@ function BrandKitContent() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [currentPage, debouncedSearch, selectedIndustry, selectedStatus]);
 
   // If URL has ?business=... or ?user=..., automatically load/open or filter
   useEffect(() => {
@@ -522,44 +552,17 @@ function BrandKitContent() {
     setTimeout(() => setCopiedColorHex(null), 2000);
   };
 
-  // Filtered List
-  const filteredKits = useMemo(() => {
-    return brandKits.filter((kit) => {
-      const matchesSearch =
-        kit.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        kit.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        kit.tradeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        kit.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        kit.socialHandle.toLowerCase().includes(searchQuery.toLowerCase());
+  // Server-paginated List
+  const filteredKits = brandKits;
 
-      const matchesIndustry =
-        selectedIndustry === 'All Industries' || kit.industry === selectedIndustry;
-
-      const matchesStatus =
-        selectedStatus === 'All' || kit.status === selectedStatus;
-
-      return matchesSearch && matchesIndustry && matchesStatus;
-    });
-  }, [brandKits, searchQuery, selectedIndustry, selectedStatus]);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 9;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, selectedIndustry, selectedStatus]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredKits.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedKits = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredKits.slice(start, start + PAGE_SIZE);
-  }, [filteredKits, safePage]);
+  const paginatedKits = brandKits;
 
   // Statistics
-  const totalKits = brandKits.length;
-  const completedKits = brandKits.filter((k) => k.completionPercentage === 100).length;
-  const inProgressKits = brandKits.filter((k) => k.completionPercentage < 100).length;
+  const totalKits = apiStats?.totalKits ?? totalItems;
+  const completedKits = apiStats?.completeCount ?? brandKits.filter((k) => k.completionPercentage === 100).length;
+  const inProgressKits = apiStats?.inProgressCount ?? brandKits.filter((k) => k.completionPercentage < 100).length;
   const aiSyncedCount = brandKits.filter((k) => k.aiSynced).length;
 
   // Open Modal for Create or Edit
@@ -1001,7 +1004,7 @@ function BrandKitContent() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredKits.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="brand kits"

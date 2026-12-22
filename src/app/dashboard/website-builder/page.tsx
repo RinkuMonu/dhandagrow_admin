@@ -229,6 +229,20 @@ export default function WebsiteBuilderManagementPage() {
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [totalItems, setTotalItems] = useState(0);
+  const [apiStats, setApiStats] = useState<{ totalWebsites: number; liveCount: number; sslCount: number; totalOrders: number } | null>(null);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 8;
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [typeFilter, industryFilter, statusFilter, debouncedSearch]);
 
   useEffect(() => {
     let active = true;
@@ -236,12 +250,25 @@ export default function WebsiteBuilderManagementPage() {
       try {
         setLoading(true);
         const { cachedAdminFetch } = await import('@/lib/adminFetch');
-        const data = await cachedAdminFetch<{ websites?: any[] }>(
-          '/api/admin/website-builder',
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          limit: String(PAGE_SIZE),
+        });
+        const effectiveStatus = typeFilter === 'Live' ? 'Live' : typeFilter === 'Draft' ? 'Draft' : statusFilter;
+        if (effectiveStatus !== 'All') params.set('status', effectiveStatus);
+        if (industryFilter !== 'All') params.set('industry', industryFilter);
+        if (debouncedSearch) params.set('search', debouncedSearch);
+
+        const data = await cachedAdminFetch<{ websites?: any[]; total?: number; stats?: any }>(
+          `/api/admin/website-builder?${params.toString()}`,
           5000
         );
         if (!active || !data) return;
-        if (Array.isArray(data.websites)) setWebsites(data.websites);
+        if (Array.isArray(data.websites)) {
+          setWebsites(data.websites);
+          setTotalItems(typeof data.total === 'number' ? data.total : data.websites.length);
+        }
+        if (data.stats) setApiStats(data.stats);
       } catch {
         // ignore network error
       } finally {
@@ -249,36 +276,10 @@ export default function WebsiteBuilderManagementPage() {
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [currentPage, typeFilter, industryFilter, statusFilter, debouncedSearch]);
 
-  // Filtered Websites
-  const filteredWebsites = useMemo(() => {
-    return websites.filter((site) => {
-      // Type pill filter
-      if (typeFilter === 'Live' && site.status !== 'Live') return false;
-      if (typeFilter === 'Draft' && site.status !== 'Draft') return false;
-
-      // Industry filter
-      if (industryFilter !== 'All' && site.industry !== industryFilter) return false;
-
-      // Status dropdown filter
-      if (statusFilter !== 'All' && site.status !== statusFilter) return false;
-
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesTitle = site.storeTitle.toLowerCase().includes(q);
-        const matchesBusiness = site.businessName.toLowerCase().includes(q);
-        const matchesUser = site.userName.toLowerCase().includes(q);
-        const matchesSub = site.subdomain.toLowerCase().includes(q);
-        const matchesCustom = (site.customDomain || '').toLowerCase().includes(q);
-        if (!matchesTitle && !matchesBusiness && !matchesUser && !matchesSub && !matchesCustom) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [websites, typeFilter, industryFilter, statusFilter, searchQuery]);
+  // Server-paginated Websites
+  const filteredWebsites = websites;
 
   // Unique Industries
   const allIndustries = useMemo(() => {
@@ -286,8 +287,8 @@ export default function WebsiteBuilderManagementPage() {
   }, [websites]);
 
   // KPIs
-  const totalCount = websites.length;
-  const liveCount = websites.filter((w) => w.status === 'Live').length;
+  const totalCount = apiStats?.totalWebsites ?? totalItems;
+  const liveCount = apiStats?.liveCount ?? websites.filter((w) => w.status === 'Live').length;
   const customDomainCount = websites.filter((w) => Boolean(w.customDomain)).length;
 
   // Handle Save Edit
@@ -382,19 +383,9 @@ export default function WebsiteBuilderManagementPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 8;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [typeFilter, industryFilter, statusFilter, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredWebsites.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedWebsites = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredWebsites.slice(start, start + PAGE_SIZE);
-  }, [filteredWebsites, safePage]);
+  const paginatedWebsites = websites;
 
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-16 font-roboto px-3 sm:px-4 lg:px-6">
@@ -852,7 +843,7 @@ export default function WebsiteBuilderManagementPage() {
         {!loading && (
           <PaginationBar
             currentPage={safePage}
-            totalItems={filteredWebsites.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
             itemLabel="storefronts"

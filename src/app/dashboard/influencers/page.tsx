@@ -156,17 +156,42 @@ export default function InfluencersPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [modalOpen]);
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const PAGE_SIZE = 9;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, platformFilter, statusFilter]);
+
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         setLoading(true);
-        const data = await cachedAdminFetch<{ influencers?: InfluencerRecord[]; summary?: any }>(
-          '/api/admin/influencers',
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          limit: String(PAGE_SIZE),
+        });
+        if (platformFilter !== 'all') params.set('platform', platformFilter);
+        if (statusFilter !== 'all') params.set('status', statusFilter);
+        if (debouncedSearch) params.set('search', debouncedSearch);
+
+        const data = await cachedAdminFetch<{ influencers?: InfluencerRecord[]; total?: number; summary?: any }>(
+          `/api/admin/influencers?${params.toString()}`,
           5000
         );
         if (!active || !data) return;
-        if (Array.isArray(data.influencers)) setInfluencers(data.influencers);
+        if (Array.isArray(data.influencers)) {
+          setInfluencers(data.influencers);
+          setTotalItems(typeof data.total === 'number' ? data.total : data.influencers.length);
+        }
         if (data.summary) setSummary(data.summary);
       } catch {
         // ignore network error
@@ -175,7 +200,7 @@ export default function InfluencersPage() {
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [currentPage, debouncedSearch, platformFilter, statusFilter]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -270,37 +295,10 @@ export default function InfluencersPage() {
     setStatusFilter('all');
   };
 
-  const filteredInfluencers = influencers.filter((inf) => {
-    const q = searchQuery.toLowerCase().trim();
-    const matchesSearch =
-      q === '' ||
-      inf.name.toLowerCase().includes(q) ||
-      inf.handle.toLowerCase().includes(q) ||
-      inf.location.toLowerCase().includes(q) ||
-      inf.category.toLowerCase().includes(q);
-
-    const matchesPlatform =
-      platformFilter === 'all' || inf.platform.toLowerCase() === platformFilter.toLowerCase();
-
-    const matchesStatus =
-      statusFilter === 'all' || inf.status.toLowerCase() === statusFilter.toLowerCase();
-
-    return matchesSearch && matchesPlatform && matchesStatus;
-  });
-
-  const PAGE_SIZE = 9;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, platformFilter, statusFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredInfluencers.length / PAGE_SIZE));
+  const filteredInfluencers = influencers;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedInfluencers = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredInfluencers.slice(start, start + PAGE_SIZE);
-  }, [filteredInfluencers, safePage]);
+  const paginatedInfluencers = influencers;
 
   const getPlatformIcon = (platform: InfluencerRecord['platform']) => {
     switch (platform) {
@@ -683,7 +681,7 @@ export default function InfluencersPage() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredInfluencers.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="creators"

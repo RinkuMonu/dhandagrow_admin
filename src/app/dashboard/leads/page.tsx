@@ -61,13 +61,39 @@ export default function LeadsCRMPage() {
   const [newStatus, setNewStatus] = useState<LeadInquiry['status']>('new');
   const [newNotes, setNewNotes] = useState('');
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, sourceFilter, debouncedSearch]);
+
   // Fetch leads
   const fetchLeads = async () => {
     try {
       setLoading(true);
-      const data = await cachedAdminFetch<{ leads?: LeadInquiry[] }>('/api/admin/leads', 5000);
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (sourceFilter !== 'all') params.set('source', sourceFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const data = await cachedAdminFetch<{ leads?: LeadInquiry[]; total?: number }>(
+        `/api/admin/leads?${params.toString()}`,
+        5000
+      );
       if (data) {
         setLeads(data.leads || []);
+        setTotalItems(typeof data.total === 'number' ? data.total : (data.leads || []).length);
       }
     } catch {
       // ignore
@@ -78,7 +104,7 @@ export default function LeadsCRMPage() {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [currentPage, statusFilter, sourceFilter, debouncedSearch]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -218,40 +244,11 @@ export default function LeadsCRMPage() {
     setNewNotes('Looking for AI automated order taking on WhatsApp during Diwali festive rush.');
   };
 
-  // Filtered Leads calculation
-  const filteredLeads = useMemo(() => {
-    return leads.filter((lead) => {
-      // Status filter
-      if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
-      // Source filter
-      if (sourceFilter !== 'all' && lead.source !== sourceFilter) return false;
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesName = lead.name.toLowerCase().includes(q);
-        const matchesBusiness = lead.businessName.toLowerCase().includes(q);
-        const matchesPhone = lead.phone.toLowerCase().includes(q);
-        const matchesEmail = lead.email.toLowerCase().includes(q);
-        const matchesNotes = lead.notes?.toLowerCase().includes(q);
-        return matchesName || matchesBusiness || matchesPhone || matchesEmail || matchesNotes;
-      }
-      return true;
-    });
-  }, [leads, statusFilter, sourceFilter, searchQuery]);
-
-  const PAGE_SIZE = 8;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [statusFilter, sourceFilter, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredLeads.length / PAGE_SIZE));
+  // Server-paginated Leads
+  const filteredLeads = leads;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedLeads = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredLeads.slice(start, start + PAGE_SIZE);
-  }, [filteredLeads, safePage]);
+  const paginatedLeads = leads;
 
   // Export to CSV
   const handleExportCSV = () => {
@@ -1003,7 +1000,7 @@ export default function LeadsCRMPage() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredLeads.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="leads"

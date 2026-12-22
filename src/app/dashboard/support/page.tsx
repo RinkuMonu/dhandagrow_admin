@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   Headphones,
   Search,
@@ -1723,47 +1724,15 @@ export default function SupportManagementPage() {
         </div>
 
         {/* Table Footer with Dynamic Pagination */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-white/5 bg-[#081226] text-xs text-slate-400">
-          <div style={{ fontWeight: 300 }} className="font-light">
-            {filteredTickets.length === 0
-              ? 'Showing 0 of 0 tickets'
-              : `Showing ${(currentPage - 1) * pageSize + 1}–${
-                  (currentPage - 1) * pageSize + paginatedTickets.length
-                } of ${filteredTickets.length} tickets`}
-          </div>
-          {filteredTickets.length > 0 && totalPages > 1 && (
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
-                <button
-                  key={pageNum}
-                  onClick={() => setCurrentPage(pageNum)}
-                  style={{ fontWeight: 300 }}
-                  className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
-                    currentPage === pageNum
-                      ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
-                      : 'border border-white/10 text-slate-400 hover:text-white hover:border-purple-500/40'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
-              <button
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-purple-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
+        <PaginationBar
+          currentPage={currentPage}
+          totalItems={filteredTickets.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          itemLabel="tickets"
+          variant="inline"
+          className="border-white/5 bg-[#081226]"
+        />
       </div>
 
       {/* MODAL 1: Ticket Details, Internal Notes & Resolution History Drawer */}

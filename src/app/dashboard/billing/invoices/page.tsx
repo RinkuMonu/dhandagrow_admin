@@ -81,6 +81,9 @@ const INVOICE_LIST: InvoiceItem[] = [
 
 export default function InvoicesPage() {
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [loading, setLoading] = useState<boolean>(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -93,19 +96,24 @@ export default function InvoicesPage() {
     try {
       setLoading(true);
       const { cachedAdminFetch } = await import('@/lib/adminFetch');
-      const data = await cachedAdminFetch<{ invoices?: InvoiceItem[] }>(
-        '/api/admin/billing/invoices',
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      const data = await cachedAdminFetch<{ invoices?: InvoiceItem[]; total?: number }>(
+        `/api/admin/billing/invoices?${params.toString()}`,
         5000
       );
       if (data && Array.isArray(data.invoices)) {
         setInvoices(data.invoices);
+        setTotalItems(typeof data.total === 'number' ? data.total : data.invoices.length);
       }
     } catch {
       // keep empty state on network error
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     fetchInvoices();
@@ -242,14 +250,9 @@ export default function InvoicesPage() {
     showToast(`Downloaded GSTR-1 CSV for ${invoices.length} invoices`);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-  const totalPages = Math.max(1, Math.ceil(invoices.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedInvoices = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return invoices.slice(start, start + PAGE_SIZE);
-  }, [invoices, safePage]);
+  const paginatedInvoices = invoices;
 
   return (
     <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
@@ -362,7 +365,7 @@ export default function InvoicesPage() {
         {!loading && (
           <PaginationBar
             currentPage={safePage}
-            totalItems={invoices.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
             itemLabel="invoices"

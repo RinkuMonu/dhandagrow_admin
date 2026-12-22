@@ -203,7 +203,15 @@ const LANGUAGES = ['All Languages', 'Hinglish', 'Hindi', 'English', 'Gujarati'];
 
 function AIContentManagementContent() {
   const [contentList, setContentList] = useState<AIContentItem[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<string>('All Content');
+  const [selectedPlatform, setSelectedPlatform] = useState<string>('All Platforms');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('All Languages');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 9;
   const [apiStats, setApiStats] = useState({
     totalGenerations: 0,
     approvedCount: 0,
@@ -212,17 +220,38 @@ function AIContentManagementContent() {
   });
 
   useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedPlatform, selectedLanguage, debouncedSearch]);
+
+  useEffect(() => {
     let active = true;
     (async () => {
       try {
         setLoading(true);
         const { cachedAdminFetch } = await import('@/lib/adminFetch');
-        const data = await cachedAdminFetch<{ items?: any[]; stats?: any }>(
-          '/api/admin/ai-content',
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          limit: String(PAGE_SIZE),
+        });
+        if (selectedCategory !== 'All Content') params.set('category', selectedCategory);
+        if (selectedPlatform !== 'All Platforms') params.set('platform', selectedPlatform);
+        if (selectedLanguage !== 'All Languages') params.set('language', selectedLanguage);
+        if (debouncedSearch) params.set('search', debouncedSearch);
+
+        const data = await cachedAdminFetch<{ items?: any[]; total?: number; stats?: any }>(
+          `/api/admin/ai-content?${params.toString()}`,
           5000
         );
         if (!active || !data) return;
-        if (Array.isArray(data.items)) setContentList(data.items);
+        if (Array.isArray(data.items)) {
+          setContentList(data.items);
+          setTotalItems(typeof data.total === 'number' ? data.total : data.items.length);
+        }
         if (data.stats) setApiStats(data.stats);
       } catch {
         // ignore
@@ -231,11 +260,7 @@ function AIContentManagementContent() {
       }
     })();
     return () => { active = false; };
-  }, []);
-  const [selectedCategory, setSelectedCategory] = useState<string>('All Content');
-  const [selectedPlatform, setSelectedPlatform] = useState<string>('All Platforms');
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('All Languages');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  }, [currentPage, selectedCategory, selectedPlatform, selectedLanguage, debouncedSearch]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -284,27 +309,8 @@ function AIContentManagementContent() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Filtered List
-  const filteredContent = useMemo(() => {
-    return contentList.filter((item) => {
-      const matchesSearch =
-        item.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.topic.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.copyText.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchesCategory =
-        selectedCategory === 'All Content' || item.category === selectedCategory;
-
-      const matchesPlatform =
-        selectedPlatform === 'All Platforms' || item.platform === selectedPlatform;
-
-      const matchesLanguage =
-        selectedLanguage === 'All Languages' || item.language === selectedLanguage;
-
-      return matchesSearch && matchesCategory && matchesPlatform && matchesLanguage;
-    });
-  }, [contentList, searchQuery, selectedCategory, selectedPlatform, selectedLanguage]);
+  // Server-paginated List
+  const filteredContent = contentList;
 
   // Statistics
   const totalGenerations = apiStats.totalGenerations || contentList.length;
@@ -405,19 +411,9 @@ function AIContentManagementContent() {
     }, 800);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 9;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCategory, selectedPlatform, selectedLanguage, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredContent.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedContent = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredContent.slice(start, start + PAGE_SIZE);
-  }, [filteredContent, safePage]);
+  const paginatedContent = contentList;
 
   return (
     <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-12 font-normal space-y-4 sm:space-y-5">
@@ -889,7 +885,7 @@ function AIContentManagementContent() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredContent.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="items"

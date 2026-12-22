@@ -54,11 +54,27 @@ export default function SecurityCenterPage() {
   const [ipToBlock, setIpToBlock] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const [totalLogs, setTotalLogs] = useState(0);
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, severityFilter]);
+
   const fetchSecurityData = async () => {
     try {
-      const data = await cachedAdminFetch<any>('/api/admin/security', 5000);
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (categoryFilter !== 'ALL') params.set('category', categoryFilter);
+      if (severityFilter !== 'ALL') params.set('severity', severityFilter);
+
+      const data = await cachedAdminFetch<any>(`/api/admin/security?${params.toString()}`, 5000);
       if (data) {
         setAuditLogs(data.auditLogs || []);
+        setTotalLogs(typeof data.totalLogs === 'number' ? data.totalLogs : (data.auditLogs || []).length);
         setSessions(data.sessions || []);
         setSecurityStats(data.securityStats || null);
         setBlockedLoginIps(data.blockedLoginIps || []);
@@ -70,7 +86,7 @@ export default function SecurityCenterPage() {
 
   useEffect(() => {
     fetchSecurityData();
-  }, []);
+  }, [currentPage, categoryFilter, severityFilter]);
 
   const handleToggle2FA = async () => {
     try {
@@ -177,26 +193,11 @@ export default function SecurityCenterPage() {
     }
   };
 
-  // Filter audit logs
-  const filteredLogs = auditLogs.filter((log) => {
-    const matchCat = categoryFilter === 'ALL' || log.category === categoryFilter;
-    const matchSev = severityFilter === 'ALL' || log.severity === severityFilter;
-    return matchCat && matchSev;
-  });
-
-  const PAGE_SIZE = 8;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [categoryFilter, severityFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  // Server-paginated audit logs
+  const filteredLogs = auditLogs;
+  const totalPages = Math.max(1, Math.ceil(totalLogs / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedLogs = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredLogs.slice(start, start + PAGE_SIZE);
-  }, [filteredLogs, safePage]);
+  const paginatedLogs = auditLogs;
 
   const exportAuditLogs = () => {
     const jsonStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(auditLogs, null, 2));
@@ -614,7 +615,7 @@ export default function SecurityCenterPage() {
         {/* 8-per-page Pagination Bar */}
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredLogs.length}
+          totalItems={totalLogs}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="events"

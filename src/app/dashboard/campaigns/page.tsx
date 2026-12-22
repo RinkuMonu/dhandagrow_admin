@@ -345,12 +345,35 @@ export default function CampaignsPage() {
     thumbnail: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=160&auto=format&fit=crop&q=80'
   });
 
+  const [totalItems, setTotalItems] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 9;
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, statusFilter, channelFilter, debouncedSearch]);
+
   const fetchCampaigns = async () => {
     try {
       setLoading(true);
       const { cachedAdminFetch } = await import('@/lib/adminFetch');
-      const data = await cachedAdminFetch<{ campaigns?: Campaign[]; summary?: any }>(
-        '/api/admin/campaigns',
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      const effectiveStatus = activeTab !== 'all' ? activeTab : statusFilter;
+      if (effectiveStatus !== 'all') params.set('status', effectiveStatus);
+      if (channelFilter !== 'all') params.set('platform', channelFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const data = await cachedAdminFetch<{ campaigns?: Campaign[]; total?: number; summary?: any }>(
+        `/api/admin/campaigns?${params.toString()}`,
         5000
       );
       if (data) {
@@ -364,6 +387,7 @@ export default function CampaignsPage() {
             };
           });
           setCampaigns(enriched);
+          setTotalItems(typeof data.total === 'number' ? data.total : enriched.length);
         }
         if (data.summary) {
           setSummary(data.summary);
@@ -378,7 +402,7 @@ export default function CampaignsPage() {
 
   useEffect(() => {
     fetchCampaigns();
-  }, []);
+  }, [currentPage, activeTab, statusFilter, channelFilter, debouncedSearch]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -445,24 +469,7 @@ export default function CampaignsPage() {
   };
 
   // Filtered Campaigns
-  const filteredCampaigns = useMemo(() => {
-    return campaigns.filter((camp) => {
-      if (activeTab !== 'all' && camp.status !== activeTab) return false;
-      if (statusFilter !== 'all' && camp.status !== statusFilter) return false;
-      if (channelFilter !== 'all' && camp.platform !== channelFilter) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesTitle = camp.title.toLowerCase().includes(q);
-        const matchesBiz = camp.businessName.toLowerCase().includes(q);
-        const matchesPlatform = camp.platform.toLowerCase().includes(q);
-        const matchesTag = camp.tag?.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesBiz && !matchesPlatform && !matchesTag) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [campaigns, activeTab, statusFilter, channelFilter, searchQuery]);
+  const filteredCampaigns = campaigns;
 
   // Channel Icon rendering helper
   const renderChannel = (platform: Campaign['platform']) => {
@@ -508,19 +515,9 @@ export default function CampaignsPage() {
   // Tooltip horizontal clamp (between 14% and 86% so it never clips off-screen)
   const tooltipLeftPercent = Math.max(14, Math.min(86, (hoverState.x / 500) * 100));
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 9;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, statusFilter, channelFilter, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredCampaigns.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedCampaigns = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredCampaigns.slice(start, start + PAGE_SIZE);
-  }, [filteredCampaigns, safePage]);
+  const paginatedCampaigns = campaigns;
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-12 font-sans w-full max-w-full overflow-hidden">
@@ -907,7 +904,7 @@ export default function CampaignsPage() {
       {/* Mobile View Toggle bar (< md only) */}
       <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-400">
         <span className="font-medium text-[11px] text-slate-400">
-          Showing {filteredCampaigns.length} campaign{filteredCampaigns.length === 1 ? '' : 's'}
+          Showing {totalItems} campaign{totalItems === 1 ? '' : 's'}
         </span>
         <div className="flex items-center gap-1 bg-[#0B101D] border border-[#1b253b] rounded-lg p-0.5">
           <button
@@ -1222,7 +1219,7 @@ export default function CampaignsPage() {
       {!loading && (
         <PaginationBar
           currentPage={safePage}
-          totalItems={filteredCampaigns.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
           itemLabel="campaigns"

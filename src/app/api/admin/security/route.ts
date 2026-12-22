@@ -48,8 +48,40 @@ export async function GET(request: NextRequest) {
     threatLevel: criticalEvents > 0 ? 'Review required' : blockedAttemptsLast24h > 0 || warningEvents > 0 ? 'Monitor' : 'Healthy'
   };
 
+  const url = new URL(request.url);
+  const pageParam = url.searchParams.get('page');
+  const limitParam = url.searchParams.get('limit');
+  const categoryFilter = url.searchParams.get('category');
+  const severityFilter = url.searchParams.get('severity');
+
+  let filteredLogs = auditLogs;
+  if (categoryFilter && categoryFilter !== 'ALL') {
+    filteredLogs = filteredLogs.filter((l) => l.category === categoryFilter);
+  }
+  if (severityFilter && severityFilter !== 'ALL') {
+    filteredLogs = filteredLogs.filter((l) => l.severity === severityFilter);
+  }
+
+  const totalLogs = filteredLogs.length;
+  let pagedLogs = filteredLogs;
+  let safePage = 1;
+  let totalPages = 1;
+  let limit = totalLogs;
+  if (pageParam || limitParam) {
+    const page = Math.max(1, Number(pageParam || 1));
+    limit = Math.max(1, Math.min(200, Number(limitParam || 8)));
+    totalPages = Math.max(1, Math.ceil(totalLogs / limit));
+    safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * limit;
+    pagedLogs = filteredLogs.slice(start, start + limit);
+  }
+
   return NextResponse.json({
-    auditLogs,
+    auditLogs: pagedLogs,
+    totalLogs,
+    page: safePage,
+    limit,
+    totalPages,
     sessions: db.getSessions(),
     blockedLoginIps,
     securityStats,
