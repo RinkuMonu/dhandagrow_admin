@@ -148,7 +148,7 @@ export default function DashboardOverviewPage() {
   return (
     <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-300">
       {/* Top Banner / Welcome Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#0b162c] to-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-black/20">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-white dark:from-[#0b162c] to-slate-100 dark:to-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 relative overflow-hidden shadow-lg shadow-slate-200/60 dark:shadow-black/20">
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="space-y-1 relative z-10 min-w-0">
@@ -157,18 +157,18 @@ export default function DashboardOverviewPage() {
               DhandaGrow Command Center
             </span>
             {backendHealth?.connected ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium border flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium border flex items-center gap-1.5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
                 SU AI Live ({backendHealth.latencyMs}ms)
               </span>
             ) : (
-              <span className="text-xs text-slate-400 font-mono">• MongoDB Direct Feed</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">• MongoDB Direct Feed</span>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Admin Overview & Security
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Real-time metrics synced directly from SU AI Backend & MongoDB production collections.
           </p>
         </div>
@@ -178,10 +178,10 @@ export default function DashboardOverviewPage() {
           <button
             onClick={() => loadOverview(true)}
             disabled={refreshing}
-            className="px-3 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            className="px-3 py-2 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             title="Refresh live backend data"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-purple-300 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-purple-700 dark:text-purple-300 ${refreshing ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">{refreshing ? 'Syncing' : 'Sync Live'}</span>
           </button>
           <Link
@@ -193,9 +193,9 @@ export default function DashboardOverviewPage() {
           </Link>
           <Link
             href="/dashboard/security"
-            className="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex items-center gap-1.5 cursor-pointer"
+            className="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5 cursor-pointer"
           >
-            <Lock className="w-4 h-4 text-emerald-400" />
+            <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>Audit Center</span>
           </Link>
         </div>
@@ -280,21 +280,21 @@ export default function DashboardOverviewPage() {
       {/* Bottom Grid: Active Businesses & Live Security Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Recent Businesses Table */}
-        <div className="lg:col-span-7 bg-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white dark:bg-[#081226] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-lg shadow-slate-200/60 dark:shadow-black/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4 gap-2 flex-wrap sm:flex-nowrap">
               <div>
-                <h3 className="text-base font-semibold text-white tracking-tight flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-purple-400" />
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                   Active Businesses
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Latest MongoDB business profiles & verified plan status
                 </p>
               </div>
               <Link
                 href="/dashboard/users"
-                className="text-xs text-purple-400 hover:text-purple-300 hover:underline flex items-center gap-1 font-medium transition-colors shrink-0"
+                className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 hover:underline flex items-center gap-1 font-medium transition-colors shrink-0"
               >
                 View all {totalUsers} accounts <ChevronRight className="w-3.5 h-3.5" />
               </Link>
@@ -303,25 +303,25 @@ export default function DashboardOverviewPage() {
             <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
               <table className="w-full min-w-[480px] sm:min-w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-slate-400 uppercase text-[10px] tracking-wider">
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
                     <th className="pb-3 font-medium">Business</th>
                     <th className="pb-3 font-medium">Plan</th>
                     <th className="pb-3 font-medium">Status</th>
                     <th className="pb-3 font-medium text-right">Paid Revenue</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05] font-normal">
+                <tbody className="divide-y divide-slate-200 dark:divide-white/[0.05] font-normal">
                   {recentBusinesses.slice(0, 10).map((biz) => {
                     const planName = biz.plan || 'Free';
                     const targetHref = biz.owner_id ? `/dashboard/users/${biz.owner_id}` : '/dashboard/users';
                     return (
-                      <tr key={biz.id} className="hover:bg-white/[0.03] transition-colors group">
+                      <tr key={biz.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.03] transition-colors group">
                         <td className="py-3 pr-2">
                           <Link href={targetHref} className="block">
-                            <div className="text-sm font-medium text-white group-hover:text-purple-200 transition-colors">
+                            <div className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-200 transition-colors">
                               {biz.name}
                             </div>
-                            <div className="text-xs text-slate-400 font-normal">
+                            <div className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                               {biz.owner_name || biz.category}
                             </div>
                           </Link>
@@ -332,10 +332,10 @@ export default function DashboardOverviewPage() {
                               planName.includes('Business')
                                 ? 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30'
                                 : planName.includes('Pro Plus')
-                                ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
+                                ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                                 : planName === 'Pro'
-                                ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
-                                : 'bg-slate-700/30 text-slate-300 border border-white/10'
+                                ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'
+                                : 'bg-slate-700/30 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10'
                             }`}
                           >
                             {planName}
@@ -344,7 +344,7 @@ export default function DashboardOverviewPage() {
                         <td className="py-3 px-2">
                           <span
                             className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${
-                              biz.status === 'suspended' ? 'text-rose-400' : 'text-emerald-400'
+                              biz.status === 'suspended' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                             }`}
                           >
                             <span
@@ -357,7 +357,7 @@ export default function DashboardOverviewPage() {
                             {biz.status || 'active'}
                           </span>
                         </td>
-                        <td className="py-3 pl-2 text-right font-mono text-sm font-semibold text-white whitespace-nowrap">
+                        <td className="py-3 pl-2 text-right font-mono text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                           ₹{Math.round(Number(biz.revenue || 0)).toLocaleString('en-IN')}
                         </td>
                       </tr>
@@ -365,7 +365,7 @@ export default function DashboardOverviewPage() {
                   })}
                   {!loading && recentBusinesses.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-slate-400 text-xs">
+                      <td colSpan={4} className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
                         No business records found in MongoDB.
                       </td>
                     </tr>
@@ -377,21 +377,21 @@ export default function DashboardOverviewPage() {
         </div>
 
         {/* Live Security & Session Activity Stream */}
-        <div className="lg:col-span-5 bg-[#081226] p-4 sm:p-5 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white dark:bg-[#081226] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-lg shadow-slate-200/60 dark:shadow-black/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4 gap-2 flex-wrap sm:flex-nowrap">
               <div>
-                <h3 className="text-base font-semibold text-white tracking-tight flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   Live Security Activity
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Real auth sessions, gateway alerts & admin audit feed
                 </p>
               </div>
               <Link
                 href="/dashboard/security"
-                className="text-xs text-emerald-400 hover:text-emerald-300 hover:underline flex items-center gap-1 font-medium transition-colors shrink-0"
+                className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline flex items-center gap-1 font-medium transition-colors shrink-0"
               >
                 Security Center &rarr;
               </Link>
@@ -401,36 +401,36 @@ export default function DashboardOverviewPage() {
               {securityEvents.slice(0, 5).map((log) => (
                 <div
                   key={log.id}
-                  className="p-3 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 hover:bg-[#0c1830] transition-all text-xs flex flex-col gap-1.5"
+                  className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 hover:bg-slate-50 dark:hover:bg-[#0c1830] transition-all text-xs flex flex-col gap-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border shrink-0 ${
                         log.severity === 'CRITICAL'
-                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
                           : log.severity === 'WARNING'
-                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                       }`}
                     >
                       {log.category} • {log.severity}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono shrink-0">
                       {log.timestamp
                         ? new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                         : 'Recent'}
                     </span>
                   </div>
 
-                  <span className="text-sm font-medium text-white break-words">{log.action}</span>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono gap-2 flex-wrap sm:flex-nowrap">
+                  <span className="text-sm font-medium text-slate-900 dark:text-white break-words">{log.action}</span>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono gap-2 flex-wrap sm:flex-nowrap">
                     <span className="truncate">Actor: {log.adminName}</span>
                     <span className="shrink-0">{log.ipAddress}</span>
                   </div>
                 </div>
               ))}
               {!loading && securityEvents.length === 0 && (
-                <div className="p-6 text-center text-xs text-slate-400 rounded-xl bg-[#0b162c] border border-white/5">
+                <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5">
                   No security events recorded yet.
                 </div>
               )}
@@ -438,25 +438,25 @@ export default function DashboardOverviewPage() {
           </div>
 
           {/* System Health Indicators */}
-          <div className="pt-3.5 border-t border-white/[0.08] mt-3 grid grid-cols-3 gap-2 text-center text-[10px]">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
-              <Server className="w-3.5 h-3.5 text-emerald-400 mx-auto mb-1" />
-              <span className="text-slate-400 text-[10px] block truncate font-medium">Backend API</span>
-              <strong className="text-white font-mono text-xs font-bold block mt-0.5">
+          <div className="pt-3.5 border-t border-slate-200/80 dark:border-white/[0.08] mt-3 grid grid-cols-3 gap-2 text-center text-[10px]">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 transition shadow-sm">
+              <Server className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 mx-auto mb-1" />
+              <span className="text-slate-500 dark:text-slate-400 text-[10px] block truncate font-medium">Backend API</span>
+              <strong className="text-slate-900 dark:text-white font-mono text-xs font-bold block mt-0.5">
                 {backendHealth?.connected ? `Live (${backendHealth.latencyMs}ms)` : 'Offline'}
               </strong>
             </div>
-            <div className="p-2 sm:p-2.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
-              <Database className="w-3.5 h-3.5 text-purple-400 mx-auto mb-1" />
-              <span className="text-slate-400 text-[10px] block truncate font-medium">MongoDB Atlas</span>
-              <strong className="text-white font-mono text-xs font-bold block mt-0.5">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 transition shadow-sm">
+              <Database className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 mx-auto mb-1" />
+              <span className="text-slate-500 dark:text-slate-400 text-[10px] block truncate font-medium">MongoDB Atlas</span>
+              <strong className="text-slate-900 dark:text-white font-mono text-xs font-bold block mt-0.5">
                 {stats ? 'Live Synced' : 'Connecting'}
               </strong>
             </div>
-            <div className="p-2 sm:p-2.5 rounded-xl bg-[#0b162c] border border-white/5 hover:border-purple-500/30 transition shadow-sm">
-              <Lock className="w-3.5 h-3.5 text-cyan-400 mx-auto mb-1" />
-              <span className="text-slate-400 text-[10px] block truncate font-medium">Active Sessions</span>
-              <strong className="text-white font-mono text-xs font-bold block mt-0.5">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 transition shadow-sm">
+              <Lock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 mx-auto mb-1" />
+              <span className="text-slate-500 dark:text-slate-400 text-[10px] block truncate font-medium">Active Sessions</span>
+              <strong className="text-slate-900 dark:text-white font-mono text-xs font-bold block mt-0.5">
                 {loading ? '—' : `${activeSessions} Live`}
               </strong>
             </div>

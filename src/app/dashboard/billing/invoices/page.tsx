@@ -252,36 +252,36 @@ export default function InvoicesPage() {
   }, [invoices, safePage]);
 
   return (
-    <div className="min-h-screen bg-[#081226] text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
+    <div className="min-h-screen bg-white dark:bg-[#081226] text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-14 font-normal space-y-5">
       
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-light animate-in slide-in-from-bottom duration-300">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/dashboard/billing" className="hover:text-purple-300 transition">Payment &amp; Billing</Link>
+      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <Link href="/dashboard/billing" className="hover:text-purple-700 dark:hover:text-purple-300 transition">Payment &amp; Billing</Link>
         <span>›</span>
-        <span className="text-white font-medium">Invoices &amp; Receipts</span>
+        <span className="text-slate-900 dark:text-white font-medium">Invoices &amp; Receipts</span>
       </div>
 
       {/* GST Compliance Header Card */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-[#081226] border border-purple-500/35 p-6 shadow-[0_0_35px_rgba(125,54,250,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-3xl bg-gradient-to-r from-[#200f49] via-[#1a0f3d] to-slate-100 dark:to-[#081226] border border-purple-500/35 p-6 shadow-[0_0_35px_rgba(125,54,250,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
               GSTIN: 24AAACD1234F1Z8
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30">
               SAC Code: 998314
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl text-white font-bold tracking-tight">Tax Invoices &amp; Receipts</h1>
-          <p className="text-xs text-slate-300 mt-1 font-light">
+          <h1 className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-tight">Tax Invoices &amp; Receipts</h1>
+          <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 font-light">
             Automated Indian 18% GST invoices (9% CGST + 9% SGST / 18% IGST) with B2B Input Tax Credit.
           </p>
         </div>
@@ -296,11 +296,11 @@ export default function InvoicesPage() {
       </div>
 
       {/* Invoices Table */}
-      <div className="bg-[#0c152b] rounded-2xl border border-purple-500/30 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
+      <div className="bg-white dark:bg-[#0c152b] rounded-2xl border border-purple-500/30 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-purple-500/20 bg-[#081024] text-slate-400 uppercase text-[11px] tracking-wider">
+              <tr className="border-b border-purple-500/20 bg-white dark:bg-[#081024] text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider">
                 <th className="py-3 px-4 font-normal">Invoice No &amp; Date</th>
                 <th className="py-3 px-4 font-normal">Billed Merchant</th>
                 <th className="py-3 px-4 font-normal">Plan Description</th>
@@ -313,40 +313,40 @@ export default function InvoicesPage() {
             <tbody className="divide-y divide-purple-500/10">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400 font-light">
+                  <td colSpan={7} className="py-10 text-center text-slate-500 dark:text-slate-400 font-light">
                     Loading GST invoices from SU_AI_Backend...
                   </td>
                 </tr>
               ) : invoices.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400 font-light">
+                  <td colSpan={7} className="py-10 text-center text-slate-500 dark:text-slate-400 font-light">
                     No invoices found.
                   </td>
                 </tr>
               ) : paginatedInvoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-purple-500/[0.04] transition-colors">
-                  <td className="py-3.5 px-4 font-mono text-purple-300">
+                  <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-300">
                     {inv.invoiceNo}
                     <span className="block text-[11px] text-slate-500 font-sans">{inv.date}</span>
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="text-white font-medium block">{inv.merchantName}</span>
-                    <span className="text-[10px] text-slate-400">{inv.businessName}</span>
+                    <span className="text-slate-900 dark:text-white font-medium block">{inv.merchantName}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">{inv.businessName}</span>
                   </td>
-                  <td className="py-3.5 px-4 text-slate-300">{inv.plan}</td>
-                  <td className="py-3.5 px-4 font-mono text-slate-200">
+                  <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{inv.plan}</td>
+                  <td className="py-3.5 px-4 font-mono text-slate-800 dark:text-slate-200">
                     ₹{inv.taxableAmount.toLocaleString('en-IN')}
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-purple-300">
+                  <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-300">
                     ₹{inv.gstAmount.toLocaleString('en-IN')}
                   </td>
-                  <td className="py-3.5 px-4 font-mono font-bold text-white">
+                  <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
                     ₹{inv.totalAmount.toLocaleString('en-IN')}
                   </td>
                   <td className="py-3.5 px-4 text-right whitespace-nowrap">
                     <button
                       onClick={() => handleDownloadInvoicePDF(inv)}
-                      className="px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
+                      className="px-3 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-[11px] transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
                       <span>Download</span>
@@ -367,7 +367,7 @@ export default function InvoicesPage() {
             onPageChange={setCurrentPage}
             itemLabel="invoices"
             variant="inline"
-            className="border-white/[0.06] bg-white/[0.01]"
+            className="border-slate-200/80 dark:border-white/[0.06] bg-slate-100/80 dark:bg-white/[0.01]"
           />
         )}
       </div>

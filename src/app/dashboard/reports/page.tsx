@@ -26,6 +26,7 @@ import {
   RefreshCw,
   X
 } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
 
 interface ReportItem {
   id: string;
@@ -304,6 +305,8 @@ function calculateSmoothPath(points: { x: number; y: number }[]): string {
 }
 
 export default function ReportsPage() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [selectedCategory, setSelectedCategory] = useState<string>('Overview');
   const [dateRange, setDateRange] = useState<string>('Last 30 Days');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -502,9 +505,9 @@ export default function ReportsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-purple-950/90 border border-purple-500/40 text-purple-200 text-xs font-semibold shadow-2xl backdrop-blur-xl flex items-center gap-2.5"
+            className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-purple-950/90 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-semibold shadow-2xl backdrop-blur-xl flex items-center gap-2.5"
           >
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
@@ -513,19 +516,19 @@ export default function ReportsPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
             <BarChart3 className="w-6 h-6 text-[#a855f7]" />
             Reports
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Track performance, analyze data and generate detailed reports.
           </p>
         </div>
 
         {/* Action Controls */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-[#0e1a33]/90 border border-white/10 px-3 py-2 rounded-xl text-xs text-slate-300">
-            <Calendar className="w-3.5 h-3.5 text-purple-400" />
+          <div className="flex items-center gap-2 bg-white/95 dark:bg-[#0e1a33]/90 border border-slate-200/80 dark:border-white/10 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300">
+            <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
             <select
               value={dateRange}
               onChange={(e) => {
@@ -534,12 +537,12 @@ export default function ReportsPage() {
                 setToastMessage(`Showing reports & analytics for ${next}`);
                 setTimeout(() => setToastMessage(null), 2500);
               }}
-              className="bg-transparent focus:outline-none text-white cursor-pointer"
+              className="bg-transparent focus:outline-none text-slate-900 dark:text-white cursor-pointer"
             >
-              <option value="Last 7 Days" className="bg-[#081226]">Last 7 Days</option>
-              <option value="Last 30 Days" className="bg-[#081226]">Last 30 Days</option>
-              <option value="Last 90 Days" className="bg-[#081226]">Last 90 Days</option>
-              <option value="This Financial Year" className="bg-[#081226]">This Financial Year</option>
+              <option value="Last 7 Days" className="bg-white dark:bg-[#081226]">Last 7 Days</option>
+              <option value="Last 30 Days" className="bg-white dark:bg-[#081226]">Last 30 Days</option>
+              <option value="Last 90 Days" className="bg-white dark:bg-[#081226]">Last 90 Days</option>
+              <option value="This Financial Year" className="bg-white dark:bg-[#081226]">This Financial Year</option>
             </select>
           </div>
 
@@ -558,18 +561,18 @@ export default function ReportsPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 xl:gap-4">
         {/* Card 1: Total Users (Purple Wave) */}
-        <div className="bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-black/30 backdrop-blur-md group hover:border-purple-500/40 transition-all flex flex-col justify-between">
+        <div className="bg-white/95 dark:bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-slate-200/60 dark:shadow-black/30 backdrop-blur-md group hover:border-purple-500/40 transition-all flex flex-col justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-3.5">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0 shadow-inner">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 shadow-inner">
               <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] xl:w-5 xl:h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
+              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight truncate">
                 {kpis.totalUsers}
               </div>
-              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
+              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">Total Users</span>
-                <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
                   {kpis.usersTrend}
                 </span>
               </div>
@@ -586,18 +589,18 @@ export default function ReportsPage() {
         </div>
 
         {/* Card 2: Total Revenue (Cyan/Emerald Wave) */}
-        <div className="bg-[#0c162d]/90 border border-emerald-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-black/30 backdrop-blur-md group hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+        <div className="bg-white/95 dark:bg-[#0c162d]/90 border border-emerald-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-slate-200/60 dark:shadow-black/30 backdrop-blur-md group hover:border-emerald-500/40 transition-all flex flex-col justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-3.5">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 shadow-inner">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-inner">
               <Briefcase className="w-4 h-4 sm:w-[18px] sm:h-[18px] xl:w-5 xl:h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
+              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight truncate">
                 {kpis.totalRevenue}
               </div>
-              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
+              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">Total Revenue</span>
-                <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
                   {kpis.revenueTrend}
                 </span>
               </div>
@@ -614,18 +617,18 @@ export default function ReportsPage() {
         </div>
 
         {/* Card 3: Active Subscriptions (Blue Wave) */}
-        <div className="bg-[#0c162d]/90 border border-sky-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-black/30 backdrop-blur-md group hover:border-sky-500/40 transition-all flex flex-col justify-between">
+        <div className="bg-white/95 dark:bg-[#0c162d]/90 border border-sky-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-slate-200/60 dark:shadow-black/30 backdrop-blur-md group hover:border-sky-500/40 transition-all flex flex-col justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-3.5">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0 shadow-inner">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0 shadow-inner">
               <Crown className="w-4 h-4 sm:w-[18px] sm:h-[18px] xl:w-5 xl:h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
+              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight truncate">
                 {kpis.activeSubscriptions}
               </div>
-              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
+              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">Active Subscriptions</span>
-                <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
                   {kpis.subsTrend}
                 </span>
               </div>
@@ -642,20 +645,20 @@ export default function ReportsPage() {
         </div>
 
         {/* Card 4: Monthly revenue (Orange Wave) */}
-        <div className="bg-[#0c162d]/90 border border-amber-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-black/30 backdrop-blur-md group hover:border-amber-500/40 transition-all flex flex-col justify-between">
+        <div className="bg-white/95 dark:bg-[#0c162d]/90 border border-amber-500/20 rounded-2xl p-3.5 sm:p-4 xl:p-5 relative overflow-hidden shadow-xl shadow-slate-200/60 dark:shadow-black/30 backdrop-blur-md group hover:border-amber-500/40 transition-all flex flex-col justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-3.5">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#fc9a5d] shrink-0 shadow-inner">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#d96821] dark:text-[#fc9a5d] shrink-0 shadow-inner">
               <TrendingUp className="w-4 h-4 sm:w-[18px] sm:h-[18px] xl:w-5 xl:h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-white tracking-tight leading-tight truncate">
+              <div className="text-lg sm:text-xl lg:text-[19px] xl:text-[22px] 2xl:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight truncate">
                 {kpis.monthlyRevenue}
               </div>
-              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-400 mt-0.5">
+              <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">
                   Monthly Revenue
                 </span>
-                <span className="text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
                   {kpis.mrrTrend}
                 </span>
               </div>
@@ -677,25 +680,25 @@ export default function ReportsPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left: Revenue Overview Animated Chart (8 cols) */}
-        <div className="lg:col-span-8 bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/40 backdrop-blur-md flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-white/95 dark:bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/60 dark:shadow-black/40 backdrop-blur-md flex flex-col justify-between">
           {/* Chart Header & Legend */}
           <div className="flex items-center justify-between gap-3 mb-2 shrink-0">
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-purple-400" />
-              <h2 className="text-base font-bold text-white tracking-tight">
+              <BarChart3 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                 {chartMeta.title}
               </h2>
             </div>
 
             {/* Legend Toggles */}
             <div className="flex items-center gap-4 text-xs font-medium">
-              <div className="flex items-center gap-1.5 text-slate-300">
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                 <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-sm shadow-purple-500" />
                 <span>{chartMeta.primaryLabel}</span>
               </div>
               <button
                 onClick={() => setShowMRR(!showMRR)}
-                className={`flex items-center gap-1.5 transition-colors cursor-pointer ${showMRR ? 'text-slate-300' : 'text-slate-500 line-through'
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer ${showMRR ? 'text-slate-700 dark:text-slate-300' : 'text-slate-500 line-through'
                   }`}
               >
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm shadow-sky-400" />
@@ -722,23 +725,23 @@ export default function ReportsPage() {
                     transform: 'translate(-50%, -125%)',
                   }}
                 >
-                  <div className="bg-[#0b1426]/95 border border-purple-500/60 rounded-xl px-3.5 py-2 shadow-2xl shadow-purple-950/90 backdrop-blur-md">
-                    <div className="text-[11px] text-slate-400 font-medium text-center">
+                  <div className="bg-slate-50/90 dark:bg-[#0b1426]/95 border border-purple-500/60 rounded-xl px-3.5 py-2 shadow-2xl shadow-purple-950/90 backdrop-blur-md">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium text-center">
                       {activeCoord.data.date}
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-1.5 mt-0.5">
+                    <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center justify-center gap-1.5 mt-0.5">
                       <span className="w-2 h-2 rounded-full bg-purple-400" />
                       <span>{activeCoord.data.revenueFormatted}</span>
                     </div>
                     {showMRR && (
-                      <div className="text-[10px] font-semibold text-sky-400 flex items-center justify-center gap-1.5 mt-0.5">
+                      <div className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 flex items-center justify-center gap-1.5 mt-0.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
                         <span>{chartMeta.secondaryLabel}: {activeCoord.data.mrrFormatted}</span>
                       </div>
                     )}
                   </div>
                   {/* Tooltip Downward Arrow Notch */}
-                  <div className="w-2.5 h-2.5 bg-[#0b1426] border-r border-b border-purple-500/60 transform rotate-45 -mt-1" />
+                  <div className="w-2.5 h-2.5 bg-slate-50 dark:bg-[#0b1426] border-r border-b border-purple-500/60 transform rotate-45 -mt-1" />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -752,17 +755,17 @@ export default function ReportsPage() {
               <defs>
                 {/* Purple Neon Glow Filter */}
                 <filter id="revenue-neon-glow" x="-20%" y="-40%" width="140%" height="180%">
-                  <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#a855f7" floodOpacity="0.85" />
+                  <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#a855f7" floodOpacity={isDark ? '0.85' : '0.35'} />
                 </filter>
                 <filter id="mrr-neon-glow" x="-20%" y="-40%" width="140%" height="180%">
-                  <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#38bdf8" floodOpacity="0.75" />
+                  <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#38bdf8" floodOpacity={isDark ? '0.75' : '0.35'} />
                 </filter>
 
                 {/* Shaded Area Under Curve */}
                 <linearGradient id="revenue-area-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.38" />
-                  <stop offset="70%" stopColor="#6320d4" stopOpacity="0.1" />
-                  <stop offset="100%" stopColor="#081226" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity={isDark ? '0.38' : '0.24'} />
+                  <stop offset="70%" stopColor="#6320d4" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor={isDark ? '#081226' : '#ffffff'} stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
@@ -787,7 +790,7 @@ export default function ReportsPage() {
                         y1={y}
                         x2={svgWidth - paddingRight}
                         y2={y}
-                        stroke="rgba(255, 255, 255, 0.06)"
+                        stroke={isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.08)'}
                         strokeDasharray="4 4"
                       />
                     </g>
@@ -900,7 +903,7 @@ export default function ReportsPage() {
                   y={svgHeight - 12}
                   textAnchor="middle"
                   className={`text-[11px] font-medium transition-colors select-none ${index === activePointIndex
-                    ? 'fill-purple-300 font-bold'
+                    ? 'fill-purple-700 dark:fill-purple-300 font-bold'
                     : 'fill-slate-500'
                     }`}
                 >
@@ -912,11 +915,11 @@ export default function ReportsPage() {
         </div>
 
         {/* Right: Report Categories Panel (4 cols) */}
-        <div className="lg:col-span-4 bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/40 backdrop-blur-md flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white/95 dark:bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/60 dark:shadow-black/40 backdrop-blur-md flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-3.5">
-              <LayoutGrid className="w-5 h-5 text-purple-400" />
-              <h2 className="text-base font-bold text-white tracking-tight">
+              <LayoutGrid className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                 Report Categories
               </h2>
             </div>
@@ -944,14 +947,14 @@ export default function ReportsPage() {
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer ${isActive
                       ? 'bg-gradient-to-r from-[#2D115F] via-[#6320d4] to-[#8c48ff] text-white shadow-lg shadow-purple-900/40 border border-purple-400/50 scale-[1.01]'
-                      : 'bg-white/[0.03] hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/5'
+                      : 'bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.07] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/5'
                       }`}
                   >
                     <div className="flex items-center gap-3">
                       <div
                         className={`p-1.5 rounded-lg ${isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-white/[0.05] text-purple-400'
+                          ? 'bg-slate-100/80 dark:bg-white/20 text-slate-900 dark:text-white'
+                          : 'bg-slate-100/80 dark:bg-white/[0.05] text-purple-600 dark:text-purple-400'
                           }`}
                       >
                         <IconComponent className="w-4 h-4" />
@@ -962,7 +965,7 @@ export default function ReportsPage() {
                     </div>
 
                     <ChevronRight
-                      className={`w-4 h-4 transition-transform ${isActive ? 'text-white translate-x-0.5' : 'text-slate-500'
+                      className={`w-4 h-4 transition-transform ${isActive ? 'text-slate-900 dark:text-white translate-x-0.5' : 'text-slate-500'
                         }`}
                     />
                   </button>
@@ -978,17 +981,17 @@ export default function ReportsPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Top Performing Plans (8 cols) */}
-        <div className="lg:col-span-8 bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/40 backdrop-blur-md">
+        <div className="lg:col-span-8 bg-white/95 dark:bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/60 dark:shadow-black/40 backdrop-blur-md">
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2">
-              <Star className="w-4 h-4 text-purple-400" />
-              <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              <Star className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
                 Top Performing Plans
               </h2>
             </div>
             <button
               onClick={() => setSelectedCategory('Subscription Reports')}
-              className="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
             >
               <span>View All</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -997,7 +1000,7 @@ export default function ReportsPage() {
 
           <div className="space-y-2.5">
             {(!apiData?.topPlans || apiData.topPlans.length === 0) ? (
-              <div className="py-6 text-center text-xs text-slate-400">
+              <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                 {!apiData ? 'Loading top performing plans...' : 'No plan data available.'}
               </div>
             ) : apiData.topPlans.map((p, idx) => ({
@@ -1005,30 +1008,30 @@ export default function ReportsPage() {
                   icon: idx === 0 ? Crown : idx === 1 ? Briefcase : Sparkles,
                   color:
                     idx === 0
-                      ? 'text-purple-400 bg-purple-500/15 border-purple-500/30'
+                      ? 'text-purple-600 dark:text-purple-400 bg-purple-500/15 border-purple-500/30'
                       : idx === 1
-                      ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
-                      : 'text-sky-400 bg-sky-500/15 border-sky-500/30'
+                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+                      : 'text-sky-600 dark:text-sky-400 bg-sky-500/15 border-sky-500/30'
                 })).map((plan, idx) => {
               const IconC = plan.icon;
               return (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 transition-all flex items-center justify-between gap-3"
+                  className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.06] border border-slate-200/80 dark:border-white/5 transition-all flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-xl border ${plan.color}`}>
                       <IconC className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-white">{plan.title}</div>
-                      <div className="text-xs text-slate-400">{plan.users}</div>
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">{plan.title}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{plan.users}</div>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-sm font-bold text-white font-mono">{plan.revenue}</div>
-                    <div className="text-[11px] font-semibold text-emerald-400">{plan.growth}</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">{plan.revenue}</div>
+                    <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">{plan.growth}</div>
                   </div>
                 </div>
               );
@@ -1037,11 +1040,11 @@ export default function ReportsPage() {
         </div>
 
         {/* Quick Actiobns cols) */}
-        <div className="lg:col-span-4 bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/40 backdrop-blur-md flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white/95 dark:bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/60 dark:shadow-black/40 backdrop-blur-md flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-3.5">
-              <Zap className="w-4 h-4 text-purple-400" />
-              <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              <Zap className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
                 Quick Actions
               </h2>
             </div>
@@ -1049,42 +1052,42 @@ export default function ReportsPage() {
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 onClick={handleExportAll}
-                className="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
+                className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
-                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 group-hover:scale-110 transition-transform">
+                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
                   <Download className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-semibold text-slate-200">Download</span>
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Download</span>
               </button>
 
               <button
                 onClick={() => setToastMessage('Scheduled recurring export for every Monday 9:00 AM')}
-                className="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
+                className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
-                <div className="p-2 rounded-lg bg-sky-500/15 text-sky-400 group-hover:scale-110 transition-transform">
+                <div className="p-2 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform">
                   <Calendar className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-semibold text-slate-200">Schedule</span>
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Schedule</span>
               </button>
 
               <button
                 onClick={() => setToastMessage('Filter modal opened')}
-                className="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
+                className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
-                <div className="p-2 rounded-lg bg-purple-500/15 text-purple-400 group-hover:scale-110 transition-transform">
+                <div className="p-2 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
                   <Filter className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-semibold text-slate-200">Filter</span>
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Filter</span>
               </button>
 
               <button
                 onClick={() => setToastMessage('AI generating executive revenue report...')}
-                className="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
+                className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
                 <div className="p-2 rounded-lg bg-[#fc9a5d]/15 text-[#fc9a5d] group-hover:scale-110 transition-transform">
                   <Sparkles className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-semibold text-slate-200">AI Summary</span>
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">AI Summary</span>
               </button>
             </div>
           </div>
@@ -1094,22 +1097,22 @@ export default function ReportsPage() {
       {/* Custom Report Builder Modal */}
       {showCustomModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
           onClick={() => setShowCustomModal(false)}
         >
           <div
-            className="bg-[#0B101D] max-w-md w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
+            className="bg-white dark:bg-[#0B101D] max-w-md w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-5 h-5 text-purple-400" />
-                <h2 className="text-base font-bold text-white">Custom Report Builder</h2>
+                <SlidersHorizontal className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">Custom Report Builder</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1127,33 +1130,33 @@ export default function ReportsPage() {
             >
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 mb-1.5">Start Date</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Start Date</label>
                   <input
                     type="date"
                     value={customStartDate}
                     onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 mb-1.5">End Date</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1.5">End Date</label>
                   <input
                     type="date"
                     value={customEndDate}
                     onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1.5">Report Focus</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Report Focus</label>
                 <select
                   value={customFocus}
                   onChange={(e) =>
                     setCustomFocus(e.target.value as 'revenue' | 'users' | 'subscriptions')
                   }
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none cursor-pointer"
                 >
                   <option value="revenue">Revenue &amp; Payments</option>
                   <option value="users">Users &amp; Signups</option>
@@ -1163,13 +1166,13 @@ export default function ReportsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 mb-1.5">Account Role</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Account Role</label>
                   <select
                     value={customRole}
                     onChange={(e) =>
                       setCustomRole(e.target.value as 'all' | 'businessman' | 'influencer')
                     }
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     <option value="all">All Roles</option>
                     <option value="businessman">Businessmen Only</option>
@@ -1178,11 +1181,11 @@ export default function ReportsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 mb-1.5">Plan Tier</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Plan Tier</label>
                   <select
                     value={customPlan}
                     onChange={(e) => setCustomPlan(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     <option value="all">All Plans</option>
                     <option value="Free">Free</option>
@@ -1198,7 +1201,7 @@ export default function ReportsPage() {
                 <button
                   type="button"
                   onClick={() => setShowCustomModal(false)}
-                  className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-300 cursor-pointer"
                 >
                   Cancel
                 </button>

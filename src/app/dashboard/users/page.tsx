@@ -302,9 +302,9 @@ export default function UsersManagementPage() {
           }`}
         >
           {toastType === 'error' ? (
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           )}
           <span>{toastMessage}</span>
         </div>
@@ -313,14 +313,14 @@ export default function UsersManagementPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-400 shadow-sm shadow-purple-950/20">
-            <Users className="w-5 h-5 text-purple-400" />
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/40 flex items-center justify-center shrink-0 text-purple-600 dark:text-purple-400 shadow-sm shadow-purple-950/20">
+            <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div>
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               Businessmen & Influencers Directory
             </h1>
-            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
               Live MongoDB directory: Small shop merchants, enterprises & social creators
             </p>
           </div>
@@ -329,7 +329,7 @@ export default function UsersManagementPage() {
         <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <button
             onClick={exportCSV}
-            className="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-medium text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>Export CSV</span>
@@ -348,18 +348,18 @@ export default function UsersManagementPage() {
       </div>
 
       {/* Role Segmentation Tabs: All, Businessman, Influencer */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 p-1.5 rounded-2xl bg-[#081226] border border-white/10 w-full sm:w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 p-1.5 rounded-2xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 w-full sm:w-fit">
         <button
           onClick={() => setRoleTab('all')}
           className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             roleTab === 'all'
               ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-950/40'
-              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
           }`}
         >
           <Layers className="w-4 h-4 shrink-0" />
           <span>All Accounts</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/30 font-mono">
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100/70 dark:bg-black/30 font-mono">
             {counts.all || users.length}
           </span>
         </button>
@@ -369,12 +369,12 @@ export default function UsersManagementPage() {
           className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             roleTab === 'businessman'
               ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-950/40'
-              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
           }`}
         >
-          <Building className="w-4 h-4 text-purple-300 shrink-0" />
+          <Building className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
           <span>Businessmen & Shops</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-200 font-mono">
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-700 dark:text-purple-200 font-mono">
             {counts.businessmen}
           </span>
         </button>
@@ -384,7 +384,7 @@ export default function UsersManagementPage() {
           className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             roleTab === 'influencer'
               ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white shadow-md shadow-pink-950/40'
-              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
           }`}
         >
           <Sparkles className="w-4 h-4 text-fuchsia-300 shrink-0" />
@@ -396,15 +396,15 @@ export default function UsersManagementPage() {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-[#081226] p-3 sm:p-4 rounded-2xl border border-white/10 shadow-lg shadow-black/20 flex flex-col md:flex-row items-stretch md:items-center gap-2.5 sm:gap-3">
+      <div className="bg-white dark:bg-[#081226] p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-lg shadow-slate-200/60 dark:shadow-black/20 flex flex-col md:flex-row items-stretch md:items-center gap-2.5 sm:gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by name, owner, creator, email, or phone..."
-            className="w-full pl-10 pr-4 py-2.5 sm:py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition shadow-sm"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition shadow-sm"
           />
         </div>
 
@@ -412,7 +412,7 @@ export default function UsersManagementPage() {
           <select
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="w-full sm:w-auto px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-200 focus:outline-none transition cursor-pointer"
+            className="w-full sm:w-auto px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-800 dark:text-slate-200 focus:outline-none transition cursor-pointer"
           >
             <option value="all">All Plans</option>
             <option value="free">Free Tier</option>
@@ -424,7 +424,7 @@ export default function UsersManagementPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full sm:w-auto px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-200 focus:outline-none transition cursor-pointer"
+            className="w-full sm:w-auto px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 text-slate-800 dark:text-slate-200 focus:outline-none transition cursor-pointer"
           >
             <option value="all">All Status</option>
             <option value="active">Active Only</option>
@@ -434,15 +434,15 @@ export default function UsersManagementPage() {
       </div>
 
       {/* Mobile View Mode Switcher (Cards vs Table) */}
-      <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-400">
+      <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-500 dark:text-slate-400">
         <span>Showing {users.length} accounts</span>
-        <div className="flex items-center bg-[#081226] border border-white/10 rounded-xl p-0.5">
+        <div className="flex items-center bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 rounded-xl p-0.5">
           <button
             onClick={() => setMobileLayout('cards')}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
               mobileLayout === 'cards'
                 ? 'bg-[#7d36fa] text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -453,7 +453,7 @@ export default function UsersManagementPage() {
             className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
               mobileLayout === 'table'
                 ? 'bg-[#7d36fa] text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <List className="w-3.5 h-3.5" />
@@ -466,14 +466,14 @@ export default function UsersManagementPage() {
       {mobileLayout === 'cards' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
           {loading ? (
-            <div className="col-span-full bg-[#081226] rounded-2xl border border-white/10 p-8 text-center text-slate-400 text-xs">
+            <div className="col-span-full bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 p-8 text-center text-slate-500 dark:text-slate-400 text-xs">
               <div className="flex items-center justify-center gap-2">
                 <div className="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
                 <span>Loading accounts from SU AI Backend...</span>
               </div>
             </div>
           ) : users.length === 0 ? (
-            <div className="col-span-full bg-[#081226] rounded-2xl border border-white/10 p-8 text-center text-slate-500 text-xs">
+            <div className="col-span-full bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 p-8 text-center text-slate-500 text-xs">
               No accounts found matching your selected filters.
             </div>
           ) : (
@@ -487,12 +487,12 @@ export default function UsersManagementPage() {
                 <div
                   key={user.id}
                   onClick={() => setViewingUser(user)}
-                  className="bg-[#081226] rounded-2xl border border-white/10 p-4 shadow-lg shadow-black/20 hover:border-purple-500/40 transition cursor-pointer flex flex-col justify-between space-y-3"
+                  className="bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-lg shadow-slate-200/60 dark:shadow-black/20 hover:border-purple-500/40 transition cursor-pointer flex flex-col justify-between space-y-3"
                 >
                   {/* Card Top: Avatar, Names, Role & Status */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-white/5">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/5">
                         <img
                           src={getSafeAvatarUrl(user.avatar || user.profileImage, user.businessName || user.ownerName, user.role)}
                           alt={user.businessName}
@@ -504,12 +504,12 @@ export default function UsersManagementPage() {
                         />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-white text-sm truncate flex items-center gap-1.5">
+                        <h3 className="font-semibold text-slate-900 dark:text-white text-sm truncate flex items-center gap-1.5">
                           <span>{user.businessName}</span>
                         </h3>
-                        <p className="text-xs text-slate-400 truncate">{user.ownerName}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user.ownerName}</p>
                         {user.category && (
-                          <span className="inline-block mt-0.5 text-[9px] font-normal px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
+                          <span className="inline-block mt-0.5 text-[9px] font-normal px-1.5 py-0.5 rounded bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                             {user.category}
                           </span>
                         )}
@@ -520,8 +520,8 @@ export default function UsersManagementPage() {
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           user.status === 'active'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                            : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                            : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                         }`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'active' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
@@ -529,10 +529,10 @@ export default function UsersManagementPage() {
                       </span>
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
                         user.role === 'admin'
-                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                           : isInfluencer
                           ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
-                          : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                          : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                       }`}>
                         {user.role === 'admin' ? 'Admin' : isInfluencer ? 'Influencer' : 'Business'}
                       </span>
@@ -540,26 +540,26 @@ export default function UsersManagementPage() {
                   </div>
 
                   {/* Quick Info Grid */}
-                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-xs">
+                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-xs">
                     <div>
-                      <span className="text-[10px] text-slate-400 block">Contact</span>
-                      <span className="text-white font-mono text-[11px] block">{user.phone}</span>
-                      <span className="text-slate-400 text-[10px] truncate block">{user.email}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Contact</span>
+                      <span className="text-slate-900 dark:text-white font-mono text-[11px] block">{user.phone}</span>
+                      <span className="text-slate-500 dark:text-slate-400 text-[10px] truncate block">{user.email}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-400 block">Plan & Amount</span>
-                      <span className="text-purple-300 font-semibold text-[11px] block">{user.plan} • {user.billingCycle || 'Monthly'}</span>
-                      <span className="text-white font-mono font-bold text-xs block">₹{effectiveAmount.toLocaleString('en-IN')}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Plan & Amount</span>
+                      <span className="text-purple-700 dark:text-purple-300 font-semibold text-[11px] block">{user.plan} • {user.billingCycle || 'Monthly'}</span>
+                      <span className="text-slate-900 dark:text-white font-mono font-bold text-xs block">₹{effectiveAmount.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
 
                   {/* AI Credits Bar */}
                   <div>
                     <div className="flex items-center justify-between text-[10px] mb-1">
-                      <span className="text-slate-400">AI Credits Usage</span>
-                      <span className="font-mono text-white">{user.aiCreditsUsed} / {user.aiCreditsTotal} ({usagePercentage}%)</span>
+                      <span className="text-slate-500 dark:text-slate-400">AI Credits Usage</span>
+                      <span className="font-mono text-slate-900 dark:text-white">{user.aiCreditsUsed} / {user.aiCreditsTotal} ({usagePercentage}%)</span>
                     </div>
-                    <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-slate-100/80 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           usagePercentage > 85
@@ -574,12 +574,12 @@ export default function UsersManagementPage() {
                   </div>
 
                   {/* Card Actions Footer */}
-                  <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <div className="pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between gap-1.5" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => router.push(`/dashboard/brandkit?business=${encodeURIComponent(user.businessName)}&user=${encodeURIComponent(user.ownerName || '')}`)}
-                      className="flex-1 py-1.5 px-2 rounded-lg text-xs text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 flex items-center justify-center gap-1 cursor-pointer transition"
+                      className="flex-1 py-1.5 px-2 rounded-lg text-xs text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 flex items-center justify-center gap-1 cursor-pointer transition"
                     >
-                      <Palette className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <Palette className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                       <span className="text-[11px] font-medium">Brandkit</span>
                     </button>
 
@@ -592,7 +592,7 @@ export default function UsersManagementPage() {
                           role: user.role,
                         })
                       }
-                      className="p-1.5 rounded-lg text-amber-400 hover:text-white hover:bg-amber-500/20 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 hover:text-slate-900 dark:hover:text-white hover:bg-amber-500/20 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 cursor-pointer transition"
                       title="Send Notification"
                     >
                       <Bell className="w-3.5 h-3.5" />
@@ -600,7 +600,7 @@ export default function UsersManagementPage() {
 
                     <button
                       onClick={() => setViewingUser(user)}
-                      className="p-1.5 rounded-lg text-purple-400 hover:text-white hover:bg-purple-500/20 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      className="p-1.5 rounded-lg text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white hover:bg-purple-500/20 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 cursor-pointer transition"
                       title="Inspect Details"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -608,7 +608,7 @@ export default function UsersManagementPage() {
 
                     <button
                       onClick={() => openEditModal(user)}
-                      className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      className="p-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 cursor-pointer transition"
                       title="Edit Account"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -616,7 +616,7 @@ export default function UsersManagementPage() {
 
                     <button
                       onClick={() => openDeleteModal(user)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 bg-white/[0.03] border border-white/10 cursor-pointer transition"
+                      className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 cursor-pointer transition"
                       title="Delete Account"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -630,12 +630,12 @@ export default function UsersManagementPage() {
       )}
 
       {/* Users & Influencers Table (Hidden on mobile when cards mode is active) */}
-      <div className={`bg-[#081226] rounded-2xl border border-white/10 shadow-lg shadow-black/20 overflow-hidden ${
+      <div className={`bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-lg shadow-slate-200/60 dark:shadow-black/20 overflow-hidden ${
         mobileLayout === 'table' ? 'block' : 'hidden md:block'
       }`}>
         <div className="overflow-x-auto purple-scrollbar">
           <table className="w-full text-left text-xs">
-            <thead className="bg-white/[0.02] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
+            <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
                 <th className="py-3 px-4 font-semibold">Account & Name</th>
                 <th className="py-3 px-4 font-semibold">Role</th>
@@ -647,10 +647,10 @@ export default function UsersManagementPage() {
                 <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 font-medium">
+            <tbody className="divide-y divide-slate-200 dark:divide-white/5 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="flex items-center justify-center gap-2">
                       <div className="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
                       <span>Loading accounts from SU AI Backend...</span>
@@ -674,12 +674,12 @@ export default function UsersManagementPage() {
                     <tr
                       key={user.id}
                       onClick={() => setViewingUser(user)}
-                      className="hover:bg-white/[0.04] transition cursor-pointer group"
+                      className="hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition cursor-pointer group"
                     >
                       {/* Name & Account */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-11 h-11 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-lg flex items-center justify-center bg-white/5 group-hover:border-purple-500/40 transition">
+                          <div className="relative w-11 h-11 rounded-2xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 shadow-lg flex items-center justify-center bg-slate-100/80 dark:bg-white/5 group-hover:border-purple-500/40 transition">
                             <img
                               src={getSafeAvatarUrl(user.avatar || user.profileImage, user.businessName || user.ownerName, user.role)}
                               alt={user.businessName}
@@ -691,15 +691,15 @@ export default function UsersManagementPage() {
                             />
                           </div>
                           <div>
-                            <div className="font-semibold text-white flex items-center gap-1.5 flex-wrap">
-                              <span className="group-hover:text-purple-300 transition">{user.businessName}</span>
+                            <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                              <span className="group-hover:text-purple-700 dark:group-hover:text-purple-300 transition">{user.businessName}</span>
                               {user.category && (
-                                <span className="text-[9px] font-normal px-1.5 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">
+                                <span className="text-[9px] font-normal px-1.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                                   {user.category}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-400 font-normal mt-0.5 flex items-center gap-1.5">
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal mt-0.5 flex items-center gap-1.5">
                               <span>{user.ownerName}</span>
                               {user.followerCount !== undefined && user.followerCount > 0 && (
                                 <span className="text-[10px] text-fuchsia-400 font-mono">
@@ -715,17 +715,17 @@ export default function UsersManagementPage() {
                       <td className="py-3.5 px-4">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                           user.role === 'admin'
-                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                             : isInfluencer
                             ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
-                            : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                            : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                         }`}>
                           {user.role === 'admin' ? (
-                            <ShieldCheck className="w-3 h-3 text-amber-400" />
+                            <ShieldCheck className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                           ) : isInfluencer ? (
                             <Sparkles className="w-3 h-3 text-fuchsia-400" />
                           ) : (
-                            <Building className="w-3 h-3 text-purple-400" />
+                            <Building className="w-3 h-3 text-purple-600 dark:text-purple-400" />
                           )}
                           <span>
                             {user.role === 'admin'
@@ -739,32 +739,32 @@ export default function UsersManagementPage() {
 
                       {/* Contact Info */}
                       <td className="py-3.5 px-4">
-                        <div className="text-white font-mono text-[11px]">{user.phone}</div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[160px]">{user.email}</div>
+                        <div className="text-slate-900 dark:text-white font-mono text-[11px]">{user.phone}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[160px]">{user.email}</div>
                       </td>
 
                       {/* Plan & Cycle */}
                       <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/20 inline-block mb-1">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 inline-block mb-1">
                           {user.plan}
                         </span>
-                        <div className="text-[10px] text-slate-400">{user.billingCycle || 'Monthly'}</div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400">{user.billingCycle || 'Monthly'}</div>
                       </td>
 
                       {/* Amount */}
-                      <td className="py-3.5 px-4 font-mono font-bold text-white">
+                      <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
                         ₹{effectiveAmount.toLocaleString('en-IN')}
                       </td>
 
                       {/* AI Credits */}
                       <td className="py-3.5 px-4 min-w-[140px]">
                         <div className="flex items-center justify-between text-[11px] mb-1">
-                          <span className="text-slate-400">Used</span>
-                          <span className="font-mono text-white">
+                          <span className="text-slate-500 dark:text-slate-400">Used</span>
+                          <span className="font-mono text-slate-900 dark:text-white">
                             {user.aiCreditsUsed} / {user.aiCreditsTotal}
                           </span>
                         </div>
-                        <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                        <div className="w-full bg-slate-100/80 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               usagePercentage > 85
@@ -783,8 +783,8 @@ export default function UsersManagementPage() {
                         <span
                           className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                             user.status === 'active'
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                           }`}
                         >
                           <span
@@ -805,9 +805,9 @@ export default function UsersManagementPage() {
                               router.push(`/dashboard/brandkit?business=${encodeURIComponent(user.businessName)}&user=${encodeURIComponent(user.ownerName || '')}`);
                             }}
                             title="View Brandkit"
-                            className="px-2.5 py-1 rounded-lg text-xs font-normal text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm"
+                            className="px-2.5 py-1 rounded-lg text-xs font-normal text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm"
                           >
-                            <Palette className="w-3.5 h-3.5 text-purple-400" />
+                            <Palette className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                             <span>View Brandkit</span>
                           </button>
                           <button
@@ -821,7 +821,7 @@ export default function UsersManagementPage() {
                               });
                             }}
                             title="Send Notification"
-                            className="p-1.5 rounded-lg text-amber-400 hover:text-white hover:bg-amber-500/20 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 hover:text-slate-900 dark:hover:text-white hover:bg-amber-500/20 transition cursor-pointer"
                           >
                             <Bell className="w-3.5 h-3.5" />
                           </button>
@@ -831,7 +831,7 @@ export default function UsersManagementPage() {
                               setViewingUser(user);
                             }}
                             title="Inspect User Details"
-                            className="p-1.5 rounded-lg text-purple-400 hover:text-white hover:bg-purple-500/20 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white hover:bg-purple-500/20 transition cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -841,7 +841,7 @@ export default function UsersManagementPage() {
                               openEditModal(user);
                             }}
                             title="Edit Account"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/5 transition cursor-pointer"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -851,7 +851,7 @@ export default function UsersManagementPage() {
                               openDeleteModal(user);
                             }}
                             title="Delete Account"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -867,13 +867,13 @@ export default function UsersManagementPage() {
 
         {/* 10-per-page Pagination Bar */}
         {!loading && totalFiltered > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-white/[0.06] bg-white/[0.01]">
-            <span className="text-xs text-slate-400">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-slate-200/80 dark:border-white/[0.06] bg-slate-100/80 dark:bg-white/[0.01]">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               Showing{' '}
-              <span className="text-white font-semibold">
+              <span className="text-slate-900 dark:text-white font-semibold">
                 {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, totalFiltered)}
               </span>{' '}
-              of <span className="text-white font-semibold">{totalFiltered}</span> accounts
+              of <span className="text-slate-900 dark:text-white font-semibold">{totalFiltered}</span> accounts
             </span>
 
             {totalPages > 1 && (
@@ -882,7 +882,7 @@ export default function UsersManagementPage() {
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => handlePageChange(currentPage - 1)}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   Prev
                 </button>
@@ -901,8 +901,8 @@ export default function UsersManagementPage() {
                           onClick={() => handlePageChange(p)}
                           className={`min-w-[30px] px-2 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                             p === currentPage
-                              ? 'bg-purple-600/30 border-purple-500/60 text-white'
-                              : 'bg-white/[0.03] border-white/10 text-slate-400 hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-purple-600/30 border-purple-500/60 text-slate-900 dark:text-white'
+                              : 'bg-slate-100/80 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           {p}
@@ -914,7 +914,7 @@ export default function UsersManagementPage() {
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => handlePageChange(currentPage + 1)}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   Next
                 </button>
@@ -926,19 +926,19 @@ export default function UsersManagementPage() {
 
       {/* Add User / Creator Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-[#0B101D] max-w-xl w-full p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-[#1e2a42] shadow-2xl relative max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="bg-white dark:bg-[#0B101D] max-w-xl w-full p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-[#1e2a42] shadow-2xl relative max-h-[92vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-white/[0.08]">
+            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <Plus className="w-5 h-5 text-purple-400 stroke-[2.5]" />
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                <Plus className="w-5 h-5 text-purple-600 dark:text-purple-400 stroke-[2.5]" />
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Register New Account
                 </h2>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -946,14 +946,14 @@ export default function UsersManagementPage() {
 
             <form onSubmit={handleCreateUser} className="space-y-4">
               {addError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   <span>{addError}</span>
                 </div>
               )}
               {/* Account Role Selector */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2.5">
                   Account Role *
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -963,15 +963,15 @@ export default function UsersManagementPage() {
                     className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between px-4 transition cursor-pointer ${
                       formData.role === 'businessman'
                         ? 'bg-gradient-to-r from-[#6366f1] via-[#7c3aed] to-[#a855f7] text-white border-purple-400/50 shadow-[0_0_25px_rgba(147,51,234,0.45)]'
-                        : 'bg-[#0e1628] text-slate-400 border-[#1e2a42] hover:border-slate-600 hover:text-slate-200'
+                        : 'bg-white dark:bg-[#0e1628] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Store className={`w-4 h-4 ${formData.role === 'businessman' ? 'text-white' : 'text-slate-400'}`} />
+                      <Store className={`w-4 h-4 ${formData.role === 'businessman' ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} />
                       <span>Businessman / Shop</span>
                     </div>
                     {formData.role === 'businessman' && (
-                      <div className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0">
+                      <div className="w-4 h-4 rounded-full bg-slate-100/80 dark:bg-white/20 flex items-center justify-center text-slate-900 dark:text-white shrink-0">
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                     )}
@@ -983,15 +983,15 @@ export default function UsersManagementPage() {
                     className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between px-4 transition cursor-pointer ${
                       formData.role === 'influencer'
                         ? 'bg-gradient-to-r from-[#6366f1] via-[#7c3aed] to-[#a855f7] text-white border-purple-400/50 shadow-[0_0_25px_rgba(147,51,234,0.45)]'
-                        : 'bg-[#0e1628] text-slate-400 border-[#1e2a42] hover:border-slate-600 hover:text-slate-200'
+                        : 'bg-white dark:bg-[#0e1628] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Sparkles className={`w-4 h-4 ${formData.role === 'influencer' ? 'text-white' : 'text-slate-400'}`} />
+                      <Sparkles className={`w-4 h-4 ${formData.role === 'influencer' ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} />
                       <span>Influencer / Creator</span>
                     </div>
                     {formData.role === 'influencer' && (
-                      <div className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0">
+                      <div className="w-4 h-4 rounded-full bg-slate-100/80 dark:bg-white/20 flex items-center justify-center text-slate-900 dark:text-white shrink-0">
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                     )}
@@ -1001,11 +1001,11 @@ export default function UsersManagementPage() {
 
               {/* Business Name */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   {formData.role === 'influencer' ? 'Channel / Brand Name *' : 'Business Name *'}
                 </label>
                 <div className="relative flex items-center">
-                  <Store className="w-4 h-4 text-purple-400 absolute left-3.5 pointer-events-none shrink-0" />
+                  <Store className="w-4 h-4 text-purple-600 dark:text-purple-400 absolute left-3.5 pointer-events-none shrink-0" />
                   <input
                     type="text"
                     required
@@ -1016,25 +1016,25 @@ export default function UsersManagementPage() {
                     }
                     value={formData.businessName}
                     onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                    className="w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none transition"
+                    className="w-full bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none transition"
                   />
                 </div>
               </div>
 
               {/* Owner Name */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   {formData.role === 'influencer' ? 'Creator Full Name *' : 'Owner Name *'}
                 </label>
                 <div className="relative flex items-center">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none shrink-0" />
+                  <User className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 pointer-events-none shrink-0" />
                   <input
                     type="text"
                     required
                     placeholder={formData.role === 'influencer' ? 'Priya Sharma' : 'Rajesh Kumar'}
                     value={formData.ownerName}
                     onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                    className="w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none transition"
+                    className="w-full bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none transition"
                   />
                 </div>
               </div>
@@ -1042,30 +1042,30 @@ export default function UsersManagementPage() {
               {/* Email Address & Mobile Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Email Address *
                   </label>
                   <div className="relative flex items-center">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none shrink-0" />
+                    <Mail className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 pointer-events-none shrink-0" />
                     <input
                       type="email"
                       required
                       placeholder="account@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none transition"
+                      className="w-full bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Mobile Phone *
                   </label>
-                  <div className="relative flex items-center w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus-within:border-purple-500 rounded-xl px-3 py-2.5 sm:py-3 transition">
-                    <div className="flex items-center gap-1 text-xs text-slate-300 pr-2 border-r border-white/10 shrink-0 select-none">
+                  <div className="relative flex items-center w-full bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 focus-within:border-purple-500 rounded-xl px-3 py-2.5 sm:py-3 transition">
+                    <div className="flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300 pr-2 border-r border-slate-200/80 dark:border-white/10 shrink-0 select-none">
                       <span>🇮🇳</span>
-                      <ChevronDown className="w-3 h-3 text-slate-400" />
+                      <ChevronDown className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                     </div>
                     <input
                       type="text"
@@ -1073,7 +1073,7 @@ export default function UsersManagementPage() {
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="bg-transparent pl-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none w-full"
+                      className="bg-transparent pl-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none w-full"
                     />
                   </div>
                 </div>
@@ -1082,7 +1082,7 @@ export default function UsersManagementPage() {
               {/* Plan Tier & Billing Cycle */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Plan Tier
                   </label>
                   <div className="relative flex items-center">
@@ -1096,7 +1096,7 @@ export default function UsersManagementPage() {
                           aiCreditsTotal: PLAN_CREDITS[newPlan] || 350
                         });
                       }}
-                      className="appearance-none w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white pr-9 focus:outline-none transition cursor-pointer"
+                      className="appearance-none w-full bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white pr-9 focus:outline-none transition cursor-pointer"
                     >
                       <option value="Pro">Pro (₹799/mo)</option>
                       <option value="Pro Plus">Pro Plus (₹2,999/mo)</option>
@@ -1112,12 +1112,12 @@ export default function UsersManagementPage() {
                         </span>
                       )}
                     </div>
-                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute right-3 pointer-events-none" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Billing Cycle
                   </label>
                   <div className="relative flex items-center">
@@ -1126,13 +1126,13 @@ export default function UsersManagementPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, billingCycle: e.target.value as BillingCycle })
                       }
-                      className="appearance-none w-full bg-[#0e1628] border border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white pr-9 focus:outline-none transition cursor-pointer"
+                      className="appearance-none w-full bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:border-slate-600 focus:border-purple-500 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white pr-9 focus:outline-none transition cursor-pointer"
                     >
                       <option value="Monthly">Monthly</option>
                       <option value="Quarterly">Quarterly</option>
                       <option value="Yearly">Yearly</option>
                     </select>
-                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute right-3 pointer-events-none" />
                   </div>
                 </div>
               </div>
@@ -1142,7 +1142,7 @@ export default function UsersManagementPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-[#0e1628] border border-[#1e2a42] hover:bg-white/5 transition cursor-pointer text-center"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:bg-slate-100/80 dark:hover:bg-white/5 transition cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -1168,21 +1168,21 @@ export default function UsersManagementPage() {
 
       {/* Edit User Modal */}
       {showEditModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-[#081226] max-w-xl w-full p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl relative max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 sm:pb-3.5 mb-4 sm:mb-5 border-b border-white/10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="bg-white dark:bg-[#081226] max-w-xl w-full p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 sm:pb-3.5 mb-4 sm:mb-5 border-b border-slate-200/80 dark:border-white/10">
               <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                <Edit2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
-                <h2 className="text-base sm:text-lg font-bold text-white">
+                <Edit2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   Edit Account Details
                 </h2>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                     selectedUser.role === 'influencer'
-                      ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+                      ? 'bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/30'
                       : selectedUser.role === 'admin'
-                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                      : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                      : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                   }`}
                 >
                   {selectedUser.role === 'influencer'
@@ -1194,7 +1194,7 @@ export default function UsersManagementPage() {
               </div>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1202,14 +1202,14 @@ export default function UsersManagementPage() {
 
             <form onSubmit={handleUpdateUser} className="space-y-3.5 sm:space-y-4">
               {editError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   <span>{editError}</span>
                 </div>
               )}
               {/* Role Toggle in Edit */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-2">Account Role</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">Account Role</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                   <button
                     type="button"
@@ -1217,7 +1217,7 @@ export default function UsersManagementPage() {
                     className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
                       (selectedUser.role || 'businessman') === 'businessman'
                         ? 'bg-purple-600 text-white border-purple-500 shadow-md'
-                        : 'bg-[#0b162c] text-slate-400 border-white/10 hover:border-white/20'
+                        : 'bg-slate-50 dark:bg-[#0b162c] text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20'
                     }`}
                   >
                     <Building className="w-4 h-4" />
@@ -1229,7 +1229,7 @@ export default function UsersManagementPage() {
                     className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
                       selectedUser.role === 'influencer'
                         ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white border-pink-500 shadow-md'
-                        : 'bg-[#0b162c] text-slate-400 border-white/10 hover:border-white/20'
+                        : 'bg-slate-50 dark:bg-[#0b162c] text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20'
                     }`}
                   >
                     <Sparkles className="w-4 h-4" />
@@ -1239,28 +1239,28 @@ export default function UsersManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Account / Brand Name</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5 sm:mb-2">Account / Brand Name</label>
                 <input
                   type="text"
                   value={selectedUser.businessName}
                   onChange={(e) => setSelectedUser({ ...selectedUser, businessName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-white transition"
+                  className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-900 dark:text-white transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Owner / Creator Name</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5 sm:mb-2">Owner / Creator Name</label>
                 <input
                   type="text"
                   value={selectedUser.ownerName}
                   onChange={(e) => setSelectedUser({ ...selectedUser, ownerName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-white transition"
+                  className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-900 dark:text-white transition"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Plan Tier</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5 sm:mb-2">Plan Tier</label>
                   <select
                     value={selectedUser.plan}
                     onChange={(e) => {
@@ -1271,7 +1271,7 @@ export default function UsersManagementPage() {
                         aiCreditsTotal: PLAN_CREDITS[newPlan] || selectedUser.aiCreditsTotal
                       });
                     }}
-                    className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-200 transition cursor-pointer"
+                    className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-800 dark:text-slate-200 transition cursor-pointer"
                   >
                     <option value="Free">Free (₹0)</option>
                     <option value="Pro">Pro (₹799/mo)</option>
@@ -1282,11 +1282,11 @@ export default function UsersManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5 sm:mb-2">Account Status</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5 sm:mb-2">Account Status</label>
                   <select
                     value={selectedUser.status}
                     onChange={(e) => setSelectedUser({ ...selectedUser, status: e.target.value as BusinessUser['status'] })}
-                    className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-[#0b162c] border border-white/10 hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-200 transition cursor-pointer"
+                    className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 focus:border-purple-500 focus:outline-none text-slate-800 dark:text-slate-200 transition cursor-pointer"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -1299,7 +1299,7 @@ export default function UsersManagementPage() {
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 transition cursor-pointer text-center"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/5 border border-slate-200/80 dark:border-white/10 transition cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -1326,12 +1326,12 @@ export default function UsersManagementPage() {
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-            <div className="w-screen max-w-full sm:max-w-md md:max-w-xl bg-[#09142e] border-l border-white/10 shadow-2xl flex flex-col relative z-10 animate-in slide-in-from-right duration-300">
+            <div className="w-screen max-w-full sm:max-w-md md:max-w-xl bg-white dark:bg-[#09142e] border-l border-slate-200/80 dark:border-white/10 shadow-2xl flex flex-col relative z-10 animate-in slide-in-from-right duration-300">
               {/* Header */}
-              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+              <div className="p-4 sm:p-6 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-100/80 dark:bg-white/[0.02]">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">Account Intelligence</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Account Intelligence</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -1339,7 +1339,7 @@ export default function UsersManagementPage() {
                     href={`/dashboard/users/${viewingUser.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-xs font-semibold transition"
                     title="Open Full Page View"
                   >
                     <span>Full Profile</span>
@@ -1348,7 +1348,7 @@ export default function UsersManagementPage() {
 
                   <button
                     onClick={() => setViewingUser(null)}
-                    className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+                    className="p-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1378,29 +1378,29 @@ export default function UsersManagementPage() {
                           }}
                         />
                       </div>
-                      <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#09142e]" />
+                      <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-200 dark:border-[#09142e]" />
                     </div>
 
                     <div className="space-y-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">{viewingUser.businessName}</h3>
-                      <p className="text-xs text-slate-300 font-medium truncate">{viewingUser.ownerName}</p>
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">{viewingUser.businessName}</h3>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 font-medium truncate">{viewingUser.ownerName}</p>
 
                       <div className="flex items-center gap-1.5 sm:gap-2 pt-1 flex-wrap">
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                             viewingUser.role === 'admin'
-                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                               : viewingUser.role === 'influencer'
                               ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
-                              : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                              : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                           }`}
                         >
                           {viewingUser.role === 'admin' ? (
-                            <ShieldCheck className="w-3 h-3 text-amber-400" />
+                            <ShieldCheck className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                           ) : viewingUser.role === 'influencer' ? (
                             <Sparkles className="w-3 h-3 text-fuchsia-400" />
                           ) : (
-                            <Building className="w-3 h-3 text-purple-400" />
+                            <Building className="w-3 h-3 text-purple-600 dark:text-purple-400" />
                           )}
                           <span>
                             {viewingUser.role === 'admin'
@@ -1412,7 +1412,7 @@ export default function UsersManagementPage() {
                         </span>
 
                         {viewingUser.category && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-white/5 text-slate-300 border border-white/10">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                             {viewingUser.category}
                           </span>
                         )}
@@ -1421,24 +1421,24 @@ export default function UsersManagementPage() {
                   </div>
 
                   {/* ID badge with copy */}
-                  <div className="mt-3.5 pt-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-                    <span className="text-slate-400 text-[11px]">Database Record ID:</span>
+                  <div className="mt-3.5 pt-3 border-t border-slate-200/80 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">Database Record ID:</span>
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(viewingUser.id);
                         setCopiedDrawerId(true);
                         setTimeout(() => setCopiedDrawerId(false), 2000);
                       }}
-                      className="font-mono text-[11px] text-purple-300 hover:text-white flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded border border-white/5 transition w-fit cursor-pointer"
+                      className="font-mono text-[11px] text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 bg-slate-100/80 dark:bg-white/5 px-2 py-0.5 rounded border border-slate-200/80 dark:border-white/5 transition w-fit cursor-pointer"
                     >
                       {copiedDrawerId ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-400" />
-                          <span className="text-emerald-400">Copied!</span>
+                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-600 dark:text-emerald-400">Copied!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3 h-3 text-slate-400" />
+                          <Copy className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                           <span>{viewingUser.id.slice(0, 14)}...</span>
                         </>
                       )}
@@ -1448,25 +1448,25 @@ export default function UsersManagementPage() {
 
                 {/* 3 Metric Cards */}
                 <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                  <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Plan</div>
-                    <div className="text-xs font-bold text-white mt-0.5 truncate">{viewingUser.plan}</div>
-                    <div className="text-[10px] text-purple-400 font-mono mt-0.5 truncate">
+                  <div className="p-2 sm:p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Plan</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">{viewingUser.plan}</div>
+                    <div className="text-[10px] text-purple-600 dark:text-purple-400 font-mono mt-0.5 truncate">
                       {viewingUser.billingCycle || 'Monthly'}
                     </div>
                   </div>
 
-                  <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Credits</div>
-                    <div className="text-xs font-bold text-white mt-0.5 font-mono truncate">
+                  <div className="p-2 sm:p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Credits</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 font-mono truncate">
                       {viewingUser.aiCreditsUsed}/{viewingUser.aiCreditsTotal}
                     </div>
-                    <div className="text-[10px] text-emerald-400 mt-0.5">Allocated</div>
+                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-0.5">Allocated</div>
                   </div>
 
-                  <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Amount</div>
-                    <div className="text-xs font-bold text-white mt-0.5 font-mono truncate">
+                  <div className="p-2 sm:p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Amount</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 font-mono truncate">
                       ₹{(viewingUser.planAmount ?? 0).toLocaleString('en-IN')}
                     </div>
                     <div className="text-[10px] text-slate-500 mt-0.5">Plan Price</div>
@@ -1475,18 +1475,18 @@ export default function UsersManagementPage() {
 
                 {/* Contact & Verification Cards */}
                 <div className="space-y-2.5">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-purple-400" />
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     <span>Communication Channels</span>
                   </h4>
 
-                  <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2.5 text-xs">
+                  <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 space-y-2.5 text-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                      <span className="text-slate-400">Email Address</span>
+                      <span className="text-slate-500 dark:text-slate-400">Email Address</span>
                       <div className="flex items-center gap-2 overflow-hidden">
-                        <span className="font-mono text-white text-[11px] sm:text-xs truncate">{viewingUser.email}</span>
+                        <span className="font-mono text-slate-900 dark:text-white text-[11px] sm:text-xs truncate">{viewingUser.email}</span>
                         {viewingUser.emailVerified && (
-                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                             Verified
                           </span>
                         )}
@@ -1494,11 +1494,11 @@ export default function UsersManagementPage() {
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                      <span className="text-slate-400">Phone Number</span>
+                      <span className="text-slate-500 dark:text-slate-400">Phone Number</span>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-white text-[11px] sm:text-xs">{viewingUser.phone}</span>
+                        <span className="font-mono text-slate-900 dark:text-white text-[11px] sm:text-xs">{viewingUser.phone}</span>
                         {viewingUser.phoneVerified && (
-                          <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                             Verified
                           </span>
                         )}
@@ -1507,12 +1507,12 @@ export default function UsersManagementPage() {
 
                     {viewingUser.website && (
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                        <span className="text-slate-400">Store Website</span>
+                        <span className="text-slate-500 dark:text-slate-400">Store Website</span>
                         <a
                           href={viewingUser.website.startsWith('http') ? viewingUser.website : `https://${viewingUser.website}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-purple-400 hover:text-purple-300 font-mono flex items-center gap-1 underline text-[11px] sm:text-xs truncate"
+                          className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-mono flex items-center gap-1 underline text-[11px] sm:text-xs truncate"
                         >
                           <span className="truncate">{viewingUser.website}</span>
                           <ExternalLink className="w-3 h-3 shrink-0" />
@@ -1525,27 +1525,27 @@ export default function UsersManagementPage() {
                 {/* Additional Business Details if any */}
                 {(viewingUser.sellingModel || (viewingUser.selectedServices && viewingUser.selectedServices.length > 0)) && (
                   <div className="space-y-2.5">
-                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                      <ShoppingBag className="w-3.5 h-3.5 text-purple-400" />
+                    <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <ShoppingBag className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                       <span>E-Commerce & Services</span>
                     </h4>
 
-                    <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2.5 text-xs">
+                    <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 space-y-2.5 text-xs">
                       {viewingUser.sellingModel && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Selling Model</span>
-                          <span className="text-white font-mono">{viewingUser.sellingModel}</span>
+                          <span className="text-slate-500 dark:text-slate-400">Selling Model</span>
+                          <span className="text-slate-900 dark:text-white font-mono">{viewingUser.sellingModel}</span>
                         </div>
                       )}
 
                       {viewingUser.selectedServices && viewingUser.selectedServices.length > 0 && (
                         <div>
-                          <span className="text-slate-400 block mb-1.5">Selected AI Automation</span>
+                          <span className="text-slate-500 dark:text-slate-400 block mb-1.5">Selected AI Automation</span>
                           <div className="flex flex-wrap gap-1">
                             {viewingUser.selectedServices.map((s: string) => (
                               <span
                                 key={s}
-                                className="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-300 border border-purple-500/20"
+                                className="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
                               >
                                 {s.replace(/_/g, ' ')}
                               </span>
@@ -1559,7 +1559,7 @@ export default function UsersManagementPage() {
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="p-3.5 sm:p-5 border-t border-white/10 bg-white/[0.02] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
+              <div className="p-3.5 sm:p-5 border-t border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.02] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
                 <button
                   onClick={() => {
                     router.push(`/dashboard/brandkit?business=${encodeURIComponent(viewingUser.businessName)}&user=${encodeURIComponent(viewingUser.ownerName || '')}`);
@@ -1567,7 +1567,7 @@ export default function UsersManagementPage() {
                   style={{
                     background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
                   }}
-                  className="w-full sm:w-auto py-2.5 px-3.5 rounded-xl text-white text-xs font-medium text-center transition flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 cursor-pointer"
+                  className="w-full sm:w-auto py-2.5 px-3.5 rounded-xl text-slate-900 dark:text-white text-xs font-medium text-center transition flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 cursor-pointer"
                 >
                   <Palette className="w-3.5 h-3.5 shrink-0" />
                   <span>View Brandkit</span>
@@ -1586,7 +1586,7 @@ export default function UsersManagementPage() {
                     openEditModal(viewingUser);
                     setViewingUser(null);
                   }}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/10 transition cursor-pointer text-center"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200/80 dark:border-white/10 transition cursor-pointer text-center"
                 >
                   Edit
                 </button>
@@ -1599,25 +1599,25 @@ export default function UsersManagementPage() {
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in"
           onClick={() => {
             if (!deletingUser) setDeleteTarget(null);
           }}
         >
           <div
-            className="bg-[#0B101D] max-w-md w-full p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-red-500/25 shadow-2xl relative"
+            className="bg-white dark:bg-[#0B101D] max-w-md w-full p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-red-500/25 shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/[0.08]">
+            <div className="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
-                  <Trash2 className="w-4 h-4 text-red-400" />
+                  <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white tracking-tight">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                     Delete Account
                   </h2>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     This action cannot be undone
                   </p>
                 </div>
@@ -1626,24 +1626,24 @@ export default function UsersManagementPage() {
                 type="button"
                 disabled={deletingUser}
                 onClick={() => setDeleteTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer disabled:opacity-50"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {deleteError && (
-              <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+              <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                 <span>{deleteError}</span>
               </div>
             )}
 
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-5">
               Are you sure you want to permanently delete{' '}
-              <span className="font-semibold text-white">{deleteTarget.name}</span>
+              <span className="font-semibold text-slate-900 dark:text-white">{deleteTarget.name}</span>
               {deleteTarget.role && (
-                <span className="text-slate-400">
+                <span className="text-slate-500 dark:text-slate-400">
                   {' '}
                   ({deleteTarget.role === 'influencer' ? 'Influencer / Creator' : deleteTarget.role === 'admin' ? 'Admin' : 'Business'})
                 </span>
@@ -1656,7 +1656,7 @@ export default function UsersManagementPage() {
                 type="button"
                 disabled={deletingUser}
                 onClick={() => setDeleteTarget(null)}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-[#0e1628] border border-[#1e2a42] hover:bg-white/5 transition cursor-pointer text-center disabled:opacity-50"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#0e1628] border border-slate-200 dark:border-[#1e2a42] hover:bg-slate-100/80 dark:hover:bg-white/5 transition cursor-pointer text-center disabled:opacity-50"
               >
                 Cancel
               </button>

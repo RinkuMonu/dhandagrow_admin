@@ -61,7 +61,7 @@ function GoogleAdsIcon({ className = 'w-4 h-4' }: { className?: string }) {
 // Sparkline for Conversions column
 function ConversionTrendLine() {
   return (
-    <svg className="w-5 h-3 text-emerald-400 shrink-0 inline-block" viewBox="0 0 24 14" fill="none">
+    <svg className="w-5 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 inline-block" viewBox="0 0 24 14" fill="none">
       <path
         d="M1 12L7 7L12 10.5L21 2M21 2H15M21 2V8"
         stroke="currentColor"
@@ -469,36 +469,36 @@ export default function CampaignsPage() {
     switch (platform) {
       case 'WhatsApp':
         return (
-          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-200">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-800 dark:text-slate-200">
             <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
             <span className="font-normal text-xs sm:text-sm">WhatsApp</span>
           </div>
         );
       case 'Instagram':
         return (
-          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-200">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-800 dark:text-slate-200">
             <InstagramIcon className="w-4 h-4 text-[#E1306C] shrink-0" />
             <span className="font-normal text-xs sm:text-sm">Instagram</span>
           </div>
         );
       case 'Facebook':
         return (
-          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-200">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-800 dark:text-slate-200">
             <FacebookIcon className="w-4 h-4 text-[#1877F2] shrink-0" />
             <span className="font-normal text-xs sm:text-sm">Facebook</span>
           </div>
         );
       case 'Google Ads':
         return (
-          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-200">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-800 dark:text-slate-200">
             <GoogleAdsIcon className="w-4 h-4 shrink-0" />
             <span className="font-normal text-xs sm:text-sm">Google Ads</span>
           </div>
         );
       default:
         return (
-          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-200">
-            <Megaphone className="w-4 h-4 text-purple-400 shrink-0" />
+          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-800 dark:text-slate-200">
+            <Megaphone className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="font-normal text-xs sm:text-sm">{platform}</span>
           </div>
         );
@@ -526,30 +526,30 @@ export default function CampaignsPage() {
     <div className="space-y-4 sm:space-y-6 pb-12 font-sans w-full max-w-full overflow-hidden">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 p-3.5 sm:p-4 rounded-xl bg-[#0e1f38]/95 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-2xl flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 max-w-[90vw] sm:max-w-md">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 p-3.5 sm:p-4 rounded-xl bg-slate-50/90 dark:bg-[#0e1f38]/95 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-medium shadow-2xl flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 max-w-[90vw] sm:max-w-md">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span className="truncate">{toastMessage}</span>
         </div>
       )}
 
       {/* Breadcrumb Navigation */}
-      <div className="flex flex-wrap items-center text-[11px] sm:text-xs text-slate-400 gap-1.5 sm:gap-2">
-        <span className="hover:text-slate-300 cursor-pointer">Marketing Management</span>
+      <div className="flex flex-wrap items-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 gap-1.5 sm:gap-2">
+        <span className="hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">Marketing Management</span>
         <span className="text-slate-600">&gt;</span>
-        <span className="text-slate-300 font-medium">Multi-Channel Marketing Campaigns</span>
+        <span className="text-slate-700 dark:text-slate-300 font-medium">Multi-Channel Marketing Campaigns</span>
       </div>
 
       {/* Main Page Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
         <div className="flex items-center gap-3 sm:gap-3.5">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-900/25 border border-purple-500/30 flex items-center justify-center text-purple-400 shadow-md shadow-purple-950/30 shrink-0">
-            <Megaphone className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-900/25 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-md shadow-purple-950/30 shrink-0">
+            <Megaphone className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-tight leading-snug truncate">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate">
               Multi-Channel Marketing Campaigns
             </h1>
-            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
               Automated WhatsApp blasts, Instagram local promotions & Meta ad performance.
             </p>
           </div>
@@ -567,22 +567,22 @@ export default function CampaignsPage() {
       {/* Top 3 Cards Grid (Fully Responsive) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-4">
         {/* Card 1: Reach Performance Chart (Interactive on Hover) */}
-        <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-[#0B101D] border border-[#1b253b] rounded-2xl p-4 sm:p-5 shadow-xl relative flex flex-col justify-between overflow-hidden">
+        <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl p-4 sm:p-5 shadow-xl relative flex flex-col justify-between overflow-hidden">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <span>Reach Performance Chart</span>
               {hoverState.isHovered && (
-                <span className="text-[10px] text-purple-400 font-mono bg-purple-950/50 px-2 py-0.5 rounded border border-purple-500/30 animate-pulse">
+                <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-950/50 px-2 py-0.5 rounded border border-purple-500/30 animate-pulse">
                   {hoverState.date}
                 </span>
               )}
             </h3>
             <div className="flex items-center gap-3 sm:gap-4 text-xs">
-              <div className="flex items-center gap-1.5 text-slate-300 font-medium text-[11px] sm:text-xs">
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium text-[11px] sm:text-xs">
                 <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-[#a855f7] shadow-[0_0_8px_#a855f7]" />
                 <span>Reach</span>
               </div>
-              <div className="flex items-center gap-1.5 text-slate-300 font-medium text-[11px] sm:text-xs">
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium text-[11px] sm:text-xs">
                 <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-[#06b6d4] shadow-[0_0_8px_#06b6d4]" />
                 <span>Clicks</span>
               </div>
@@ -695,14 +695,14 @@ export default function CampaignsPage() {
                 transform: 'translateX(-50%)'
               }}
             >
-              <div className="bg-[#0c1424]/95 border border-purple-500/50 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-2xl backdrop-blur-md min-w-[125px] sm:min-w-[145px] text-left">
+              <div className="bg-white/95 dark:bg-[#0c1424]/95 border border-purple-500/50 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-2xl backdrop-blur-md min-w-[125px] sm:min-w-[145px] text-left">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-xs sm:text-sm font-bold text-white font-mono">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono">
                     {hoverState.reachFormatted}
                   </span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-400">Total Reach</span>
+                  <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400">Total Reach</span>
                 </div>
-                <div className="text-[9px] sm:text-[10px] text-emerald-400 font-semibold mt-0.5">
+                <div className="text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
                   {hoverState.change} vs last month
                 </div>
               </div>
@@ -710,7 +710,7 @@ export default function CampaignsPage() {
           </div>
 
           {/* Timeline labels */}
-          <div className="flex justify-between text-[9px] sm:text-[10px] text-slate-500 font-medium tracking-tight px-1 pt-2 border-t border-white/[0.04] mt-2 select-none">
+          <div className="flex justify-between text-[9px] sm:text-[10px] text-slate-500 font-medium tracking-tight px-1 pt-2 border-t border-slate-200/80 dark:border-white/[0.04] mt-2 select-none">
             <span>Jun 7</span>
             <span className="hidden xs:inline">Sep 18</span>
             <span>Sep 20</span>
@@ -722,13 +722,13 @@ export default function CampaignsPage() {
         </div>
 
         {/* Card 2: TOTAL CLICKS (Takes 1 col on md, 3 cols on lg) */}
-        <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-[#0B101D] border border-[#1b253b] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
+        <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               TOTAL CLICKS
             </span>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 shadow-sm shadow-amber-950/40">
-              <MousePointerClick className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-sm shadow-amber-950/40">
+              <MousePointerClick className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 dark:text-amber-400" />
             </div>
           </div>
 
@@ -740,10 +740,10 @@ export default function CampaignsPage() {
 
           <div className="flex items-end justify-between">
             <div>
-              <div className="text-[11px] sm:text-xs font-semibold text-emerald-400">
+              <div className="text-[11px] sm:text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 {summary.clicksGrowthPct || '+0% vs baseline'}
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">High Intent Visitors</div>
+              <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">High Intent Visitors</div>
             </div>
 
             <div className="w-16 sm:w-20 h-6 sm:h-7 shrink-0">
@@ -761,13 +761,13 @@ export default function CampaignsPage() {
         </div>
 
         {/* Card 3: TOTAL AD SPEND (Takes 1 col on md, 3 cols on lg) */}
-        <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-[#0B101D] border border-[#1b253b] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
+        <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               TOTAL AD SPEND
             </span>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 shadow-sm shadow-rose-950/40">
-              <IndianRupee className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-sm shadow-rose-950/40">
+              <IndianRupee className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600 dark:text-rose-400" />
             </div>
           </div>
 
@@ -779,10 +779,10 @@ export default function CampaignsPage() {
 
           <div className="flex items-end justify-between">
             <div>
-              <div className="text-[11px] sm:text-xs text-slate-300 font-medium">
+              <div className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium">
                 Estimated ROI: <span className="text-[#f43f5e] font-bold">{summary.estimatedRoi || '0x'}</span>
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Budget Utilization</div>
+              <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Budget Utilization</div>
             </div>
 
             <div className="w-16 sm:w-20 h-6 sm:h-7 shrink-0">
@@ -809,7 +809,7 @@ export default function CampaignsPage() {
             className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition shrink-0 ${
               activeTab === 'all'
                 ? 'bg-[#7c3aed] text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
             }`}
           >
             All Campaigns
@@ -819,7 +819,7 @@ export default function CampaignsPage() {
             className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition shrink-0 ${
               activeTab === 'active'
                 ? 'bg-[#7c3aed] text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
             }`}
           >
             Active
@@ -829,7 +829,7 @@ export default function CampaignsPage() {
             className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition shrink-0 ${
               activeTab === 'scheduled'
                 ? 'bg-[#7c3aed] text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
             }`}
           >
             Scheduled
@@ -839,7 +839,7 @@ export default function CampaignsPage() {
             className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition shrink-0 ${
               activeTab === 'paused'
                 ? 'bg-[#7c3aed] text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
             }`}
           >
             Paused
@@ -855,7 +855,7 @@ export default function CampaignsPage() {
               <select
                 value={channelFilter}
                 onChange={(e) => setChannelFilter(e.target.value)}
-                className="w-full appearance-none bg-[#0B101D] border border-[#1b253b] text-slate-300 text-xs px-3 sm:px-3.5 py-2 pr-7 sm:pr-8 rounded-xl hover:border-slate-500 focus:outline-none focus:border-purple-500 cursor-pointer transition"
+                className="w-full appearance-none bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] text-slate-700 dark:text-slate-300 text-xs px-3 sm:px-3.5 py-2 pr-7 sm:pr-8 rounded-xl hover:border-slate-500 focus:outline-none focus:border-purple-500 cursor-pointer transition"
               >
                 <option value="all">All Channels</option>
                 <option value="WhatsApp">WhatsApp</option>
@@ -863,7 +863,7 @@ export default function CampaignsPage() {
                 <option value="Facebook">Facebook</option>
                 <option value="Google Ads">Google Ads</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {/* Status Dropdown */}
@@ -871,31 +871,31 @@ export default function CampaignsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full appearance-none bg-[#0B101D] border border-[#1b253b] text-slate-300 text-xs px-3 sm:px-3.5 py-2 pr-7 sm:pr-8 rounded-xl hover:border-slate-500 focus:outline-none focus:border-purple-500 cursor-pointer transition"
+                className="w-full appearance-none bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] text-slate-700 dark:text-slate-300 text-xs px-3 sm:px-3.5 py-2 pr-7 sm:pr-8 rounded-xl hover:border-slate-500 focus:outline-none focus:border-purple-500 cursor-pointer transition"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
                 <option value="scheduled">Scheduled</option>
                 <option value="paused">Paused</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* Search Box */}
           <div className="relative w-full sm:w-60 md:w-72">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search campaigns or businesses..."
-              className="w-full bg-[#0B101D] border border-[#1b253b] rounded-xl pl-9 pr-7 sm:pr-8 py-2 text-xs text-slate-200 placeholder:text-slate-500 hover:border-slate-500 focus:outline-none focus:border-purple-500 transition"
+              className="w-full bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-xl pl-9 pr-7 sm:pr-8 py-2 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-500 hover:border-slate-500 focus:outline-none focus:border-purple-500 transition"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -905,17 +905,17 @@ export default function CampaignsPage() {
       </div>
 
       {/* Mobile View Toggle bar (< md only) */}
-      <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-400">
-        <span className="font-medium text-[11px] text-slate-400">
+      <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-500 dark:text-slate-400">
+        <span className="font-medium text-[11px] text-slate-500 dark:text-slate-400">
           Showing {filteredCampaigns.length} campaign{filteredCampaigns.length === 1 ? '' : 's'}
         </span>
-        <div className="flex items-center gap-1 bg-[#0B101D] border border-[#1b253b] rounded-lg p-0.5">
+        <div className="flex items-center gap-1 bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-lg p-0.5">
           <button
             onClick={() => setMobileLayout('cards')}
             className={`p-1.5 rounded-md flex items-center gap-1 text-[11px] font-medium transition ${
               mobileLayout === 'cards'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -926,7 +926,7 @@ export default function CampaignsPage() {
             className={`p-1.5 rounded-md flex items-center gap-1 text-[11px] font-medium transition ${
               mobileLayout === 'table'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <TableIcon className="w-3.5 h-3.5" />
@@ -939,11 +939,11 @@ export default function CampaignsPage() {
       {mobileLayout === 'cards' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
           {loading ? (
-            <div className="col-span-full bg-[#0B101D] border border-[#1b253b] rounded-2xl py-12 text-center text-slate-400 text-xs">
+            <div className="col-span-full bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
               Loading campaigns from SU_AI_Backend...
             </div>
           ) : filteredCampaigns.length === 0 ? (
-            <div className="col-span-full bg-[#0B101D] border border-[#1b253b] rounded-2xl py-12 text-center text-slate-400 text-xs">
+            <div className="col-span-full bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
               No campaigns found matching your filter criteria.
             </div>
           ) : (
@@ -954,7 +954,7 @@ export default function CampaignsPage() {
               return (
                 <div
                   key={camp.id}
-                  className="bg-[#0B101D] border border-[#1b253b] rounded-2xl p-4 shadow-lg flex flex-col justify-between space-y-3 relative"
+                  className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl p-4 shadow-lg flex flex-col justify-between space-y-3 relative"
                 >
                   {/* Top: Thumbnail, Title & Business */}
                   <div className="flex items-start gap-3">
@@ -964,20 +964,20 @@ export default function CampaignsPage() {
                         'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=160&auto=format&fit=crop&q=80'
                       }
                       alt={camp.title}
-                      className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0 shadow-sm"
+                      className="w-12 h-12 rounded-xl object-cover border border-slate-200/80 dark:border-white/10 shrink-0 shadow-sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="text-white font-medium text-xs sm:text-sm tracking-tight leading-snug line-clamp-2">
+                      <div className="text-slate-900 dark:text-white font-medium text-xs sm:text-sm tracking-tight leading-snug line-clamp-2">
                         {camp.title}
                       </div>
-                      <div className="text-[11px] text-slate-400 flex items-center flex-wrap gap-1.5 mt-1">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center flex-wrap gap-1.5 mt-1">
                         <span className="truncate">{camp.businessName}</span>
                         {camp.tag && (
                           <span
                             className={`text-[9px] font-medium px-1.5 py-0.5 rounded ${
                               camp.tag === 'New Year'
-                                ? 'bg-amber-950/60 text-amber-400 border border-amber-600/30'
-                                : 'bg-purple-950/60 text-purple-300 border border-purple-500/30'
+                                ? 'bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-600/30'
+                                : 'bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                             }`}
                           >
                             {camp.tag}
@@ -988,7 +988,7 @@ export default function CampaignsPage() {
                   </div>
 
                   {/* Channel & Status Badges */}
-                  <div className="flex items-center justify-between pt-1 border-t border-white/[0.04]">
+                  <div className="flex items-center justify-between pt-1 border-t border-slate-200/80 dark:border-white/[0.04]">
                     <div>{renderChannel(camp.platform)}</div>
                     <div>
                       {isScheduled ? (
@@ -997,7 +997,7 @@ export default function CampaignsPage() {
                           SCHEDULED
                         </span>
                       ) : isPaused ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800/80 border border-slate-600/40 text-slate-300 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100/90 dark:bg-slate-800/80 border border-slate-600/40 text-slate-300 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                           PAUSED
                         </span>
@@ -1011,29 +1011,29 @@ export default function CampaignsPage() {
                   </div>
 
                   {/* 4-Metric Grid */}
-                  <div className="grid grid-cols-4 gap-1.5 bg-[#081226] p-2.5 rounded-xl border border-white/5 text-center">
+                  <div className="grid grid-cols-4 gap-1.5 bg-white dark:bg-[#081226] p-2.5 rounded-xl border border-slate-200/80 dark:border-white/5 text-center">
                     <div>
                       <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Reach</span>
-                      <span className="text-xs font-mono text-slate-200 font-semibold block mt-0.5">
+                      <span className="text-xs font-mono text-slate-800 dark:text-slate-200 font-semibold block mt-0.5">
                         {camp.reach.toLocaleString()}
                       </span>
                     </div>
                     <div>
                       <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Clicks</span>
-                      <span className="text-xs font-mono text-amber-400 font-semibold block mt-0.5">
+                      <span className="text-xs font-mono text-amber-600 dark:text-amber-400 font-semibold block mt-0.5">
                         {camp.clicks.toLocaleString()}
                       </span>
                     </div>
                     <div>
                       <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Conv.</span>
-                      <span className="text-xs font-mono text-emerald-400 font-semibold flex items-center justify-center gap-0.5 mt-0.5">
+                      <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold flex items-center justify-center gap-0.5 mt-0.5">
                         {camp.conversions}
                         {camp.conversions > 0 && <ConversionTrendLine />}
                       </span>
                     </div>
                     <div>
                       <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Spend</span>
-                      <span className="text-xs font-mono text-slate-200 font-semibold block mt-0.5">
+                      <span className="text-xs font-mono text-slate-800 dark:text-slate-200 font-semibold block mt-0.5">
                         ₹{camp.spend.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -1043,14 +1043,14 @@ export default function CampaignsPage() {
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       onClick={() => setEditCampaignData(camp)}
-                      className="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-[#121c2e] hover:bg-[#1b2840] border border-[#23314d] text-center transition cursor-pointer"
+                      className="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#121c2e] hover:bg-slate-50 dark:hover:bg-[#1b2840] border border-slate-200 dark:border-[#23314d] text-center transition cursor-pointer"
                     >
                       Edit
                     </button>
                     {!isScheduled && (
                       <button
                         onClick={() => setPerformanceCampaign(camp)}
-                        className="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-[#121c2e] hover:bg-[#1b2840] border border-[#23314d] text-center transition cursor-pointer"
+                        className="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#121c2e] hover:bg-slate-50 dark:hover:bg-[#1b2840] border border-slate-200 dark:border-[#23314d] text-center transition cursor-pointer"
                       >
                         Performance
                       </button>
@@ -1067,12 +1067,12 @@ export default function CampaignsPage() {
       <div
         className={`${
           mobileLayout === 'table' ? 'block' : 'hidden md:block'
-        } bg-[#0B101D] border border-[#1b253b] rounded-2xl overflow-hidden shadow-2xl`}
+        } bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl overflow-hidden shadow-2xl`}
       >
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-left text-xs min-w-[760px] md:min-w-[850px]">
             {/* Table Header */}
-            <thead className="border-b border-[#1b253b] text-slate-400 uppercase text-[10px] tracking-wider font-semibold select-none bg-[#0B101D]">
+            <thead className="border-b border-slate-200 dark:border-[#1b253b] text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider font-semibold select-none bg-white dark:bg-[#0B101D]">
               <tr>
                 <th className="py-4 px-4 font-semibold">CAMPAIGN TITLE & BUSINESS</th>
                 <th className="py-4 px-4 font-semibold">CHANNEL</th>
@@ -1089,13 +1089,13 @@ export default function CampaignsPage() {
             <tbody className="divide-y divide-[#151f33] font-normal">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
                     Loading campaigns from SU_AI_Backend...
                   </td>
                 </tr>
               ) : filteredCampaigns.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
                     No campaigns found matching your filter criteria.
                   </td>
                 </tr>
@@ -1107,7 +1107,7 @@ export default function CampaignsPage() {
                   return (
                     <tr
                       key={camp.id}
-                      className="hover:bg-[#11192b]/70 transition-colors group"
+                      className="hover:bg-slate-50/90 dark:hover:bg-[#11192b]/70 transition-colors group"
                     >
                       {/* Campaign Title & Business */}
                       <td className="py-3.5 px-4 min-w-[260px] md:min-w-[280px]">
@@ -1118,20 +1118,20 @@ export default function CampaignsPage() {
                               'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=160&auto=format&fit=crop&q=80'
                             }
                             alt={camp.title}
-                            className="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0 shadow-sm"
+                            className="w-10 h-10 rounded-xl object-cover border border-slate-200/80 dark:border-white/10 shrink-0 shadow-sm"
                           />
                           <div className="min-w-0">
-                            <div className="text-white font-medium text-xs sm:text-sm tracking-tight leading-snug">
+                            <div className="text-slate-900 dark:text-white font-medium text-xs sm:text-sm tracking-tight leading-snug">
                               {camp.title}
                             </div>
-                            <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
                               <span>{camp.businessName}</span>
                               {camp.tag && (
                                 <span
                                   className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
                                     camp.tag === 'New Year'
-                                      ? 'bg-amber-950/60 text-amber-400 border border-amber-600/30'
-                                      : 'bg-purple-950/60 text-purple-300 border border-purple-500/30'
+                                      ? 'bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-600/30'
+                                      : 'bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                                   }`}
                                 >
                                   {camp.tag}
@@ -1148,17 +1148,17 @@ export default function CampaignsPage() {
                       </td>
 
                       {/* Reach */}
-                      <td className="py-3.5 px-4 font-mono text-slate-200 text-xs sm:text-sm">
+                      <td className="py-3.5 px-4 font-mono text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
                         {camp.reach.toLocaleString()}
                       </td>
 
                       {/* Clicks */}
-                      <td className="py-3.5 px-4 font-mono text-amber-400 font-medium text-xs sm:text-sm">
+                      <td className="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400 font-medium text-xs sm:text-sm">
                         {camp.clicks.toLocaleString()}
                       </td>
 
                       {/* Conversions */}
-                      <td className="py-3.5 px-4 font-mono text-emerald-400 font-medium text-xs sm:text-sm whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-medium text-xs sm:text-sm whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span>{camp.conversions}</span>
                           {camp.conversions > 0 && <ConversionTrendLine />}
@@ -1166,7 +1166,7 @@ export default function CampaignsPage() {
                       </td>
 
                       {/* Spend */}
-                      <td className="py-3.5 px-4 font-mono text-slate-200 text-xs sm:text-sm">
+                      <td className="py-3.5 px-4 font-mono text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
                         ₹{camp.spend.toLocaleString('en-IN')}
                       </td>
 
@@ -1178,7 +1178,7 @@ export default function CampaignsPage() {
                             SCHEDULED
                           </span>
                         ) : isPaused ? (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800/80 border border-slate-600/40 text-slate-300 flex items-center gap-1.5 w-fit">
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/90 dark:bg-slate-800/80 border border-slate-600/40 text-slate-300 flex items-center gap-1.5 w-fit">
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                             PAUSED
                           </span>
@@ -1195,14 +1195,14 @@ export default function CampaignsPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setEditCampaignData(camp)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-[#121c2e] hover:bg-[#1b2840] border border-[#23314d] hover:border-slate-500 transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#121c2e] hover:bg-slate-50 dark:hover:bg-[#1b2840] border border-slate-200 dark:border-[#23314d] hover:border-slate-500 transition cursor-pointer"
                           >
                             Edit
                           </button>
                           {!isScheduled && (
                             <button
                               onClick={() => setPerformanceCampaign(camp)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-[#121c2e] hover:bg-[#1b2840] border border-[#23314d] hover:border-slate-500 transition cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#121c2e] hover:bg-slate-50 dark:hover:bg-[#1b2840] border border-slate-200 dark:border-[#23314d] hover:border-slate-500 transition cursor-pointer"
                             >
                               Performance
                             </button>
@@ -1231,18 +1231,18 @@ export default function CampaignsPage() {
 
       {/* MODAL 1: Create New Campaign (Responsive) */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-white/10 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
+            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                <div className="w-8 h-8 rounded-lg bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <Plus className="w-4 h-4" />
                 </div>
-                <h2 className="text-sm sm:text-base font-semibold text-white">Create Multi-Channel Campaign</h2>
+                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">Create Multi-Channel Campaign</h2>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1250,7 +1250,7 @@ export default function CampaignsPage() {
 
             <form onSubmit={handleCreateCampaign} className="space-y-3.5 overflow-y-auto pr-1">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Business Name *
                 </label>
                 <input
@@ -1259,12 +1259,12 @@ export default function CampaignsPage() {
                   placeholder="e.g. Rajdhani Saree Mandir"
                   value={formData.businessName}
                   onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                  className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                  className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Campaign Title / Headline *
                 </label>
                 <input
@@ -1273,13 +1273,13 @@ export default function CampaignsPage() {
                   placeholder="e.g. Wedding Silk Sarees Mega Sale 2026"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                  className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Target Channel
                   </label>
                   <select
@@ -1287,7 +1287,7 @@ export default function CampaignsPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, platform: e.target.value as Campaign['platform'] })
                     }
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                   >
                     <option value="WhatsApp">WhatsApp</option>
                     <option value="Instagram">Instagram</option>
@@ -1297,7 +1297,7 @@ export default function CampaignsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Campaign Tag / Badge
                   </label>
                   <input
@@ -1305,26 +1305,26 @@ export default function CampaignsPage() {
                     placeholder="e.g. Megasale, Festive"
                     value={formData.tag}
                     onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Total Budget (₹)
                   </label>
                   <input
                     type="number"
                     value={formData.spend}
                     onChange={(e) => setFormData({ ...formData, spend: Number(e.target.value) })}
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs font-mono focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs font-mono focus:outline-none focus:border-purple-500 transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Initial Status
                   </label>
                   <select
@@ -1332,7 +1332,7 @@ export default function CampaignsPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, status: e.target.value as Campaign['status'] })
                     }
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                   >
                     <option value="active">Active</option>
                     <option value="scheduled">Scheduled</option>
@@ -1342,7 +1342,7 @@ export default function CampaignsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Thumbnail Image URL
                 </label>
                 <input
@@ -1350,15 +1350,15 @@ export default function CampaignsPage() {
                   value={formData.thumbnail}
                   onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                  className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                 />
               </div>
 
-              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-2 sm:gap-2.5 border-t border-white/10 mt-4">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-2 sm:gap-2.5 border-t border-slate-200/80 dark:border-white/10 mt-4">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 border border-white/10 transition cursor-pointer text-center"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5 border border-slate-200/80 dark:border-white/10 transition cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -1376,18 +1376,18 @@ export default function CampaignsPage() {
 
       {/* MODAL 2: Edit Campaign (Responsive) */}
       {editCampaignData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-white/10 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
+            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-900/40 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <div className="w-8 h-8 rounded-lg bg-blue-900/40 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
                   <Edit2 className="w-4 h-4" />
                 </div>
-                <h2 className="text-sm sm:text-base font-semibold text-white">Edit Campaign Settings</h2>
+                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">Edit Campaign Settings</h2>
               </div>
               <button
                 onClick={() => setEditCampaignData(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1395,7 +1395,7 @@ export default function CampaignsPage() {
 
             <form onSubmit={handleSaveEdit} className="space-y-3.5 overflow-y-auto pr-1">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Business Name
                 </label>
                 <input
@@ -1405,12 +1405,12 @@ export default function CampaignsPage() {
                   onChange={(e) =>
                     setEditCampaignData({ ...editCampaignData, businessName: e.target.value })
                   }
-                  className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                  className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Campaign Title
                 </label>
                 <input
@@ -1420,13 +1420,13 @@ export default function CampaignsPage() {
                   onChange={(e) =>
                     setEditCampaignData({ ...editCampaignData, title: e.target.value })
                   }
-                  className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                  className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Channel Platform
                   </label>
                   <select
@@ -1437,7 +1437,7 @@ export default function CampaignsPage() {
                         platform: e.target.value as Campaign['platform']
                       })
                     }
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                   >
                     <option value="WhatsApp">WhatsApp</option>
                     <option value="Instagram">Instagram</option>
@@ -1447,7 +1447,7 @@ export default function CampaignsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Status</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Status</label>
                   <select
                     value={editCampaignData.status}
                     onChange={(e) =>
@@ -1456,7 +1456,7 @@ export default function CampaignsPage() {
                         status: e.target.value as Campaign['status']
                       })
                     }
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                   >
                     <option value="active">Active</option>
                     <option value="scheduled">Scheduled</option>
@@ -1467,7 +1467,7 @@ export default function CampaignsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Budget Spend (₹)
                   </label>
                   <input
@@ -1479,12 +1479,12 @@ export default function CampaignsPage() {
                         spend: Number(e.target.value) || 0
                       })
                     }
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs font-mono focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs font-mono focus:outline-none focus:border-purple-500 transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Badge Tag
                   </label>
                   <input
@@ -1493,16 +1493,16 @@ export default function CampaignsPage() {
                     onChange={(e) =>
                       setEditCampaignData({ ...editCampaignData, tag: e.target.value })
                     }
-                    className="w-full bg-[#081226] border border-[#1b253b] text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2 sm:py-2.5 text-xs focus:outline-none focus:border-purple-500 transition"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-2 sm:gap-2.5 border-t border-white/10 mt-4">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-2 sm:gap-2.5 border-t border-slate-200/80 dark:border-white/10 mt-4">
                 <button
                   type="button"
                   onClick={() => setEditCampaignData(null)}
-                  className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 border border-white/10 transition cursor-pointer text-center"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5 border border-slate-200/80 dark:border-white/10 transition cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -1520,25 +1520,25 @@ export default function CampaignsPage() {
 
       {/* MODAL 3: Performance Deep Dive (Responsive) */}
       {performanceCampaign && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#0B101D] border border-[#1b253b] rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative overflow-y-auto">
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-white/10 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative overflow-y-auto">
+            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-3">
                 <img
                   src={performanceCampaign.thumbnail}
                   alt=""
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-white/10"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-slate-200/80 dark:border-white/10"
                 />
                 <div className="min-w-0">
-                  <h2 className="text-xs sm:text-sm font-semibold text-white truncate">{performanceCampaign.title}</h2>
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                  <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">{performanceCampaign.title}</h2>
+                  <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {performanceCampaign.businessName} • {performanceCampaign.platform}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setPerformanceCampaign(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1546,51 +1546,51 @@ export default function CampaignsPage() {
 
             {/* Performance KPI Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">Reach</span>
-                <span className="text-sm sm:text-base font-bold text-white font-mono mt-1 block">
+              <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Reach</span>
+                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono mt-1 block">
                   {performanceCampaign.reach.toLocaleString()}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-emerald-400 font-medium">
+                <span className="text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
                   {performanceCampaign.performanceBreakdown?.reachGrowthPct ||
                     `+${performanceCampaign.reach > 0 ? Math.min(45, Math.max(3.5, Number(((performanceCampaign.clicks / performanceCampaign.reach) * 100).toFixed(1)))) : 0}%`}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">Clicks</span>
-                <span className="text-sm sm:text-base font-bold text-amber-400 font-mono mt-1 block">
+              <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Clicks</span>
+                <span className="text-sm sm:text-base font-bold text-amber-600 dark:text-amber-400 font-mono mt-1 block">
                   {performanceCampaign.clicks.toLocaleString()}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-slate-400 font-mono">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                   {performanceCampaign.reach > 0
                     ? ((performanceCampaign.clicks / performanceCampaign.reach) * 100).toFixed(1) + '%'
                     : '0%'}{' '}
                   CTR
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">Conversions</span>
-                <span className="text-sm sm:text-base font-bold text-emerald-400 font-mono mt-1 block">
+              <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Conversions</span>
+                <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1 block">
                   {performanceCampaign.conversions}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-slate-400 font-mono">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                   {performanceCampaign.clicks > 0
                     ? ((performanceCampaign.conversions / performanceCampaign.clicks) * 100).toFixed(1) + '%'
                     : '0%'}{' '}
                   CR
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">Cost Per Click</span>
-                <span className="text-sm sm:text-base font-bold text-slate-200 font-mono mt-1 block">
+              <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Cost Per Click</span>
+                <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 font-mono mt-1 block">
                   ₹{performanceCampaign.clicks > 0 ? (performanceCampaign.spend / performanceCampaign.clicks).toFixed(2) : '0'}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-rose-400 font-mono">₹{performanceCampaign.spend} spent</span>
+                <span className="text-[9px] sm:text-[10px] text-rose-600 dark:text-rose-400 font-mono">₹{performanceCampaign.spend} spent</span>
               </div>
             </div>
 
             {/* Live Analytics Bar */}
-            <div className="p-3.5 sm:p-4 rounded-xl bg-[#081226] border border-[#1b253b] mb-4">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#081226] border border-slate-200 dark:border-[#1b253b] mb-4">
               {(() => {
                 const pb = performanceCampaign.performanceBreakdown || {
                   reachGrowthPct: '+0%',
@@ -1602,13 +1602,13 @@ export default function CampaignsPage() {
                 };
                 return (
                   <>
-                    <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
+                    <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 mb-2">
                       <span className="font-medium text-[11px] sm:text-xs">Channel Delivery &amp; Engagement</span>
-                      <span className="text-emerald-400 font-semibold text-[11px] sm:text-xs">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] sm:text-xs">
                         {pb.deliveryHealthPct}% {pb.deliveryStatus}
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
                       <div className="h-full bg-emerald-500" style={{ width: `${pb.inquiriesPct}%` }} />
                       <div className="h-full bg-amber-500" style={{ width: `${pb.viewsPct}%` }} />
                       <div className="h-full bg-purple-500" style={{ width: `${pb.cartAddsPct}%` }} />

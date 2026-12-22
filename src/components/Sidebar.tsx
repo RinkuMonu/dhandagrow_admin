@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { cachedAdminFetch } from '@/lib/adminFetch';
+import { useTheme } from './ThemeProvider';
 import {
   motion,
   AnimatePresence,
@@ -129,7 +130,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/credits',
         icon: Coins,
         badge: 'New',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
         badgePulse: true,
         subItems: [
           {
@@ -154,7 +155,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/ai-engine',
         icon: Sparkles,
         badge: 'Active',
-        badgeColor: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+        badgeColor: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30',
         badgePulse: true,
       },
       {
@@ -162,7 +163,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/photoshoot',
         icon: Camera,
         badge: 'New',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
         subItems: [
           {
             name: 'AI Avatar Photoshoot',
@@ -181,14 +182,14 @@ export const navSections: NavSection[] = [
         href: '/dashboard/ai-content',
         icon: Wand2,
         badge: 'New',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
       },
       {
         name: 'Website Builder',
         href: '/dashboard/website-builder',
         icon: Globe,
         badge: 'New',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
       },
       {
         name: 'Marketing Campaigns',
@@ -207,7 +208,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/leads',
         icon: Inbox,
         badge: null,
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
         badgePulse: true,
       },
     ],
@@ -220,7 +221,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/reports',
         icon: BarChart3,
         badge: 'Live +',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
         badgePulse: true,
       },
     ],
@@ -233,7 +234,7 @@ export const navSections: NavSection[] = [
         href: '/dashboard/support',
         icon: Headphones,
         badge: null,
-        badgeColor: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
         badgePulse: true,
         subItems: [
           {
@@ -296,6 +297,8 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   // Desktop Collapsible state with persistence
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -495,6 +498,12 @@ export function Sidebar({
     const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
     const isExpanded = expandedSubmenus[item.href] ?? (active || false);
 
+    const activeStyle = active
+      ? isDark
+        ? { background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)' }
+        : { background: 'linear-gradient(135deg, #7d36fa 0%, #5b21b6 100%)' }
+      : undefined;
+
     if (collapsed) {
       return (
         <div key={item.href} className="relative group flex justify-center py-1">
@@ -508,36 +517,30 @@ export function Sidebar({
               onClick={onCloseMobile}
               aria-label={item.name}
               className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
-                ? 'text-white border border-[#3d197e]/60 shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
-                : 'text-[#F5F5F5]/70 hover:text-white hover:bg-white/[0.06]'
+                ? 'text-white border border-purple-500/50 dark:border-[#3d197e]/60 shadow-[0_4px_16px_rgba(125,54,250,0.35)] dark:shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
+                : 'text-slate-600 dark:text-[#F5F5F5]/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]'
                 }`}
-              style={
-                active
-                  ? {
-                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                  }
-                  : undefined
-              }
+              style={activeStyle}
             >
               <Icon
-                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:text-slate-900 dark:group-hover:text-white'
                   }`}
               />
 
               {/* Notification micro dot in collapsed mode */}
               {item.badge && !active && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#c084fc] ring-2 ring-[#081226] animate-pulse" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#7d36fa] dark:bg-[#c084fc] ring-2 ring-white dark:ring-[#081226] animate-pulse" />
               )}
             </Link>
           </motion.div>
 
           {/* Floating Tooltip with Name & Sub-items */}
-          <div className="absolute left-full ml-3 p-2.5 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-150 z-50 flex flex-col gap-1.5 min-w-[190px]">
-            <span className="font-semibold text-white px-2 py-0.5 border-b border-white/10 flex items-center justify-between">
+          <div className="absolute left-full ml-3 p-2.5 rounded-xl bg-white dark:bg-[#081226] backdrop-blur-md border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-150 z-50 flex flex-col gap-1.5 min-w-[190px]">
+            <span className="font-semibold text-slate-900 dark:text-white px-2 py-0.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
               <span>{item.name}</span>
               {item.badge && (
                 <span
-                  className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${item.badgeColor || 'bg-white/10 text-slate-300'
+                  className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${item.badgeColor || 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300'
                     }`}
                 >
                   {item.badge}
@@ -551,7 +554,7 @@ export function Sidebar({
                     key={sub.href}
                     href={sub.href}
                     onClick={onCloseMobile}
-                    className="px-2 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] transition text-left text-xs"
+                    className="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.08] transition text-left text-xs"
                   >
                     {sub.name}
                   </Link>
@@ -573,16 +576,10 @@ export function Sidebar({
           >
             <div
               className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${active
-                ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-                : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+                ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+                : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                 }`}
-              style={
-                active
-                  ? {
-                    background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-                  }
-                  : undefined
-              }
+              style={activeStyle}
             >
               <Link
                 href={item.href}
@@ -590,11 +587,11 @@ export function Sidebar({
                 className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1"
               >
                 <Icon
-                  className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+                  className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:text-slate-900 dark:group-hover:text-white'
                     }`}
                 />
                 <span
-                  className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
+                  className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-slate-700 dark:text-[#F5F5F5]/85 group-hover:text-slate-900 dark:group-hover:text-white'
                     }`}
                 >
                   {item.name}
@@ -604,7 +601,9 @@ export function Sidebar({
               <div className="relative z-10 flex items-center gap-1.5 shrink-0">
                 {item.badge && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10'
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${active
+                      ? 'bg-white/20 text-white border border-white/30'
+                      : item.badgeColor || 'bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10'
                       }`}
                   >
                     {item.badge}
@@ -613,11 +612,14 @@ export function Sidebar({
                 <button
                   suppressHydrationWarning
                   onClick={(e) => toggleSubmenu(item.href, e)}
-                  className="p-1 rounded-md hover:bg-white/10 text-slate-400 hover:text-white transition"
+                  className={`p-1 rounded-md transition ${active
+                    ? 'hover:bg-white/15 text-purple-100 hover:text-white'
+                    : 'hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
                   aria-label="Toggle submenu"
                 >
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-white' : ''
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? (active ? 'rotate-180 text-white' : 'rotate-180 text-slate-900 dark:text-white') : ''
                       }`}
                   />
                 </button>
@@ -644,11 +646,11 @@ export function Sidebar({
                       href={sub.href}
                       onClick={onCloseMobile}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 ${subActive
-                        ? 'text-white bg-purple-500/20 border border-purple-500/40 font-semibold'
-                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                        ? 'text-purple-700 dark:text-white bg-purple-500/15 dark:bg-purple-500/20 border border-purple-500/35 dark:border-purple-500/40 font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                         }`}
                     >
-                      {SubIcon && <SubIcon className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
+                      {SubIcon && <SubIcon className={`w-3.5 h-3.5 shrink-0 ${subActive ? 'text-purple-600 dark:text-purple-300' : 'text-slate-400'}`} />}
                       <span className="truncate">{sub.name}</span>
                     </Link>
                   );
@@ -676,25 +678,19 @@ export function Sidebar({
           href={item.href}
           onClick={onCloseMobile}
           className={`relative flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-all duration-200 group overflow-hidden ${active
-            ? 'text-white border border-[#3d197e]/60 shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-            : 'text-[#F5F5F5]/75 hover:text-white hover:bg-white/[0.04]'
+            ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
+            : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
             }`}
-          style={
-            active
-              ? {
-                background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)',
-              }
-              : undefined
-          }
+          style={activeStyle}
         >
           {/* Left Side: Bare Icon & Title */}
           <div className="relative z-10 flex items-center gap-2.5 min-w-0">
             <Icon
-              className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-[#F5F5F5]/70 group-hover:text-white'
+              className={`w-4 h-4 xl:w-[18px] xl:h-[18px] shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
             />
             <span
-              className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-[#F5F5F5]/85 group-hover:text-white'
+              className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-normal text-slate-700 dark:text-[#F5F5F5]/85 group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
             >
               {item.name}
@@ -705,7 +701,9 @@ export function Sidebar({
           {item.badge && (
             <div className="relative z-10 flex items-center gap-1.5 shrink-0">
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-105 flex items-center gap-1 ${item.badgeColor || 'bg-white/[0.08] text-slate-300 border border-white/10 group-hover:text-white'
+                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-all duration-200 group-hover:scale-105 flex items-center gap-1 ${active
+                  ? 'bg-white/20 text-white border border-white/30'
+                  : item.badgeColor || 'bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 group-hover:text-slate-900 dark:group-hover:text-white'
                   }`}
               >
                 {item.badgePulse && (
@@ -722,10 +720,10 @@ export function Sidebar({
 
   // Main Inner Content
   const renderSidebarBody = (collapsed: boolean, isMobile: boolean) => (
-    <div className="flex flex-col h-full min-h-0 w-full select-none relative overflow-hidden bg-[#081226] font-roboto">
+    <div className="flex flex-col h-full min-h-0 w-full select-none relative overflow-hidden bg-white dark:bg-[#081226] font-roboto transition-colors duration-200">
       {/* Subtle Ambient Background Mesh */}
-      <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.06),rgba(255,255,255,0))] pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.08),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.04),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.06),rgba(255,255,255,0))] pointer-events-none" />
 
       {/* Dynamic Cursor-Following Spotlight Light Layer (Vaishnavi's Signature) */}
       {!isMobile && !prefersReducedMotion && (
@@ -733,14 +731,14 @@ export function Sidebar({
           className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500 ease-out"
           style={{
             background: spotlightBackground,
-            opacity: isSidebarHovered ? 1 : 0,
+            opacity: isSidebarHovered ? (isDark ? 1 : 0.45) : 0,
           }}
         />
       )}
 
       {/* Brand Header */}
       <div
-        className={`relative z-10 border-b border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed
+        className={`relative z-10 border-b border-slate-200/80 dark:border-white/[0.07] shrink-0 flex items-center transition-all duration-300 ${collapsed
           ? 'h-16 lg:h-[68px] xl:h-[72px] p-2.5 xl:p-3 justify-center'
           : 'h-16 lg:h-[68px] xl:h-[72px] px-3 lg:px-3.5 xl:px-4 py-3 justify-between'
           }`}
@@ -754,7 +752,7 @@ export function Sidebar({
               <Link
                 href="/dashboard"
                 title="DhandaGrow"
-                className="relative w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-purple-500/40 flex items-center justify-center p-1.5 shadow-md hover:shadow-[0_0_15px_rgba(125,54,250,0.3)] transition-all group"
+                className="relative w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 hover:border-purple-500/40 flex items-center justify-center p-1.5 shadow-sm dark:shadow-md hover:shadow-[0_0_15px_rgba(125,54,250,0.2)] transition-all group"
               >
                 <Image
                   src="/images/dhandagrow-icon.png"
@@ -763,7 +761,7 @@ export function Sidebar({
                   height={32}
                   className="w-full h-full object-contain group-hover:scale-110 transition-transform"
                 />
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border-2 border-[#081226]" />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border-2 border-white dark:border-[#081226]" />
               </Link>
             </motion.div>
           </div>
@@ -784,7 +782,7 @@ export function Sidebar({
                 suppressHydrationWarning
                 onClick={onCloseMobile}
                 aria-label="Close sidebar"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -851,11 +849,11 @@ export function Sidebar({
             {visibleNavSections.map((section, idx) => (
               <div key={section.title} className="space-y-1">
                 {collapsed ? (
-                  idx > 0 && <div className="w-6 h-px mx-auto bg-white/[0.08] my-2" />
+                  idx > 0 && <div className="w-6 h-px mx-auto bg-slate-200 dark:bg-white/[0.08] my-2" />
                 ) : (
-                  <div className="px-2 lg:px-2 xl:px-2.5 pt-1.5 pb-0.5 text-[9px] xl:text-[10px] font-bold uppercase tracking-wider text-[#F5F5F5]/60 flex items-center justify-between">
+                  <div className="px-2 lg:px-2 xl:px-2.5 pt-1.5 pb-0.5 text-[9px] xl:text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#F5F5F5]/60 flex items-center justify-between">
                     <span>{section.title}</span>
-                    <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
+                    <span className="h-px flex-1 ml-3 bg-gradient-to-r from-slate-200 dark:from-white/[0.07] to-transparent" />
                   </div>
                 )}
 
@@ -878,21 +876,21 @@ export function Sidebar({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Live dhandagrow.com"
-                      className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-all duration-200"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   </motion.div>
-                  <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#14141e]/98 backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
+                  <div className="absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-white dark:bg-[#14141e]/98 backdrop-blur-md border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex items-center gap-2">
                     <span>Live dhandagrow.com</span>
-                    <span className="text-[10px] text-purple-400 font-mono">External &rarr;</span>
+                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono">External &rarr;</span>
                   </div>
                 </div>
               ) : (
                 <>
                   <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                     <span>External Access</span>
-                    <span className="h-px flex-1 ml-3 bg-gradient-to-r from-white/[0.07] to-transparent" />
+                    <span className="h-px flex-1 ml-3 bg-gradient-to-r from-slate-200 dark:from-white/[0.07] to-transparent" />
                   </div>
                   <motion.div
                     whileHover={prefersReducedMotion ? undefined : { x: 3 }}
@@ -902,17 +900,17 @@ export function Sidebar({
                       href="https://dhandagrow.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all duration-200 group"
+                      className="flex items-center justify-between px-2.5 lg:px-3 py-2 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] border border-transparent hover:border-slate-200 dark:hover:border-white/[0.07] transition-all duration-200 group"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="p-1 rounded-lg text-slate-400 group-hover:text-purple-400 transition-all">
+                        <div className="p-1 rounded-lg text-slate-500 dark:text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-all">
                           <ExternalLink className="w-4 h-4" />
                         </div>
                         <span className="font-medium group-hover:translate-x-0.5 transition-transform duration-200">
                           Live dhandagrow.com
                         </span>
                       </div>
-                      <span className="flex items-center gap-1 text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 transition-all">
+                      <span className="flex items-center gap-1 text-[10px] font-mono text-purple-700 dark:text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 group-hover:border-purple-500/50 transition-all">
                         Live <ArrowUpRight className="w-2.5 h-2.5" />
                       </span>
                     </a>
@@ -926,7 +924,7 @@ export function Sidebar({
 
       {/* Expand Button When Collapsed (Pinned before profile) */}
       {collapsed && (
-        <div className="relative z-10 p-2 border-t border-white/[0.06] flex justify-center">
+        <div className="relative z-10 p-2 border-t border-slate-200/80 dark:border-white/[0.06] flex justify-center">
           <motion.button
             suppressHydrationWarning
             whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
@@ -934,7 +932,7 @@ export function Sidebar({
             onClick={toggleCollapse}
             title="Expand sidebar (Ctrl+B)"
             aria-label="Expand sidebar"
-            className="w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 flex items-center justify-center transition-all cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 flex items-center justify-center transition-all cursor-pointer"
           >
             <PanelLeftOpen className="w-4 h-4" />
           </motion.button>
@@ -942,14 +940,14 @@ export function Sidebar({
       )}
 
       {/* Super Admin Profile & Session Box (Vaishnavi's Signature Component) */}
-      <div className={`relative z-10 border-t border-white/[0.08] bg-[#081226]/95 backdrop-blur-md shrink-0 ${collapsed ? 'p-2 flex justify-center' : 'p-2 lg:p-2.5'}`}>
+      <div className={`relative z-10 border-t border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#081226]/95 backdrop-blur-md shrink-0 ${collapsed ? 'p-2 flex justify-center' : 'p-2 lg:p-2.5'}`}>
         {collapsed ? (
           <div className="relative group">
             <motion.div
               whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
               className="relative shrink-0 cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 dark:border-white/15 bg-gradient-to-tr from-slate-200 to-slate-300 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center shadow-md">
                 {adminAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
@@ -959,24 +957,24 @@ export function Sidebar({
                   </div>
                 )}
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#081226]" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-[#081226]" />
             </motion.div>
-            <div className="absolute left-full ml-3 px-3 py-2 rounded-xl bg-[#081226] backdrop-blur-md border border-white/10 text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex flex-col gap-1">
+            <div className="absolute left-full ml-3 px-3 py-2 rounded-xl bg-white dark:bg-[#081226] backdrop-blur-md border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-50 flex flex-col gap-1">
               <span className="font-semibold">{adminName}</span>
-              <span className="text-[10px] text-emerald-400 font-mono uppercase">{adminRole}</span>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono uppercase">{adminRole}</span>
             </div>
           </div>
         ) : (
           <motion.div
             initial={false}
-            className="flex items-center justify-between gap-2 p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-purple-500/30 transition-all shadow-sm"
+            className="flex items-center justify-between gap-2 p-2 rounded-2xl bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] hover:border-purple-500/30 transition-all shadow-sm"
           >
             <Link
               href="/dashboard/settings"
               className="flex items-center gap-2.5 overflow-hidden flex-1 min-w-0 focus:outline-none group"
             >
               <div className="relative shrink-0">
-                <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center shadow-md">
+                <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 dark:border-white/15 bg-gradient-to-tr from-slate-200 to-slate-300 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center shadow-md">
                   {adminAvatar ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={adminAvatar} alt={adminName} className="w-full h-full object-cover" />
@@ -987,17 +985,17 @@ export function Sidebar({
                   )}
                 </div>
                 {/* Live online green beacon - unclipped outside overflow-hidden */}
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#081226] group-hover:scale-110 transition-transform shadow-xs" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-[#081226] group-hover:scale-110 transition-transform shadow-xs" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-xs font-semibold text-white whitespace-nowrap group-hover:text-purple-300 transition-colors">
+                  <span className="text-xs font-semibold text-slate-900 dark:text-white whitespace-nowrap group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
                     {adminName}
                   </span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                 </div>
                 <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase whitespace-nowrap">
+                  <span className="text-[9px] font-mono font-bold tracking-tight text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 uppercase whitespace-nowrap">
                     {adminRole}
                   </span>
                 </div>
@@ -1008,7 +1006,7 @@ export function Sidebar({
               <Link
                 href="/dashboard/settings"
                 title="Settings"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] border border-transparent hover:border-white/10 transition-all"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all"
               >
                 <Settings className="w-3.5 h-3.5" />
               </Link>
@@ -1016,7 +1014,7 @@ export function Sidebar({
                 suppressHydrationWarning
                 onClick={handleLogout}
                 title="End Session (Log Out)"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -1044,8 +1042,8 @@ export function Sidebar({
               transformStyle: 'preserve-3d',
             }
         }
-        className={`hidden lg:flex flex-col shrink-0 bg-[#081226]/95 backdrop-blur-2xl border-r border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left
-          ${isSidebarHovered ? 'shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''}
+        className={`hidden lg:flex flex-col shrink-0 bg-white/95 dark:bg-[#081226]/95 backdrop-blur-2xl border-r border-slate-200/80 dark:border-white/[0.08] hover:border-purple-500/30 h-screen min-h-0 sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left
+          ${isSidebarHovered ? 'shadow-[8px_0_32px_rgba(125,54,250,0.08)] dark:shadow-[8px_0_40px_rgba(45,17,95,0.25)]' : ''}
           ${isMounted && isCollapsed ? 'w-[64px] xl:w-[72px] 2xl:w-[76px]' : 'w-[245px] lg:w-[250px] xl:w-[265px] 2xl:w-[280px]'}`}
       >
         {renderSidebarBody(isMounted && isCollapsed, false)}
@@ -1061,7 +1059,7 @@ export function Sidebar({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
-              className="fixed inset-0 bg-black/80 backdrop-blur-md cursor-pointer"
+              className="fixed inset-0 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md cursor-pointer"
               onClick={onCloseMobile}
             />
 
@@ -1071,7 +1069,7 @@ export function Sidebar({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-              className="relative w-[285px] max-w-[85vw] bg-[#081226] border-r border-white/10 h-full shadow-2xl z-10 flex flex-col"
+              className="relative w-[285px] max-w-[85vw] bg-white dark:bg-[#081226] border-r border-slate-200 dark:border-white/10 h-full shadow-2xl z-10 flex flex-col"
             >
               {renderSidebarBody(false, true)}
             </motion.div>

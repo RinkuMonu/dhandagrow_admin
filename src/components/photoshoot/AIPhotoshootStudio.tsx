@@ -569,28 +569,28 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     <div className="space-y-3.5 sm:space-y-4 max-w-7xl mx-auto pb-10 font-roboto">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0f1d3a] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#0f1d3a] border border-purple-500/50 text-slate-900 dark:text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span >{toastMessage}</span>
         </div>
       )}
 
       {/* Top Hero Header Banner - Sleek, Compact, Zero Clipping Full Width */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-[#081226] border border-purple-500/35 px-4 sm:px-5 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(125,54,250,0.15)] space-y-2.5">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-slate-100 dark:to-[#081226] border border-purple-500/35 px-4 sm:px-5 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(125,54,250,0.15)] space-y-2.5">
         {/* Ambient Glow */}
         <div className="absolute top-0 right-1/4 w-[300px] h-[150px] bg-purple-600/[0.08] rounded-full blur-[80px] pointer-events-none -z-10" />
 
         {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping, full banner clearance) */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-slate-400 font-normal shrink-0">AI Photoshoot</span>
+            <span className="text-slate-500 dark:text-slate-400 font-normal shrink-0">AI Photoshoot</span>
             <span className="text-slate-600 shrink-0">›</span>
-            <span className="inline-flex items-center gap-1.5 text-purple-300 font-medium truncate">
-              <Camera className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 text-purple-700 dark:text-purple-300 font-medium truncate">
+              <Camera className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
               <span>Product & AI Model Management</span>
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             SU AI Control Hub
           </span>
@@ -601,12 +601,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           {/* Left Text / Info Block */}
           <div className="space-y-0.5 min-w-0">
             {/* Title */}
-            <h1 className="text-lg sm:text-xl lg:text-2xl text-white font-bold tracking-tight">
+            <h1 className="text-lg sm:text-xl lg:text-2xl text-slate-900 dark:text-white font-bold tracking-tight">
               AI Photoshoot & Model Management
             </h1>
 
             {/* Subtitle - no truncation mid-word */}
-            <p className="text-slate-300 text-xs max-w-xl font-normal leading-relaxed mt-0.5">
+            <p className="text-slate-700 dark:text-slate-300 text-xs max-w-xl font-normal leading-relaxed mt-0.5">
               Monitor client photoshoot sessions, see assigned AI models, edit assignments and manage renders.
             </p>
           </div>
@@ -614,16 +614,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           {/* Right Controls: Studio Switcher + Models Library + Reset */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0 pt-1 lg:pt-0">
             {/* Studio Switcher Buttons */}
-            <div className="flex items-center bg-[#060c18] border border-purple-500/30 rounded-xl p-0.5 overflow-x-auto purple-scrollbar max-w-full shrink-0 shadow-inner">
+            <div className="flex items-center bg-white dark:bg-[#060c18] border border-purple-500/30 rounded-xl p-0.5 overflow-x-auto purple-scrollbar max-w-full shrink-0 shadow-inner">
               <Link
                 href="/dashboard/photoshoot/avatar"
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
                   pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
                 }`}
               >
-                <User className="w-3 h-3 text-purple-300 shrink-0" />
+                <User className="w-3 h-3 text-purple-700 dark:text-purple-300 shrink-0" />
                 <span>Avatar Studio</span>
               </Link>
               <Link
@@ -631,10 +631,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
                   pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
                 }`}
               >
-                <Box className="w-3 h-3 text-pink-300 shrink-0" />
+                <Box className="w-3 h-3 text-pink-700 dark:text-pink-300 shrink-0" />
                 <span>Product Studio</span>
               </Link>
               <Link
@@ -642,10 +642,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
                   pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
                 }`}
               >
-                <Camera className="w-3 h-3 text-emerald-300 shrink-0" />
+                <Camera className="w-3 h-3 text-emerald-700 dark:text-emerald-300 shrink-0" />
                 <span>All Studios</span>
               </Link>
             </div>
@@ -659,9 +659,9 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   setToastMessage('Switched to Virtual Models & 3D Backdrops Library.');
                   setTimeout(() => setToastMessage(null), 2500);
                 }}
-                className="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 hover:border-purple-400/60 text-purple-200 hover:text-white text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium shadow-sm"
+                className="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 hover:border-purple-400/60 text-purple-700 dark:text-purple-200 hover:text-slate-900 dark:hover:text-white text-xs flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium shadow-sm"
               >
-                <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                 <span>Models Library</span>
               </button>
 
@@ -675,7 +675,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   setToastMessage('Reset all photoshoot search and filters.');
                   setTimeout(() => setToastMessage(null), 2000);
                 }}
-                className="p-1.5 rounded-xl bg-[#060c18] hover:bg-white/[0.08] border border-purple-500/30 hover:border-purple-400/50 text-slate-300 hover:text-white text-xs transition cursor-pointer shrink-0 shadow-sm"
+                className="p-1.5 rounded-xl bg-white dark:bg-[#060c18] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-purple-500/30 hover:border-purple-400/50 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs transition cursor-pointer shrink-0 shadow-sm"
                 title="Reset Search and Filters"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
@@ -688,75 +688,75 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {/* KPI Cards: Compact Height, Clean Glowing Theme Accents */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 w-full">
         {/* KPI 1 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-purple-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-purple-400/90 transition-all">
           <div className="min-w-0">
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Total Client Shoots
             </span>
-            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
+            <span className="text-xl sm:text-2xl text-slate-900 dark:text-white font-mono font-bold block tracking-tight my-0.5">
               {totalCount}
             </span>
-            <span className="text-[10px] text-emerald-400 font-medium block flex items-center gap-1 truncate">
-              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block flex items-center gap-1 truncate">
+              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               {completedCount} Completed 4K
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0 group-hover:scale-105 transition-transform">
             <Camera className="w-4 h-4" />
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-cyan-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-cyan-400/90 transition-all">
           <div className="min-w-0">
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Avatar Model Shoots
             </span>
-            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
+            <span className="text-xl sm:text-2xl text-slate-900 dark:text-white font-mono font-bold block tracking-tight my-0.5">
               {avatarCount}
             </span>
-            <span className="text-[10px] text-cyan-300 font-medium block truncate">
+            <span className="text-[10px] text-cyan-700 dark:text-cyan-300 font-medium block truncate">
               Apparel & Jewelry
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shrink-0 group-hover:scale-105 transition-transform">
             <User className="w-4 h-4" />
           </div>
         </div>
 
         {/* KPI 3 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-pink-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-slate-100 dark:to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-pink-400/90 transition-all">
           <div className="min-w-0">
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               3D Product Shoots
             </span>
-            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
+            <span className="text-xl sm:text-2xl text-slate-900 dark:text-white font-mono font-bold block tracking-tight my-0.5">
               {productCount}
             </span>
-            <span className="text-[10px] text-pink-300 font-medium block truncate">
+            <span className="text-[10px] text-pink-700 dark:text-pink-300 font-medium block truncate">
               Pedestals & Backdrops
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-300 shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-700 dark:text-pink-300 shrink-0 group-hover:scale-105 transition-transform">
             <Box className="w-4 h-4" />
           </div>
         </div>
 
         {/* KPI 4 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#122424]/90 via-[#0a1b24] to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-emerald-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-[#122424]/90 via-[#0a1b24] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-emerald-400/90 transition-all">
           <div className="min-w-0">
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block truncate">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Virtual Models Library
             </span>
-            <span className="text-xl sm:text-2xl text-white font-mono font-bold block tracking-tight my-0.5">
+            <span className="text-xl sm:text-2xl text-slate-900 dark:text-white font-mono font-bold block tracking-tight my-0.5">
               {avatarModels.length + PRODUCT_STYLES_LIST.length}
             </span>
-            <span className="text-[10px] text-emerald-400 font-medium block flex items-center gap-1 truncate">
-              <Sparkles className="w-2.5 h-2.5 text-emerald-400 shrink-0" />
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block flex items-center gap-1 truncate">
+              <Sparkles className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               100% Active in Engine
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0 group-hover:scale-105 transition-transform">
             <Sparkles className="w-4 h-4" />
           </div>
         </div>
@@ -767,22 +767,22 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         <button
           onClick={() => setActiveTab('requests')}
           className={`px-3.5 sm:px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'requests'
-              ? 'border-purple-400 text-white font-medium bg-purple-500/10'
-              : 'border-transparent text-slate-400 hover:text-white'
+              ? 'border-purple-400 text-slate-900 dark:text-white font-medium bg-purple-500/10'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
         >
-          <Camera className="w-4 h-4 text-purple-400 shrink-0" />
+          <Camera className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
           <span>Client Products & Model Selections ({filteredItems.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('models')}
           className={`px-3.5 sm:px-4 py-2.5 rounded-t-xl text-xs flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'models'
-              ? 'border-purple-400 text-white font-medium bg-purple-500/10'
-              : 'border-transparent text-slate-400 hover:text-white'
+              ? 'border-purple-400 text-slate-900 dark:text-white font-medium bg-purple-500/10'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
         >
-          <User className="w-4 h-4 text-purple-400 shrink-0" />
+          <User className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
           <span>AI Avatar & Product Models Library ({avatarModels.length + PRODUCT_STYLES_LIST.length})</span>
         </button>
       </div>
@@ -791,21 +791,21 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {activeTab === 'requests' && (
         <div className="space-y-4">
           {/* Search, Filter & Quick Type Pills */}
-          <div className="rounded-xl sm:rounded-2xl bg-[#0a1329] border border-purple-500/30 p-3 sm:p-3.5 shadow-lg flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-3.5">
+          <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-3 sm:p-3.5 shadow-lg flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-3.5">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[260px]">
-              <Search className="w-4 h-4 text-purple-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-purple-600 dark:text-purple-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search product, client, user, or selected AI model..."
-                className="w-full bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl pl-11 pr-10 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 shadow-inner transition"
+                className="w-full bg-white dark:bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl pl-11 pr-10 py-2 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-400 shadow-inner transition"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -815,7 +815,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {/* Filter controls in a single unified row */}
             <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
               {/* Type pills with 1-click page routing */}
-              <div className="flex items-center bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl p-1 shrink-0 shadow-inner">
+              <div className="flex items-center bg-white dark:bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl p-1 shrink-0 shadow-inner">
                 {(['all', 'avatar', 'product'] as const).map((type) => {
                   const isSelected = selectedTypeFilter === type;
                   const targetHref =
@@ -832,7 +832,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       onClick={() => setSelectedTypeFilter(type)}
                       className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${isSelected
                           ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
-                          : 'text-slate-400 hover:text-white'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                     >
                       <span >
@@ -848,16 +848,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <select
                   value={businessFilter}
                   onChange={(e) => setBusinessFilter(e.target.value)}
-                  className="appearance-none bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
+                  className="appearance-none bg-white dark:bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-800 dark:text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
                 >
                   <option value="All">All Businesses</option>
                   {allBusinesses.map((b) => (
-                    <option key={b} value={b} className="bg-[#081226] text-white">
+                    <option key={b} value={b} className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">
                       {b}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Status filter */}
@@ -865,24 +865,24 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="appearance-none bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
+                  className="appearance-none bg-white dark:bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-800 dark:text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
                 >
                   <option value="All">All Status</option>
                   <option value="Completed">Completed</option>
                   <option value="Processing">Processing</option>
                   <option value="Pending Review">Pending Review</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           </div>
 
           {/* Table of Client Products & Model Selections */}
-          <div className="rounded-2xl sm:rounded-3xl bg-[#081226] border border-purple-500/35 overflow-hidden shadow-xl">
+          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/35 overflow-hidden shadow-xl">
             <div className="overflow-x-auto purple-scrollbar">
               <table className="w-full min-w-[850px] text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.08] bg-[#060c18]/60 text-slate-400">
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#060c18]/60 text-slate-500 dark:text-slate-400">
                     <th className="py-3.5 px-4 font-normal" >Product & Category</th>
                     <th className="py-3.5 px-4 font-normal" >Client / User</th>
                     <th className="py-3.5 px-4 font-normal" >Selected AI Model / Style</th>
@@ -892,7 +892,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     <th className="py-3.5 px-4 font-normal text-right" >Admin Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                   {paginatedItems.map((item) => (
                     <tr
                       key={item.id}
@@ -901,7 +901,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       {/* Product & Category */}
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-[#060c18]">
+                          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#060c18]">
                             <Image
                               src={item.productRawImage}
                               alt={item.productName}
@@ -911,10 +911,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             />
                           </div>
                           <div className="min-w-0 max-w-[190px]">
-                            <span  className="text-white font-normal block truncate">
+                            <span  className="text-slate-900 dark:text-white font-normal block truncate">
                               {item.productName}
                             </span>
-                            <span className="text-[10px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block mt-0.5">
+                            <span className="text-[10px] text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block mt-0.5">
                               {item.productCategory}
                             </span>
                           </div>
@@ -924,10 +924,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       {/* Client / User */}
                       <td className="py-4 px-4">
                         <div className="space-y-0.5">
-                          <span  className="text-slate-200 font-normal block">
+                          <span  className="text-slate-800 dark:text-slate-200 font-normal block">
                             {item.businessName}
                           </span>
-                          <span  className="text-[11px] text-slate-400 font-normal block">
+                          <span  className="text-[11px] text-slate-500 dark:text-slate-400 font-normal block">
                             User: {item.userName}
                           </span>
                         </div>
@@ -947,14 +947,14 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span  className="text-white font-normal">
+                              <span  className="text-slate-900 dark:text-white font-normal">
                                 {item.selectedModelName}
                               </span>
-                              <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1.5 py-0.2 rounded uppercase">
+                              <span className="text-[9px] bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.2 rounded uppercase">
                                 {item.photoshootType}
                               </span>
                             </div>
-                            <span  className="text-[10px] text-slate-400 font-normal block">
+                            <span  className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block">
                               ID: {item.selectedModelId}
                             </span>
                           </div>
@@ -963,10 +963,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
                       {/* Pose & Environment */}
                       <td className="py-4 px-4 max-w-[180px]">
-                        <span  className="text-slate-300 font-normal block truncate">
+                        <span  className="text-slate-700 dark:text-slate-300 font-normal block truncate">
                           {item.modelPoseOrBackdrop}
                         </span>
-                        <span  className="text-[10px] text-slate-400 font-normal block truncate">
+                        <span  className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate">
                           {item.lightingOrEnvironment}
                         </span>
                       </td>
@@ -975,7 +975,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       <td className="py-4 px-4">
                         <button
                           onClick={() => setViewingItem(item)}
-                          className="relative w-12 h-12 rounded-xl overflow-hidden border border-purple-500/40 bg-[#060c18] group-hover:scale-105 transition shadow cursor-pointer block"
+                          className="relative w-12 h-12 rounded-xl overflow-hidden border border-purple-500/40 bg-white dark:bg-[#060c18] group-hover:scale-105 transition shadow cursor-pointer block"
                           title="Click to view 4K render"
                         >
                           <Image
@@ -986,7 +986,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             className="object-cover"
                           />
                           <div className="absolute inset-0 bg-black/30 group-hover:bg-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                            <Eye className="w-4 h-4 text-white" />
+                            <Eye className="w-4 h-4 text-slate-900 dark:text-white" />
                           </div>
                         </button>
                       </td>
@@ -995,10 +995,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       <td className="py-4 px-4">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-normal ${item.status === 'Completed'
-                              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                               : item.status === 'Processing'
-                                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 animate-pulse'
-                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                                ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40 animate-pulse'
+                                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                             }`}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-current" />
@@ -1012,7 +1012,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           {/* Edit Model & Session */}
                           <button
                             onClick={() => setEditingItem({ ...item })}
-                            className="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 hover:text-white transition cursor-pointer"
+                            className="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                             title="Edit AI Model & Shoot Parameters"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -1021,7 +1021,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           {/* View Full */}
                           <button
                             onClick={() => setViewingItem(item)}
-                            className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white transition cursor-pointer"
+                            className="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                             title="View Photoshoot Details"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -1030,7 +1030,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           {/* Delete Session */}
                           <button
                             onClick={() => setDeletingId(item.id)}
-                            className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 hover:text-rose-100 transition cursor-pointer"
+                            className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 hover:text-rose-100 transition cursor-pointer"
                             title="Delete Photoshoot"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1042,7 +1042,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
                   {filteredItems.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-slate-400">
+                      <td colSpan={7} className="py-12 text-center text-slate-500 dark:text-slate-400">
                         <div className="flex flex-col items-center justify-center space-y-2">
                           <AlertCircle className="w-8 h-8 text-slate-500" />
                           <span  className="text-sm">
@@ -1065,7 +1065,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 onPageChange={setCurrentPage}
                 itemLabel="sessions"
                 variant="inline"
-                className="border-white/[0.06] bg-white/[0.01]"
+                className="border-slate-200/80 dark:border-white/[0.06] bg-slate-100/80 dark:bg-white/[0.01]"
               />
             )}
           </div>
@@ -1076,11 +1076,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {activeTab === 'models' && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h2  className="text-lg text-white font-normal flex items-center gap-2">
-              <User className="w-5 h-5 text-purple-400" />
+            <h2  className="text-lg text-slate-900 dark:text-white font-normal flex items-center gap-2">
+              <User className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               Indian Virtual AI Models (Avatar Studio)
             </h2>
-            <p  className="text-xs text-slate-400 font-normal">
+            <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal">
               These models are selectable by client merchants for apparel, jewelry, and ethnic photoshoot campaigns.
             </p>
           </div>
@@ -1089,7 +1089,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {avatarModels.map((model) => (
               <div
                 key={model.id}
-                className="rounded-2xl border border-white/10 bg-[#081226]/90 p-4 space-y-3 shadow-md hover:border-purple-500/40 transition"
+                className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#081226]/90 p-4 space-y-3 shadow-md hover:border-purple-500/40 transition"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-purple-500/30">
@@ -1103,17 +1103,17 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   </div>
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center justify-between">
-                      <span  className="text-sm text-white font-normal truncate">
+                      <span  className="text-sm text-slate-900 dark:text-white font-normal truncate">
                         {model.name}
                       </span>
-                      <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full">
+                      <span className="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full">
                         Active
                       </span>
                     </div>
-                    <span  className="text-xs text-purple-300 font-normal block truncate">
+                    <span  className="text-xs text-purple-700 dark:text-purple-300 font-normal block truncate">
                       {model.style}
                     </span>
-                    <span  className="text-[11px] text-slate-400 font-normal block">
+                    <span  className="text-[11px] text-slate-500 dark:text-slate-400 font-normal block">
                       {model.gender} • {model.age}
                     </span>
                   </div>
@@ -1121,14 +1121,14 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {model.tags.map((t) => (
-                    <span key={t} className="text-[10px] bg-white/[0.05] text-slate-300 px-2 py-0.5 rounded-md">
+                    <span key={t} className="text-[10px] bg-slate-100/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md">
                       {t}
                     </span>
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
-                  <span  className="text-[10px] text-slate-400 font-normal">
+                <div className="pt-2 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between">
+                  <span  className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                     Model ID: {model.id}
                   </span>
                   <button
@@ -1136,7 +1136,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       setEditingModel({ ...model });
                       setModelTagsInput(model.tags.join(', '));
                     }}
-                    className="text-xs text-purple-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3 h-3" />
                     <span >Edit Model</span>
@@ -1147,11 +1147,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           </div>
 
           <div className="space-y-1 pt-4">
-            <h2  className="text-lg text-white font-normal flex items-center gap-2">
-              <Box className="w-5 h-5 text-purple-400" />
+            <h2  className="text-lg text-slate-900 dark:text-white font-normal flex items-center gap-2">
+              <Box className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               Commercial 3D Product Backdrops & Pedestals
             </h2>
-            <p  className="text-xs text-slate-400 font-normal">
+            <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal">
               Commercial studio scenes calibrated for e-commerce, packshots, and commercial advertising.
             </p>
           </div>
@@ -1160,7 +1160,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {PRODUCT_STYLES_LIST.map((style) => (
               <div
                 key={style.id}
-                className="rounded-2xl border border-white/10 bg-[#081226]/90 overflow-hidden shadow-md hover:border-purple-500/40 transition"
+                className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#081226]/90 overflow-hidden shadow-md hover:border-purple-500/40 transition"
               >
                 <div className="relative aspect-video w-full">
                   <Image
@@ -1170,18 +1170,18 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     unoptimized
                     className="object-cover"
                   />
-                  <span className="absolute top-2 left-2 text-[10px] bg-black/70 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
+                  <span className="absolute top-2 left-2 text-[10px] bg-black/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
                     {style.category}
                   </span>
-                  <span className="absolute top-2 right-2 text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2 right-2 text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                     Active
                   </span>
                 </div>
                 <div className="p-4 space-y-1.5">
-                  <span  className="text-sm text-white font-normal block">
+                  <span  className="text-sm text-slate-900 dark:text-white font-normal block">
                     {style.name}
                   </span>
-                  <p  className="text-xs text-slate-400 font-normal leading-relaxed">
+                  <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
                     {style.desc}
                   </p>
                 </div>
@@ -1193,25 +1193,25 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
       {/* EDIT MODAL: Admin can change product info AND switch which AI Model is selected! */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-purple-900/50 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-[#081226] border border-purple-900/50 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center">
-                  <Edit3 className="w-5 h-5 text-purple-300" />
+                  <Edit3 className="w-5 h-5 text-purple-700 dark:text-purple-300" />
                 </div>
                 <div>
-                  <h3  className="text-lg text-white font-normal">
+                  <h3  className="text-lg text-slate-900 dark:text-white font-normal">
                     Edit Photoshoot & AI Model Assignment
                   </h3>
-                  <p  className="text-xs text-slate-400 font-normal">
+                  <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                     Modify client details, swap the assigned AI model, or adjust prompt directives.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setEditingItem(null)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+                className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1221,7 +1221,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               {/* Product Title & Business */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label  className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Product Name
                   </label>
                   <input
@@ -1230,13 +1230,13 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, productName: e.target.value })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                     required
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label  className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Client Business Name
                   </label>
                   <input
@@ -1245,7 +1245,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, businessName: e.target.value })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                     required
                   />
                 </div>
@@ -1254,7 +1254,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               {/* Category & Status */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label  className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Product Category
                   </label>
                   <select
@@ -1262,7 +1262,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, productCategory: e.target.value })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                   >
                     <option value="Apparel & Clothing">Apparel & Clothing</option>
                     <option value="Jewellery">Jewellery</option>
@@ -1275,7 +1275,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 </div>
 
                 <div className="space-y-1">
-                  <label  className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Shoot Status
                   </label>
                   <select
@@ -1286,7 +1286,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                         status: e.target.value as ClientPhotoshootItem['status']
                       })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                   >
                     <option value="Completed">Completed</option>
                     <option value="Processing">Processing</option>
@@ -1296,14 +1296,14 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </div>
 
               {/* CRITICAL: Select Which AI Model is assigned! */}
-              <div className="space-y-2 pt-2 border-t border-white/[0.08]">
-                <label  className="text-xs text-purple-300 font-normal flex items-center justify-between">
+              <div className="space-y-2 pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
+                <label  className="text-xs text-purple-700 dark:text-purple-300 font-normal flex items-center justify-between">
                   <span>Selected AI Model / 3D Style</span>
-                  <span className="text-[10px] text-slate-400">Click any model below to reassign</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">Click any model below to reassign</span>
                 </label>
 
                 {editingItem.photoshootType === 'avatar' ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-[#060c18] rounded-2xl border border-white/10">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-white dark:bg-[#060c18] rounded-2xl border border-slate-200/80 dark:border-white/10">
                     {avatarModels.map((m) => {
                       const isSel = editingItem.selectedModelId === m.id;
                       return (
@@ -1318,8 +1318,8 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             });
                           }}
                           className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${isSel
-                              ? 'border-purple-400 bg-purple-600/30 text-white'
-                              : 'border-white/5 bg-[#081226]/80 text-slate-300 hover:border-white/20'
+                              ? 'border-purple-400 bg-purple-600/30 text-slate-900 dark:text-white'
+                              : 'border-slate-200/80 dark:border-white/5 bg-slate-100/80 dark:bg-white/95 dark:bg-[#081226]/80 text-slate-700 dark:text-slate-300 hover:border-slate-200/80 dark:hover:border-white/20'
                             }`}
                         >
                           <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0">
@@ -1329,17 +1329,17 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             <span  className="text-[11px] block truncate font-normal">
                               {m.name}
                             </span>
-                            <span  className="text-[9px] text-slate-400 block truncate font-normal">
+                            <span  className="text-[9px] text-slate-500 dark:text-slate-400 block truncate font-normal">
                               {m.style}
                             </span>
                           </div>
-                          {isSel && <Check className="w-3.5 h-3.5 text-purple-300 shrink-0" />}
+                          {isSel && <Check className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300 shrink-0" />}
                         </div>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-[#060c18] rounded-2xl border border-white/10">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-white dark:bg-[#060c18] rounded-2xl border border-slate-200/80 dark:border-white/10">
                     {PRODUCT_STYLES_LIST.map((s) => {
                       const isSel = editingItem.selectedModelId === s.id;
                       return (
@@ -1354,8 +1354,8 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             });
                           }}
                           className={`p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${isSel
-                              ? 'border-purple-400 bg-purple-600/30 text-white'
-                              : 'border-white/5 bg-[#081226]/80 text-slate-300 hover:border-white/20'
+                              ? 'border-purple-400 bg-purple-600/30 text-slate-900 dark:text-white'
+                              : 'border-slate-200/80 dark:border-white/5 bg-slate-100/80 dark:bg-white/95 dark:bg-[#081226]/80 text-slate-700 dark:text-slate-300 hover:border-slate-200/80 dark:hover:border-white/20'
                             }`}
                         >
                           <div className="relative w-8 h-8 rounded-xl overflow-hidden shrink-0">
@@ -1365,11 +1365,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             <span  className="text-[11px] block truncate font-normal">
                               {s.name}
                             </span>
-                            <span  className="text-[9px] text-slate-400 block truncate font-normal">
+                            <span  className="text-[9px] text-slate-500 dark:text-slate-400 block truncate font-normal">
                               {s.category}
                             </span>
                           </div>
-                          {isSel && <Check className="w-3.5 h-3.5 text-purple-300 shrink-0" />}
+                          {isSel && <Check className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300 shrink-0" />}
                         </div>
                       );
                     })}
@@ -1380,7 +1380,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               {/* Pose & Environment */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label  className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Model Pose / Camera Angle
                   </label>
                   <input
@@ -1389,12 +1389,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, modelPoseOrBackdrop: e.target.value })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label  className="text-xs text-slate-300 font-normal">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                     Lighting / Backdrop Environment
                   </label>
                   <input
@@ -1403,14 +1403,14 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, lightingOrEnvironment: e.target.value })
                     }
-                    className="w-full bg-[#060c18] border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                   />
                 </div>
               </div>
 
               {/* Prompt Directives */}
               <div className="space-y-1">
-                <label  className="text-xs text-slate-300 font-normal">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-normal">
                   AI Prompt & Raytracing Directives
                 </label>
                 <textarea
@@ -1419,16 +1419,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   onChange={(e) =>
                     setEditingItem({ ...editingItem, promptDirectives: e.target.value })
                   }
-                  className="w-full bg-[#060c18] border border-white/10 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                  className="w-full bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                 />
               </div>
 
               {/* Modal footer buttons */}
-              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300"
+                  className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-xs text-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </button>
@@ -1447,20 +1447,20 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
       {/* VIEW MODAL: Side-by-Side Product vs Rendered Output with Full Details */}
       {viewingItem && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-purple-900/50 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-[#081226] border border-purple-900/50 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div>
-                <span className="text-[10px] text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full uppercase">
+                <span className="text-[10px] text-purple-700 dark:text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full uppercase">
                   {viewingItem.photoshootType} Session Inspection
                 </span>
-                <h3  className="text-lg text-white font-normal mt-1">
+                <h3  className="text-lg text-slate-900 dark:text-white font-normal mt-1">
                   {viewingItem.productName}
                 </h3>
               </div>
               <button
                 onClick={() => setViewingItem(null)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+                className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1469,10 +1469,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             {/* Images: Raw Product vs Rendered Model Shoot */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <span  className="text-xs text-slate-400 font-normal">
+                <span  className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                   Original Raw Upload
                 </span>
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-white/10 bg-[#060c18]">
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#060c18]">
                   <Image
                     src={viewingItem.productRawImage}
                     alt="Raw Product"
@@ -1484,13 +1484,13 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </div>
 
               <div className="space-y-1.5">
-                <span  className="text-xs text-purple-300 font-normal flex items-center justify-between">
+                <span  className="text-xs text-purple-700 dark:text-purple-300 font-normal flex items-center justify-between">
                   <span>Rendered 4K Output (with {viewingItem.selectedModelName})</span>
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 rounded">
+                  <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 rounded">
                     4K Ultra-HD
                   </span>
                 </span>
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-purple-500/40 bg-[#060c18] shadow-lg">
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-purple-500/40 bg-white dark:bg-[#060c18] shadow-lg">
                   <Image
                     src={viewingItem.renderedOutputImage}
                     alt="Rendered 4K"
@@ -1503,41 +1503,41 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             </div>
 
             {/* Information Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#060c18] p-4 rounded-2xl border border-white/10 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white dark:bg-[#060c18] p-4 rounded-2xl border border-slate-200/80 dark:border-white/10 text-xs">
               <div>
-                <span  className="text-slate-400 block font-normal">Client Business</span>
-                <span  className="text-white block font-normal mt-0.5">{viewingItem.businessName}</span>
+                <span  className="text-slate-500 dark:text-slate-400 block font-normal">Client Business</span>
+                <span  className="text-slate-900 dark:text-white block font-normal mt-0.5">{viewingItem.businessName}</span>
               </div>
               <div>
-                <span  className="text-slate-400 block font-normal">Registered User</span>
-                <span  className="text-white block font-normal mt-0.5">{viewingItem.userName}</span>
+                <span  className="text-slate-500 dark:text-slate-400 block font-normal">Registered User</span>
+                <span  className="text-slate-900 dark:text-white block font-normal mt-0.5">{viewingItem.userName}</span>
               </div>
               <div>
-                <span  className="text-slate-400 block font-normal">Selected Model</span>
-                <span  className="text-purple-300 block font-normal mt-0.5">{viewingItem.selectedModelName}</span>
+                <span  className="text-slate-500 dark:text-slate-400 block font-normal">Selected Model</span>
+                <span  className="text-purple-700 dark:text-purple-300 block font-normal mt-0.5">{viewingItem.selectedModelName}</span>
               </div>
               <div>
-                <span  className="text-slate-400 block font-normal">Resolution & Canvas</span>
-                <span  className="text-white block font-normal mt-0.5">{viewingItem.aspectRatio} • {viewingItem.resolution}</span>
+                <span  className="text-slate-500 dark:text-slate-400 block font-normal">Resolution & Canvas</span>
+                <span  className="text-slate-900 dark:text-white block font-normal mt-0.5">{viewingItem.aspectRatio} • {viewingItem.resolution}</span>
               </div>
             </div>
 
             {/* Prompt preview */}
-            <div className="space-y-1 bg-[#060c18]/80 p-3.5 rounded-2xl border border-white/10 text-xs">
-              <span  className="text-slate-400 block font-normal">AI Prompt & Raytracing Instructions</span>
-              <p  className="text-slate-300 font-normal leading-relaxed mt-1">
+            <div className="space-y-1 bg-white/95 dark:bg-[#060c18]/80 p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/10 text-xs">
+              <span  className="text-slate-500 dark:text-slate-400 block font-normal">AI Prompt & Raytracing Instructions</span>
+              <p  className="text-slate-700 dark:text-slate-300 font-normal leading-relaxed mt-1">
                 {viewingItem.promptDirectives}
               </p>
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-between pt-2 border-t border-white/[0.08]">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
               <button
                 onClick={() => {
                   setEditingItem({ ...viewingItem });
                   setViewingItem(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 text-xs flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span >Edit Model or Details</span>
@@ -1563,17 +1563,17 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
       {/* DELETE CONFIRMATION MODAL */}
       {deletingId && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-[#081226] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
               <Trash2 className="w-6 h-6" />
             </div>
 
             <div className="space-y-1">
-              <h3  className="text-lg text-white font-normal">
+              <h3  className="text-lg text-slate-900 dark:text-white font-normal">
                 Delete Photoshoot Session?
               </h3>
-              <p  className="text-xs text-slate-300 font-normal leading-relaxed">
+              <p  className="text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed">
                 Are you sure you want to remove this client photoshoot and its assigned model data? This action cannot be undone.
               </p>
             </div>
@@ -1581,7 +1581,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             <div className="pt-2 flex items-center justify-end gap-3">
               <button
                 onClick={() => setDeletingId(null)}
-                className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-slate-300"
+                className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-xs text-slate-700 dark:text-slate-300"
               >
                 Cancel
               </button>
@@ -1599,24 +1599,24 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {/* Edit Virtual AI Model Modal */}
       {editingModel && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
           onClick={() => setEditingModel(null)}
         >
           <div
-            className="bg-[#0B101D] max-w-lg w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
+            className="bg-white dark:bg-[#0B101D] max-w-lg w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-purple-400" />
-                <h2 className="text-base font-semibold text-white">
+                <Edit3 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   Edit Virtual Model • {editingModel.id}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingModel(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1624,59 +1624,59 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
             <form onSubmit={handleSaveModelEdit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-slate-300 mb-1.5">Model Name *</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Model Name *</label>
                 <input
                   type="text"
                   required
                   value={editingModel.name}
                   onChange={(e) => setEditingModel({ ...editingModel, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1.5">Style / Specialization *</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Style / Specialization *</label>
                 <input
                   type="text"
                   required
                   value={editingModel.style}
                   onChange={(e) => setEditingModel({ ...editingModel, style: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 mb-1.5">Gender</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Gender</label>
                   <select
                     value={editingModel.gender}
                     onChange={(e) => setEditingModel({ ...editingModel, gender: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     <option value="Female">Female</option>
                     <option value="Male">Male</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 mb-1.5">Age Group</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Age Group</label>
                   <input
                     type="text"
                     required
                     value={editingModel.age}
                     onChange={(e) => setEditingModel({ ...editingModel, age: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1.5">Tags (comma separated)</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1.5">Tags (comma separated)</label>
                 <input
                   type="text"
                   value={modelTagsInput}
                   onChange={(e) => setModelTagsInput(e.target.value)}
                   placeholder="Silk Sarees, Indo-Western, Elegance"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1628] border border-white/10 focus:border-purple-500 text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none"
                 />
               </div>
 
@@ -1684,7 +1684,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <button
                   type="button"
                   onClick={() => setEditingModel(null)}
-                  className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-300 cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -44,7 +44,7 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#081226] flex">
+    <div className="min-h-screen bg-[#f4f7fb] dark:bg-[#081226] text-slate-900 dark:text-[#f8fafc] flex transition-colors duration-200">
       {/* Sidebar */}
       <Sidebar
         mobileOpen={mobileMenuOpen}

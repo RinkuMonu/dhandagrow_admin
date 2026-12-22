@@ -250,7 +250,7 @@ export default function SystemSettingsPage() {
   const activeCount = sidebarItems.filter((i) => i.enabled).length;
 
   return (
-    <div className="space-y-5 sm:space-y-6 pb-12 font-sans select-none text-slate-100">
+    <div className="space-y-5 sm:space-y-6 pb-12 font-sans select-none text-slate-900 dark:text-slate-100">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -258,10 +258,10 @@ export default function SystemSettingsPage() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl bg-[#0f172a]/95 border border-purple-500/40 text-purple-200 text-xs flex items-center justify-between sm:justify-start gap-2.5 shadow-2xl backdrop-blur-xl max-w-[calc(100vw-2rem)] sm:max-w-md"
+            className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl bg-white/95 dark:bg-[#0f172a]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs flex items-center justify-between sm:justify-start gap-2.5 shadow-2xl backdrop-blur-xl max-w-[calc(100vw-2rem)] sm:max-w-md"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="font-semibold truncate">{toastMessage}</span>
             </div>
           </motion.div>
@@ -272,14 +272,14 @@ export default function SystemSettingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Left: Icon + Title */}
         <div className="flex items-center gap-3 sm:gap-3.5">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0 shadow-lg shadow-purple-950/30">
-            <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 shadow-lg shadow-purple-950/30">
+            <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               System Settings
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
               Manage your admin panel settings, modules and configurations
             </p>
           </div>
@@ -289,9 +289,9 @@ export default function SystemSettingsPage() {
         <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <button
             onClick={handleResetToDefault}
-            className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-xl text-xs font-medium text-slate-300 bg-[#0f132f] hover:bg-[#161c42] border border-white/10 hover:border-white/20 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-sm active:scale-98"
+            className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#0f132f] hover:bg-slate-50 dark:hover:bg-[#161c42] border border-slate-200/80 dark:border-white/10 hover:border-slate-200/80 dark:hover:border-white/20 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-sm active:scale-98"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <RotateCcw className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
             <span className="truncate">Reset to Default</span>
           </button>
 
@@ -306,26 +306,26 @@ export default function SystemSettingsPage() {
       </div>
 
       {/* SECTION 1: Recommended Admin Sidebar */}
-      <div className="rounded-2xl bg-[#090d25]/90 border border-[#1d234d] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden">
+      <div className="rounded-2xl bg-white/95 dark:bg-[#090d25]/90 border border-slate-200 dark:border-[#1d234d] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-white/[0.06]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-slate-200/80 dark:border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
               <Star className="w-4.5 h-4.5 fill-purple-400/20" />
             </div>
             <div>
-              <h2 className="text-sm md:text-base font-semibold text-white">
+              <h2 className="text-sm md:text-base font-semibold text-slate-900 dark:text-white">
                 Recommended Admin Sidebar
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Essential menu items for your admin panel
               </p>
             </div>
           </div>
 
           {/* Active Pill Badge */}
-          <div className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-purple-950/60 text-purple-300 border border-purple-500/30 flex items-center gap-1.5 shadow-inner shrink-0">
-            <Check className="w-3.5 h-3.5 text-purple-400 stroke-[2.5]" />
+          <div className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30 flex items-center gap-1.5 shadow-inner shrink-0">
+            <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 stroke-[2.5]" />
             <span>{activeCount === sidebarItems.length ? 'Active' : `${activeCount}/${sidebarItems.length} Active`}</span>
           </div>
         </div>
@@ -337,18 +337,18 @@ export default function SystemSettingsPage() {
             return (
               <div
                 key={item.id}
-                className="p-3 sm:p-3.5 rounded-xl bg-[#111638]/70 hover:bg-[#141b44] border border-white/[0.06] hover:border-purple-500/30 transition-all flex items-center justify-between gap-3 group"
+                className="p-3 sm:p-3.5 rounded-xl bg-slate-50/90 dark:bg-[#111638]/70 hover:bg-slate-50 dark:hover:bg-[#141b44] border border-slate-200/80 dark:border-white/[0.06] hover:border-purple-500/30 transition-all flex items-center justify-between gap-3 group"
               >
                 {/* Icon + Titles */}
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0 group-hover:scale-105 group-hover:text-purple-300 transition-all">
+                  <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 group-hover:scale-105 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-all">
                     <Icon className="w-4.5 h-4.5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs font-semibold text-white block truncate">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">
                       {item.name}
                     </span>
-                    <span className="text-[11px] text-slate-400 block truncate mt-0.5">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate mt-0.5">
                       {item.desc}
                     </span>
                   </div>
@@ -376,18 +376,18 @@ export default function SystemSettingsPage() {
       </div>
 
       {/* SECTION 2: Core Admin Modules & Features */}
-      <div className="rounded-2xl bg-[#090d25]/90 border border-[#1d234d] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden">
+      <div className="rounded-2xl bg-white/95 dark:bg-[#090d25]/90 border border-slate-200 dark:border-[#1d234d] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-white/[0.06]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-slate-200/80 dark:border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
               <Zap className="w-4.5 h-4.5 fill-purple-400/20" />
             </div>
             <div>
-              <h2 className="text-sm md:text-base font-semibold text-white">
+              <h2 className="text-sm md:text-base font-semibold text-slate-900 dark:text-white">
                 Core Admin Modules & Features
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Powerful tools to manage and grow your platform
               </p>
             </div>
@@ -396,10 +396,10 @@ export default function SystemSettingsPage() {
           {/* View All Modules Button */}
           <button
             onClick={() => setActiveModal('view-all')}
-            className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg text-xs font-medium text-purple-200 bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/30 transition-all flex items-center gap-1.5 cursor-pointer group active:scale-98 shrink-0"
+            className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg text-xs font-medium text-purple-700 dark:text-purple-200 bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/30 transition-all flex items-center gap-1.5 cursor-pointer group active:scale-98 shrink-0"
           >
             <span>View All Modules</span>
-            <span className="text-purple-400 group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+            <span className="text-purple-600 dark:text-purple-400 group-hover:translate-x-0.5 transition-transform">&rarr;</span>
           </button>
         </div>
 
@@ -604,19 +604,19 @@ export default function SystemSettingsPage() {
                 <div
                   key={module.id}
                   onClick={() => setActiveModal(module.id)}
-                  className="p-3 sm:p-3.5 rounded-xl bg-[#111638]/70 hover:bg-[#161c47] border border-white/[0.06] hover:border-purple-500/40 transition-all flex items-start gap-2.5 sm:gap-3 cursor-pointer group shadow-sm active:scale-99"
+                  className="p-3 sm:p-3.5 rounded-xl bg-slate-50/90 dark:bg-[#111638]/70 hover:bg-slate-50 dark:hover:bg-[#161c47] border border-slate-200/80 dark:border-white/[0.06] hover:border-purple-500/40 transition-all flex items-start gap-2.5 sm:gap-3 cursor-pointer group shadow-sm active:scale-99"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0 group-hover:scale-110 group-hover:bg-purple-500/20 group-hover:text-purple-300 transition-all mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 group-hover:scale-110 group-hover:bg-purple-500/20 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-all mt-0.5">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold text-white block group-hover:text-purple-200 transition-colors truncate">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-white block group-hover:text-purple-700 dark:group-hover:text-purple-200 transition-colors truncate">
                         {module.name}
                       </span>
-                      <ArrowRight className="w-3 h-3 text-slate-500 opacity-0 group-hover:opacity-100 group-hover:text-purple-400 group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
+                      <ArrowRight className="w-3 h-3 text-slate-500 opacity-0 group-hover:opacity-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
                     </div>
-                    <span className="text-[11px] text-slate-400 block mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
                       {module.desc}
                     </span>
                   </div>
@@ -630,17 +630,17 @@ export default function SystemSettingsPage() {
       {/* INTERACTIVE MODAL DIALOGS FOR ALL MODULES */}
       <AnimatePresence>
         {activeModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/75 backdrop-blur-md overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-900/45 dark:bg-black/75 backdrop-blur-md overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-lg bg-[#0a0f2c] border border-purple-500/30 rounded-2xl p-4 sm:p-6 shadow-2xl relative text-slate-200 max-h-[90vh] overflow-y-auto my-auto"
+              className="w-full max-w-lg bg-white dark:bg-[#0a0f2c] border border-purple-500/30 rounded-2xl p-4 sm:p-6 shadow-2xl relative text-slate-800 dark:text-slate-200 max-h-[90vh] overflow-y-auto my-auto"
             >
               {/* Close Button */}
               <button
                 onClick={() => setActiveModal(null)}
-                className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -648,40 +648,40 @@ export default function SystemSettingsPage() {
               {/* Modal Contents based on activeModal */}
               {activeModal === 'general-settings' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Settings className="w-5 h-5 text-purple-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">General Platform Settings</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Settings className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">General Platform Settings</h3>
                   </div>
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="block text-slate-400 mb-1">Platform Brand Name</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Platform Brand Name</label>
                       <input
                         type="text"
                         defaultValue="DhandaGrow Admin"
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-400 mb-1">Default Timezone</label>
-                      <select className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500">
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Default Timezone</label>
+                      <select className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500">
                         <option>Asia/Kolkata (IST - UTC+05:30)</option>
                         <option>UTC (Coordinated Universal Time)</option>
                         <option>America/New_York (EST)</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-400 mb-1">Primary Currency</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Primary Currency</label>
                       <input
                         type="text"
                         defaultValue="INR (₹)"
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                       />
                     </div>
                   </div>
                   <div className="pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2">
                     <button
                       onClick={() => setActiveModal(null)}
-                      className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs bg-white/5 hover:bg-white/10 text-slate-300 text-center cursor-pointer"
+                      className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-center cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -700,18 +700,18 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'maintenance-lock' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Lock className="w-5 h-5 text-amber-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">Maintenance Lock Mode</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Maintenance Lock Mode</h3>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                     When active, public merchant signups and portal traffic are suspended with a friendly maintenance splash screen. Only administrators can authenticate.
                   </p>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-[#11173d] border border-white/10">
-                    <span className="text-xs font-semibold text-white">Maintenance Status</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white">Maintenance Status</span>
                     <button
                       onClick={() => setMaintenanceMode(!maintenanceMode)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold w-full sm:w-auto text-center cursor-pointer ${maintenanceMode ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-700/60 text-slate-300'
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold w-full sm:w-auto text-center cursor-pointer ${maintenanceMode ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40' : 'bg-slate-700/60 text-slate-700 dark:text-slate-300'
                         }`}
                     >
                       {maintenanceMode ? 'LOCKED / ACTIVE' : 'UNLOCKED / NORMAL'}
@@ -733,15 +733,15 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'security-alerts' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Bell className="w-5 h-5 text-purple-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">High-Priority Security Alerts</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Bell className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">High-Priority Security Alerts</h3>
                   </div>
                   <div className="space-y-3 text-xs">
-                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#11173d] border border-white/10">
+                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10">
                       <div className="min-w-0">
-                        <span className="font-semibold text-white block">Email Dispatch</span>
-                        <span className="text-slate-400 text-[11px] block">Send instant alert emails on brute force & anomalies</span>
+                        <span className="font-semibold text-slate-900 dark:text-white block">Email Dispatch</span>
+                        <span className="text-slate-500 dark:text-slate-400 text-[11px] block">Send instant alert emails on brute force & anomalies</span>
                       </div>
                       <button
                         onClick={() => setEmailAlerts(!emailAlerts)}
@@ -752,11 +752,11 @@ export default function SystemSettingsPage() {
                       </button>
                     </div>
                     <div>
-                      <label className="block text-slate-400 mb-1">Dispatch Alert Emails</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Dispatch Alert Emails</label>
                       <input
                         type="email"
                         defaultValue="security@dhandagrow.com"
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                       />
                     </div>
                   </div>
@@ -776,26 +776,26 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'roles-permissions' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Shield className="w-5 h-5 text-emerald-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">Admin Roles & Permissions</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Admin Roles & Permissions</h3>
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="p-3 rounded-xl bg-[#11173d] border border-white/10 flex items-center justify-between gap-2.5">
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2.5">
                       <div className="min-w-0">
-                        <span className="font-semibold text-white block truncate">Super Admin</span>
-                        <span className="text-slate-400 text-[11px] block truncate">vinod@dhandagrow.com</span>
+                        <span className="font-semibold text-slate-900 dark:text-white block truncate">Super Admin</span>
+                        <span className="text-slate-500 dark:text-slate-400 text-[11px] block truncate">vinod@dhandagrow.com</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30 shrink-0">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold border border-purple-500/30 shrink-0">
                         SUPER_ADMIN
                       </span>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#11173d] border border-white/10 flex items-center justify-between gap-2.5">
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2.5">
                       <div className="min-w-0">
-                        <span className="font-semibold text-white block truncate">Dev Operations</span>
-                        <span className="text-slate-400 text-[11px] block truncate">dev@dhandagrow.com</span>
+                        <span className="font-semibold text-slate-900 dark:text-white block truncate">Dev Operations</span>
+                        <span className="text-slate-500 dark:text-slate-400 text-[11px] block truncate">dev@dhandagrow.com</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-white/10 text-slate-300 font-bold shrink-0">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-slate-100/80 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-bold shrink-0">
                         ADMIN
                       </span>
                     </div>
@@ -813,31 +813,31 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'audit-logs' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <FileText className="w-5 h-5 text-purple-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">Audit Logs & Activity</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Audit Logs & Activity</h3>
                   </div>
                   <div className="space-y-2 text-xs max-h-56 overflow-y-auto pr-1">
-                    <div className="p-2.5 rounded-lg bg-[#11173d] border border-white/[0.06] flex items-center justify-between gap-2">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-white block font-medium truncate">Admin Login from 103.24.8.12</span>
-                        <span className="text-[10px] text-slate-400 block truncate">vinod@dhandagrow.com</span>
+                        <span className="text-slate-900 dark:text-white block font-medium truncate">Admin Login from 103.24.8.12</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">vinod@dhandagrow.com</span>
                       </div>
-                      <span className="text-[10px] text-emerald-400 shrink-0">Just now</span>
+                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0">Just now</span>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#11173d] border border-white/[0.06] flex items-center justify-between gap-2">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-white block font-medium truncate">Sidebar Module Configuration Saved</span>
-                        <span className="text-[10px] text-slate-400 block truncate">System Preferences</span>
+                        <span className="text-slate-900 dark:text-white block font-medium truncate">Sidebar Module Configuration Saved</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">System Preferences</span>
                       </div>
-                      <span className="text-[10px] text-slate-400 shrink-0">5 mins ago</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">5 mins ago</span>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#11173d] border border-white/[0.06] flex items-center justify-between gap-2">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-white block font-medium truncate">SU AI Backend Gateway Ping</span>
-                        <span className="text-[10px] text-slate-400 block truncate">FastAPI Port 8000</span>
+                        <span className="text-slate-900 dark:text-white block font-medium truncate">SU AI Backend Gateway Ping</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">FastAPI Port 8000</span>
                       </div>
-                      <span className="text-[10px] text-slate-400 shrink-0">12 mins ago</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">12 mins ago</span>
                     </div>
                   </div>
                   <div className="pt-3 flex justify-end">
@@ -853,22 +853,22 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'security-settings' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">Security & 2FA Policies</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Security & 2FA Policies</h3>
                   </div>
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="block text-slate-400 mb-1">Two-Factor Authentication (2FA)</label>
-                      <select className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500">
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Two-Factor Authentication (2FA)</label>
+                      <select className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500">
                         <option>Enforced for all Super Admins</option>
                         <option>Optional for all accounts</option>
                         <option>Strictly Enforced System-wide</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-400 mb-1">Session Inactivity Timeout</label>
-                      <select className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500">
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Session Inactivity Timeout</label>
+                      <select className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500">
                         <option>30 Minutes (Recommended)</option>
                         <option>1 Hour</option>
                         <option>4 Hours</option>
@@ -891,31 +891,31 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'api-config' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Code2 className="w-5 h-5 text-cyan-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">FastAPI & AI Integration</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Code2 className="w-5 h-5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">FastAPI & AI Integration</h3>
                   </div>
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="block text-slate-400 mb-1">SU AI Gateway Endpoint</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">SU AI Gateway Endpoint</label>
                       <input
                         type="text"
                         defaultValue="http://127.0.0.1:8000"
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 font-mono text-cyan-300 focus:outline-none focus:border-purple-500 text-xs"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 font-mono text-cyan-700 dark:text-cyan-300 focus:outline-none focus:border-purple-500 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-400 mb-1">Default AI Model</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Default AI Model</label>
                       <input
                         type="text"
                         defaultValue="gpt-4.1-mini"
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                       />
                     </div>
                     <div>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-400">AI Rate Limit per Merchant</span>
-                        <span className="text-purple-300 font-mono font-bold">{aiRateLimit} req / min</span>
+                        <span className="text-slate-500 dark:text-slate-400">AI Rate Limit per Merchant</span>
+                        <span className="text-purple-700 dark:text-purple-300 font-mono font-bold">{aiRateLimit} req / min</span>
                       </div>
                       <input
                         type="range"
@@ -936,7 +936,7 @@ export default function SystemSettingsPage() {
                           showToast('AI Gateway Ping: 42ms OK');
                         }, 900);
                       }}
-                      className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs bg-white/10 hover:bg-white/15 text-slate-200 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs bg-slate-100/80 dark:bg-white/10 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-800 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${testingBackend ? 'animate-spin' : ''}`} />
                       <span>{testingBackend ? 'Testing...' : 'Test Connection'}</span>
@@ -956,17 +956,17 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'templates' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Mail className="w-5 h-5 text-purple-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">Email & SMS Gateway Settings</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Mail className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Email & SMS Gateway Settings</h3>
                   </div>
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="block text-slate-400 mb-1">SMS / OTP Gateway Provider</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">SMS / OTP Gateway Provider</label>
                       <select
                         value={smsGateway}
                         onChange={(e) => setSmsGateway(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500 text-xs"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 text-xs"
                       >
                         <option value="Msg91 India">Msg91 India (Primary High-Deliverability)</option>
                         <option value="Twilio Global">Twilio Global</option>
@@ -974,11 +974,11 @@ export default function SystemSettingsPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-400 mb-1">Transactional Email Sender</label>
+                      <label className="block text-slate-500 dark:text-slate-400 mb-1">Transactional Email Sender</label>
                       <input
                         type="text"
                         defaultValue="noreply@dhandagrow.com"
-                        className="w-full px-3 py-2 rounded-xl bg-[#11173d] border border-white/10 text-white focus:outline-none focus:border-purple-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                       />
                     </div>
                   </div>
@@ -998,11 +998,11 @@ export default function SystemSettingsPage() {
 
               {activeModal === 'view-all' && (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/10 pr-8">
-                    <Zap className="w-5 h-5 text-purple-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-white">All Platform Admin Modules</h3>
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10 pr-8">
+                    <Zap className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">All Platform Admin Modules</h3>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Full catalog of 8 core administrative capabilities enabled on your panel:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 sm:max-h-64 overflow-y-auto pr-1">
@@ -1011,12 +1011,12 @@ export default function SystemSettingsPage() {
                       return (
                         <div
                           key={m.id}
-                          className="p-2.5 rounded-xl bg-[#11173d] border border-white/[0.06] flex items-center gap-2.5"
+                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#11173d] border border-slate-200/80 dark:border-white/[0.06] flex items-center gap-2.5"
                         >
-                          <Icon className="w-4 h-4 text-purple-400 shrink-0" />
+                          <Icon className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                           <div className="min-w-0">
-                            <span className="text-xs font-semibold text-white block truncate">{m.name}</span>
-                            <span className="text-[10px] text-slate-400 block truncate">{m.desc}</span>
+                            <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">{m.name}</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">{m.desc}</span>
                           </div>
                         </div>
                       );

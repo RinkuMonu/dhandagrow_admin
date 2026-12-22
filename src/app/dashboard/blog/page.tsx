@@ -308,7 +308,7 @@ export default function BlogCMSPage() {
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-purple-900/90 to-slate-900/95 border border-purple-500/40 text-white shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 duration-200">
-          <Sparkles className="w-4 h-4 text-purple-400 animate-spin" />
+          <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin" />
           <span className="text-xs font-medium tracking-wide">{toastMessage}</span>
         </div>
       )}
@@ -321,15 +321,15 @@ export default function BlogCMSPage() {
         {/* Left Hero Content */}
         <div className="space-y-2 relative z-10">
           {/* Pill Tag */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs">
-            <Monitor className="w-3.5 h-3.5 text-purple-400" />
-            <span style={{ fontWeight: 300 }} className="font-light text-white tracking-wide">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs">
+            <Monitor className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+            <span style={{ fontWeight: 300 }} className="font-light text-slate-900 dark:text-white tracking-wide">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
           </div>
 
           {/* Title - Single Line & Pure White */}
           <h1 
             style={{ fontWeight: 300 }} 
-            className="text-2xl sm:text-3xl text-white font-light !font-light tracking-wide whitespace-nowrap"
+            className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light !font-light tracking-wide whitespace-nowrap"
           >
             Blog &amp; Content Management
           </h1>
@@ -351,10 +351,10 @@ export default function BlogCMSPage() {
               backgroundColor: '#081226',
               fontWeight: 300 
             }}
-            className="p-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-purple-400 hover:text-white shadow-[0_0_16px_rgba(168,85,247,0.3)] transition cursor-pointer"
+            className="p-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white shadow-[0_0_16px_rgba(168,85,247,0.3)] transition cursor-pointer"
             title="Refresh Articles"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-300' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-700 dark:text-purple-300' : ''}`} />
           </button>
 
           <button
@@ -367,10 +367,10 @@ export default function BlogCMSPage() {
               backgroundColor: '#081226',
               fontWeight: 300 
             }}
-            className="px-6 py-2.5 rounded-full bg-[#081226] border border-purple-500 hover:border-purple-400 text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+            className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Plus className="w-4 h-4 text-purple-400" />
-            <span style={{ fontWeight: 300 }} className="font-light !font-light text-white">New Article</span>
+            <Plus className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <span style={{ fontWeight: 300 }} className="font-light !font-light text-slate-900 dark:text-white">New Article</span>
           </button>
         </div>
       </div>
@@ -378,15 +378,15 @@ export default function BlogCMSPage() {
       {/* 4 Metric KPI Cards - Standalone Row matching Image 2 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
         {/* Card 1: Total Articles */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0b1c3e] via-[#091530] to-[#081226] border border-blue-500/30 hover:border-blue-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-[#0b1c3e] via-[#091530] to-slate-100 dark:to-[#081226] border border-blue-500/30 hover:border-blue-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-500/25 border border-blue-400/30 flex items-center justify-center text-blue-400 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-blue-500/25 border border-blue-400/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Total Articles</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Total Articles</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
                   {stats.total || posts.length}
                 </div>
               </div>
@@ -397,7 +397,7 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="8" r="3" fill="#38bdf8" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-light" style={{ fontWeight: 300 }}>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             <span>
               {(() => {
@@ -413,15 +413,15 @@ export default function BlogCMSPage() {
         </div>
 
         {/* Card 2: Live & Published */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#092a2a] via-[#071d22] to-[#081226] border border-emerald-500/30 hover:border-emerald-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-[#092a2a] via-[#071d22] to-slate-100 dark:to-[#081226] border border-emerald-500/30 hover:border-emerald-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Radio className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Live &amp; Published</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Live &amp; Published</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
                   {stats.published}
                 </div>
               </div>
@@ -432,22 +432,22 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="6" r="3" fill="#10b981" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-light" style={{ fontWeight: 300 }}>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             <span>{stats.total > 0 ? Math.round((stats.published / stats.total) * 100) : 0}% publish rate</span>
           </div>
         </div>
 
         {/* Card 3: Editorial Drafts */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#2a1c0d] via-[#1c140a] to-[#081226] border border-amber-500/30 hover:border-amber-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-[#2a1c0d] via-[#1c140a] to-slate-100 dark:to-[#081226] border border-amber-500/30 hover:border-amber-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                 <Edit3 className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Editorial Drafts</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Editorial Drafts</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
                   {stats.drafts}
                 </div>
               </div>
@@ -465,15 +465,15 @@ export default function BlogCMSPage() {
         </div>
 
         {/* Card 4: Total Readers */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#250d38] via-[#180a26] to-[#081226] border border-purple-500/30 hover:border-purple-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-[#250d38] via-[#180a26] to-slate-100 dark:to-[#081226] border border-purple-500/30 hover:border-purple-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-purple-500/25 border border-purple-400/30 flex items-center justify-center text-purple-400 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-purple-500/25 border border-purple-400/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-300 font-light block whitespace-nowrap">Total Readers</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Total Readers</span>
+                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
                   {(stats.total_views ?? 0).toLocaleString()}
                 </div>
               </div>
@@ -484,7 +484,7 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="10" r="3" fill="#a855f7" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-light" style={{ fontWeight: 300 }}>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             <span>{stats.published > 0 ? Math.round((stats.total_views || 0) / stats.published).toLocaleString() : 0} avg views / post</span>
           </div>
@@ -492,22 +492,22 @@ export default function BlogCMSPage() {
       </div>
 
       {/* Filter & Control Bar - Pill Shape matching Image 2 */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-[#0a142e]/70 border border-white/10 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-[#0a142e]/70 border border-slate-200/80 dark:border-white/10 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Search input with rounded-full pill */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search blogs by title, keywords, or author..."
             style={{ fontWeight: 300 }}
-            className="w-full pl-11 pr-10 py-2.5 rounded-full bg-[#081226] border border-white/15 focus:border-purple-500/60 text-white placeholder-slate-400 text-xs font-light transition-all outline-none"
+            className="w-full pl-11 pr-10 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 focus:border-purple-500/60 text-slate-900 dark:text-white placeholder-slate-400 text-xs font-light transition-all outline-none"
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -517,14 +517,14 @@ export default function BlogCMSPage() {
         {/* Right: Filters & View Switcher */}
         <div className="flex items-center gap-3 flex-wrap">
           {/* Status Tabs Pills */}
-          <div className="flex items-center p-1 rounded-full bg-[#081226] border border-white/10 text-xs">
+          <div className="flex items-center p-1 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-xs">
             <button
               onClick={() => setStatusFilter('all')}
               style={{ fontWeight: 300 }}
               className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               All
@@ -535,7 +535,7 @@ export default function BlogCMSPage() {
               className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
                 statusFilter === 'published'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Published
@@ -546,7 +546,7 @@ export default function BlogCMSPage() {
               className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
                 statusFilter === 'draft'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Drafts
@@ -558,21 +558,21 @@ export default function BlogCMSPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             style={{ fontWeight: 300 }}
-            className="px-4 py-2 rounded-full bg-[#081226] border border-white/10 text-white text-xs font-light outline-none focus:border-purple-500/50 cursor-pointer"
+            className="px-4 py-2 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-light outline-none focus:border-purple-500/50 cursor-pointer"
           >
             {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat} className="bg-slate-900 text-white">
+              <option key={cat} value={cat} className="bg-white dark:bg-slate-900 text-white">
                 {cat === 'All' ? 'All Categories' : cat}
               </option>
             ))}
           </select>
 
           {/* View mode toggle */}
-          <div className="flex items-center p-1 rounded-2xl bg-[#081226] border border-white/10 text-xs">
+          <div className="flex items-center p-1 rounded-2xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-xs">
             <button
               onClick={() => setViewMode('grid')}
               className={`p-2 rounded-xl transition cursor-pointer ${
-                viewMode === 'grid' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-400 hover:text-white'
+                viewMode === 'grid' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Grid View"
             >
@@ -581,7 +581,7 @@ export default function BlogCMSPage() {
             <button
               onClick={() => setViewMode('table')}
               className={`p-2 rounded-xl transition cursor-pointer ${
-                viewMode === 'table' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-400 hover:text-white'
+                viewMode === 'table' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="List View"
             >
@@ -597,16 +597,16 @@ export default function BlogCMSPage() {
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="glass-card rounded-3xl overflow-hidden border-white/5 h-80 animate-pulse bg-white/[0.02]"
+              className="glass-card rounded-3xl overflow-hidden border-slate-200/80 dark:border-white/5 h-80 animate-pulse bg-slate-100/80 dark:bg-white/[0.02]"
             />
           ))}
         </div>
       ) : posts.length === 0 ? (
         /* Empty State */
-        <div className="glass-card p-12 text-center rounded-3xl border-white/10 max-w-lg mx-auto my-12 space-y-4">
+        <div className="glass-card p-12 text-center rounded-3xl border-slate-200/80 dark:border-white/10 max-w-lg mx-auto my-12 space-y-4">
           <BookOpen className="w-12 h-12 text-purple-400/60 mx-auto" />
-          <h3 className="text-lg font-bold text-white">No Articles Found</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">No Articles Found</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {search || categoryFilter !== 'All' || statusFilter !== 'all'
               ? 'No articles match your active filter criteria.'
               : 'Your editorial blog database is currently empty.'}
@@ -636,7 +636,7 @@ export default function BlogCMSPage() {
               className="group glass-card rounded-3xl overflow-hidden border-white/10 hover:border-purple-500/40 transition-all duration-300 flex flex-col cursor-pointer hover:shadow-2xl hover:shadow-purple-900/20 bg-gradient-to-b from-white/[0.03] to-transparent transform hover:-translate-y-1"
             >
               {/* Cover Image */}
-              <div className="relative h-48 w-full overflow-hidden bg-slate-900">
+              <div className="relative h-48 w-full overflow-hidden bg-white dark:bg-slate-900">
                 <img
                   src={
                     post.coverImage ||
@@ -651,7 +651,7 @@ export default function BlogCMSPage() {
                       'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=800&auto=format&fit=crop&q=80';
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081226] via-transparent to-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#081226] via-transparent to-black/30" />
 
                 {/* Status Badge */}
                 <div className="absolute top-3 left-3">
@@ -659,8 +659,8 @@ export default function BlogCMSPage() {
                     onClick={(e) => handleToggleStatus(post, e)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide backdrop-blur-md cursor-pointer transition ${
                       post.published
-                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30'
-                        : 'bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30'
+                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30'
+                        : 'bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30'
                     }`}
                     title="Click to toggle status"
                   >
@@ -675,20 +675,20 @@ export default function BlogCMSPage() {
 
                 {/* Category Pill */}
                 <div className="absolute top-3 right-3">
-                  <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-purple-300 text-[10px] font-semibold">
+                  <span className="px-2.5 py-1 rounded-full bg-slate-100/70 dark:bg-black/60 backdrop-blur-md border border-slate-200/80 dark:border-white/20 text-purple-700 dark:text-purple-300 text-[10px] font-semibold">
                     {post.category}
                   </span>
                 </div>
 
                 {/* Read time */}
-                <div className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] text-slate-300 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-purple-400" />
+                <div className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300 font-medium">
+                  <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   <span>{post.readTime || post.read_time || '5 min read'}</span>
                 </div>
 
                 {/* Views Counter */}
-                <div className="absolute bottom-3 right-3 flex items-center gap-1 text-[11px] text-slate-300 font-medium bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">
-                  <Eye className="w-3.5 h-3.5 text-cyan-400" />
+                <div className="absolute bottom-3 right-3 flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300 font-medium bg-slate-100/70 dark:bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">
+                  <Eye className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                   <span>{(post.views || 0).toLocaleString()}</span>
                 </div>
               </div>
@@ -696,25 +696,25 @@ export default function BlogCMSPage() {
               {/* Card Body */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="font-bold text-white text-base group-hover:text-purple-300 transition line-clamp-2 leading-snug">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-purple-700 dark:group-hover:text-purple-300 transition line-clamp-2 leading-snug">
                     {post.title}
                   </h3>
-                  <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                     {post.excerpt}
                   </p>
                 </div>
 
                 {/* Author & Actions Bar */}
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+                <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-[10px] font-bold text-purple-200">
+                    <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-[10px] font-bold text-purple-700 dark:text-purple-200">
                       {(post.author || 'D')[0]}
                     </div>
                     <div>
-                      <div className="text-[11px] font-semibold text-white leading-tight">
+                      <div className="text-[11px] font-semibold text-slate-900 dark:text-white leading-tight">
                         {post.author}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString() : 'Recent'}
                       </div>
                     </div>
@@ -723,14 +723,14 @@ export default function BlogCMSPage() {
                   <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => handleOpenEdit(post)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition"
+                      className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
                       title="Edit Article"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setDeletingPostId(post.id)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition"
+                      className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-rose-500/20 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition"
                       title="Delete Article"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -743,11 +743,11 @@ export default function BlogCMSPage() {
         </div>
       ) : (
         /* Table View */
-        <div className="glass-card rounded-3xl overflow-hidden border-white/10 shadow-2xl">
+        <div className="glass-card rounded-3xl overflow-hidden border-slate-200/80 dark:border-white/10 shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/10 bg-white/[0.02] text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-4 px-5">Article & Title</th>
                   <th className="py-4 px-4">Category</th>
                   <th className="py-4 px-4">Author</th>
@@ -756,16 +756,16 @@ export default function BlogCMSPage() {
                   <th className="py-4 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/5">
                 {paginatedPosts.map((post) => (
                   <tr
                     key={post.id}
                     onClick={() => setReadingPost(post)}
-                    className="hover:bg-white/[0.04] transition cursor-pointer group"
+                    className="hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition cursor-pointer group"
                   >
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-10 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-white/10">
+                        <div className="w-12 h-10 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shrink-0 border border-white/10">
                           <img
                             src={
                               post.coverImage ||
@@ -778,10 +778,10 @@ export default function BlogCMSPage() {
                           />
                         </div>
                         <div>
-                          <div className="font-semibold text-white group-hover:text-purple-300 transition line-clamp-1 max-w-md">
+                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition line-clamp-1 max-w-md">
                             {post.title}
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                             /{post.slug}
                           </div>
                         </div>
@@ -789,19 +789,19 @@ export default function BlogCMSPage() {
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[10px] font-medium">
+                      <span className="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium">
                         {post.category}
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <div className="text-white font-medium">{post.author}</div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-slate-900 dark:text-white font-medium">{post.author}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         {post.readTime || post.read_time || '5 min'}
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-cyan-400">
+                    <td className="py-3.5 px-4 font-mono text-cyan-600 dark:text-cyan-400">
                       {(post.views || 0).toLocaleString()}
                     </td>
 
@@ -810,8 +810,8 @@ export default function BlogCMSPage() {
                         onClick={() => handleToggleStatus(post)}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition ${
                           post.published
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25'
-                            : 'bg-amber-500/15 border-amber-500/30 text-amber-400 hover:bg-amber-500/25'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25'
+                            : 'bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25'
                         }`}
                       >
                         <span
@@ -827,21 +827,21 @@ export default function BlogCMSPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setReadingPost(post)}
-                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition"
+                          className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
                           title="Preview Article"
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleOpenEdit(post)}
-                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition"
+                          className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
                           title="Edit"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => setDeletingPostId(post.id)}
-                          className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition"
+                          className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-rose-500/20 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -869,12 +869,12 @@ export default function BlogCMSPage() {
 
       {/* CREATE / EDIT ARTICLE MODAL */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative w-full max-w-3xl glass-card rounded-3xl border-white/20 p-6 sm:p-8 bg-[#0a1226] text-white shadow-2xl my-8 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div className="relative w-full max-w-3xl glass-card rounded-3xl border-slate-200/80 dark:border-white/20 p-6 sm:p-8 bg-white dark:bg-[#0a1226] text-slate-900 dark:text-white shadow-2xl my-8 max-h-[90vh] flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-purple-400" />
+                <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 <h2 className="text-lg font-bold">
                   {editingPost ? 'Edit Article' : 'Compose New Article'}
                 </h2>
@@ -884,7 +884,7 @@ export default function BlogCMSPage() {
                   setShowAddModal(false);
                   setEditingPost(null);
                 }}
-                className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition"
+                className="p-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -894,7 +894,7 @@ export default function BlogCMSPage() {
             <form onSubmit={handleSavePost} className="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
               {/* Title */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Article Title *
                 </label>
                 <input
@@ -903,14 +903,14 @@ export default function BlogCMSPage() {
                   value={formData.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   placeholder="e.g. 5 AI Strategies Indian Boutiques Use to 3x Sales"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs outline-none"
                 />
               </div>
 
               {/* Slug & Category Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     URL Slug
                   </label>
                   <input
@@ -918,18 +918,18 @@ export default function BlogCMSPage() {
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                     placeholder="auto-generated-slug"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs font-mono outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs font-mono outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     Category *
                   </label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs outline-none cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs outline-none cursor-pointer"
                   >
                     {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
                       <option key={cat} value={cat}>
@@ -942,7 +942,7 @@ export default function BlogCMSPage() {
 
               {/* Cover Image URL + Preview */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Cover Image URL
                 </label>
                 <div className="flex gap-2">
@@ -951,11 +951,11 @@ export default function BlogCMSPage() {
                     value={formData.cover_image}
                     onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
                     placeholder="https://images.unsplash.com/photo-..."
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs outline-none"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs outline-none"
                   />
                 </div>
                 {formData.cover_image && (
-                  <div className="mt-2 h-28 rounded-xl overflow-hidden border border-white/10 relative">
+                  <div className="mt-2 h-28 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/10 relative">
                     <img
                       src={formData.cover_image}
                       alt="Preview"
@@ -971,7 +971,7 @@ export default function BlogCMSPage() {
 
               {/* Excerpt */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Short Excerpt / Meta Summary *
                 </label>
                 <textarea
@@ -980,36 +980,36 @@ export default function BlogCMSPage() {
                   value={formData.excerpt}
                   onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
                   placeholder="A concise 2-sentence summary that grabs readers and ranks on Google..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs outline-none"
                 />
               </div>
 
               {/* Author & Read Time */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     Author Name
                   </label>
                   <input
                     type="text"
                     value={formData.author}
                     onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     Author Title
                   </label>
                   <input
                     type="text"
                     value={formData.author_role}
                     onChange={(e) => setFormData({ ...formData, author_role: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                     Read Time
                   </label>
                   <input
@@ -1017,14 +1017,14 @@ export default function BlogCMSPage() {
                     value={formData.read_time}
                     onChange={(e) => setFormData({ ...formData, read_time: e.target.value })}
                     placeholder="e.g. 5 min read"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs outline-none"
                   />
                 </div>
               </div>
 
               {/* Tags */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Tags (comma-separated)
                 </label>
                 <input
@@ -1032,13 +1032,13 @@ export default function BlogCMSPage() {
                   value={formData.tags}
                   onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
                   placeholder="WhatsAppMarketing, RetailGrowth, IndianSellers"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs outline-none"
                 />
               </div>
 
               {/* Full Content Markdown */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Article Body (Markdown Supported) *
                 </label>
                 <textarea
@@ -1047,7 +1047,7 @@ export default function BlogCMSPage() {
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="# Article Headline&#10;&#10;Write comprehensive article paragraphs, bullet points, and guides..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs font-mono outline-none leading-relaxed"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs font-mono outline-none leading-relaxed"
                 />
               </div>
 
@@ -1058,9 +1058,9 @@ export default function BlogCMSPage() {
                     type="checkbox"
                     checked={formData.published}
                     onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-white/20"
+                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-white dark:bg-slate-900 border-white/20"
                   />
-                  <span className="text-xs text-white font-medium">Publish immediately (Live)</span>
+                  <span className="text-xs text-slate-900 dark:text-white font-medium">Publish immediately (Live)</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -1068,18 +1068,18 @@ export default function BlogCMSPage() {
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-white/20"
+                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-white dark:bg-slate-900 border-white/20"
                   />
-                  <span className="text-xs text-white font-medium">Featured on Home</span>
+                  <span className="text-xs text-slate-900 dark:text-white font-medium">Featured on Home</span>
                 </label>
               </div>
 
               {/* Footer Actions */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-end gap-3 shrink-0">
+              <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition"
+                  className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
                 >
                   Cancel
                 </button>
@@ -1103,24 +1103,24 @@ export default function BlogCMSPage() {
 
       {/* SLIDE-OVER ARTICLE READER DRAWER */}
       {readingPost && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/70 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
           <div
             className="fixed inset-0"
             onClick={() => setReadingPost(null)}
           />
 
-          <div className="relative w-full max-w-2xl bg-[#09142e] border-l border-white/10 h-full overflow-y-auto flex flex-col z-10 shadow-2xl animate-in slide-in-from-right duration-300">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-[#09142e] border-l border-slate-200/80 dark:border-white/10 h-full overflow-y-auto flex flex-col z-10 shadow-2xl animate-in slide-in-from-right duration-300">
             {/* Header */}
-            <div className="sticky top-0 z-20 p-4 sm:p-5 border-b border-white/10 bg-[#09142e]/90 backdrop-blur-md flex items-center justify-between">
+            <div className="sticky top-0 z-20 p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#09142e]/90 backdrop-blur-md flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-semibold">
+                <span className="px-2.5 py-1 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-semibold">
                   {readingPost.category}
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     readingPost.published
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-amber-500/20 text-amber-300'
+                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   {readingPost.published ? 'Published' : 'Draft'}
@@ -1130,14 +1130,14 @@ export default function BlogCMSPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleOpenEdit(readingPost)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white text-xs transition"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs transition"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit</span>
                 </button>
                 <button
                   onClick={() => setReadingPost(null)}
-                  className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition"
+                  className="p-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1147,7 +1147,7 @@ export default function BlogCMSPage() {
             {/* Reader Content */}
             <div className="p-6 sm:p-8 space-y-6">
               {/* Cover Image */}
-              <div className="rounded-2xl overflow-hidden border border-white/10 h-64 sm:h-72 w-full bg-slate-900">
+              <div className="rounded-2xl overflow-hidden border border-white/10 h-64 sm:h-72 w-full bg-white dark:bg-slate-900">
                 <img
                   src={
                     readingPost.coverImage ||
@@ -1162,47 +1162,47 @@ export default function BlogCMSPage() {
 
               {/* Title & Metadata */}
               <div className="space-y-3">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">
                   {readingPost.title}
                 </h1>
 
-                <div className="flex items-center gap-4 text-xs text-slate-400 flex-wrap pt-1">
+                <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 flex-wrap pt-1">
                   <div className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-purple-400" />
-                    <span className="text-white font-medium">{readingPost.author}</span>
+                    <User className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                    <span className="text-slate-900 dark:text-white font-medium">{readingPost.author}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-purple-400" />
+                    <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     <span>{readingPost.readTime || readingPost.read_time || '5 min read'}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-cyan-400" />
+                    <Eye className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                     <span>{(readingPost.views || 0).toLocaleString()} views</span>
                   </div>
                 </div>
               </div>
 
               {/* Excerpt callout */}
-              <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-200 text-xs italic leading-relaxed">
+              <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-200 text-xs italic leading-relaxed">
                 "{readingPost.excerpt}"
               </div>
 
               {/* Body */}
-              <div className="prose prose-invert prose-sm max-w-none text-slate-300 leading-relaxed space-y-4 whitespace-pre-line border-t border-white/10 pt-6">
+              <div className="prose prose-invert prose-sm max-w-none text-slate-700 dark:text-slate-300 leading-relaxed space-y-4 whitespace-pre-line border-t border-slate-200/80 dark:border-white/10 pt-6">
                 {readingPost.content}
               </div>
 
               {/* Tags */}
               {readingPost.tags && readingPost.tags.length > 0 && (
-                <div className="pt-6 border-t border-white/10">
-                  <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <div className="pt-6 border-t border-slate-200/80 dark:border-white/10">
+                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                     Tagged Topics
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {readingPost.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-[11px] font-mono"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-mono"
                       >
                         #{tag}
                       </span>
@@ -1217,19 +1217,19 @@ export default function BlogCMSPage() {
 
       {/* DELETE CONFIRMATION DIALOG */}
       {deletingPostId && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full border-rose-500/30 bg-[#0d1629] text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full border-rose-500/30 bg-white dark:bg-[#0d1629] text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-white">Delete Article?</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Delete Article?</h3>
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               Are you sure you want to delete this blog post from both MongoDB and the backend? This action cannot be undone.
             </p>
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => setDeletingPostId(null)}
-                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition"
+                className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
               >
                 Cancel
               </button>

@@ -196,19 +196,19 @@ export default function SendNotificationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-xl bg-[#0B1120] border border-purple-500/30 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 dark:bg-black/75 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150">
+      <div className="w-full max-w-xl bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-purple-500/30 rounded-2xl shadow-2xl dark:shadow-black/70 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 bg-[#0d1526] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0d1526] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
               <Send className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-white leading-tight">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">
                 Send Notification
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Dispatch targeted alerts, offers, or updates to user accounts
               </p>
             </div>
@@ -217,7 +217,7 @@ export default function SendNotificationModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -226,8 +226,8 @@ export default function SendNotificationModal({
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto purple-scrollbar">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 dark:text-rose-400" />
               <span>{error}</span>
             </div>
           )}
@@ -236,25 +236,25 @@ export default function SendNotificationModal({
           {initialUser ? (
             <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-purple-600/15 dark:bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0">
                   <UserIcon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-white truncate">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                     {initialUser.name}
                   </div>
-                  <div className="text-[11px] text-slate-400 truncate font-mono">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate font-mono">
                     {initialUser.email || initialUser.id}
                   </div>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30 shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 shrink-0">
                 Direct User
               </span>
             </div>
           ) : (
             <div className="space-y-2.5">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Target Audience
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -270,8 +270,8 @@ export default function SendNotificationModal({
                     onClick={() => setTarget(opt.id as AudienceType)}
                     className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                       target === opt.id
-                        ? 'bg-purple-600/25 border-purple-500 text-white shadow-sm shadow-purple-900/40'
-                        : 'bg-[#081020] border-white/10 text-slate-400 hover:text-white hover:border-white/20'
+                        ? 'bg-purple-600 text-white border-purple-600 dark:bg-purple-600/25 dark:border-purple-500 dark:text-white shadow-sm shadow-purple-500/20 dark:shadow-purple-900/40'
+                        : 'bg-slate-50 dark:bg-[#081020] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20'
                     }`}
                   >
                     {opt.id === 'single_user' ? (
@@ -287,19 +287,19 @@ export default function SendNotificationModal({
               {target === 'single_user' && (
                 <div className="space-y-2 pt-1">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                       placeholder="Search user by name, email or ID..."
-                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#070b14] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
                     />
                   </div>
                   <select
                     value={selectedUserId}
                     onChange={(e) => setSelectedUserId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#070b14] border border-white/10 text-xs text-white focus:outline-none focus:border-purple-500/60"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60"
                   >
                     <option value="">
                       {loadingUsers ? 'Loading users...' : '-- Select Recipient User --'}
@@ -318,13 +318,13 @@ export default function SendNotificationModal({
           {/* Dropdowns Row: Message Type + Module/Feature */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Message Type
               </label>
               <select
                 value={messageType}
                 onChange={(e) => setMessageType(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#070b14] border border-white/10 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
               >
                 {MESSAGE_TYPE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -335,13 +335,13 @@ export default function SendNotificationModal({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Feature / Module
               </label>
               <select
                 value={module}
                 onChange={(e) => handleModuleChange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#070b14] border border-white/10 text-xs text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500/60 cursor-pointer"
               >
                 {MODULE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -355,10 +355,10 @@ export default function SendNotificationModal({
           {/* Title / Subject */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Title / Subject
               </label>
-              <span className="text-[10px] text-slate-500">Optional (auto-fills if empty)</span>
+              <span className="text-[10px] text-slate-400 dark:text-slate-500">Optional (auto-fills if empty)</span>
             </div>
             <input
               type="text"
@@ -366,17 +366,17 @@ export default function SendNotificationModal({
               onChange={(e) => setTitle(e.target.value)}
               placeholder={suggestedTitle}
               maxLength={180}
-              className="w-full px-3 py-2.5 rounded-xl bg-[#070b14] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
             />
           </div>
 
           {/* Message Body */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Message <span className="text-rose-400">*</span>
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Message <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
-              <span className="text-[10px] text-slate-500 font-mono">{message.length}/1000</span>
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{message.length}/1000</span>
             </div>
             <textarea
               value={message}
@@ -385,17 +385,17 @@ export default function SendNotificationModal({
               maxLength={1000}
               required
               placeholder="Write your notification message for the user..."
-              className="w-full px-3 py-2.5 rounded-xl bg-[#070b14] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 resize-none"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500/60 resize-none"
             />
           </div>
 
           {/* Action URL */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Deep Link / Action URL
               </label>
-              <span className="text-[10px] text-purple-400 flex items-center gap-1">
+              <span className="text-[10px] text-purple-600 dark:text-purple-400 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" /> Auto-mapped to module
               </span>
             </div>
@@ -407,17 +407,17 @@ export default function SendNotificationModal({
                 setActionUrlEdited(true);
               }}
               placeholder="/dashboard"
-              className="w-full px-3 py-2 rounded-xl bg-[#070b14] border border-white/10 text-xs text-slate-300 font-mono placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-mono placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500/60"
             />
           </div>
 
           {/* Footer Buttons */}
-          <div className="pt-2 border-t border-white/10 flex items-center justify-end gap-2.5">
+          <div className="pt-2 border-t border-slate-200 dark:border-white/10 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={sending}
-              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 transition cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
