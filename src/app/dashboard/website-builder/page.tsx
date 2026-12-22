@@ -35,7 +35,8 @@ import {
   Building2,
   User,
   Zap,
-  Tag
+  Tag,
+  MoreVertical
 } from 'lucide-react';
 
 const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
@@ -224,8 +225,29 @@ export default function WebsiteBuilderManagementPage() {
   // Delete State
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Options Menu
-  const [openOptionsId, setOpenOptionsId] = useState<string | null>(null);
+  // Floating Action Menu
+  const [openActionMenu, setOpenActionMenu] = useState<{
+    site: ClientWebsite;
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!openActionMenu) return;
+    const close = () => setOpenActionMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenActionMenu(null);
+    };
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openActionMenu]);
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -402,7 +424,7 @@ export default function WebsiteBuilderManagementPage() {
       {toastMessage && (
         <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 bg-white dark:bg-[#0f1d3a] border border-purple-500/50 text-slate-900 dark:text-white px-4 sm:px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span style={{ fontWeight: 300 }} className="font-light">{toastMessage}</span>
+          <span  className="font-normal">{toastMessage}</span>
         </div>
       )}
 
@@ -410,9 +432,9 @@ export default function WebsiteBuilderManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 text-xs flex-wrap">
-            <span className="text-slate-500 dark:text-slate-400 font-light whitespace-nowrap">Digital Storefronts</span>
+            <span className="text-slate-500 dark:text-slate-400 font-normal whitespace-nowrap">Digital Storefronts</span>
             <span className="text-slate-600">›</span>
-            <span className="text-purple-700 dark:text-purple-300 font-light flex items-center gap-1.5 whitespace-nowrap">
+            <span className="text-purple-700 dark:text-purple-300 font-normal flex items-center gap-1.5 whitespace-nowrap">
               <Globe className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
               Website Builder Management
             </span>
@@ -420,7 +442,7 @@ export default function WebsiteBuilderManagementPage() {
               AI SITE ENGINE
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-slate-900 dark:text-white tracking-tight break-words">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white tracking-tight break-words">
             Website Builder Management
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
@@ -437,7 +459,7 @@ export default function WebsiteBuilderManagementPage() {
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
               TOTAL CLIENT STORES
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-semibold block">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
               {websites.length}
             </span>
             <div className="pt-1.5 space-y-0.5">
@@ -465,20 +487,20 @@ export default function WebsiteBuilderManagementPage() {
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
               LIVE & PUBLISHED
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-semibold block">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
               {liveCount}
             </span>
             <div className="pt-2 sm:pt-3">
-              <span className="text-xs text-teal-400 font-medium block">
+              <span className="text-xs text-teal-600 dark:text-teal-400 font-medium block">
                 98.98% Global Uptime
               </span>
             </div>
           </div>
           <div className="flex flex-col items-end shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 shadow-sm">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-sm">
               <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-teal-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
+            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-teal-600 dark:text-teal-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
               <path d="M 2 16 Q 16 19 32 15 T 52 14 T 68 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
@@ -490,7 +512,7 @@ export default function WebsiteBuilderManagementPage() {
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
               CUSTOM DOMAINS
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-semibold block">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
               {customDomainCount}
             </span>
             <div className="pt-2 sm:pt-3">
@@ -515,7 +537,7 @@ export default function WebsiteBuilderManagementPage() {
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
               STORE TRAFFIC
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-semibold block">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
               184.2K
             </span>
             <div className="pt-2 sm:pt-3">
@@ -618,18 +640,18 @@ export default function WebsiteBuilderManagementPage() {
       </div>
 
       {/* Client Websites Directory Table */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0c1222] border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-2xl">
-        <div className="overflow-x-auto purple-scrollbar w-full">
-          <table className="min-w-[880px] w-full text-left text-xs border-collapse">
+      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0c1222] border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl">
+        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar w-full">
+          <table className="min-w-[740px] lg:min-w-0 lg:table-fixed w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#080d19]/80 text-slate-500 dark:text-slate-400 font-normal">
-                <th className="py-3.5 px-4 font-normal">Storefront & Thumbnail</th>
-                <th className="py-3.5 px-4 font-normal">Merchant & Owner</th>
-                <th className="py-3.5 px-4 font-normal">Live Domain & SSL</th>
-                <th className="py-3.5 px-4 font-normal">AI Template & Pages</th>
-                <th className="py-3.5 px-4 font-normal">Traffic & Orders</th>
-                <th className="py-3.5 px-4 font-normal">Status</th>
-                <th className="py-3.5 px-4 font-normal text-right pr-6">Actions</th>
+              <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#080d19]/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <th className="py-3.5 pl-4 pr-2.5 whitespace-nowrap">Storefront</th>
+                <th className="py-3.5 px-2.5 w-[15%] whitespace-nowrap">Merchant</th>
+                <th className="py-3.5 px-2.5 whitespace-nowrap">Domain &amp; SSL</th>
+                <th className="py-3.5 px-2.5 w-[16%] whitespace-nowrap">Template</th>
+                <th className="py-3.5 px-2.5 w-[11%] whitespace-nowrap">Traffic</th>
+                <th className="py-3.5 px-2.5 w-[106px] whitespace-nowrap">Status</th>
+                <th className="py-3.5 pl-2 pr-4 w-[78px] text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
@@ -637,10 +659,10 @@ export default function WebsiteBuilderManagementPage() {
                 return (
                   <tr key={site.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition-colors group">
                     {/* Storefront & Thumbnail */}
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-3">
+                    <td className="py-3 pl-4 pr-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         {site.isAvatarThumb ? (
-                          <div className="relative w-11 h-11 rounded-full overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#08101e]">
+                          <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#08101e]">
                             <Image
                               src={site.thumbnailUrl}
                               alt={site.storeTitle}
@@ -650,7 +672,7 @@ export default function WebsiteBuilderManagementPage() {
                             />
                           </div>
                         ) : (
-                          <div className="relative w-14 h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#08101e]">
+                          <div className="relative w-12 h-9 rounded-lg overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#08101e]">
                             <Image
                               src={site.thumbnailUrl}
                               alt={site.storeTitle}
@@ -660,27 +682,42 @@ export default function WebsiteBuilderManagementPage() {
                             />
                           </div>
                         )}
-                        <div className="space-y-1 min-w-0 max-w-[220px]">
-                          <span className="text-slate-900 dark:text-white font-medium text-xs sm:text-sm block truncate">
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <span
+                            title={site.storeTitle}
+                            className="text-slate-900 dark:text-white font-semibold text-xs block truncate"
+                          >
                             {site.storeTitle}
                           </span>
                           {site.industry === 'Retail & Grocery' && (
-                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                            <span
+                              title={site.industry}
+                              className="inline-block max-w-full truncate text-[10px] font-medium px-2 py-0.5 rounded-full bg-purple-500/15 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-500/30"
+                            >
                               {site.industry}
                             </span>
                           )}
                           {site.industry === 'Organic & Grocery' && (
-                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                            <span
+                              title={site.industry}
+                              className="inline-block max-w-full truncate text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                            >
                               {site.industry}
                             </span>
                           )}
                           {site.industry === 'Electronics' && (
-                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                            <span
+                              title={site.industry}
+                              className="inline-block max-w-full truncate text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-500/30"
+                            >
                               {site.industry}
                             </span>
                           )}
                           {!['Retail & Grocery', 'Organic & Grocery', 'Electronics'].includes(site.industry) && (
-                            <span className="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-300 border border-slate-200 dark:border-slate-700">
+                            <span
+                              title={site.industry}
+                              className="inline-block max-w-full truncate text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                            >
                               {site.industry}
                             </span>
                           )}
@@ -689,144 +726,129 @@ export default function WebsiteBuilderManagementPage() {
                     </td>
 
                     {/* Merchant & Owner */}
-                    <td className="py-4 px-4">
-                      <div className="space-y-0.5">
-                        <span className="text-slate-900 dark:text-white font-medium block text-xs">
+                    <td className="py-3 px-2.5">
+                      <div className="space-y-0.5 min-w-0">
+                        <span
+                          title={site.businessName}
+                          className="text-slate-900 dark:text-white font-semibold block text-xs truncate"
+                        >
                           {site.businessName}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
+                        <span
+                          title={site.userName}
+                          className="text-slate-500 dark:text-slate-400 block text-[11px] truncate"
+                        >
                           {site.userName}
                         </span>
                       </div>
                     </td>
 
                     {/* Live Domain & SSL */}
-                    <td className="py-4 px-4 max-w-[200px]">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 text-xs text-slate-900 dark:text-white">
+                    <td className="py-3 px-2.5">
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="flex items-center gap-1.5 text-xs text-slate-900 dark:text-white min-w-0">
                           {site.hasSSL ? (
                             <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           ) : (
                             <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                           )}
-                          <span className="truncate">{site.subdomain}</span>
+                          <span title={site.subdomain} className="truncate">{site.subdomain}</span>
                         </div>
                         {site.customDomain && (
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
                             <Globe className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                            <span className="truncate">{site.customDomain}</span>
+                            <span title={site.customDomain} className="truncate">{site.customDomain}</span>
                           </div>
                         )}
                       </div>
                     </td>
 
                     {/* AI Template & Pages */}
-                    <td className="py-4 px-4">
-                      <div className="space-y-0.5">
-                        <span className="text-slate-900 dark:text-white font-medium block text-xs">
+                    <td className="py-3 px-2.5">
+                      <div className="space-y-0.5 min-w-0">
+                        <span
+                          title={site.templateName}
+                          className="text-slate-900 dark:text-white font-semibold block text-xs truncate"
+                        >
                           {site.templateName}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
+                        <span className="text-slate-500 dark:text-slate-400 block text-[11px] truncate">
                           {site.pagesCount} Active Pages
                         </span>
                       </div>
                     </td>
 
                     {/* Traffic & Orders */}
-                    <td className="py-4 px-4">
-                      <div className="space-y-0.5">
-                        <span className="text-slate-900 dark:text-white font-medium block text-xs">
+                    <td className="py-3 px-2.5">
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-slate-900 dark:text-white font-semibold block text-xs truncate">
                           {site.monthlyVisitors} visits
                         </span>
                         {site.totalOrders > 0 ? (
-                          <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-medium block">
-                            +{site.totalOrders} WhatsApp Orders
+                          <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-medium block truncate">
+                            +{site.totalOrders} orders
                           </span>
                         ) : null}
                       </div>
                     </td>
 
                     {/* Status */}
-                    <td className="py-4 px-4">
+                    <td className="py-3 px-2.5">
                       {site.status === 'Live' && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                           Live
                         </span>
                       )}
                       {site.status === 'Deploying' && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                           Deploying
                         </span>
                       )}
                       {site.status === 'Draft' && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0" />
                           Draft
                         </span>
                       )}
                       {site.status !== 'Live' && site.status !== 'Deploying' && site.status !== 'Draft' && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
                           {site.status}
                         </span>
                       )}
                     </td>
 
-                    {/* Actions (Stacked: Edit Site / Options) */}
-                    <td className="py-4 px-4 text-right">
-                      <div className="flex flex-col gap-1.5 w-24 ml-auto relative">
-                        <button
-                          onClick={() => setEditingSite({ ...site })}
-                          className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#121a30] hover:bg-slate-50 dark:hover:bg-[#1a2544] text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 text-xs font-normal transition text-center cursor-pointer"
-                        >
-                          Edit Site
-                        </button>
-                        <div className="relative">
-                          <button
-                            onClick={() => setOpenOptionsId(openOptionsId === site.id ? null : site.id)}
-                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#121a30] hover:bg-slate-50 dark:hover:bg-[#1a2544] text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 text-xs font-normal transition text-center cursor-pointer"
-                          >
-                            Options
-                          </button>
-
-                          {openOptionsId === site.id && (
-                            <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-[#0c1427] border border-purple-500/30 shadow-2xl z-40 py-1.5 backdrop-blur-md">
-                              <button
-                                onClick={() => {
-                                  setPreviewingSite(site);
-                                  setOpenOptionsId(null);
-                                }}
-                                className="w-full px-3 py-1.5 text-left text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-purple-500/20 flex items-center gap-2 transition cursor-pointer"
-                              >
-                                <Eye className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                                Live Preview
-                              </button>
-                              <a
-                                href={`https://${site.customDomain || site.subdomain}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenOptionsId(null)}
-                                className="w-full px-3 py-1.5 text-left text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-purple-500/20 flex items-center gap-2 transition cursor-pointer"
-                              >
-                                <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                                Open Live Store
-                              </a>
-                              <button
-                                onClick={() => {
-                                  setDeletingId(site.id);
-                                  setOpenOptionsId(null);
-                                }}
-                                className="w-full px-3 py-1.5 text-left text-xs text-rose-700 dark:text-rose-300 hover:text-rose-100 hover:bg-rose-500/20 flex items-center gap-2 transition cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                                Delete Store
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                    {/* Actions: 3-dot dropdown trigger */}
+                    <td className="py-3 pl-2 pr-4 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (openActionMenu?.site.id === site.id) {
+                            setOpenActionMenu(null);
+                            return;
+                          }
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const menuWidth = 180;
+                          const openUp = window.innerHeight - rect.bottom < 190;
+                          setOpenActionMenu({
+                            site,
+                            top: openUp ? rect.top - 6 : rect.bottom + 6,
+                            left: Math.max(
+                              8,
+                              Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)
+                            ),
+                            openUp,
+                          });
+                        }}
+                        className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 hover:border-purple-500/40 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
+                        title="Storefront actions"
+                        aria-label={`Actions for ${site.storeTitle}`}
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
                     </td>
                   </tr>
                 );
@@ -837,7 +859,7 @@ export default function WebsiteBuilderManagementPage() {
                   <td colSpan={7} className="py-12 text-center text-slate-500 dark:text-slate-400">
                     <div className="flex flex-col items-center justify-center space-y-2">
                       <AlertCircle className="w-8 h-8 text-slate-500" />
-                      <span className="text-sm font-light">
+                      <span className="text-sm font-normal">
                         No storefronts found matching your search filters.
                       </span>
                     </div>
@@ -871,14 +893,14 @@ export default function WebsiteBuilderManagementPage() {
               <div className="space-y-0.5 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <h3 style={{ fontWeight: 300 }} className="text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white font-light truncate">
+                  <h3  className="text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white font-bold truncate">
                     {previewingSite.storeTitle}
                   </h3>
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full uppercase">
                     {previewingSite.status}
                   </span>
                 </div>
-                <p style={{ fontWeight: 300 }} className="text-xs text-slate-500 dark:text-slate-400 font-light truncate">
+                <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal truncate">
                   https://{previewingSite.customDomain || previewingSite.subdomain}
                 </p>
               </div>
@@ -895,7 +917,7 @@ export default function WebsiteBuilderManagementPage() {
                     }`}
                   >
                     <Laptop className="w-3.5 h-3.5" />
-                    <span style={{ fontWeight: 300 }} className="hidden sm:inline">Desktop</span>
+                    <span  className="hidden sm:inline">Desktop</span>
                   </button>
                   <button
                     onClick={() => setPreviewDevice('tablet')}
@@ -906,7 +928,7 @@ export default function WebsiteBuilderManagementPage() {
                     }`}
                   >
                     <Tablet className="w-3.5 h-3.5" />
-                    <span style={{ fontWeight: 300 }} className="hidden sm:inline">Tablet</span>
+                    <span  className="hidden sm:inline">Tablet</span>
                   </button>
                   <button
                     onClick={() => setPreviewDevice('mobile')}
@@ -917,7 +939,7 @@ export default function WebsiteBuilderManagementPage() {
                     }`}
                   >
                     <Smartphone className="w-3.5 h-3.5" />
-                    <span style={{ fontWeight: 300 }} className="hidden sm:inline">Mobile</span>
+                    <span  className="hidden sm:inline">Mobile</span>
                   </button>
                 </div>
 
@@ -970,7 +992,7 @@ export default function WebsiteBuilderManagementPage() {
                   <h2 className="text-xl sm:text-2xl font-normal leading-tight max-w-xl">
                     {previewingSite.storeTitle}
                   </h2>
-                  <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-lg font-light">
+                  <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-lg font-normal">
                     {previewingSite.tagline}
                   </p>
                   <div className="mt-4 flex items-center gap-2">
@@ -1048,10 +1070,10 @@ export default function WebsiteBuilderManagementPage() {
                   <Edit3 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-700 dark:text-purple-300" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-slate-900 dark:text-white font-light">
+                  <h3  className="text-base sm:text-lg text-slate-900 dark:text-white font-bold">
                     Edit Storefront Configuration
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-light">
+                  <p  className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-normal">
                     Modify domain, AI template, brand theme colors, and publication status.
                   </p>
                 </div>
@@ -1067,7 +1089,7 @@ export default function WebsiteBuilderManagementPage() {
             <form onSubmit={handleSaveEdit} className="space-y-3.5 sm:space-y-4">
               {/* Title & Tagline */}
               <div className="space-y-1">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Storefront Title
                 </label>
                 <input
@@ -1080,7 +1102,7 @@ export default function WebsiteBuilderManagementPage() {
               </div>
 
               <div className="space-y-1">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Tagline / Catchphrase
                 </label>
                 <input
@@ -1094,7 +1116,7 @@ export default function WebsiteBuilderManagementPage() {
               {/* Subdomain & Custom Domain */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     DhandaGrow Subdomain
                   </label>
                   <input
@@ -1107,7 +1129,7 @@ export default function WebsiteBuilderManagementPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     Custom Domain (Optional)
                   </label>
                   <input
@@ -1123,7 +1145,7 @@ export default function WebsiteBuilderManagementPage() {
               {/* Template & Status */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     AI Storefront Template
                   </label>
                   <select
@@ -1141,7 +1163,7 @@ export default function WebsiteBuilderManagementPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     Publication Status
                   </label>
                   <select
@@ -1164,7 +1186,7 @@ export default function WebsiteBuilderManagementPage() {
 
               {/* WhatsApp Checkout Phone */}
               <div className="space-y-1">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   WhatsApp Orders Direct Contact
                 </label>
                 <input
@@ -1185,8 +1207,8 @@ export default function WebsiteBuilderManagementPage() {
                 </button>
                 <button
                   type="submit"
-                  style={{ background: SIGNATURE_GRADIENT, fontWeight: 300 }}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-light transition text-center cursor-pointer"
+                  style={{ background: SIGNATURE_GRADIENT }}
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-semibold transition text-center cursor-pointer"
                 >
                   Save Storefront Settings
                 </button>
@@ -1206,10 +1228,10 @@ export default function WebsiteBuilderManagementPage() {
                   <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-slate-900 dark:text-white font-light">
+                  <h3  className="text-base sm:text-lg text-slate-900 dark:text-white font-bold">
                     Deploy AI Storefront for Client
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-light">
+                  <p  className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-normal">
                     Create a responsive e-commerce storefront with WhatsApp checkout in seconds.
                   </p>
                 </div>
@@ -1224,7 +1246,7 @@ export default function WebsiteBuilderManagementPage() {
 
             <form onSubmit={handleDeployNew} className="space-y-3.5 sm:space-y-4">
               <div className="space-y-1">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Client Business
                 </label>
                 <select
@@ -1240,7 +1262,7 @@ export default function WebsiteBuilderManagementPage() {
               </div>
 
               <div className="space-y-1">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Storefront Name
                 </label>
                 <input
@@ -1254,7 +1276,7 @@ export default function WebsiteBuilderManagementPage() {
               </div>
 
               <div className="space-y-1">
-                <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Subdomain Name
                 </label>
                 <div className="flex items-center bg-white dark:bg-[#060c18] border border-slate-200/80 dark:border-white/10 rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs text-slate-900 dark:text-white">
@@ -1272,7 +1294,7 @@ export default function WebsiteBuilderManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     AI Storefront Template
                   </label>
                   <select
@@ -1288,7 +1310,7 @@ export default function WebsiteBuilderManagementPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light">
+                  <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     Industry Category
                   </label>
                   <select
@@ -1314,8 +1336,8 @@ export default function WebsiteBuilderManagementPage() {
                 </button>
                 <button
                   type="submit"
-                  style={{ background: SIGNATURE_GRADIENT, fontWeight: 300 }}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-light transition text-center cursor-pointer"
+                  style={{ background: SIGNATURE_GRADIENT }}
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-md font-semibold transition text-center cursor-pointer"
                 >
                   Deploy Storefront
                 </button>
@@ -1334,10 +1356,10 @@ export default function WebsiteBuilderManagementPage() {
             </div>
 
             <div className="space-y-1">
-              <h3 style={{ fontWeight: 300 }} className="text-base sm:text-lg text-slate-900 dark:text-white font-light">
+              <h3  className="text-base sm:text-lg text-slate-900 dark:text-white font-bold">
                 Delete Storefront?
               </h3>
-              <p style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light leading-relaxed">
+              <p  className="text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed">
                 Are you sure you want to permanently delete this client website? Custom domains and catalogs associated with this storefront will be unlinked.
               </p>
             </div>
@@ -1351,12 +1373,74 @@ export default function WebsiteBuilderManagementPage() {
               </button>
               <button
                 onClick={() => handleDelete(deletingId)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-light shadow-lg shadow-rose-600/30 transition text-center cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-normal shadow-lg shadow-rose-600/30 transition text-center cursor-pointer"
               >
                 Delete Permanently
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating 3-Dot Storefront Action Menu */}
+      {openActionMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            top: openActionMenu.top,
+            left: openActionMenu.left,
+            transform: openActionMenu.openUp ? 'translateY(-100%)' : undefined,
+          }}
+          className="fixed z-[80] w-44 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-purple-500/35 shadow-xl py-1.5 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setEditingSite({ ...openActionMenu.site });
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 transition cursor-pointer font-medium"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Edit Site</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setPreviewingSite(openActionMenu.site);
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Live Preview</span>
+          </button>
+
+          <a
+            href={`https://${openActionMenu.site.customDomain || openActionMenu.site.subdomain}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpenActionMenu(null)}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Open Live Store</span>
+          </a>
+
+          <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeletingId(openActionMenu.site.id);
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer font-medium"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete Store</span>
+          </button>
         </div>
       )}
     </div>

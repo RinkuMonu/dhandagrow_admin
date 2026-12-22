@@ -315,29 +315,26 @@ export default function BlogCMSPage() {
 
       {/* Hero Header Card - #081226 Solid Background with Pure White Text & Purple Border Button */}
       <div 
-        style={{ backgroundColor: '#081226' }}
-        className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
+              className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
       >
         {/* Left Hero Content */}
         <div className="space-y-2 relative z-10">
           {/* Pill Tag */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs">
             <Monitor className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-            <span style={{ fontWeight: 300 }} className="font-light text-slate-900 dark:text-white tracking-wide">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
+            <span  className="font-normal text-slate-900 dark:text-white tracking-wide">DHANDAGROW BLOG &amp; CONTENT ENGINE</span>
           </div>
 
           {/* Title - Single Line & Pure White */}
           <h1 
-            style={{ fontWeight: 300 }} 
-            className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light !font-light tracking-wide whitespace-nowrap"
+              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide whitespace-nowrap"
           >
             Blog &amp; Content Management
           </h1>
 
           {/* Subtitle */}
           <p 
-            style={{ fontWeight: 300 }} 
-            className="text-xs sm:text-sm text-white/90 font-light !font-light max-w-2xl leading-relaxed"
+              className="text-xs sm:text-sm text-slate-600 dark:text-white/90 font-normal max-w-2xl leading-relaxed"
           >
             Create, publish, and manage SEO-optimized guides, retail strategies, and AI automation tutorials directly across the live DhandaGrow portal.
           </p>
@@ -347,11 +344,7 @@ export default function BlogCMSPage() {
         <div className="flex items-center gap-3 shrink-0 relative z-10">
           <button
             onClick={fetchPosts}
-            style={{ 
-              backgroundColor: '#081226',
-              fontWeight: 300 
-            }}
-            className="p-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white shadow-[0_0_16px_rgba(168,85,247,0.3)] transition cursor-pointer"
+              className="p-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white shadow-[0_0_16px_rgba(168,85,247,0.3)] transition cursor-pointer"
             title="Refresh Articles"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-700 dark:text-purple-300' : ''}`} />
@@ -363,14 +356,10 @@ export default function BlogCMSPage() {
               resetForm();
               setShowAddModal(true);
             }}
-            style={{ 
-              backgroundColor: '#081226',
-              fontWeight: 300 
-            }}
-            className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-medium shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            <span style={{ fontWeight: 300 }} className="font-light !font-light text-slate-900 dark:text-white">New Article</span>
+            <span  className="font-normal text-slate-900 dark:text-white">New Article</span>
           </button>
         </div>
       </div>
@@ -378,15 +367,15 @@ export default function BlogCMSPage() {
       {/* 4 Metric KPI Cards - Standalone Row matching Image 2 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
         {/* Card 1: Total Articles */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#0b1c3e] via-[#091530] to-slate-100 dark:to-[#081226] border border-blue-500/30 hover:border-blue-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0b1c3e] via-slate-50 dark:via-[#091530] to-slate-100 dark:to-[#081226] border border-blue-500/30 hover:border-blue-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-500/25 border border-blue-400/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Total Articles</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal block whitespace-nowrap">Total Articles</span>
+                <div  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-tight mt-0.5">
                   {stats.total || posts.length}
                 </div>
               </div>
@@ -397,7 +386,7 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="8" r="3" fill="#38bdf8" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-normal" >
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             <span>
               {(() => {
@@ -413,15 +402,15 @@ export default function BlogCMSPage() {
         </div>
 
         {/* Card 2: Live & Published */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#092a2a] via-[#071d22] to-slate-100 dark:to-[#081226] border border-emerald-500/30 hover:border-emerald-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#092a2a] via-slate-50 dark:via-[#071d22] to-slate-100 dark:to-[#081226] border border-emerald-500/30 hover:border-emerald-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Radio className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Live &amp; Published</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal block whitespace-nowrap">Live &amp; Published</span>
+                <div  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-tight mt-0.5">
                   {stats.published}
                 </div>
               </div>
@@ -432,22 +421,22 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="6" r="3" fill="#10b981" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-normal" >
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             <span>{stats.total > 0 ? Math.round((stats.published / stats.total) * 100) : 0}% publish rate</span>
           </div>
         </div>
 
         {/* Card 3: Editorial Drafts */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#2a1c0d] via-[#1c140a] to-slate-100 dark:to-[#081226] border border-amber-500/30 hover:border-amber-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#2a1c0d] via-slate-50 dark:via-[#1c140a] to-slate-100 dark:to-[#081226] border border-amber-500/30 hover:border-amber-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                 <Edit3 className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Editorial Drafts</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal block whitespace-nowrap">Editorial Drafts</span>
+                <div  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-tight mt-0.5">
                   {stats.drafts}
                 </div>
               </div>
@@ -458,22 +447,22 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="15" r="3" fill="#f59e0b" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-400/90 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-400/90 font-normal" >
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             <span>{stats.total > 0 ? Math.round((stats.drafts / stats.total) * 100) : 0}% in drafts</span>
           </div>
         </div>
 
         {/* Card 4: Total Readers */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#250d38] via-[#180a26] to-slate-100 dark:to-[#081226] border border-purple-500/30 hover:border-purple-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#250d38] via-slate-50 dark:via-[#180a26] to-slate-100 dark:to-[#081226] border border-purple-500/30 hover:border-purple-500/60 p-4.5 relative overflow-hidden shadow-lg transition-all group">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-purple-500/25 border border-purple-400/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light block whitespace-nowrap">Total Readers</span>
-                <div style={{ fontWeight: 300 }} className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light font-mono tracking-tight leading-tight mt-0.5">
+                <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal block whitespace-nowrap">Total Readers</span>
+                <div  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-tight mt-0.5">
                   {(stats.total_views ?? 0).toLocaleString()}
                 </div>
               </div>
@@ -484,7 +473,7 @@ export default function BlogCMSPage() {
               <circle cx="100" cy="10" r="3" fill="#a855f7" />
             </svg>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-light" style={{ fontWeight: 300 }}>
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-normal" >
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             <span>{stats.published > 0 ? Math.round((stats.total_views || 0) / stats.published).toLocaleString() : 0} avg views / post</span>
           </div>
@@ -501,8 +490,7 @@ export default function BlogCMSPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search blogs by title, keywords, or author..."
-            style={{ fontWeight: 300 }}
-            className="w-full pl-11 pr-10 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 focus:border-purple-500/60 text-slate-900 dark:text-white placeholder-slate-400 text-xs font-light transition-all outline-none"
+              className="w-full pl-11 pr-10 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 focus:border-purple-500/60 text-slate-900 dark:text-white placeholder-slate-400 text-xs font-normal transition-all outline-none"
           />
           {search && (
             <button
@@ -520,8 +508,7 @@ export default function BlogCMSPage() {
           <div className="flex items-center p-1 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-xs">
             <button
               onClick={() => setStatusFilter('all')}
-              style={{ fontWeight: 300 }}
-              className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full font-normal transition-all cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -531,8 +518,7 @@ export default function BlogCMSPage() {
             </button>
             <button
               onClick={() => setStatusFilter('published')}
-              style={{ fontWeight: 300 }}
-              className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full font-normal transition-all cursor-pointer ${
                 statusFilter === 'published'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -542,8 +528,7 @@ export default function BlogCMSPage() {
             </button>
             <button
               onClick={() => setStatusFilter('draft')}
-              style={{ fontWeight: 300 }}
-              className={`px-4 py-1.5 rounded-full font-light transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full font-normal transition-all cursor-pointer ${
                 statusFilter === 'draft'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/30'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -557,8 +542,7 @@ export default function BlogCMSPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            style={{ fontWeight: 300 }}
-            className="px-4 py-2 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-light outline-none focus:border-purple-500/50 cursor-pointer"
+              className="px-4 py-2 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-normal outline-none focus:border-purple-500/50 cursor-pointer"
           >
             {CATEGORIES.map((cat) => (
               <option key={cat} value={cat} className="bg-white dark:bg-slate-900 text-white">
@@ -696,7 +680,7 @@ export default function BlogCMSPage() {
               {/* Card Body */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-purple-700 dark:group-hover:text-purple-300 transition line-clamp-2 leading-snug">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition line-clamp-2 leading-snug">
                     {post.title}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
@@ -778,7 +762,7 @@ export default function BlogCMSPage() {
                           />
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition line-clamp-1 max-w-md">
+                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition line-clamp-1 max-w-md">
                             {post.title}
                           </div>
                           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">

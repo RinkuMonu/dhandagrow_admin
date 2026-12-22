@@ -3,58 +3,81 @@ import { AUTH_COOKIE_NAME } from '@/lib/auth';
 import {
   checkBackendHealth,
   getBackendOverview,
-  getBackendSecurityOverview
 } from '@/lib/suAiBackend';
 import { getAuditLogs } from '@/lib/security';
 import { getMongoDb } from '@/lib/mongo';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
-  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const OVERVIEW_FRESH_TTL_MS = 15_000;
+const OVERVIEW_STALE_TTL_MS = 180_000;
 
+interface CachedOverviewEntry {
+  payload: Record<string, any>;
+  updatedAt: number;
+}
+
+let cachedOverview: CachedOverviewEntry | null = null;
+let inflightOverviewRefresh: Promise<Record<string, any>> | null = null;
+
+function mergeSecurityEvents(basePayload: Record<string, any>) {
+  const localAuditLogs = getAuditLogs();
+  const backendEvents = Array.isArray(basePayload.rawBackendSecurityEvents)
+    ? basePayload.rawBackendSecurityEvents
+    : Array.isArray(basePayload.securityEvents)
+    ? basePayload.securityEvents
+    : [];
+
+  const mergedSecurityEvents = [...localAuditLogs, ...backendEvents]
+    .filter((ev, idx, arr) => arr.findIndex((x) => x.id === ev.id) === idx)
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 15);
+
+  const localFlaggedCount = localAuditLogs.filter(
+    (l) => l.severity === 'WARNING' || l.severity === 'CRITICAL'
+  ).length;
+
+  const { rawBackendSecurityEvents: _ignored, ...rest } = basePayload;
+  return {
+    ...rest,
+    stats: {
+      ...(rest.stats || {}),
+      flagged_events_count: Math.max(
+        Number(rest.stats?.flagged_events_count || 0),
+        localFlaggedCount
+      ),
+    },
+    securityEvents: mergedSecurityEvents,
+  };
+}
+
+async function buildOverviewPayload(): Promise<Record<string, any>> {
   const [health, backendOverview] = await Promise.all([
     checkBackendHealth(),
     getBackendOverview().catch(() => null),
   ]);
-
-  const localAuditLogs = getAuditLogs();
 
   if (backendOverview && backendOverview.stats) {
     const backendSecEvents = Array.isArray(backendOverview.security_events)
       ? backendOverview.security_events
       : [];
 
-    // Merge real MongoDB security events with any live admin-console session events
-    const mergedSecurityEvents = [...localAuditLogs, ...backendSecEvents]
-      .filter((ev, idx, arr) => arr.findIndex((x) => x.id === ev.id) === idx)
-      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-      .slice(0, 15);
-
-    const localFlaggedCount = localAuditLogs.filter(
-      (l) => l.severity === 'WARNING' || l.severity === 'CRITICAL'
-    ).length;
-
-    return NextResponse.json({
+    const payload = {
       source: 'su_ai_backend',
       health,
-      stats: {
-        ...backendOverview.stats,
-        flagged_events_count: Math.max(
-          Number(backendOverview.stats.flagged_events_count || 0),
-          localFlaggedCount
-        ),
-      },
+      stats: backendOverview.stats,
       aiUsage: backendOverview.ai_usage || {},
       aiToolsBreakdown: backendOverview.ai_tools_breakdown || [],
       revenueTrend: backendOverview.revenue_trend || [],
       revenueFlow: backendOverview.revenue_flow || null,
       recentRegistrations: backendOverview.recent_registrations || [],
       recentBusinesses: backendOverview.recent_businesses || [],
-      securityEvents: mergedSecurityEvents,
+      rawBackendSecurityEvents: backendSecEvents,
       creditAnalytics: backendOverview.credit_analytics || null,
-    });
+    };
+
+    cachedOverview = { payload, updatedAt: Date.now() };
+    return payload;
   }
 
   // Fallback directly to MongoDB Atlas if FastAPI backend is unavailable
@@ -123,7 +146,7 @@ export async function GET(request: NextRequest) {
       const aiExecutions =
         contentsCount + photoshootCount + webAnalysisCount + webProjectsCount + reelJobsCount;
 
-      return NextResponse.json({
+      const payload = {
         source: 'mongodb_direct_fallback',
         health,
         stats: {
@@ -159,14 +182,17 @@ export async function GET(request: NextRequest) {
           revenue: 0,
           created_at: b.created_at || null,
         })),
-        securityEvents: localAuditLogs,
-      });
+        rawBackendSecurityEvents: [],
+      };
+
+      cachedOverview = { payload, updatedAt: Date.now() };
+      return payload;
     }
   } catch (err) {
     console.error('Overview fallback MongoDB error:', err);
   }
 
-  return NextResponse.json({
+  return {
     source: 'unavailable',
     health,
     stats: {
@@ -187,6 +213,37 @@ export async function GET(request: NextRequest) {
     revenueTrend: [],
     revenueFlow: null,
     recentBusinesses: [],
-    securityEvents: localAuditLogs,
+    rawBackendSecurityEvents: [],
+  };
+}
+
+function triggerOverviewRefresh(): Promise<Record<string, any>> {
+  if (inflightOverviewRefresh) return inflightOverviewRefresh;
+  inflightOverviewRefresh = buildOverviewPayload().finally(() => {
+    inflightOverviewRefresh = null;
   });
+  return inflightOverviewRefresh;
+}
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const forceRefresh = request.nextUrl.searchParams.get('refresh') === '1';
+  const now = Date.now();
+
+  if (!forceRefresh && cachedOverview) {
+    const age = now - cachedOverview.updatedAt;
+    if (age <= OVERVIEW_FRESH_TTL_MS) {
+      return NextResponse.json(mergeSecurityEvents(cachedOverview.payload));
+    }
+    if (age <= OVERVIEW_STALE_TTL_MS) {
+      // Return cached data immediately while revalidating in background
+      void triggerOverviewRefresh();
+      return NextResponse.json(mergeSecurityEvents(cachedOverview.payload));
+    }
+  }
+
+  const payload = await triggerOverviewRefresh();
+  return NextResponse.json(mergeSecurityEvents(payload));
 }

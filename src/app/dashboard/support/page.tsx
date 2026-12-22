@@ -760,7 +760,28 @@ export default function SupportManagementPage() {
   }, [dateRange]);
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
+  const [openActionMenu, setOpenActionMenu] = useState<{
+    ticket: SupportTicket;
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!openActionMenu) return;
+    const close = () => setOpenActionMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenActionMenu(null);
+    };
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openActionMenu]);
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -1111,14 +1132,13 @@ export default function SupportManagementPage() {
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#0f1d3a] border border-purple-500/50 text-slate-900 dark:text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span style={{ fontWeight: 300 }} className="font-light">{toastMessage}</span>
+          <span  className="font-normal">{toastMessage}</span>
         </div>
       )}
 
       {/* Header Banner - Clean #081226 Background and No Logo per User Request */}
       <div 
-        style={{ backgroundColor: '#081226' }}
-        className="rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/30 p-6 sm:p-7 shadow-[0_0_30px_rgba(125,54,250,0.12)] relative"
+              className="rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/30 p-6 sm:p-7 shadow-[0_0_30px_rgba(125,54,250,0.12)] relative"
       >
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           {/* Breadcrumb, Title & Subtitle */}
@@ -1126,21 +1146,19 @@ export default function SupportManagementPage() {
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <Home className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span className="text-slate-500">›</span>
-              <span style={{ fontWeight: 300 }} className="font-light text-slate-700 dark:text-slate-300">
+              <span  className="font-normal text-slate-700 dark:text-slate-300">
                 Support & Customer Management
               </span>
             </div>
 
             <h1 
-              style={{ fontWeight: 300 }} 
-              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-light !font-light tracking-wide"
+              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
             >
               Support & Customer Management
             </h1>
 
             <p 
-              style={{ fontWeight: 300 }} 
-              className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-light !font-light max-w-2xl leading-relaxed"
+              className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal max-w-2xl leading-relaxed"
             >
               Resolve customer queries, manage support tickets and provide better assistance.
             </p>
@@ -1150,14 +1168,10 @@ export default function SupportManagementPage() {
           <div className="flex items-center sm:self-center shrink-0">
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              style={{ 
-                backgroundColor: '#081226',
-                fontWeight: 300 
-              }}
-              className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-light !font-light shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-medium shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Send className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span style={{ fontWeight: 300 }} className="font-light !font-light text-slate-900 dark:text-white">Create Ticket</span>
+              <span  className="font-normal text-slate-900 dark:text-white">Create Ticket</span>
             </button>
           </div>
         </div>
@@ -1172,15 +1186,15 @@ export default function SupportManagementPage() {
               <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
-              <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light truncate">
+              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Total Tickets
               </span>
             </div>
             <div className="pt-1">
-              <p style={{ fontWeight: 300 }} className="text-2xl text-slate-900 dark:text-white font-light">
+              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
                 {totalTicketsMetric}
               </p>
-              <p style={{ fontWeight: 300 }} className="text-xs text-emerald-600 dark:text-emerald-400 font-light flex items-center gap-1 pt-0.5">
+              <p  className="text-xs text-emerald-600 dark:text-emerald-400 font-normal flex items-center gap-1 pt-0.5">
                 <span>•</span> <span>{totalTicketsMetric} in selected range</span>
               </p>
             </div>
@@ -1214,15 +1228,15 @@ export default function SupportManagementPage() {
               <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                 <Check className="w-4 h-4" />
               </div>
-              <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light truncate">
+              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Resolved Tickets
               </span>
             </div>
             <div className="pt-1">
-              <p style={{ fontWeight: 300 }} className="text-2xl text-slate-900 dark:text-white font-light">
+              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
                 {resolvedTicketsMetric}
               </p>
-              <p style={{ fontWeight: 300 }} className="text-xs text-emerald-600 dark:text-emerald-400 font-light flex items-center gap-1 pt-0.5">
+              <p  className="text-xs text-emerald-600 dark:text-emerald-400 font-normal flex items-center gap-1 pt-0.5">
                 <span>✓</span> <span>{totalTicketsMetric > 0 ? Math.round((resolvedTicketsMetric / totalTicketsMetric) * 100) : 0}% resolution rate</span>
               </p>
             </div>
@@ -1256,15 +1270,15 @@ export default function SupportManagementPage() {
               <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
-              <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light truncate">
+              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Pending Tickets
               </span>
             </div>
             <div className="pt-1">
-              <p style={{ fontWeight: 300 }} className="text-2xl text-slate-900 dark:text-white font-light">
+              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
                 {pendingTicketsMetric}
               </p>
-              <p style={{ fontWeight: 300 }} className="text-xs text-amber-600 dark:text-amber-400 font-light flex items-center gap-1 pt-0.5">
+              <p  className="text-xs text-amber-600 dark:text-amber-400 font-normal flex items-center gap-1 pt-0.5">
                 <span>•</span> <span>{totalTicketsMetric > 0 ? Math.round((pendingTicketsMetric / totalTicketsMetric) * 100) : 0}% pending queue</span>
               </p>
             </div>
@@ -1298,15 +1312,15 @@ export default function SupportManagementPage() {
               <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-700 dark:text-blue-300 shrink-0">
                 <Star className="w-4 h-4" />
               </div>
-              <span style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light truncate">
+              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Avg. Response Time
               </span>
             </div>
             <div className="pt-1">
-              <p style={{ fontWeight: 300 }} className="text-2xl text-slate-900 dark:text-white font-light">
+              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
                 {avgResponseTimeMetric}
               </p>
-              <p style={{ fontWeight: 300 }} className="text-xs text-blue-600 dark:text-blue-400 font-light flex items-center gap-1 pt-0.5">
+              <p  className="text-xs text-blue-600 dark:text-blue-400 font-normal flex items-center gap-1 pt-0.5">
                 <span>•</span> <span>{tickets.filter(t => t.isSlaBreached).length} SLA breached</span>
               </p>
             </div>
@@ -1341,8 +1355,7 @@ export default function SupportManagementPage() {
           {/* All Tickets */}
           <button
             onClick={() => setActiveStatusTab('All')}
-            style={{ fontWeight: 300 }}
-            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'All'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(125,54,250,0.5)]'
                 : 'border border-purple-500/30 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-purple-500/60'
@@ -1355,10 +1368,9 @@ export default function SupportManagementPage() {
           {/* Open */}
           <button
             onClick={() => setActiveStatusTab('Open')}
-            style={{ fontWeight: 300 }}
-            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'Open'
-                ? 'bg-rose-500/20 border border-rose-500 text-rose-200 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                ? 'bg-rose-500/20 border border-rose-500 text-rose-700 dark:text-rose-200 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
                 : 'border border-rose-500/40 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-rose-500/70'
             }`}
           >
@@ -1369,10 +1381,9 @@ export default function SupportManagementPage() {
           {/* In Progress */}
           <button
             onClick={() => setActiveStatusTab('In Progress')}
-            style={{ fontWeight: 300 }}
-            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'In Progress'
-                ? 'bg-cyan-500/20 border border-cyan-500 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+                ? 'bg-cyan-500/20 border border-cyan-500 text-cyan-700 dark:text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
                 : 'border border-cyan-500/40 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-cyan-500/70'
             }`}
           >
@@ -1383,10 +1394,9 @@ export default function SupportManagementPage() {
           {/* Resolved */}
           <button
             onClick={() => setActiveStatusTab('Resolved')}
-            style={{ fontWeight: 300 }}
-            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'Resolved'
-                ? 'bg-emerald-500/20 border border-emerald-500 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                ? 'bg-emerald-500/20 border border-emerald-500 text-emerald-700 dark:text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
                 : 'border border-emerald-500/40 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-emerald-500/70'
             }`}
           >
@@ -1397,8 +1407,7 @@ export default function SupportManagementPage() {
           {/* Closed */}
           <button
             onClick={() => setActiveStatusTab('Closed')}
-            style={{ fontWeight: 300 }}
-            className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-light !font-light flex items-center gap-2 transition whitespace-nowrap ${
+              className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition whitespace-nowrap ${
               activeStatusTab === 'Closed'
                 ? 'bg-slate-700/40 border border-slate-500 text-slate-900 dark:text-white'
                 : 'border border-purple-500/25 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-purple-500/50'
@@ -1415,8 +1424,7 @@ export default function SupportManagementPage() {
           <div className="relative">
             <button
               onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-              style={{ fontWeight: 300 }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100/70 dark:bg-black/40 border border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-500 transition font-light !font-light cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100/70 dark:bg-black/40 border border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-500 transition font-medium cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>{dateRange}</span>
@@ -1432,8 +1440,7 @@ export default function SupportManagementPage() {
                       setCurrentPage(1);
                       setIsDateDropdownOpen(false);
                     }}
-                    style={{ fontWeight: 300 }}
-                    className={`w-full text-left px-3 py-1.5 transition font-light ${
+              className={`w-full text-left px-3 py-1.5 transition font-normal ${
                       dateRange === d ? 'text-purple-700 dark:text-purple-300 bg-purple-500/20' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5'
                     }`}
                   >
@@ -1452,8 +1459,7 @@ export default function SupportManagementPage() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search tickets..."
-              style={{ fontWeight: 300 }}
-              className="w-full pl-8 pr-3 py-1.5 rounded-full bg-slate-100/70 dark:bg-black/40 border border-slate-700/60 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500/60 transition"
+              className="w-full pl-8 pr-3 py-1.5 rounded-full bg-slate-100/70 dark:bg-black/40 border border-slate-700/60 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500/60 transition"
             />
             {searchQuery && (
               <button
@@ -1467,36 +1473,35 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Tickets Table matching Image 2 Layout */}
-      <div className="bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-2xl">
-        <div className="overflow-x-auto purple-scrollbar">
-          <table className="w-full text-left border-collapse text-xs">
+      {/* Tickets Table */}
+      <div className="bg-white dark:bg-[#081226] rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl">
+        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+          <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] text-slate-500 dark:text-slate-400 text-xs">
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Ticket ID</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Customer</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light">Subject</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Category</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Priority</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Status</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-3 font-light !font-light">Created</th>
-                <th style={{ fontWeight: 300 }} className="py-3.5 px-4 font-light !font-light text-right">Actions</th>
+              <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#060c18]/60 text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+                <th className="py-3.5 pl-4 pr-2 w-[82px] whitespace-nowrap">Ticket ID</th>
+                <th className="py-3.5 px-2.5 whitespace-nowrap">Customer</th>
+                <th className="py-3.5 px-2.5 whitespace-nowrap">Subject</th>
+                <th className="py-3.5 px-2 w-[116px] whitespace-nowrap">Category</th>
+                <th className="py-3.5 px-2 w-[84px] whitespace-nowrap">Priority</th>
+                <th className="py-3.5 px-2 w-[92px] whitespace-nowrap">Status</th>
+                <th className="py-3.5 px-2 w-[104px] whitespace-nowrap">Created</th>
+                <th className="py-3.5 pl-2 pr-4 w-[66px] text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/5">
               {paginatedTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400 font-light !font-light">
+                  <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400 font-normal">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <HelpCircle className="w-8 h-8 text-slate-600" />
-                      <span style={{ fontWeight: 300 }} className="text-sm font-light">No support tickets found matching current filters.</span>
+                      <span className="text-sm font-normal">No support tickets found matching current filters.</span>
                       <button
                         onClick={() => {
                           setActiveStatusTab('All');
                           setSearchQuery('');
                         }}
-                        style={{ fontWeight: 300 }}
-                        className="cursor-pointer text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 underline font-light"
+                        className="cursor-pointer text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 underline font-normal"
                       >
                         Clear filters
                       </button>
@@ -1507,22 +1512,19 @@ export default function SupportManagementPage() {
                 paginatedTickets.map(ticket => (
                   <tr
                     key={ticket.id}
-                    className="hover:bg-purple-900/10 transition-colors group"
+                    className="hover:bg-slate-100/80 dark:hover:bg-purple-900/10 transition-colors group"
                   >
                     {/* Column 1: Ticket ID */}
-                    <td className="py-3.5 px-4">
-                      <span 
-                        style={{ fontWeight: 300 }}
-                        className="font-light text-slate-800 dark:text-slate-200 text-xs"
-                      >
+                    <td className="py-3 pl-4 pr-2 whitespace-nowrap">
+                      <span className="font-mono font-medium text-slate-800 dark:text-slate-200 text-xs">
                         {ticket.id}
                       </span>
                     </td>
 
                     {/* Column 2: Customer */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full overflow-hidden relative shrink-0 border border-purple-500/30">
+                    <td className="py-3 px-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-7 h-7 rounded-full overflow-hidden relative shrink-0 border border-purple-500/30">
                           <Image
                             src={ticket.customerAvatar}
                             alt={ticket.customerName}
@@ -1531,11 +1533,11 @@ export default function SupportManagementPage() {
                             className="object-cover"
                           />
                         </div>
-                        <div className="min-w-0">
-                          <p style={{ fontWeight: 300 }} className="text-slate-900 dark:text-white text-xs truncate font-light !font-light">
+                        <div className="min-w-0 flex-1">
+                          <p title={ticket.customerName} className="text-slate-900 dark:text-white text-xs truncate font-semibold">
                             {ticket.customerName}
                           </p>
-                          <p style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 text-[11px] truncate font-light !font-light">
+                          <p title={ticket.customerEmail} className="text-slate-500 dark:text-slate-400 text-[11px] truncate font-normal">
                             {ticket.customerEmail}
                           </p>
                         </div>
@@ -1543,177 +1545,152 @@ export default function SupportManagementPage() {
                     </td>
 
                     {/* Column 3: Subject */}
-                    <td className="py-3.5 px-4 max-w-xs">
-                      <div className="space-y-0.5 min-w-0">
-                        <p 
-                          style={{ fontWeight: 300 }} 
-                          className="text-slate-900 dark:text-white text-xs font-light !font-light line-clamp-1 group-hover:text-purple-700 dark:group-hover:text-purple-200 transition-colors"
-                        >
+                    <td className="py-3 px-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedTicket(ticket);
+                          setIsDetailDrawerOpen(true);
+                          setActiveDrawerTab('conversation');
+                        }}
+                        className="space-y-0.5 min-w-0 w-full text-left cursor-pointer block"
+                        title={`${ticket.subject} — ${ticket.description}`}
+                      >
+                        <p className="text-slate-900 dark:text-white text-xs font-semibold truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
                           {ticket.subject}
                         </p>
-                        <p style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 text-[11px] font-light !font-light line-clamp-1">
+                        <p className="text-slate-500 dark:text-slate-400 text-[11px] font-normal truncate">
                           {ticket.description}
                         </p>
-                      </div>
+                      </button>
                     </td>
 
                     {/* Column 4: Category Badge */}
-                    <td className="py-3.5 px-3 whitespace-nowrap">
+                    <td className="py-3 px-2">
                       {ticket.category === 'Payment & Billing' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-blue-500/15 border border-blue-500/40 text-blue-700 dark:text-blue-300">
-                          <CreditCard className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Payment &amp; Billing</span>
+                        <span
+                          title="Payment & Billing"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] max-w-full bg-blue-500/15 border border-blue-500/40 text-blue-700 dark:text-blue-300"
+                        >
+                          <CreditCard className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
+                          <span className="font-medium truncate">Payment &amp; Billing</span>
                         </span>
                       ) : ticket.category === 'AI Tools' || ticket.category === 'AI Generation Issue' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
-                          <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">AI Tools</span>
+                        <span
+                          title="AI Tools"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] max-w-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                        >
+                          <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span className="font-medium truncate">AI Tools</span>
                         </span>
                       ) : ticket.category === 'Feature Request' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/40 text-purple-700 dark:text-purple-300">
-                          <Star className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Feature Request</span>
+                        <span
+                          title="Feature Request"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] max-w-full bg-purple-500/15 border border-purple-500/40 text-purple-700 dark:text-purple-300"
+                        >
+                          <Star className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                          <span className="font-medium truncate">Feature Request</span>
                         </span>
                       ) : ticket.category === 'Refund' || ticket.category === 'Refund Request' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">
-                          <RotateCcw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Refund</span>
+                        <span
+                          title="Refund"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] max-w-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300"
+                        >
+                          <RotateCcw className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                          <span className="font-medium truncate">Refund</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-blue-500/15 border border-blue-500/40 text-blue-700 dark:text-blue-300">
-                          <User className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.category}</span>
+                        <span
+                          title={ticket.category}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] max-w-full bg-blue-500/15 border border-blue-500/40 text-blue-700 dark:text-blue-300"
+                        >
+                          <User className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
+                          <span className="font-medium truncate">{ticket.category}</span>
                         </span>
                       )}
                     </td>
 
                     {/* Column 5: Priority Pill */}
-                    <td className="py-3.5 px-3 whitespace-nowrap">
+                    <td className="py-3 px-2 whitespace-nowrap">
                       {ticket.priority === 'High' || ticket.priority === 'Critical' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-300">
-                          <Flame className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 fill-rose-400/20" />
-                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.priority}</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-300 font-medium">
+                          <Flame className="w-3 h-3 text-rose-600 dark:text-rose-400 fill-rose-400/20 shrink-0" />
+                          <span>{ticket.priority}</span>
                         </span>
                       ) : ticket.priority === 'Medium' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">
-                          <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 fill-amber-400/20" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Medium</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-medium">
+                          <Flame className="w-3 h-3 text-amber-600 dark:text-amber-400 fill-amber-400/20 shrink-0" />
+                          <span>Medium</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-indigo-500/15 border border-indigo-500/40 text-indigo-700 dark:text-indigo-300">
-                          <Flame className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 fill-indigo-400/20" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Low</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/15 border border-indigo-500/40 text-indigo-700 dark:text-indigo-300 font-medium">
+                          <Flame className="w-3 h-3 text-indigo-600 dark:text-indigo-400 fill-indigo-400/20 shrink-0" />
+                          <span>Low</span>
                         </span>
                       )}
                     </td>
 
                     {/* Column 6: Status Pill */}
-                    <td className="py-3.5 px-3 whitespace-nowrap">
+                    <td className="py-3 px-2 whitespace-nowrap">
                       {ticket.status === 'Open' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/40 text-purple-700 dark:text-purple-300">
-                          <Flame className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 fill-purple-400/20" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Open</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-purple-500/15 border border-purple-500/40 text-purple-700 dark:text-purple-300 font-medium">
+                          <Flame className="w-3 h-3 text-purple-600 dark:text-purple-400 fill-purple-400/20 shrink-0" />
+                          <span>Open</span>
                         </span>
                       ) : ticket.status === 'In Progress' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-cyan-500/15 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300">
-                          <Plus className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">In Progress</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-cyan-500/15 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 font-medium">
+                          <Plus className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                          <span>In Progress</span>
                         </span>
                       ) : ticket.status === 'Resolved' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
-                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">Resolved</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-medium">
+                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>Resolved</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-slate-100/90 dark:bg-slate-800/80 border border-slate-700/60 text-slate-400">
-                          <span className="w-2 h-2 rounded-full bg-slate-400" />
-                          <span style={{ fontWeight: 300 }} className="font-light">{ticket.status}</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 font-medium">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+                          <span>{ticket.status}</span>
                         </span>
                       )}
                     </td>
 
                     {/* Column 7: Created */}
-                    <td className="py-3.5 px-3 whitespace-nowrap">
-                      <span style={{ fontWeight: 300 }} className="font-light text-slate-700 dark:text-slate-300 text-xs">
+                    <td className="py-3 px-2 whitespace-nowrap">
+                      <span title={ticket.createdAt} className="font-normal text-slate-600 dark:text-slate-300 text-[11px] block truncate">
                         {ticket.createdAt}
                       </span>
                     </td>
 
-                    {/* Column 8: Actions (View Button & ⋮ Dropdown) */}
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
-                        {/* View Button */}
-                        <button
-                          onClick={() => {
-                            setSelectedTicket(ticket);
-                            setIsDetailDrawerOpen(true);
-                            setActiveDrawerTab('conversation');
-                          }}
-                          style={{ fontWeight: 300 }}
-                          className="px-3.5 py-1 rounded-full bg-purple-950/70 hover:bg-purple-900 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-light !font-light transition cursor-pointer shadow-[0_0_10px_rgba(125,54,250,0.15)]"
-                        >
-                          View
-                        </button>
-
-                        {/* More Vertical ⋮ Dropdown */}
-                        <div className="relative">
-                          <button
-                            onClick={() => setOpenActionMenuId(openActionMenuId === ticket.id ? null : ticket.id)}
-                            className="p-1 rounded-full hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
-                            title="More Actions"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                          {openActionMenuId === ticket.id && (
-                            <div className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-white dark:bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
-                              <button
-                                onClick={() => {
-                                  setSelectedTicket(ticket);
-                                  setIsDetailDrawerOpen(true);
-                                  setOpenActionMenuId(null);
-                                }}
-                                className="w-full text-left px-3 py-1.5 text-slate-700 dark:text-slate-300 hover:bg-purple-500/20 hover:text-slate-900 dark:hover:text-white flex items-center gap-2"
-                              >
-                                <Eye className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                                <span>View Details</span>
-                              </button>
-                              {(ticket.category === 'Refund' || ticket.category === 'Refund Request') && ticket.refund && (
-                                <button
-                                  onClick={() => {
-                                    setRefundTicketToProcess(ticket);
-                                    setIsRefundModalOpen(true);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                  className="w-full text-left px-3 py-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 flex items-center gap-2"
-                                >
-                                  <RotateCcw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                                  <span>Process Refund</span>
-                                </button>
-                              )}
-                              <button
-                                onClick={() => {
-                                  handleUpdateStatus(ticket.id, ticket.status === 'Resolved' ? 'Open' : 'Resolved');
-                                  setOpenActionMenuId(null);
-                                }}
-                                className="w-full text-left px-3 py-1.5 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-2"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                <span>Mark as {ticket.status === 'Resolved' ? 'Open' : 'Resolved'}</span>
-                              </button>
-                              <button
-                                onClick={() => {
-                                  handleDeleteTicket(ticket.id);
-                                  setOpenActionMenuId(null);
-                                }}
-                                className="w-full text-left px-3 py-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 flex items-center gap-2"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                                <span>Delete Ticket</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                    {/* Column 8: Actions (3-dot dropdown trigger) */}
+                    <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (openActionMenu?.ticket.id === ticket.id) {
+                            setOpenActionMenu(null);
+                            return;
+                          }
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const menuWidth = 180;
+                          const openUp = window.innerHeight - rect.bottom < 190;
+                          setOpenActionMenu({
+                            ticket,
+                            top: openUp ? rect.top - 6 : rect.bottom + 6,
+                            left: Math.max(
+                              8,
+                              Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)
+                            ),
+                            openUp,
+                          });
+                        }}
+                        className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 hover:border-purple-500/40 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
+                        title="Ticket actions"
+                        aria-label={`Actions for ${ticket.id}`}
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -1724,7 +1701,7 @@ export default function SupportManagementPage() {
 
         {/* Table Footer with Dynamic Pagination */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#081226] text-xs text-slate-500 dark:text-slate-400">
-          <div style={{ fontWeight: 300 }} className="font-light">
+          <div  className="font-normal">
             {filteredTickets.length === 0
               ? 'Showing 0 of 0 tickets'
               : `Showing ${(currentPage - 1) * pageSize + 1}–${
@@ -1744,8 +1721,7 @@ export default function SupportManagementPage() {
                 <button
                   key={pageNum}
                   onClick={() => setCurrentPage(pageNum)}
-                  style={{ fontWeight: 300 }}
-                  className={`w-7 h-7 rounded-lg text-xs font-light transition cursor-pointer ${
+              className={`w-7 h-7 rounded-lg text-xs font-normal transition cursor-pointer ${
                     currentPage === pageNum
                       ? 'bg-purple-600 text-white shadow-[0_0_10px_rgba(125,54,250,0.5)]'
                       : 'border border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-purple-500/40'
@@ -1771,13 +1747,13 @@ export default function SupportManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/30 rounded-2xl sm:rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-4 bg-gradient-to-r from-purple-950/30 to-transparent">
+            <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-white/10 flex items-start justify-between gap-4 bg-gradient-to-r from-purple-50/80 dark:from-purple-950/30 to-transparent">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-purple-700 dark:text-purple-300 text-xs bg-purple-500/20 px-2.5 py-0.5 rounded-full border border-purple-500/40">
                     {selectedTicket.id}
                   </span>
-                  <span className="text-xs text-slate-700 dark:text-slate-300 font-light bg-slate-100/80 dark:bg-white/5 px-2 py-0.5 rounded-full">
+                  <span className="text-xs text-slate-700 dark:text-slate-300 font-normal bg-slate-100/80 dark:bg-white/5 px-2 py-0.5 rounded-full">
                     {selectedTicket.businessTier || 'Pro'} Tier
                   </span>
                   <span className={`text-xs px-2.5 py-0.5 rounded-full border ${
@@ -1796,32 +1772,32 @@ export default function SupportManagementPage() {
                   }`}>
                     {selectedTicket.priority} Priority
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-light flex items-center gap-1">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-normal flex items-center gap-1">
                     <Clock className="w-3 h-3" /> SLA: {selectedTicket.slaDeadline}
                   </span>
                 </div>
 
-                <h2 style={{ fontWeight: 300 }} className="text-lg sm:text-xl text-slate-900 dark:text-white font-light !font-light truncate">
+                <h2  className="text-lg sm:text-xl text-slate-900 dark:text-white font-bold truncate">
                   {selectedTicket.subject}
                 </h2>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-light">
+                  <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-normal">
                     <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     {selectedTicket.businessName}
                   </span>
                   <span>•</span>
-                  <span className="flex items-center gap-1 font-light">
+                  <span className="flex items-center gap-1 font-normal">
                     <User className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     {selectedTicket.customerName}
                   </span>
                   <span>•</span>
-                  <span className="flex items-center gap-1 font-light">
+                  <span className="flex items-center gap-1 font-normal">
                     <Mail className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     {selectedTicket.customerEmail}
                   </span>
                   <span>•</span>
-                  <span className="flex items-center gap-1 font-light">
+                  <span className="flex items-center gap-1 font-normal">
                     <Phone className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     {selectedTicket.customerPhone}
                   </span>
@@ -1840,8 +1816,7 @@ export default function SupportManagementPage() {
             <div className="px-6 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] flex items-center gap-4 text-xs">
               <button
                 onClick={() => setActiveDrawerTab('conversation')}
-                style={{ fontWeight: 300 }}
-                className={`py-3 font-light !font-light border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`py-3 font-medium border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeDrawerTab === 'conversation'
                     ? 'border-purple-500 text-purple-700 dark:text-purple-300'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1853,8 +1828,7 @@ export default function SupportManagementPage() {
 
               <button
                 onClick={() => setActiveDrawerTab('notes')}
-                style={{ fontWeight: 300 }}
-                className={`py-3 font-light !font-light border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`py-3 font-medium border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeDrawerTab === 'notes'
                     ? 'border-purple-500 text-purple-700 dark:text-purple-300'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1866,8 +1840,7 @@ export default function SupportManagementPage() {
 
               <button
                 onClick={() => setActiveDrawerTab('history')}
-                style={{ fontWeight: 300 }}
-                className={`py-3 font-light !font-light border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`py-3 font-medium border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeDrawerTab === 'history'
                     ? 'border-purple-500 text-purple-700 dark:text-purple-300'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1888,11 +1861,11 @@ export default function SupportManagementPage() {
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                        <span style={{ fontWeight: 300 }} className="text-slate-900 dark:text-white font-light">{selectedTicket.customerName} (Merchant)</span>
+                        <span  className="text-slate-900 dark:text-white font-normal">{selectedTicket.customerName} (Merchant)</span>
                       </span>
-                      <span style={{ fontWeight: 300 }} className="font-light">{selectedTicket.createdAt}</span>
+                      <span  className="font-normal">{selectedTicket.createdAt}</span>
                     </div>
-                    <p style={{ fontWeight: 300 }} className="text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-light !font-light leading-relaxed whitespace-pre-wrap">
+                    <p  className="text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-normal leading-relaxed whitespace-pre-wrap">
                       {selectedTicket.description}
                     </p>
 
@@ -1900,10 +1873,10 @@ export default function SupportManagementPage() {
                     {selectedTicket.refund && (
                       <div className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <span style={{ fontWeight: 300 }} className="text-xs text-amber-700 dark:text-amber-300 font-light block">
+                          <span  className="text-xs text-amber-700 dark:text-amber-300 font-normal block">
                             Attached Refund Request: ₹{selectedTicket.refund.amount.toLocaleString()} ({selectedTicket.refund.status})
                           </span>
-                          <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 dark:text-slate-400 font-light">
+                          <span  className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                             Gateway: {selectedTicket.refund.gateway} • Txn ID: {selectedTicket.refund.transactionId}
                           </span>
                         </div>
@@ -1913,8 +1886,7 @@ export default function SupportManagementPage() {
                               setRefundTicketToProcess(selectedTicket);
                               setIsRefundModalOpen(true);
                             }}
-                            style={{ fontWeight: 300 }}
-                            className="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500 text-black text-xs font-light hover:bg-amber-400 transition-colors"
+              className="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500 text-black text-xs font-normal hover:bg-amber-400 transition-colors"
                           >
                             Review Refund
                           </button>
@@ -1936,7 +1908,7 @@ export default function SupportManagementPage() {
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                            <span className="text-slate-900 dark:text-white font-light">{msg.senderName}</span>
+                            <span className="text-slate-900 dark:text-white font-normal">{msg.senderName}</span>
                             <span className="flex items-center gap-1.5">
                               <span>{msg.timestamp}</span>
                               {msg.sender === 'agent' && (
@@ -1961,7 +1933,7 @@ export default function SupportManagementPage() {
                               )}
                             </span>
                           </div>
-                          <p className="text-slate-800 dark:text-slate-200 font-light whitespace-pre-wrap">{msg.text}</p>
+                          <p className="text-slate-800 dark:text-slate-200 font-normal whitespace-pre-wrap">{msg.text}</p>
                           {msg.imageUrl && (
                             <div className="mt-2">
                               <button
@@ -1987,7 +1959,7 @@ export default function SupportManagementPage() {
 
                   {/* Reply Form to Merchant */}
                   <form onSubmit={handleSendMerchantReply} className="space-y-3">
-                    <label style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light flex items-center gap-2">
+                    <label  className="text-xs text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-2">
                       <Send className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                       <span>Send Official Reply / Resolution Update to Merchant:</span>
                     </label>
@@ -1996,21 +1968,17 @@ export default function SupportManagementPage() {
                       onChange={e => setMerchantReplyText(e.target.value)}
                       rows={3}
                       placeholder="Type official reply to merchant... (Dispatches instant Email & WhatsApp notification)"
-                      style={{ fontWeight: 300 }}
-                      className="w-full p-3 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full p-3 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                     />
                     <div className="flex items-center justify-between">
-                      <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 font-light">
+                      <span  className="text-[11px] text-slate-500 font-normal">
                         Automatically changes status to &apos;Pending Merchant&apos;
                       </span>
                       <button
                         type="submit"
                         disabled={!merchantReplyText.trim()}
-                        style={{ 
-                          background: SIGNATURE_GRADIENT,
-                          fontWeight: 300
-                        }}
-                        className="cursor-pointer px-4 py-2 rounded-xl text-white text-xs font-light !font-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                        style={{ background: SIGNATURE_GRADIENT }}
+                        className="cursor-pointer px-4 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Send Merchant Reply</span>
@@ -2026,9 +1994,9 @@ export default function SupportManagementPage() {
                   {/* Append Note Form */}
                   <form onSubmit={handleAddInternalNote} className="space-y-3 bg-white dark:bg-[#081226] p-4 rounded-2xl border border-purple-500/20">
                     <div className="flex items-center justify-between text-xs text-purple-700 dark:text-purple-300">
-                      <span className="flex items-center gap-1.5 font-light">
+                      <span className="flex items-center gap-1.5 font-normal">
                         <Lock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                        <span style={{ fontWeight: 300 }}>Internal Staff Note (Confidential • Invisible to Merchant)</span>
+                        <span >Internal Staff Note (Confidential • Invisible to Merchant)</span>
                       </span>
                     </div>
                     <textarea
@@ -2036,15 +2004,13 @@ export default function SupportManagementPage() {
                       onChange={e => setNewStaffNote(e.target.value)}
                       rows={2}
                       placeholder="Add investigation findings, gateway logs, or coordination notes for colleagues..."
-                      style={{ fontWeight: 300 }}
-                      className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                     />
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={!newStaffNote.trim()}
-                        style={{ fontWeight: 300 }}
-                        className="cursor-pointer px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-light !font-light disabled:opacity-50"
+              className="cursor-pointer px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold disabled:opacity-50"
                       >
                         Add Staff Note
                       </button>
@@ -2054,22 +2020,22 @@ export default function SupportManagementPage() {
                   {/* List of Internal Notes */}
                   <div className="space-y-3">
                     {selectedTicket.internalNotes.length === 0 ? (
-                      <div className="p-8 text-center text-slate-500 text-xs font-light">
+                      <div className="p-8 text-center text-slate-500 text-xs font-normal">
                         No internal staff notes recorded yet for this ticket.
                       </div>
                     ) : (
                       selectedTicket.internalNotes.map(note => (
                         <div key={note.id} className="p-4 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/5 space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span style={{ fontWeight: 300 }} className="text-purple-700 dark:text-purple-300 font-light flex items-center gap-1.5">
+                            <span  className="text-purple-700 dark:text-purple-300 font-normal flex items-center gap-1.5">
                               <User className="w-3.5 h-3.5" />
                               {note.author} <span className="text-slate-500">({note.authorRole})</span>
                             </span>
-                            <span style={{ fontWeight: 300 }} className="text-slate-500 text-[11px] font-light">
+                            <span  className="text-slate-500 text-[11px] font-normal">
                               {note.timestamp}
                             </span>
                           </div>
-                          <p style={{ fontWeight: 300 }} className="text-slate-700 dark:text-slate-300 text-xs font-light !font-light leading-relaxed">
+                          <p  className="text-slate-700 dark:text-slate-300 text-xs font-normal leading-relaxed">
                             {note.text}
                           </p>
                         </div>
@@ -2091,17 +2057,17 @@ export default function SupportManagementPage() {
                         </div>
                         <div className="bg-white dark:bg-[#081226] p-3.5 rounded-xl border border-slate-200/80 dark:border-white/5 space-y-1">
                           <div className="flex items-center justify-between text-xs">
-                            <span style={{ fontWeight: 300 }} className="text-slate-900 dark:text-white font-light flex items-center gap-1.5">
+                            <span  className="text-slate-900 dark:text-white font-normal flex items-center gap-1.5">
                               {hist.action}
                             </span>
-                            <span style={{ fontWeight: 300 }} className="text-slate-500 text-[11px] font-light">
+                            <span  className="text-slate-500 text-[11px] font-normal">
                               {hist.timestamp}
                             </span>
                           </div>
-                          <p style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 text-xs font-light !font-light">
+                          <p  className="text-slate-500 dark:text-slate-400 text-xs font-normal">
                             {hist.details}
                           </p>
-                          <div className="text-[10px] text-purple-400/80 font-light pt-0.5">
+                          <div className="text-[10px] text-purple-400/80 font-normal pt-0.5">
                             By: {hist.actor}
                           </div>
                         </div>
@@ -2115,12 +2081,11 @@ export default function SupportManagementPage() {
             {/* Modal Footer Controls: Quick Actions */}
             <div className="p-4 sm:p-5 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
-                <span style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 font-light">Assignee:</span>
+                <span  className="text-slate-500 dark:text-slate-400 font-normal">Assignee:</span>
                 <select
                   value={selectedTicket.assignedTo?.name || ''}
                   onChange={e => handleAssignAgent(selectedTicket.id, e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white rounded-lg px-2.5 py-1.5 font-light !font-light text-xs focus:outline-none"
+              className="bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white rounded-lg px-2.5 py-1.5 font-medium text-xs focus:outline-none"
                 >
                   <option value="">Unassigned</option>
                   {SUPPORT_STAFF.map(s => (
@@ -2132,16 +2097,14 @@ export default function SupportManagementPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleUpdateStatus(selectedTicket.id, 'In Progress')}
-                  style={{ fontWeight: 300 }}
-                  className="cursor-pointer px-3 py-1.5 rounded-xl bg-purple-500/20 text-purple-700 dark:text-purple-300 hover:bg-purple-500/30 border border-purple-500/30 font-light"
+              className="cursor-pointer px-3 py-1.5 rounded-xl bg-purple-500/20 text-purple-700 dark:text-purple-300 hover:bg-purple-500/30 border border-purple-500/30 font-normal"
                 >
                   Mark In Progress
                 </button>
 
                 <button
                   onClick={() => handleUpdateStatus(selectedTicket.id, 'Resolved')}
-                  style={{ fontWeight: 300 }}
-                  className="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 font-light flex items-center gap-1"
+              className="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 font-normal flex items-center gap-1"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span>Mark Resolved</span>
@@ -2149,8 +2112,7 @@ export default function SupportManagementPage() {
 
                 <button
                   onClick={() => setIsDetailDrawerOpen(false)}
-                  style={{ fontWeight: 300 }}
-                  className="cursor-pointer px-4 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/10 text-slate-900 dark:text-white hover:bg-slate-100/80 dark:hover:bg-white/20 font-light"
+              className="cursor-pointer px-4 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/10 text-slate-900 dark:text-white hover:bg-slate-100/80 dark:hover:bg-white/20 font-normal"
                 >
                   Close
                 </button>
@@ -2171,10 +2133,10 @@ export default function SupportManagementPage() {
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-lg text-slate-900 dark:text-white font-light !font-light">
+                  <h3  className="text-lg text-slate-900 dark:text-white font-bold">
                     Process Merchant Refund
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-500 dark:text-slate-400 font-light">
+                  <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                     Ticket: {refundTicketToProcess.id} • {refundTicketToProcess.businessName}
                   </p>
                 </div>
@@ -2193,32 +2155,32 @@ export default function SupportManagementPage() {
             {/* Refund Details Summary Card */}
             <div className="p-4 rounded-2xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 space-y-3">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/5">
-                <span style={{ fontWeight: 300 }} className="text-xs text-slate-500 dark:text-slate-400 font-light">Refund Amount:</span>
-                <span style={{ fontWeight: 300 }} className="text-xl text-amber-700 dark:text-amber-300 font-light !font-light">
+                <span  className="text-xs text-slate-500 dark:text-slate-400 font-normal">Refund Amount:</span>
+                <span  className="text-xl text-amber-700 dark:text-amber-300 font-bold">
                   ₹{refundTicketToProcess.refund.amount.toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 font-light">Gateway Reference:</span>
-                <span style={{ fontWeight: 300 }} className="text-slate-800 dark:text-slate-200 font-mono font-light">
+                <span  className="text-slate-500 dark:text-slate-400 font-normal">Gateway Reference:</span>
+                <span  className="text-slate-800 dark:text-slate-200 font-mono font-normal">
                   {refundTicketToProcess.refund.transactionId}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 font-light">Payment Method:</span>
-                <span style={{ fontWeight: 300 }} className="text-slate-800 dark:text-slate-200 font-light">
+                <span  className="text-slate-500 dark:text-slate-400 font-normal">Payment Method:</span>
+                <span  className="text-slate-800 dark:text-slate-200 font-normal">
                   {refundTicketToProcess.refund.gateway}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span style={{ fontWeight: 300 }} className="text-slate-500 dark:text-slate-400 font-light">Customer / Merchant:</span>
-                <span style={{ fontWeight: 300 }} className="text-slate-800 dark:text-slate-200 font-light">
+                <span  className="text-slate-500 dark:text-slate-400 font-normal">Customer / Merchant:</span>
+                <span  className="text-slate-800 dark:text-slate-200 font-normal">
                   {refundTicketToProcess.customerName}
                 </span>
               </div>
               <div className="pt-2 border-t border-slate-200/80 dark:border-white/5">
-                <span style={{ fontWeight: 300 }} className="text-[11px] text-slate-500 font-light block">Reason:</span>
-                <p style={{ fontWeight: 300 }} className="text-xs text-slate-700 dark:text-slate-300 font-light italic">
+                <span  className="text-[11px] text-slate-500 font-normal block">Reason:</span>
+                <p  className="text-xs text-slate-700 dark:text-slate-300 font-normal italic">
                   &quot;{refundTicketToProcess.refund.reason}&quot;
                 </p>
               </div>
@@ -2227,7 +2189,7 @@ export default function SupportManagementPage() {
             {/* Gateway Reversal Notice */}
             <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-700 dark:text-purple-200 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span style={{ fontWeight: 300 }} className="font-light">
+              <span  className="font-normal">
                 Approving this refund will immediately reverse the amount via Razorpay API and notify the merchant via SMS &amp; Email.
               </span>
             </div>
@@ -2236,18 +2198,14 @@ export default function SupportManagementPage() {
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => handleProcessRefund('Reject')}
-                style={{ fontWeight: 300 }}
-                className="cursor-pointer px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/40 text-xs font-light !font-light transition-colors"
+              className="cursor-pointer px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/40 text-xs font-medium transition-colors"
               >
                 Reject Request
               </button>
               <button
                 onClick={() => handleProcessRefund('Approve')}
-                style={{ 
-                  background: 'linear-gradient(90deg, #10b981 0%, #059669 100%)',
-                  fontWeight: 300
-                }}
-                className="cursor-pointer px-5 py-2.5 rounded-xl text-slate-900 dark:text-white text-xs font-light !font-light shadow-lg shadow-emerald-500/20 hover:opacity-95 transition-all flex items-center gap-1.5"
+                style={{ background: 'linear-gradient(90deg, #10b981 0%, #059669 100%)' }}
+                className="cursor-pointer px-5 py-2.5 rounded-xl text-slate-900 dark:text-white text-xs font-medium shadow-lg shadow-emerald-500/20 hover:opacity-95 transition-all flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Approve &amp; Trigger Gateway Refund</span>
@@ -2262,16 +2220,16 @@ export default function SupportManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/30 rounded-3xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-950/40 to-transparent">
+            <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <Headphones className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 style={{ fontWeight: 300 }} className="text-lg text-slate-900 dark:text-white font-light !font-light">
+                  <h3  className="text-lg text-slate-900 dark:text-white font-bold">
                     Create / Log Support Ticket
                   </h3>
-                  <p style={{ fontWeight: 300 }} className="text-xs text-slate-500 dark:text-slate-400 font-light">
+                  <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                     Log merchant complaints, AI issues, payment errors, or refund cases
                   </p>
                 </div>
@@ -2289,7 +2247,7 @@ export default function SupportManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Business Name */}
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Business / Store Name *
                   </label>
                   <input
@@ -2298,14 +2256,13 @@ export default function SupportManagementPage() {
                     value={newTicketBusiness}
                     onChange={e => setNewTicketBusiness(e.target.value)}
                     placeholder="e.g. Surat Sarees Emporium"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
 
                 {/* Customer Contact Name */}
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Customer / Merchant Name *
                   </label>
                   <input
@@ -2314,8 +2271,7 @@ export default function SupportManagementPage() {
                     value={newTicketCustomer}
                     onChange={e => setNewTicketCustomer(e.target.value)}
                     placeholder="e.g. Rajesh Kumar"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
@@ -2323,7 +2279,7 @@ export default function SupportManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Email */}
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Email Address
                   </label>
                   <input
@@ -2331,14 +2287,13 @@ export default function SupportManagementPage() {
                     value={newTicketEmail}
                     onChange={e => setNewTicketEmail(e.target.value)}
                     placeholder="merchant@example.com"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
 
                 {/* Phone */}
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Phone / WhatsApp Number
                   </label>
                   <input
@@ -2346,8 +2301,7 @@ export default function SupportManagementPage() {
                     value={newTicketPhone}
                     onChange={e => setNewTicketPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
@@ -2355,14 +2309,13 @@ export default function SupportManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Category */}
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Category *
                   </label>
                   <select
                     value={newTicketCategory}
                     onChange={e => setNewTicketCategory(e.target.value as any)}
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none cursor-pointer"
                   >
                     <option value="Payment & Billing">Payment &amp; Billing</option>
                     <option value="Refund Request">Refund Request</option>
@@ -2374,14 +2327,13 @@ export default function SupportManagementPage() {
 
                 {/* Priority */}
                 <div className="space-y-2">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Priority Level *
                   </label>
                   <select
                     value={newTicketPriority}
                     onChange={e => setNewTicketPriority(e.target.value as any)}
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none cursor-pointer"
                   >
                     <option value="Critical">Critical (Immediate Escalation)</option>
                     <option value="High">High</option>
@@ -2394,7 +2346,7 @@ export default function SupportManagementPage() {
               {/* If Refund Request: Refund Amount Input */}
               {newTicketCategory === 'Refund Request' && (
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 animate-in fade-in">
-                  <label style={{ fontWeight: 300 }} className="block text-xs text-amber-700 dark:text-amber-300 font-light flex items-center gap-1.5 mb-1.5">
+                  <label  className="block text-xs text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1.5 mb-1.5">
                     <DollarSign className="w-3.5 h-3.5" />
                     <span>Refund Amount Claimed (₹ INR) *</span>
                   </label>
@@ -2403,15 +2355,14 @@ export default function SupportManagementPage() {
                     value={newTicketRefundAmount}
                     onChange={e => setNewTicketRefundAmount(e.target.value)}
                     placeholder="e.g. 4999"
-                    style={{ fontWeight: 300 }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-amber-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-amber-500 transition-colors"
                   />
                 </div>
               )}
 
               {/* Subject */}
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   Ticket Subject / Summary *
                 </label>
                 <input
@@ -2420,14 +2371,13 @@ export default function SupportManagementPage() {
                   value={newTicketSubject}
                   onChange={e => setNewTicketSubject(e.target.value)}
                   placeholder="e.g. Double payment deduction on UPI renewal"
-                  style={{ fontWeight: 300 }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                 />
               </div>
 
               {/* Detailed Description */}
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   Detailed Issue Description
                 </label>
                 <textarea
@@ -2435,21 +2385,19 @@ export default function SupportManagementPage() {
                   value={newTicketDesc}
                   onChange={e => setNewTicketDesc(e.target.value)}
                   placeholder="Provide transaction IDs, error codes, prompt strings or customer concerns..."
-                  style={{ fontWeight: 300 }}
-                  className="w-full p-3.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-light !font-light focus:outline-none focus:border-purple-500 transition-colors leading-relaxed"
+              className="w-full p-3.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors leading-relaxed"
                 />
               </div>
 
               {/* Assign Agent */}
               <div className="space-y-2">
-                <label style={{ fontWeight: 300 }} className="block text-xs text-slate-700 dark:text-slate-300 font-light mb-1.5">
+                <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   Assign Staff Specialist
                 </label>
                 <select
                   value={newTicketAssignedAgent}
                   onChange={e => setNewTicketAssignedAgent(e.target.value)}
-                  style={{ fontWeight: 300 }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-light !font-light focus:outline-none cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none cursor-pointer"
                 >
                   <option value="">Leave Unassigned (Queue for Dispatch)</option>
                   {SUPPORT_STAFF.map(s => (
@@ -2463,18 +2411,14 @@ export default function SupportManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  style={{ fontWeight: 300 }}
-                  className="cursor-pointer px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/10 text-slate-900 dark:text-white hover:bg-slate-100/80 dark:hover:bg-white/20 text-xs font-light"
+              className="cursor-pointer px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/10 text-slate-900 dark:text-white hover:bg-slate-100/80 dark:hover:bg-white/20 text-xs font-normal"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ 
-                    background: SIGNATURE_GRADIENT,
-                    fontWeight: 300
-                  }}
-                  className="cursor-pointer px-5 py-2 rounded-xl text-white text-xs font-light !font-light shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-1.5"
+                  style={{ background: SIGNATURE_GRADIENT }}
+                  className="cursor-pointer px-5 py-2 rounded-xl text-white text-xs font-semibold shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create Ticket</span>
@@ -2482,6 +2426,78 @@ export default function SupportManagementPage() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Floating 3-Dot Ticket Action Menu */}
+      {openActionMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            top: openActionMenu.top,
+            left: openActionMenu.left,
+            transform: openActionMenu.openUp ? 'translateY(-100%)' : undefined,
+          }}
+          className="fixed z-[80] w-44 rounded-xl bg-white dark:bg-[#0c162d] border border-slate-200 dark:border-purple-500/40 shadow-xl py-1.5 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedTicket(openActionMenu.ticket);
+              setIsDetailDrawerOpen(true);
+              setActiveDrawerTab('conversation');
+              setOpenActionMenu(null);
+            }}
+            className="w-full text-left px-3.5 py-2 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 flex items-center gap-2.5 font-medium cursor-pointer"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>View Details</span>
+          </button>
+
+          {(openActionMenu.ticket.category === 'Refund' || openActionMenu.ticket.category === 'Refund Request') &&
+            openActionMenu.ticket.refund && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRefundTicketToProcess(openActionMenu.ticket);
+                  setIsRefundModalOpen(true);
+                  setOpenActionMenu(null);
+                }}
+                className="w-full text-left px-3.5 py-2 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15 flex items-center gap-2.5 font-medium cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Process Refund</span>
+              </button>
+            )}
+
+          <button
+            type="button"
+            onClick={() => {
+              handleUpdateStatus(
+                openActionMenu.ticket.id,
+                openActionMenu.ticket.status === 'Resolved' ? 'Open' : 'Resolved'
+              );
+              setOpenActionMenu(null);
+            }}
+            className="w-full text-left px-3.5 py-2 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 flex items-center gap-2.5 font-medium cursor-pointer"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>Mark as {openActionMenu.ticket.status === 'Resolved' ? 'Open' : 'Resolved'}</span>
+          </button>
+
+          <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+
+          <button
+            type="button"
+            onClick={() => {
+              handleDeleteTicket(openActionMenu.ticket.id);
+              setOpenActionMenu(null);
+            }}
+            className="w-full text-left px-3.5 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 flex items-center gap-2.5 font-medium cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete Ticket</span>
+          </button>
         </div>
       )}
     </div>

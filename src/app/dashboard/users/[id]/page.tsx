@@ -158,7 +158,7 @@ export default function UserDetailPage() {
       </div>
 
       {/* Hero Header Card */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-white/10 bg-gradient-to-br from-[#0c1938] via-slate-50 dark:via-[#081226] to-[#120f2e] shadow-2xl shadow-slate-200/60 dark:shadow-black/40">
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-white/10 bg-gradient-to-br from-white dark:from-[#0c1938] via-slate-50 dark:via-[#081226] to-slate-100 dark:to-[#120f2e] shadow-2xl shadow-slate-200/60 dark:shadow-black/40">
         {/* Glow backdrop */}
         <div
           className={`absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-25 ${
@@ -209,7 +209,7 @@ export default function UserDetailPage() {
                     isAdmin
                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                       : isInfluencer
-                      ? 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
+                      ? 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/30'
                       : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                   }`}
                 >
@@ -468,7 +468,7 @@ export default function UserDetailPage() {
                     href={user.website.startsWith('http') ? user.website : `https://${user.website}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 flex items-center gap-1 underline font-mono"
+                    className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 flex items-center gap-1 underline font-mono"
                   >
                     <span>{user.website}</span>
                     <ExternalLink className="w-3 h-3" />

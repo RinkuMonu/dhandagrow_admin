@@ -13,7 +13,9 @@ import {
   IndianRupee,
   Edit2,
   LayoutGrid,
-  Table as TableIcon
+  Table as TableIcon,
+  MoreVertical,
+  BarChart3
 } from 'lucide-react';
 import { Campaign } from '@/lib/types';
 
@@ -284,6 +286,28 @@ export default function CampaignsPage() {
   const [editCampaignData, setEditCampaignData] = useState<Campaign | null>(null);
   const [performanceCampaign, setPerformanceCampaign] = useState<Campaign | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [openActionMenu, setOpenActionMenu] = useState<{
+    camp: Campaign;
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!openActionMenu) return;
+    const close = () => setOpenActionMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenActionMenu(null);
+    };
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openActionMenu]);
 
   // Chart Interactive Splines & Hover State
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -542,7 +566,7 @@ export default function CampaignsPage() {
       {/* Main Page Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
         <div className="flex items-center gap-3 sm:gap-3.5">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-900/25 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-md shadow-purple-950/30 shrink-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-500/15 dark:bg-purple-900/25 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-md shadow-purple-950/30 shrink-0">
             <Megaphone className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="min-w-0">
@@ -572,7 +596,7 @@ export default function CampaignsPage() {
             <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <span>Reach Performance Chart</span>
               {hoverState.isHovered && (
-                <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-950/50 px-2 py-0.5 rounded border border-purple-500/30 animate-pulse">
+                <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-500/15 dark:bg-purple-950/50 px-2 py-0.5 rounded border border-purple-500/30 animate-pulse">
                   {hoverState.date}
                 </span>
               )}
@@ -976,8 +1000,8 @@ export default function CampaignsPage() {
                           <span
                             className={`text-[9px] font-medium px-1.5 py-0.5 rounded ${
                               camp.tag === 'New Year'
-                                ? 'bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-600/30'
-                                : 'bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30'
+                                ? 'bg-amber-500/15 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-600/30'
+                                : 'bg-purple-500/15 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                             }`}
                           >
                             {camp.tag}
@@ -1067,26 +1091,26 @@ export default function CampaignsPage() {
       <div
         className={`${
           mobileLayout === 'table' ? 'block' : 'hidden md:block'
-        } bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl overflow-hidden shadow-2xl`}
+        } bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl overflow-hidden shadow-xl`}
       >
-        <div className="overflow-x-auto scrollbar-thin">
-          <table className="w-full text-left text-xs min-w-[760px] md:min-w-[850px]">
+        <div className="overflow-x-auto lg:overflow-x-visible scrollbar-thin">
+          <table className="w-full text-left text-xs min-w-[740px] lg:min-w-0 lg:table-fixed">
             {/* Table Header */}
-            <thead className="border-b border-slate-200 dark:border-[#1b253b] text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider font-semibold select-none bg-white dark:bg-[#0B101D]">
+            <thead className="border-b border-slate-200 dark:border-[#1b253b] text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider font-semibold select-none bg-slate-50/90 dark:bg-[#0B101D]">
               <tr>
-                <th className="py-4 px-4 font-semibold">CAMPAIGN TITLE & BUSINESS</th>
-                <th className="py-4 px-4 font-semibold">CHANNEL</th>
-                <th className="py-4 px-4 font-semibold">REACH</th>
-                <th className="py-4 px-4 font-semibold">CLICKS</th>
-                <th className="py-4 px-4 font-semibold">CONVERSIONS</th>
-                <th className="py-4 px-4 font-semibold">SPEND</th>
-                <th className="py-4 px-4 font-semibold">STATUS</th>
-                <th className="py-4 px-4 font-semibold">ACTIONS</th>
+                <th className="py-3.5 pl-4 pr-2.5 font-semibold whitespace-nowrap">CAMPAIGN &amp; BUSINESS</th>
+                <th className="py-3.5 px-2 w-[104px] font-semibold whitespace-nowrap">CHANNEL</th>
+                <th className="py-3.5 px-2 w-[68px] font-semibold whitespace-nowrap">REACH</th>
+                <th className="py-3.5 px-2 w-[62px] font-semibold whitespace-nowrap">CLICKS</th>
+                <th className="py-3.5 px-2 w-[98px] font-semibold whitespace-nowrap">CONVERSIONS</th>
+                <th className="py-3.5 px-2 w-[76px] font-semibold whitespace-nowrap">SPEND</th>
+                <th className="py-3.5 px-2 w-[104px] font-semibold whitespace-nowrap">STATUS</th>
+                <th className="py-3.5 pl-2 pr-4 w-[72px] font-semibold text-right whitespace-nowrap">ACTIONS</th>
               </tr>
             </thead>
 
             {/* Table Body */}
-            <tbody className="divide-y divide-[#151f33] font-normal">
+            <tbody className="divide-y divide-slate-200 dark:divide-[#151f33] font-normal">
               {loading ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
@@ -1110,28 +1134,31 @@ export default function CampaignsPage() {
                       className="hover:bg-slate-50/90 dark:hover:bg-[#11192b]/70 transition-colors group"
                     >
                       {/* Campaign Title & Business */}
-                      <td className="py-3.5 px-4 min-w-[260px] md:min-w-[280px]">
-                        <div className="flex items-center gap-3">
+                      <td className="py-3 pl-4 pr-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <img
                             src={
                               camp.thumbnail ||
                               'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=160&auto=format&fit=crop&q=80'
                             }
                             alt={camp.title}
-                            className="w-10 h-10 rounded-xl object-cover border border-slate-200/80 dark:border-white/10 shrink-0 shadow-sm"
+                            className="w-9 h-9 rounded-xl object-cover border border-slate-200/80 dark:border-white/10 shrink-0 shadow-sm"
                           />
-                          <div className="min-w-0">
-                            <div className="text-slate-900 dark:text-white font-medium text-xs sm:text-sm tracking-tight leading-snug">
+                          <div className="min-w-0 flex-1">
+                            <div
+                              title={camp.title}
+                              className="text-slate-900 dark:text-white font-semibold text-xs sm:text-[13px] tracking-tight truncate"
+                            >
                               {camp.title}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
-                              <span>{camp.businessName}</span>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 min-w-0">
+                              <span title={camp.businessName} className="truncate">{camp.businessName}</span>
                               {camp.tag && (
                                 <span
-                                  className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
+                                  className={`text-[10px] font-medium px-1.5 py-0.2 rounded-md shrink-0 whitespace-nowrap ${
                                     camp.tag === 'New Year'
-                                      ? 'bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-600/30'
-                                      : 'bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30'
+                                      ? 'bg-amber-500/15 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-600/30'
+                                      : 'bg-purple-500/15 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                                   }`}
                                 >
                                   {camp.tag}
@@ -1143,22 +1170,22 @@ export default function CampaignsPage() {
                       </td>
 
                       {/* Channel */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         {renderChannel(camp.platform)}
                       </td>
 
                       {/* Reach */}
-                      <td className="py-3.5 px-4 font-mono text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
+                      <td className="py-3 px-2 font-mono text-slate-800 dark:text-slate-200 text-xs">
                         {camp.reach.toLocaleString()}
                       </td>
 
                       {/* Clicks */}
-                      <td className="py-3.5 px-4 font-mono text-amber-600 dark:text-amber-400 font-medium text-xs sm:text-sm">
+                      <td className="py-3 px-2 font-mono text-amber-600 dark:text-amber-400 font-semibold text-xs">
                         {camp.clicks.toLocaleString()}
                       </td>
 
                       {/* Conversions */}
-                      <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-medium text-xs sm:text-sm whitespace-nowrap">
+                      <td className="py-3 px-2 font-mono text-emerald-600 dark:text-emerald-400 font-semibold text-xs whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span>{camp.conversions}</span>
                           {camp.conversions > 0 && <ConversionTrendLine />}
@@ -1166,48 +1193,59 @@ export default function CampaignsPage() {
                       </td>
 
                       {/* Spend */}
-                      <td className="py-3.5 px-4 font-mono text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
+                      <td className="py-3 px-2 font-mono text-slate-800 dark:text-slate-200 font-medium text-xs whitespace-nowrap">
                         ₹{camp.spend.toLocaleString('en-IN')}
                       </td>
 
                       {/* Status Badge */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         {isScheduled ? (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#38230b]/80 border border-[#b45309]/40 text-[#fbbf24] flex items-center gap-1.5 w-fit">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b] shadow-[0_0_6px_#f59e0b]" />
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/15 dark:bg-[#38230b]/80 border border-amber-500/30 dark:border-[#b45309]/40 text-amber-700 dark:text-[#fbbf24] inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                             SCHEDULED
                           </span>
                         ) : isPaused ? (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/90 dark:bg-slate-800/80 border border-slate-600/40 text-slate-300 flex items-center gap-1.5 w-fit">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-600/40 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                             PAUSED
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#062c20]/80 border border-[#059669]/40 text-[#34d399] flex items-center gap-1.5 w-fit">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] shadow-[0_0_6px_#10b981]" />
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 dark:bg-[#062c20]/80 border border-emerald-500/30 dark:border-[#059669]/40 text-emerald-700 dark:text-[#34d399] inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                             ACTIVE
                           </span>
                         )}
                       </td>
 
-                      {/* Actions */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => setEditCampaignData(camp)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#121c2e] hover:bg-slate-50 dark:hover:bg-[#1b2840] border border-slate-200 dark:border-[#23314d] hover:border-slate-500 transition cursor-pointer"
-                          >
-                            Edit
-                          </button>
-                          {!isScheduled && (
-                            <button
-                              onClick={() => setPerformanceCampaign(camp)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#121c2e] hover:bg-slate-50 dark:hover:bg-[#1b2840] border border-slate-200 dark:border-[#23314d] hover:border-slate-500 transition cursor-pointer"
-                            >
-                              Performance
-                            </button>
-                          )}
-                        </div>
+                      {/* Actions: 3-dot dropdown trigger */}
+                      <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (openActionMenu?.camp.id === camp.id) {
+                              setOpenActionMenu(null);
+                              return;
+                            }
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const menuWidth = 176;
+                            const openUp = window.innerHeight - rect.bottom < 140;
+                            setOpenActionMenu({
+                              camp,
+                              top: openUp ? rect.top - 6 : rect.bottom + 6,
+                              left: Math.max(
+                                8,
+                                Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)
+                              ),
+                              openUp,
+                            });
+                          }}
+                          className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 hover:border-purple-500/40 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
+                          title="Campaign actions"
+                          aria-label={`Actions for ${camp.title}`}
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -1235,7 +1273,7 @@ export default function CampaignsPage() {
           <div className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
             <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                <div className="w-8 h-8 rounded-lg bg-purple-500/15 dark:bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <Plus className="w-4 h-4" />
                 </div>
                 <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">Create Multi-Channel Campaign</h2>
@@ -1632,6 +1670,45 @@ export default function CampaignsPage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating 3-Dot Campaign Action Menu */}
+      {openActionMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            top: openActionMenu.top,
+            left: openActionMenu.left,
+            transform: openActionMenu.openUp ? 'translateY(-100%)' : undefined,
+          }}
+          className="fixed z-[80] w-44 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-purple-500/35 shadow-xl py-1.5 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setEditCampaignData(openActionMenu.camp);
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 transition cursor-pointer font-medium"
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+            <span>Edit Campaign</span>
+          </button>
+
+          {openActionMenu.camp.status !== 'scheduled' && (
+            <button
+              type="button"
+              onClick={() => {
+                setPerformanceCampaign(openActionMenu.camp);
+                setOpenActionMenu(null);
+              }}
+              className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>View Performance</span>
+            </button>
+          )}
         </div>
       )}
     </div>

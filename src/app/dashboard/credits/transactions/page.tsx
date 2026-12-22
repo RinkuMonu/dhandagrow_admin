@@ -193,8 +193,8 @@ export default function CreditTransactionsPage() {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-purple-500/30 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-slate-200 dark:border-purple-500/30 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold">
             <span>TOTAL TRANSACTIONS</span>
             <Receipt className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
@@ -204,8 +204,8 @@ export default function CreditTransactionsPage() {
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Recorded ledger entries</p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-emerald-500/30 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-slate-200 dark:border-emerald-500/30 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold">
             <span>CREDITS ADDED</span>
             <ArrowUpRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
@@ -215,8 +215,8 @@ export default function CreditTransactionsPage() {
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Purchases, grants &amp; refunds</p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-cyan-500/30 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-slate-200 dark:border-cyan-500/30 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold">
             <span>CREDITS CONSUMED</span>
             <ArrowDownRight className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
           </div>
@@ -226,8 +226,8 @@ export default function CreditTransactionsPage() {
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">AI generations &amp; deductions</p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-amber-500/30 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-slate-200 dark:border-amber-500/30 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold">
             <span>TOP-UP REVENUE</span>
             <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
@@ -239,7 +239,7 @@ export default function CreditTransactionsPage() {
       </div>
 
       {/* Filters & Table Card */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-purple-500/25 p-5 sm:p-6 shadow-xl">
+      <div className="rounded-2xl bg-white dark:bg-[#0c1329] border border-slate-200 dark:border-purple-500/25 p-4 sm:p-5 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -283,21 +283,21 @@ export default function CreditTransactionsPage() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto mt-4">
+        <div className="overflow-x-auto purple-scrollbar mt-4">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
-                <th className="py-3 px-4 font-light">Transaction ID</th>
-                <th className="py-3 px-4 font-light">User &amp; Business</th>
-                <th className="py-3 px-4 font-light">Type</th>
-                <th className="py-3 px-4 font-light">Service / Item</th>
-                <th className="py-3 px-4 font-light">Credits</th>
-                <th className="py-3 px-4 font-light">Amount</th>
-                <th className="py-3 px-4 font-light">Status</th>
-                <th className="py-3 px-4 font-light text-right">Date</th>
+              <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Txn ID</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">User &amp; Business</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Type</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Service</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap text-right">Credits</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap text-right">Amount</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Status</th>
+                <th className="py-3 px-2.5 font-semibold whitespace-nowrap text-right">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-white/5">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
               {loading ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-slate-500 dark:text-slate-400 text-xs">
@@ -317,27 +317,33 @@ export default function CreditTransactionsPage() {
                     <tr
                       key={txn.id}
                       onClick={() => setSelectedTxnDetails(txn)}
-                      className="hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
+                      className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                     >
-                      <td className="py-3.5 px-4 text-purple-700 dark:text-purple-300 font-mono whitespace-nowrap">
-                        {txn.id}
+                      <td className="py-3 px-2.5 max-w-[105px] xl:max-w-[130px]" title={txn.id}>
+                        <span className="block truncate text-purple-700 dark:text-purple-300 font-mono text-[11px]">
+                          {txn.id}
+                        </span>
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
+                      <td className="py-3 px-2.5 max-w-[155px] xl:max-w-[185px]">
+                        <div className="flex items-center gap-2 min-w-0">
                           <img
                             src={txn.avatar}
                             alt={txn.merchantName}
-                            className="w-8 h-8 rounded-full object-cover border border-purple-500/30"
+                            className="w-7 h-7 rounded-full object-cover border border-purple-500/30 shrink-0"
                           />
-                          <div>
-                            <div className="text-slate-900 dark:text-white font-medium text-xs">{txn.merchantName}</div>
-                            <div className="text-slate-500 dark:text-slate-400 text-[11px]">{txn.businessName}</div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-slate-900 dark:text-white font-semibold text-xs truncate" title={txn.merchantName}>
+                              {txn.merchantName}
+                            </div>
+                            <div className="text-slate-500 dark:text-slate-400 text-[11px] truncate" title={txn.businessName}>
+                              {txn.businessName}
+                            </div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
                             isAddition
                               ? 'bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300'
                               : 'bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300'
@@ -346,29 +352,29 @@ export default function CreditTransactionsPage() {
                           {txn.type}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 max-w-[220px] truncate">
+                      <td className="py-3 px-2.5 text-slate-700 dark:text-slate-300 max-w-[115px] xl:max-w-[145px] truncate" title={txn.serviceName || '—'}>
                         {txn.serviceName || '—'}
                       </td>
-                      <td className="py-3.5 px-4 font-mono whitespace-nowrap">
-                        <span className={isAddition ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-300'}>
+                      <td className="py-3 px-2.5 font-mono font-semibold text-right whitespace-nowrap">
+                        <span className={isAddition ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'}>
                           {isAddition ? `+${txn.credits.toLocaleString()}` : txn.credits.toLocaleString()}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-900 dark:text-white whitespace-nowrap">
+                      <td className="py-3 px-2.5 font-mono text-slate-900 dark:text-white text-right whitespace-nowrap">
                         {txn.amount ? `₹${txn.amount.toLocaleString('en-IN')}` : '—'}
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
                             txn.status === 'Success' || txn.status === 'Completed'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                               : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
                           }`}
                         >
                           {txn.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      <td className="py-3 px-2.5 text-right text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
                         {txn.timestamp}
                       </td>
                     </tr>

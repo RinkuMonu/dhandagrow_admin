@@ -355,7 +355,7 @@ export default function InfluencersPage() {
       {/* Top Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Metric 1 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -374,7 +374,7 @@ export default function InfluencersPage() {
         </div>
 
         {/* Metric 2 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -393,7 +393,7 @@ export default function InfluencersPage() {
         </div>
 
         {/* Metric 3 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -412,7 +412,7 @@ export default function InfluencersPage() {
         </div>
 
         {/* Metric 4 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -535,7 +535,7 @@ export default function InfluencersPage() {
           paginatedInfluencers.map((creator) => (
             <div
               key={creator.id}
-              className="rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-4 sm:p-5 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.25)] transition-all duration-300 relative group"
+              className="rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-4 sm:p-5 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.25)] transition-all duration-300 relative group"
             >
               <div>
                 {/* Top Row: Avatar, Name, Handle & Status */}
@@ -552,14 +552,14 @@ export default function InfluencersPage() {
                     {/* Name & Handle - Spacious with no truncated overflow */}
                     <div className="min-w-0 flex-1">
                       <h3
-                        className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white tracking-tight leading-snug truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors"
+                        className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white tracking-tight leading-snug truncate group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
                         title={creator.name}
                       >
                         {creator.name}
                       </h3>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <span
-                          className="text-xs font-mono text-purple-300/80 truncate block"
+                          className="text-xs font-mono text-purple-700/90 dark:text-purple-300/80 truncate block"
                           title={creator.handle}
                         >
                           {creator.handle}

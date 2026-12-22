@@ -43,8 +43,46 @@ import {
   Search,
   Zap,
   Clock,
-  AlertCircle
+  AlertCircle,
+  MoreVertical
 } from 'lucide-react';
+
+function StudioThumb({
+  src,
+  alt,
+  className = 'object-cover',
+  fallbackClassName = 'w-4 h-4 text-purple-500/60 dark:text-purple-400/60',
+}: {
+  src?: string;
+  alt: string;
+  className?: string;
+  fallbackClassName?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-purple-500/10 dark:bg-purple-900/20">
+        <ImageIcon className={fallbackClassName} />
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      unoptimized
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 export type PhotoshootType = 'all' | 'avatar' | 'product';
 
@@ -554,9 +592,32 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 8;
 
+  const [openActionMenu, setOpenActionMenu] = useState<{
+    item: ClientPhotoshootItem;
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedTypeFilter, businessFilter, statusFilter, searchQuery]);
+
+  useEffect(() => {
+    if (!openActionMenu) return;
+    const close = () => setOpenActionMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenActionMenu(null);
+    };
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openActionMenu]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -576,7 +637,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       )}
 
       {/* Top Hero Header Banner - Sleek, Compact, Zero Clipping Full Width */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-slate-100 dark:to-[#081226] border border-purple-500/35 px-4 sm:px-5 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(125,54,250,0.15)] space-y-2.5">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 via-slate-50 dark:via-[#0e172e] to-slate-100 dark:to-[#081226] border border-purple-500/35 px-4 sm:px-5 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(125,54,250,0.15)] space-y-2.5">
         {/* Ambient Glow */}
         <div className="absolute top-0 right-1/4 w-[300px] h-[150px] bg-purple-600/[0.08] rounded-full blur-[80px] pointer-events-none -z-10" />
 
@@ -688,7 +749,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {/* KPI Cards: Compact Height, Clean Glowing Theme Accents */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 w-full">
         {/* KPI 1 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#121c3b]/90 via-[#0a152e] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-purple-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-white dark:from-[#121c3b]/90 via-slate-50 dark:via-[#0a152e] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-purple-400/90 transition-all">
           <div className="min-w-0">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Total Client Shoots
@@ -707,7 +768,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         </div>
 
         {/* KPI 2 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#0c2438]/90 via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-cyan-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-cyan-400/90 transition-all">
           <div className="min-w-0">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Avatar Model Shoots
@@ -725,7 +786,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         </div>
 
         {/* KPI 3 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#251325]/90 via-[#0d142b] to-slate-100 dark:to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-pink-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-white dark:from-[#251325]/90 via-slate-50 dark:via-[#0d142b] to-slate-100 dark:to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-pink-400/90 transition-all">
           <div className="min-w-0">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               3D Product Shoots
@@ -743,7 +804,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         </div>
 
         {/* KPI 4 */}
-        <div className="rounded-xl bg-gradient-to-br from-[#122424]/90 via-[#0a1b24] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-emerald-400/90 transition-all">
+        <div className="rounded-xl bg-gradient-to-br from-white dark:from-[#122424]/90 via-slate-50 dark:via-[#0a1b24] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-emerald-400/90 transition-all">
           <div className="min-w-0">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
               Virtual Models Library
@@ -879,42 +940,42 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
           {/* Table of Client Products & Model Selections */}
           <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/35 overflow-hidden shadow-xl">
-            <div className="overflow-x-auto purple-scrollbar">
-              <table className="w-full min-w-[850px] text-left text-xs border-collapse">
+            <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+              <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#060c18]/60 text-slate-500 dark:text-slate-400">
-                    <th className="py-3.5 px-4 font-normal" >Product & Category</th>
-                    <th className="py-3.5 px-4 font-normal" >Client / User</th>
-                    <th className="py-3.5 px-4 font-normal" >Selected AI Model / Style</th>
-                    <th className="py-3.5 px-4 font-normal" >Pose & Environment</th>
-                    <th className="py-3.5 px-4 font-normal" >Output Preview</th>
-                    <th className="py-3.5 px-4 font-normal" >Status</th>
-                    <th className="py-3.5 px-4 font-normal text-right" >Admin Actions</th>
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#060c18]/60 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    <th className="py-3.5 pl-4 pr-2.5 whitespace-nowrap">Product</th>
+                    <th className="py-3.5 px-2.5 w-[15%] whitespace-nowrap">Client / User</th>
+                    <th className="py-3.5 px-2.5 whitespace-nowrap">Selected AI Model</th>
+                    <th className="py-3.5 px-2.5 w-[16%] whitespace-nowrap">Pose &amp; Lighting</th>
+                    <th className="py-3.5 px-2.5 w-[68px] whitespace-nowrap">Output</th>
+                    <th className="py-3.5 px-2.5 w-[124px] whitespace-nowrap">Status</th>
+                    <th className="py-3.5 pl-2 pr-4 w-[84px] text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                   {paginatedItems.map((item) => (
                     <tr
                       key={item.id}
-                      className="hover:bg-purple-950/20 transition-colors group"
+                      className="hover:bg-slate-100/80 dark:hover:bg-purple-950/20 transition-colors group"
                     >
                       {/* Product & Category */}
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#060c18]">
-                            <Image
-                              src={item.productRawImage}
-                              alt={item.productName}
-                              fill
-                              unoptimized
-                              className="object-cover"
-                            />
+                      <td className="py-3 pl-4 pr-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#060c18]">
+                            <StudioThumb src={item.productRawImage} alt={item.productName} />
                           </div>
-                          <div className="min-w-0 max-w-[190px]">
-                            <span  className="text-slate-900 dark:text-white font-normal block truncate">
+                          <div className="min-w-0 flex-1">
+                            <span
+                              title={item.productName}
+                              className="text-slate-900 dark:text-white font-semibold block truncate"
+                            >
                               {item.productName}
                             </span>
-                            <span className="text-[10px] text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block mt-0.5">
+                            <span
+                              title={item.productCategory}
+                              className="text-[10px] font-medium text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block max-w-full truncate mt-0.5"
+                            >
                               {item.productCategory}
                             </span>
                           </div>
@@ -922,39 +983,49 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       </td>
 
                       {/* Client / User */}
-                      <td className="py-4 px-4">
-                        <div className="space-y-0.5">
-                          <span  className="text-slate-800 dark:text-slate-200 font-normal block">
+                      <td className="py-3 px-3">
+                        <div className="space-y-0.5 min-w-0">
+                          <span
+                            title={item.businessName}
+                            className="text-slate-800 dark:text-slate-200 font-semibold block truncate"
+                          >
                             {item.businessName}
                           </span>
-                          <span  className="text-[11px] text-slate-500 dark:text-slate-400 font-normal block">
+                          <span
+                            title={`User: ${item.userName}`}
+                            className="text-[11px] text-slate-500 dark:text-slate-400 font-normal block truncate"
+                          >
                             User: {item.userName}
                           </span>
                         </div>
                       </td>
 
-                      {/* Selected AI Model (The key requirement: shows who selected which model!) */}
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <div className="relative w-9 h-9 rounded-full overflow-hidden shrink-0 border border-purple-500/50 shadow-sm">
-                            <Image
+                      {/* Selected AI Model */}
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 border border-purple-500/50 shadow-sm">
+                            <StudioThumb
                               src={item.selectedModelAvatar}
                               alt={item.selectedModelName}
-                              fill
-                              unoptimized
-                              className="object-cover"
+                              fallbackClassName="w-3.5 h-3.5 text-purple-500/60 dark:text-purple-400/60"
                             />
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span  className="text-slate-900 dark:text-white font-normal">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                title={item.selectedModelName}
+                                className="text-slate-900 dark:text-white font-semibold truncate"
+                              >
                                 {item.selectedModelName}
                               </span>
-                              <span className="text-[9px] bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.2 rounded uppercase">
+                              <span className="text-[9px] font-semibold bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded uppercase shrink-0">
                                 {item.photoshootType}
                               </span>
                             </div>
-                            <span  className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block">
+                            <span
+                              title={`ID: ${item.selectedModelId}`}
+                              className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate"
+                            >
                               ID: {item.selectedModelId}
                             </span>
                           </div>
@@ -962,80 +1033,80 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       </td>
 
                       {/* Pose & Environment */}
-                      <td className="py-4 px-4 max-w-[180px]">
-                        <span  className="text-slate-700 dark:text-slate-300 font-normal block truncate">
+                      <td className="py-3 px-3">
+                        <span
+                          title={item.modelPoseOrBackdrop}
+                          className="text-slate-700 dark:text-slate-300 font-medium block truncate"
+                        >
                           {item.modelPoseOrBackdrop}
                         </span>
-                        <span  className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate">
+                        <span
+                          title={item.lightingOrEnvironment}
+                          className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate"
+                        >
                           {item.lightingOrEnvironment}
                         </span>
                       </td>
 
                       {/* Output Preview */}
-                      <td className="py-4 px-4">
+                      <td className="py-3 px-3">
                         <button
+                          type="button"
                           onClick={() => setViewingItem(item)}
-                          className="relative w-12 h-12 rounded-xl overflow-hidden border border-purple-500/40 bg-white dark:bg-[#060c18] group-hover:scale-105 transition shadow cursor-pointer block"
+                          className="relative w-10 h-10 rounded-xl overflow-hidden border border-purple-500/40 bg-white dark:bg-[#060c18] group-hover:scale-105 transition shadow-sm cursor-pointer block"
                           title="Click to view 4K render"
                         >
-                          <Image
-                            src={item.renderedOutputImage}
-                            alt="Output"
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                          <div className="absolute inset-0 bg-black/30 group-hover:bg-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                            <Eye className="w-4 h-4 text-slate-900 dark:text-white" />
+                          <StudioThumb src={item.renderedOutputImage} alt="Output" />
+                          <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <Eye className="w-3.5 h-3.5 text-white" />
                           </div>
                         </button>
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-4">
+                      <td className="py-3 px-3">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-normal ${item.status === 'Completed'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap ${item.status === 'Completed'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                               : item.status === 'Processing'
                                 ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40 animate-pulse'
                                 : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                             }`}
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                          <span >{item.status}</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+                          <span>{item.status}</span>
                         </span>
                       </td>
 
-                      {/* Admin Actions: Edit & Delete buttons */}
-                      <td className="py-4 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* Edit Model & Session */}
-                          <button
-                            onClick={() => setEditingItem({ ...item })}
-                            className="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
-                            title="Edit AI Model & Shoot Parameters"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* View Full */}
-                          <button
-                            onClick={() => setViewingItem(item)}
-                            className="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
-                            title="View Photoshoot Details"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Delete Session */}
-                          <button
-                            onClick={() => setDeletingId(item.id)}
-                            className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 hover:text-rose-100 transition cursor-pointer"
-                            title="Delete Photoshoot"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                      {/* Admin Actions: 3-dot dropdown trigger */}
+                      <td className="py-3 pl-2 pr-4 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (openActionMenu?.item.id === item.id) {
+                              setOpenActionMenu(null);
+                              return;
+                            }
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const menuWidth = 180;
+                            const openUp = window.innerHeight - rect.bottom < 160;
+                            setOpenActionMenu({
+                              item,
+                              top: openUp ? rect.top - 6 : rect.bottom + 6,
+                              left: Math.max(
+                                8,
+                                Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)
+                              ),
+                              openUp,
+                            });
+                          }}
+                          className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 hover:border-purple-500/40 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
+                          title="Actions"
+                          aria-label={`Actions for ${item.productName}`}
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -1697,6 +1768,57 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Floating 3-Dot Row Action Menu */}
+      {openActionMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            top: openActionMenu.top,
+            left: openActionMenu.left,
+            transform: openActionMenu.openUp ? 'translateY(-100%)' : undefined,
+          }}
+          className="fixed z-[80] w-44 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-purple-500/35 shadow-xl py-1.5 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setEditingItem({ ...openActionMenu.item });
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 transition cursor-pointer font-medium"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Edit Assignment</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setViewingItem(openActionMenu.item);
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>View Render Details</span>
+          </button>
+
+          <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeletingId(openActionMenu.item.id);
+              setOpenActionMenu(null);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer font-medium"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete Session</span>
+          </button>
         </div>
       )}
     </div>

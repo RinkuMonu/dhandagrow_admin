@@ -348,7 +348,7 @@ export default function SecurityCenterPage() {
                 {blockedLoginIps.map((ip) => (
                   <div key={ip} className="flex items-center justify-between rounded-lg border border-slate-200/80 dark:border-white/5 bg-slate-100/80 dark:bg-white/[0.02] px-3 py-2">
                     <code className="text-[11px] font-mono text-slate-700 dark:text-slate-300">{ip}</code>
-                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 hover:text-emerald-200 cursor-pointer">Unblock</button>
+                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 cursor-pointer">Unblock</button>
                   </div>
                 ))}
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">Blocks apply to admin sign-in only and reset when the server restarts.</p>

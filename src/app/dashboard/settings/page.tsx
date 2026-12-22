@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '@/components/ThemeProvider';
 import {
   Settings,
   RotateCcw,
@@ -160,6 +161,9 @@ export default function SystemSettingsPage() {
       icon: Mail,
     },
   ];
+
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   const [sidebarItems, setSidebarItems] = useState<SidebarItem[]>(defaultSidebarItems);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -324,7 +328,7 @@ export default function SystemSettingsPage() {
           </div>
 
           {/* Active Pill Badge */}
-          <div className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30 flex items-center gap-1.5 shadow-inner shrink-0">
+          <div className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-purple-500/15 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-500/30 flex items-center gap-1.5 shadow-inner shrink-0">
             <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 stroke-[2.5]" />
             <span>{activeCount === sidebarItems.length ? 'Active' : `${activeCount}/${sidebarItems.length} Active`}</span>
           </div>
@@ -409,7 +413,13 @@ export default function SystemSettingsPage() {
           <div className="lg:col-span-4 flex items-center justify-center relative py-2 sm:py-4">
             {/* Ambient Platform Glow */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-48 sm:w-56 h-28 sm:h-36 bg-gradient-to-tr from-purple-600/25 via-indigo-500/20 to-blue-500/20 rounded-full blur-2xl sm:blur-3xl" />
+              <div
+                className={`w-48 sm:w-56 h-28 sm:h-36 rounded-full blur-2xl sm:blur-3xl ${
+                  isDark
+                    ? 'bg-gradient-to-tr from-purple-600/25 via-indigo-500/20 to-blue-500/20'
+                    : 'bg-gradient-to-tr from-purple-300/35 via-indigo-200/35 to-sky-200/30'
+                }`}
+              />
             </div>
 
             {/* Custom 3D Isometric Laptop & Gear Graphic */}
@@ -418,25 +428,29 @@ export default function SystemSettingsPage() {
                 viewBox="0 0 320 250"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-full h-full filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.6)]"
+                className={`w-full h-full filter ${
+                  isDark
+                    ? 'drop-shadow-[0_20px_35px_rgba(0,0,0,0.6)]'
+                    : 'drop-shadow-[0_14px_24px_rgba(109,40,217,0.16)]'
+                }`}
               >
                 <defs>
                   {/* Gradients */}
                   <linearGradient id="laptopScreenGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0a1238" />
-                    <stop offset="100%" stopColor="#05081b" />
+                    <stop offset="0%" stopColor={isDark ? '#0a1238' : '#ffffff'} />
+                    <stop offset="100%" stopColor={isDark ? '#05081b' : '#eef2ff'} />
                   </linearGradient>
 
                   <linearGradient id="screenBorder" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" />
+                    <stop offset="0%" stopColor={isDark ? '#6366f1' : '#8b5cf6'} />
                     <stop offset="50%" stopColor="#38bdf8" />
-                    <stop offset="100%" stopColor="#818cf8" />
+                    <stop offset="100%" stopColor={isDark ? '#818cf8' : '#6366f1'} />
                   </linearGradient>
 
                   <linearGradient id="laptopBaseGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#1e295d" />
-                    <stop offset="50%" stopColor="#11183c" />
-                    <stop offset="100%" stopColor="#080d24" />
+                    <stop offset="0%" stopColor={isDark ? '#1e295d' : '#f8fafc'} />
+                    <stop offset="50%" stopColor={isDark ? '#11183c' : '#e2e8f0'} />
+                    <stop offset="100%" stopColor={isDark ? '#080d24' : '#cbd5e1'} />
                   </linearGradient>
 
                   <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="1">
@@ -446,8 +460,8 @@ export default function SystemSettingsPage() {
                   </linearGradient>
 
                   <linearGradient id="gearDepth" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#581c87" />
-                    <stop offset="100%" stopColor="#2e1065" />
+                    <stop offset="0%" stopColor={isDark ? '#581c87' : '#7e22ce'} />
+                    <stop offset="100%" stopColor={isDark ? '#2e1065' : '#581c87'} />
                   </linearGradient>
 
                   <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
@@ -457,8 +471,8 @@ export default function SystemSettingsPage() {
                   </linearGradient>
 
                   <radialGradient id="platformShadow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.45" />
-                    <stop offset="60%" stopColor="#3b82f6" stopOpacity="0.2" />
+                    <stop offset="0%" stopColor="#7c3aed" stopOpacity={isDark ? 0.45 : 0.18} />
+                    <stop offset="60%" stopColor="#3b82f6" stopOpacity={isDark ? 0.2 : 0.08} />
                     <stop offset="100%" stopColor="transparent" stopOpacity="0" />
                   </radialGradient>
                 </defs>
@@ -470,43 +484,43 @@ export default function SystemSettingsPage() {
                 {/* Base Bottom Edge / Depth */}
                 <polygon
                   points="50,175 160,218 270,175 270,183 160,226 50,183"
-                  fill="#0b102c"
+                  fill={isDark ? '#0b102c' : '#94a3b8'}
                 />
                 <polygon
                   points="160,218 270,175 270,183 160,226"
-                  fill="#151b47"
+                  fill={isDark ? '#151b47' : '#cbd5e1'}
                 />
                 {/* Base Surface */}
                 <polygon
                   points="50,175 160,218 270,175 160,140"
                   fill="url(#laptopBaseGrad)"
-                  stroke="#3b82f6"
+                  stroke={isDark ? '#3b82f6' : '#818cf8'}
                   strokeWidth="1.2"
-                  strokeOpacity="0.4"
+                  strokeOpacity={isDark ? 0.4 : 0.55}
                 />
                 {/* Trackpad */}
                 <polygon
                   points="138,194 182,194 175,206 145,206"
-                  fill="#182352"
-                  stroke="#60a5fa"
+                  fill={isDark ? '#182352' : '#f1f5f9'}
+                  stroke={isDark ? '#60a5fa' : '#94a3b8'}
                   strokeWidth="0.8"
-                  strokeOpacity="0.3"
+                  strokeOpacity={isDark ? 0.3 : 0.6}
                 />
 
                 {/* Keyboard Backlit Indication */}
                 <polygon
                   points="92,164 228,164 214,188 106,188"
-                  fill="#0c1334"
-                  stroke="#6366f1"
+                  fill={isDark ? '#0c1334' : '#e2e8f0'}
+                  stroke={isDark ? '#6366f1' : '#94a3b8'}
                   strokeWidth="0.6"
-                  strokeOpacity="0.5"
+                  strokeOpacity={isDark ? 0.5 : 0.7}
                 />
 
                 {/* 3D Laptop Screen (Tilted open) */}
                 {/* Screen Outer Lid & Border */}
                 <polygon
                   points="62,65 218,65 218,155 62,155"
-                  fill="#0b1236"
+                  fill={isDark ? '#0b1236' : '#f1f5f9'}
                   stroke="url(#screenBorder)"
                   strokeWidth="2.5"
                   rx="6"
@@ -522,22 +536,22 @@ export default function SystemSettingsPage() {
                 />
 
                 {/* Window Bar with Dots */}
-                <line x1="72" y1="80" x2="208" y2="80" stroke="#1e295f" strokeWidth="1" />
+                <line x1="72" y1="80" x2="208" y2="80" stroke={isDark ? '#1e295f' : '#c7d2fe'} strokeWidth="1" />
                 <circle cx="76" cy="76" r="2" fill="#ef4444" />
                 <circle cx="82" cy="76" r="2" fill="#eab308" />
                 <circle cx="88" cy="76" r="2" fill="#22c55e" />
 
                 {/* Cyber Grid Lines on Display */}
-                <line x1="75" y1="92" x2="120" y2="92" stroke="#38bdf8" strokeWidth="1.5" strokeOpacity="0.8" />
-                <line x1="75" y1="100" x2="140" y2="100" stroke="#818cf8" strokeWidth="1.5" strokeOpacity="0.6" />
-                <line x1="75" y1="108" x2="110" y2="108" stroke="#818cf8" strokeWidth="1.5" strokeOpacity="0.6" />
-                <line x1="75" y1="116" x2="135" y2="116" stroke="#38bdf8" strokeWidth="1.5" strokeOpacity="0.7" />
+                <line x1="75" y1="92" x2="120" y2="92" stroke={isDark ? '#38bdf8' : '#0284c7'} strokeWidth="1.5" strokeOpacity={isDark ? 0.8 : 0.85} />
+                <line x1="75" y1="100" x2="140" y2="100" stroke={isDark ? '#818cf8' : '#7c3aed'} strokeWidth="1.5" strokeOpacity={isDark ? 0.6 : 0.65} />
+                <line x1="75" y1="108" x2="110" y2="108" stroke={isDark ? '#818cf8' : '#6366f1'} strokeWidth="1.5" strokeOpacity={isDark ? 0.6 : 0.65} />
+                <line x1="75" y1="116" x2="135" y2="116" stroke={isDark ? '#38bdf8' : '#0ea5e9'} strokeWidth="1.5" strokeOpacity={isDark ? 0.7 : 0.75} />
 
                 {/* Mini Graph inside screen */}
                 <polyline
                   points="140,126 155,115 170,120 185,100 200,108"
                   fill="none"
-                  stroke="#38bdf8"
+                  stroke={isDark ? '#38bdf8' : '#0284c7'}
                   strokeWidth="2"
                   strokeLinecap="round"
                 />
@@ -554,12 +568,12 @@ export default function SystemSettingsPage() {
                   <path
                     d="M 28,-14 L 33,-11 L 38,-19 L 45,-14 L 40,-6 L 44,0 L 53,-1 L 55,7 L 46,11 L 47,17 L 56,20 L 53,28 L 44,27 L 40,34 L 46,41 L 40,47 L 33,42 L 27,47 L 28,56 L 20,57 L 17,48 L 11,49 L 7,57 L 0,55 L 2,46 L -4,42 L -12,47 L -17,41 L -11,34 L -15,27 L -24,28 L -26,20 L -17,17 L -16,11 L -25,7 L -23,-1 L -14,0 L -10,-6 L -15,-14 L -8,-19 L -3,-11 L 2,-14 Z"
                     fill="url(#gearGrad)"
-                    stroke="#e9d5ff"
+                    stroke={isDark ? '#e9d5ff' : '#f3e8ff'}
                     strokeWidth="1.2"
                   />
                   {/* Center Hole Cutout */}
-                  <circle cx="15" cy="20" r="14" fill="#0d143a" stroke="#d8b4fe" strokeWidth="2" />
-                  <circle cx="15" cy="20" r="8" fill="#1b1240" />
+                  <circle cx="15" cy="20" r="14" fill={isDark ? '#0d143a' : '#f5f3ff'} stroke="#d8b4fe" strokeWidth="2" />
+                  <circle cx="15" cy="20" r="8" fill={isDark ? '#1b1240' : '#ddd6fe'} />
                 </g>
 
                 {/* FLOATING 3D SHIELD BADGE (Right Edge) */}

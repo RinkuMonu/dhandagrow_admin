@@ -326,7 +326,7 @@ export default function LeadsCRMPage() {
         };
       case 'demo_scheduled':
         return {
-          pill: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40 shadow-[0_0_12px_rgba(99,102,241,0.15)]',
+          pill: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/40 shadow-[0_0_12px_rgba(99,102,241,0.15)]',
           dot: 'bg-indigo-400',
           label: 'DEMO SCHEDULED'
         };
@@ -421,7 +421,7 @@ export default function LeadsCRMPage() {
       {/* Top 4 KPI Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Metric 1: Total Leads */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -440,7 +440,7 @@ export default function LeadsCRMPage() {
         </div>
 
         {/* Metric 2: New Leads */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/15 rounded-full blur-xl group-hover:bg-purple-500/25 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -453,14 +453,14 @@ export default function LeadsCRMPage() {
           <div className="text-2xl sm:text-3xl font-bold font-mono text-purple-600 dark:text-purple-400 tracking-tight">
             {newLeadsCount}
           </div>
-          <div className="text-[10px] sm:text-xs text-purple-300/80 mt-1.5 font-medium truncate flex items-center gap-1.5">
+          <div className="text-[10px] sm:text-xs text-purple-700/90 dark:text-purple-300/80 mt-1.5 font-medium truncate flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
             Pending initial reachout
           </div>
         </div>
 
         {/* Metric 3: Pipeline / Demos */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-sky-500/10 rounded-full blur-xl group-hover:bg-sky-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -479,7 +479,7 @@ export default function LeadsCRMPage() {
         </div>
 
         {/* Metric 4: Converted & Win Rate */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -681,7 +681,7 @@ export default function LeadsCRMPage() {
             return (
               <div
                 key={lead.id}
-                className="rounded-3xl bg-gradient-to-b from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-5 sm:p-6 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.22)] transition-all duration-300 group relative"
+                className="rounded-3xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-5 sm:p-6 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.22)] transition-all duration-300 group relative"
               >
                 <div>
                   {/* Top Bar: Source Badge + Interactive Status Pill */}
@@ -724,7 +724,7 @@ export default function LeadsCRMPage() {
                     {/* Name & Enterprise */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition-colors">
                           {lead.name}
                         </h3>
                         <button
@@ -753,7 +753,7 @@ export default function LeadsCRMPage() {
                           setEditingNoteLead(lead);
                           setEditNoteText(lead.notes);
                         }}
-                        className="opacity-0 group-hover/note:opacity-100 p-1 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 transition shrink-0 cursor-pointer"
+                        className="opacity-0 group-hover/note:opacity-100 p-1 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 transition shrink-0 cursor-pointer"
                         title="Edit inquiry note"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -777,7 +777,7 @@ export default function LeadsCRMPage() {
                       </a>
                       <button
                         onClick={() => handleCopy(lead.phone, `phone-${lead.id}`, 'Phone')}
-                        className="p-1 text-slate-500 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer"
+                        className="p-1 text-slate-500 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 transition cursor-pointer"
                         title="Copy Phone"
                       >
                         {copiedKey === `phone-${lead.id}` ? (
@@ -803,7 +803,7 @@ export default function LeadsCRMPage() {
                       </a>
                       <button
                         onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
-                        className="p-1 text-slate-500 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer"
+                        className="p-1 text-slate-500 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 transition cursor-pointer"
                         title="Copy Email"
                       >
                         {copiedKey === `email-${lead.id}` ? (
@@ -903,7 +903,7 @@ export default function LeadsCRMPage() {
                           </div>
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-white">{lead.name}</div>
-                            <div className="text-[11px] text-purple-300/80 flex items-center gap-1">
+                            <div className="text-[11px] text-purple-700/90 dark:text-purple-300/80 flex items-center gap-1">
                               <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400" />
                               <span>{lead.businessName}</span>
                             </div>
@@ -1215,7 +1215,7 @@ export default function LeadsCRMPage() {
                 <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                   Edit Note for {editingNoteLead.name}
                 </h3>
-                <p className="text-xs text-purple-300/80 font-normal mt-0.5">
+                <p className="text-xs text-purple-700/90 dark:text-purple-300/80 font-normal mt-0.5">
                   {editingNoteLead.businessName}
                 </p>
               </div>

@@ -20,6 +20,7 @@ import { RevenueChart, MonthlyData, RevenueChartStats } from '@/components/Reven
 import { AIUsageMetrics } from '@/components/AIUsageMetrics';
 import type { RevenueFlowData } from '@/components/RevenueFlow';
 import type { AIToolMetric } from '@/lib/types';
+import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
 
 interface OverviewStats extends RevenueChartStats {
   total_users: number;
@@ -83,38 +84,44 @@ export default function DashboardOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const applyOverviewData = useCallback((data: any) => {
+    if (!data) return;
+    if (data.stats) setStats(data.stats);
+    if (data.aiUsage) setAiUsage(data.aiUsage);
+    if (Array.isArray(data.aiToolsBreakdown)) {
+      const latency = data.health?.connected ? data.health.latencyMs : 0;
+      setAiTools(
+        data.aiToolsBreakdown.map((t: any) => ({
+          id: String(t.id),
+          toolName: String(t.toolName),
+          category: String(t.category),
+          model: t.model || 'gpt-4.1-mini',
+          requestsToday: Number(t.requestsTotal ?? 0),
+          requests24h: Number(t.requests24h ?? 0),
+          tokensUsed: Number(t.creditsUsed ?? 0),
+          creditsUsed: Number(t.creditsUsed ?? 0),
+          subMetricLabel: t.subMetricLabel || '',
+          percentage: Number(t.percentage ?? 0),
+          latencyMs: latency,
+          status: t.status || 'operational',
+        }))
+      );
+    }
+    if (Array.isArray(data.revenueTrend)) setRevenueTrend(data.revenueTrend);
+    if (data.revenueFlow) setRevenueFlow(data.revenueFlow);
+    if (Array.isArray(data.recentBusinesses)) setRecentBusinesses(data.recentBusinesses);
+    if (Array.isArray(data.securityEvents)) setSecurityEvents(data.securityEvents);
+    if (data.health) setBackendHealth(data.health);
+  }, []);
+
   const loadOverview = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     try {
-      const res = await fetch('/api/admin/overview', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.stats) setStats(data.stats);
-        if (data.aiUsage) setAiUsage(data.aiUsage);
-        if (Array.isArray(data.aiToolsBreakdown)) {
-          const latency = data.health?.connected ? data.health.latencyMs : 0;
-          setAiTools(
-            data.aiToolsBreakdown.map((t: any) => ({
-              id: String(t.id),
-              toolName: String(t.toolName),
-              category: String(t.category),
-              model: t.model || 'gpt-4.1-mini',
-              requestsToday: Number(t.requestsTotal ?? 0),
-              requests24h: Number(t.requests24h ?? 0),
-              tokensUsed: Number(t.creditsUsed ?? 0),
-              creditsUsed: Number(t.creditsUsed ?? 0),
-              subMetricLabel: t.subMetricLabel || '',
-              percentage: Number(t.percentage ?? 0),
-              latencyMs: latency,
-              status: t.status || 'operational',
-            }))
-          );
-        }
-        if (Array.isArray(data.revenueTrend)) setRevenueTrend(data.revenueTrend);
-        if (data.revenueFlow) setRevenueFlow(data.revenueFlow);
-        if (Array.isArray(data.recentBusinesses)) setRecentBusinesses(data.recentBusinesses);
-        if (Array.isArray(data.securityEvents)) setSecurityEvents(data.securityEvents);
-        if (data.health) setBackendHealth(data.health);
+      const data = await cachedAdminFetch<any>('/api/admin/overview', 15000, {
+        forceRefresh: isRefresh,
+      });
+      if (data) {
+        applyOverviewData(data);
       }
     } catch {
       // keep existing state cleanly
@@ -122,11 +129,16 @@ export default function DashboardOverviewPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [applyOverviewData]);
 
   useEffect(() => {
+    const snapshot = peekAdminSnapshot<any>('/api/admin/overview', 10 * 60 * 1000);
+    if (snapshot) {
+      applyOverviewData(snapshot);
+      setLoading(false);
+    }
     loadOverview(false);
-  }, [loadOverview]);
+  }, [applyOverviewData, loadOverview]);
 
   const formatINR = (amount: number) =>
     new Intl.NumberFormat('en-IN', {
@@ -330,12 +342,12 @@ export default function DashboardOverviewPage() {
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
                               planName.includes('Business')
-                                ? 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30'
+                                ? 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-500/30'
                                 : planName.includes('Pro Plus')
                                 ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                                 : planName === 'Pro'
                                 ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'
-                                : 'bg-slate-700/30 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10'
+                                : 'bg-slate-100 dark:bg-slate-700/30 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10'
                             }`}
                           >
                             {planName}

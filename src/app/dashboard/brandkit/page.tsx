@@ -698,7 +698,7 @@ function BrandKitContent() {
       )}
 
       {/* Header Banner mirroring User Panel Branding Breadcrumb */}
-      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-950/30 via-[#0d162d] to-slate-100 dark:to-[#081226] border border-purple-500/30 p-4 sm:p-6 md:p-7 shadow-[0_0_35px_rgba(125,54,250,0.12)]">
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-50/80 dark:from-purple-950/30 via-slate-50 dark:via-[#0d162d] to-slate-100 dark:to-[#081226] border border-purple-500/30 p-4 sm:p-6 md:p-7 shadow-[0_0_35px_rgba(125,54,250,0.12)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
           <div className="space-y-1.5 sm:space-y-2">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
@@ -708,7 +708,7 @@ function BrandKitContent() {
                 <Palette className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 Brand Kit
               </span>
-              <span className="bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wider uppercase font-semibold">
+              <span className="bg-purple-500/15 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] tracking-wider uppercase font-semibold">
                 CORE IDENTITY ENGINE
               </span>
             </div>
@@ -739,7 +739,7 @@ function BrandKitContent() {
       {/* KPI Stats Overview Cards (4 cards matching screenshot) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Metric 1: Total Brand Kits */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
+        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 hover:border-purple-500/35 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(125,54,250,0.12)] p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition-all">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">Total Brand Kits</span>
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
@@ -748,7 +748,7 @@ function BrandKitContent() {
           </div>
           <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
             <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold">{totalKits}</span>
-            <span className="text-[11px] sm:text-xs text-purple-700 dark:text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-[11px] sm:text-xs text-purple-700 dark:text-purple-300 bg-purple-500/15 dark:bg-purple-950/60 border border-purple-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
               Registered
             </span>
           </div>
@@ -759,7 +759,7 @@ function BrandKitContent() {
         </div>
 
         {/* Metric 2: 100% Completed */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
+        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 hover:border-purple-500/35 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(125,54,250,0.12)] p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition-all">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">100% Completed</span>
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
@@ -768,7 +768,7 @@ function BrandKitContent() {
           </div>
           <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
             <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold">{completedKits}</span>
-            <span className="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 dark:bg-emerald-950/60 border border-emerald-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
               Kits Ready
             </span>
           </div>
@@ -778,7 +778,7 @@ function BrandKitContent() {
         </div>
 
         {/* Metric 3: Pending Setup */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
+        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 hover:border-purple-500/35 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(125,54,250,0.12)] p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition-all">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">Pending Setup</span>
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
@@ -787,7 +787,7 @@ function BrandKitContent() {
           </div>
           <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
             <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold">{inProgressKits}</span>
-            <span className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 bg-amber-500/15 dark:bg-amber-950/60 border border-amber-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
               Draft / Partial
             </span>
           </div>
@@ -797,7 +797,7 @@ function BrandKitContent() {
         </div>
 
         {/* Metric 4: AI Engine Synced */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/30 p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition">
+        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 hover:border-purple-500/35 shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-none hover:shadow-[0_8px_24px_rgba(125,54,250,0.12)] p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition-all">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">AI Engine Synced</span>
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#7d36fa] to-[#f0449b] flex items-center justify-center text-white shadow-lg shadow-purple-500/25 shrink-0">
@@ -806,7 +806,7 @@ function BrandKitContent() {
           </div>
           <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap">
             <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold">{aiSyncedCount}</span>
-            <span className="text-[11px] sm:text-xs text-purple-700 dark:text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-[11px] sm:text-xs text-purple-700 dark:text-purple-300 bg-purple-500/15 dark:bg-purple-950/60 border border-purple-500/30 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
               of {totalKits} Connected
             </span>
           </div>
@@ -818,7 +818,7 @@ function BrandKitContent() {
       </div>
 
       {/* Filter and Search Bar (matching screenshot) */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200/80 dark:border-white/10 p-3 sm:p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 shadow-[0_3px_14px_rgba(15,23,42,0.05)] dark:shadow-none p-3 sm:p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
         {/* Search Input */}
         <div className="relative flex-1 min-w-0">
           <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -878,10 +878,10 @@ function BrandKitContent() {
           <div
             key={kit.id}
             onClick={() => handleOpenStudio(kit)}
-            className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/40 hover:shadow-[0_12px_35px_rgba(125,54,250,0.18)] transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between group"
+            className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:border-purple-500/45 hover:shadow-[0_14px_34px_rgba(125,54,250,0.16)] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between group"
           >
             {/* Top Visual Banner */}
-            <div className="relative w-full h-32 sm:h-36 overflow-hidden bg-gradient-to-r from-[#0d162d] to-[#121c38] flex items-center justify-center">
+            <div className="relative w-full h-32 sm:h-36 overflow-hidden border-b border-slate-200/70 dark:border-white/[0.06] bg-gradient-to-r from-white dark:from-[#0d162d] to-slate-100 dark:to-[#121c38] flex items-center justify-center">
               {kit.bannerUrl ? (
                 <img
                   src={kit.bannerUrl}
@@ -889,8 +889,11 @@ function BrandKitContent() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#060c1c] via-[#0b152d] to-[#060c1c]">
-                  <span className="text-xl sm:text-2xl font-bold tracking-widest text-white/90 uppercase font-sans">
+                <div className="w-full h-full flex items-center justify-center px-5 pt-3 pb-8 bg-gradient-to-br from-purple-100/70 via-slate-50 to-indigo-100/70 dark:from-[#060c1c] dark:via-[#0b152d] dark:to-[#060c1c]">
+                  <span
+                    title={kit.businessName}
+                    className="text-base sm:text-lg font-bold tracking-[0.14em] leading-snug text-center text-slate-700 dark:text-white/90 uppercase font-sans line-clamp-2 break-words"
+                  >
                     {kit.businessName}
                   </span>
                 </div>
@@ -900,9 +903,9 @@ function BrandKitContent() {
               <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0c162b] via-transparent to-transparent opacity-60 pointer-events-none" />
 
               {/* Banner Overlay Badge: Typography Indicator + Color Dots */}
-              <div className="absolute bottom-2 sm:bottom-2.5 right-2 sm:right-2.5 flex items-center gap-1.5 bg-slate-100/70 dark:bg-black/60 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-full border border-slate-200/80 dark:border-white/15 shadow-lg">
+              <div className="absolute bottom-2 sm:bottom-2.5 right-2 sm:right-2.5 flex items-center gap-1.5 bg-white/90 dark:bg-black/60 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/15 shadow-lg">
                 {kit.typography?.headingFont && (
-                  <span className="text-[10px] font-serif text-white/90 font-bold pr-1.5 border-r border-slate-200/80 dark:border-white/20">
+                  <span className="text-[10px] font-serif text-slate-800 dark:text-white/90 font-bold pr-1.5 border-r border-slate-300 dark:border-white/20">
                     Aa
                   </span>
                 )}
@@ -988,8 +991,10 @@ function BrandKitContent() {
               </div>
 
               {/* Bottom Tagline Bar */}
-              <div className="w-full bg-white dark:bg-[#081022] border border-slate-200/80 dark:border-white/5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 truncate font-normal">
-                {kit.tagline || kit.slogans[0]}
+              <div className="w-full bg-slate-50 dark:bg-[#081022] border border-slate-200/80 dark:border-white/5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 truncate font-normal">
+                {kit.tagline || kit.slogans[0] || (
+                  <span className="text-slate-400 dark:text-slate-500 italic">No tagline added yet</span>
+                )}
               </div>
             </div>
           </div>
@@ -1038,7 +1043,7 @@ function BrandKitContent() {
           <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] rounded-2xl sm:rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/40 shadow-2xl flex flex-col overflow-hidden my-auto">
 
             {/* Modal Top Header showing both Business Name & User Name */}
-            <div className="p-4 sm:p-6 border-b border-white/10 bg-gradient-to-r from-purple-950/40 via-[#0e172e] to-slate-100 dark:to-[#081226] flex items-start justify-between gap-3 shrink-0">
+            <div className="p-4 sm:p-6 border-b border-slate-200/80 dark:border-white/10 bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 via-slate-50 dark:via-[#0e172e] to-slate-100 dark:to-[#081226] flex items-start justify-between gap-3 shrink-0">
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
                   <span className="text-slate-500 dark:text-slate-400">Branding</span>
@@ -1618,7 +1623,7 @@ function BrandKitContent() {
                     <div className="relative z-10 flex flex-col-reverse sm:flex-row items-center sm:items-start justify-between gap-4 sm:gap-6 text-center sm:text-left">
                       <div className="space-y-2 min-w-0 flex-1">
                         <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-slate-100/80 dark:bg-white/15 backdrop-blur-md border border-slate-200/80 dark:border-white/20 text-[11px] sm:text-xs text-slate-900 dark:text-white">
-                          <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-yellow-300 shrink-0" />
                           <span>AI Marketing Engine Live Preview</span>
                         </div>
                         <h2 className="text-xl sm:text-2xl md:text-3xl text-slate-900 dark:text-white font-bold tracking-tight truncate">
