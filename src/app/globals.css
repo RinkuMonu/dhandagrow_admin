@@ -1,8 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;900&display=swap');
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+@theme inline {
+  --font-sans: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sora), 'Sora', var(--font-nunito-sans), system-ui, sans-serif;
   --color-primary: #fc9a5d;
   --color-primary-hover: #f0449b;
   --color-accent: #be32ff;
@@ -43,16 +44,39 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display,
+.font-sora {
+  font-family: var(--font-sora), 'Sora', var(--font-nunito-sans), system-ui, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.font-nunito {
+  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
 .font-roboto {
-  font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* Custom Glass Cards */

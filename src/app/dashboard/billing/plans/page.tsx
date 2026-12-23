@@ -161,11 +161,11 @@ export default function PlansPage() {
   }, [plans]);
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-2 sm:px-4 lg:px-5 pb-14 font-normal space-y-5">
+    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-2 sm:px-4 lg:px-5 pb-14 font-normal space-y-5 overflow-x-hidden">
       
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -179,24 +179,24 @@ export default function PlansPage() {
       </div>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h1 
-              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
+              className="text-xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
           >
             Subscription Plans &amp; Tiers
           </h1>
-          <p  className="text-xs text-slate-700 dark:text-slate-300 mt-1 font-normal">
+          <p  className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1 font-normal">
             Configure subscription pricing tiers, credit quotas, and payment periods.
           </p>
         </div>
 
         {/* Cycle Toggles */}
-        <div className="flex items-center gap-1 p-1 bg-white dark:bg-white/[0.04] rounded-full border border-slate-200 dark:border-white/10 shadow-xs self-start sm:self-auto font-normal">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 sm:p-1 bg-white dark:bg-white/[0.04] rounded-2xl sm:rounded-full border border-slate-200 dark:border-white/10 shadow-xs w-full sm:w-auto font-normal shrink-0">
           <button
             type="button"
             onClick={() => setSelectedCycle('Monthly')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+              className={`flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs font-semibold transition cursor-pointer flex items-center whitespace-nowrap ${
               selectedCycle === 'Monthly'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25 dark:shadow-purple-950/40'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -207,14 +207,14 @@ export default function PlansPage() {
           <button
             type="button"
             onClick={() => setSelectedCycle('Quarterly')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               selectedCycle === 'Quarterly'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25 dark:shadow-purple-950/40'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <span>Quarterly</span>
-            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
               selectedCycle === 'Quarterly' ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
             }`}>
               10% OFF
@@ -223,14 +223,14 @@ export default function PlansPage() {
           <button
             type="button"
             onClick={() => setSelectedCycle('Yearly')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               selectedCycle === 'Yearly'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25 dark:shadow-purple-950/40'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <span>Yearly</span>
-            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
               selectedCycle === 'Yearly' ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
             }`}>
               20% OFF

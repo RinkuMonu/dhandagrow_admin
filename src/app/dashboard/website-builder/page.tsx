@@ -449,107 +449,152 @@ export default function WebsiteBuilderManagementPage() {
       </div>
 
       {/* KPI Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         {/* Card 1: Total Client Stores */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-purple-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
-          <div className="space-y-1">
-            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-purple-500/25 border-t-2 border-t-purple-500 p-4 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden shadow-md hover:border-purple-500/50 transition-all">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase truncate">
               TOTAL CLIENT STORES
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
-              {websites.length}
-            </span>
-            <div className="pt-1.5 space-y-0.5">
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">
-                +12.5% This Month
-              </span>
-              <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 block">
-                (100% Mobile Responsive)
-              </span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-xs shrink-0">
+              <Store className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex flex-col items-end shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-sm">
-              <Store className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-purple-600 dark:text-purple-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
-              <path d="M 2 18 Q 18 22 30 14 T 50 12 T 68 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+          <div className="flex items-end justify-between gap-3">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-none">
+              {websites.length}
+            </span>
+            <svg className="w-20 sm:w-24 h-7 text-purple-600 dark:text-purple-400 shrink-0" viewBox="0 0 80 28" fill="none">
+              <defs>
+                <linearGradient id="wbStoresGrad" x1="0" y1="0" x2="0" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#9333ea" stopOpacity="0.25" />
+                  <stop offset="1" stopColor="#9333ea" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M2 22 C 16 24, 24 14, 38 16 C 50 18, 60 10, 78 5 L 78 28 L 2 28 Z" fill="url(#wbStoresGrad)" />
+              <path d="M2 22 C 16 24, 24 14, 38 16 C 50 18, 60 10, 78 5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
+              +12.5% This Month
+            </span>
+            <span className="text-slate-500 dark:text-slate-400 truncate">
+              100% Responsive
+            </span>
           </div>
         </div>
 
         {/* Card 2: Live & Published */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-teal-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
-          <div className="space-y-1">
-            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
-              LIVE & PUBLISHED
+        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-teal-500/25 border-t-2 border-t-teal-500 p-4 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden shadow-md hover:border-teal-500/50 transition-all">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase truncate">
+              LIVE &amp; PUBLISHED
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
-              {liveCount}
-            </span>
-            <div className="pt-2 sm:pt-3">
-              <span className="text-xs text-teal-600 dark:text-teal-400 font-medium block">
-                98.98% Global Uptime
-              </span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-xs shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex flex-col items-end shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-sm">
-              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-teal-600 dark:text-teal-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
-              <path d="M 2 16 Q 16 19 32 15 T 52 14 T 68 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+          <div className="flex items-end justify-between gap-3">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-none">
+              {liveCount}
+            </span>
+            <svg className="w-20 sm:w-24 h-7 text-teal-600 dark:text-teal-400 shrink-0" viewBox="0 0 80 28" fill="none">
+              <defs>
+                <linearGradient id="wbLiveGrad" x1="0" y1="0" x2="0" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#0d9488" stopOpacity="0.25" />
+                  <stop offset="1" stopColor="#0d9488" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M2 20 C 18 22, 28 17, 42 16 C 54 15, 64 11, 78 6 L 78 28 L 2 28 Z" fill="url(#wbLiveGrad)" />
+              <path d="M2 20 C 18 22, 28 17, 42 16 C 54 15, 64 11, 78 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-teal-600 dark:text-teal-400 font-semibold whitespace-nowrap">
+              98.98% Global Uptime
+            </span>
+            <span className="text-slate-500 dark:text-slate-400 truncate">
+              Active Edge
+            </span>
           </div>
         </div>
 
         {/* Card 3: Custom Domains */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-purple-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
-          <div className="space-y-1">
-            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-purple-500/25 border-t-2 border-t-purple-500 p-4 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden shadow-md hover:border-purple-500/50 transition-all">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase truncate">
               CUSTOM DOMAINS
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
-              {customDomainCount}
-            </span>
-            <div className="pt-2 sm:pt-3">
-              <span className="text-xs text-purple-700 dark:text-purple-300 font-medium block">
-                Auto SSL & DNS Verified
-              </span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-xs shrink-0">
+              <Globe className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex flex-col items-end shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-sm">
-              <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-purple-600 dark:text-purple-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
-              <path d="M 2 18 Q 20 22 35 16 T 52 16 T 68 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+          <div className="flex items-end justify-between gap-3">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-none">
+              {customDomainCount}
+            </span>
+            <svg className="w-20 sm:w-24 h-7 text-purple-600 dark:text-purple-400 shrink-0" viewBox="0 0 80 28" fill="none">
+              <defs>
+                <linearGradient id="wbDomainGrad" x1="0" y1="0" x2="0" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#9333ea" stopOpacity="0.25" />
+                  <stop offset="1" stopColor="#9333ea" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M2 21 C 20 23, 30 18, 44 17 C 56 16, 66 11, 78 7 L 78 28 L 2 28 Z" fill="url(#wbDomainGrad)" />
+              <path d="M2 21 C 20 23, 30 18, 44 17 C 56 16, 66 11, 78 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-purple-700 dark:text-purple-300 font-semibold whitespace-nowrap">
+              Auto SSL &amp; DNS Verified
+            </span>
+            <span className="text-slate-500 dark:text-slate-400 truncate">
+              TLS Enabled
+            </span>
           </div>
         </div>
 
         {/* Card 4: Store Traffic */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-amber-500/20 p-4 sm:p-5 flex items-start justify-between relative overflow-hidden shadow-md">
-          <div className="space-y-1">
-            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase block">
+        <div className="rounded-2xl bg-white dark:bg-[#0c1222] border border-amber-500/25 border-t-2 border-t-amber-500 p-4 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden shadow-md hover:border-amber-500/50 transition-all">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase truncate">
               STORE TRAFFIC
             </span>
-            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold block">
-              184.2K
-            </span>
-            <div className="pt-2 sm:pt-3">
-              <span className="text-xs text-[#d96821] dark:text-[#fc9a5d] font-medium block">
-                -18.4% This Month
-              </span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#d96821] dark:text-[#fc9a5d] shadow-xs shrink-0">
+              <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex flex-col items-end shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#d96821] dark:text-[#fc9a5d] shadow-sm">
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <svg className="w-14 sm:w-16 h-6 sm:h-7 text-orange-400 mt-2 sm:mt-3" viewBox="0 0 70 24" fill="none">
-              <path d="M 2 20 Q 18 16 32 18 T 52 12 T 68 15" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+          <div className="flex items-end justify-between gap-3">
+            <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-none">
+              184.2K
+            </span>
+            <svg className="w-20 sm:w-24 h-7 text-amber-500 dark:text-[#fc9a5d] shrink-0" viewBox="0 0 80 28" fill="none">
+              <defs>
+                <linearGradient id="wbTrafficGrad" x1="0" y1="0" x2="0" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#f59e0b" stopOpacity="0.25" />
+                  <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M2 22 C 18 17, 28 20, 42 18 C 54 16, 62 11, 78 14 L 78 28 L 2 28 Z" fill="url(#wbTrafficGrad)" />
+              <path d="M2 22 C 18 17, 28 20, 42 18 C 54 16, 62 11, 78 14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-[#d96821] dark:text-[#fc9a5d] font-semibold whitespace-nowrap">
+              -18.4% This Month
+            </span>
+            <span className="text-slate-500 dark:text-slate-400 truncate">
+              Monthly Visits
+            </span>
           </div>
         </div>
       </div>

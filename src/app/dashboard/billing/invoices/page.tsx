@@ -319,12 +319,12 @@ export default function InvoicesPage() {
       {/* Invoices Table */}
       <div className="bg-white dark:bg-[#0c152b] rounded-2xl border border-slate-200 dark:border-purple-500/30 overflow-hidden shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_0_25px_rgba(125,54,250,0.12)]">
         <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
-          <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
+          <table className="w-full min-w-[860px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-purple-500/20 bg-slate-50/90 dark:bg-[#081024] text-slate-600 dark:text-slate-400 uppercase text-[10px] sm:text-[11px] tracking-wider">
                 <th className="py-3.5 pl-4 pr-2.5 w-[150px] font-semibold whitespace-nowrap">Invoice &amp; Date</th>
                 <th className="py-3.5 px-2.5 font-semibold whitespace-nowrap">Billed Merchant</th>
-                <th className="py-3.5 px-2.5 font-semibold whitespace-nowrap">Plan</th>
+                <th className="py-3.5 px-2.5 w-[200px] font-semibold whitespace-nowrap">Plan</th>
                 <th className="py-3.5 px-2.5 w-[92px] font-semibold whitespace-nowrap text-right">Taxable</th>
                 <th className="py-3.5 px-2.5 w-[88px] font-semibold whitespace-nowrap text-right">GST (18%)</th>
                 <th className="py-3.5 px-2.5 w-[98px] font-semibold whitespace-nowrap text-right">Total Paid</th>
@@ -357,7 +357,7 @@ export default function InvoicesPage() {
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate mt-0.5" title={inv.businessName}>{inv.businessName}</span>
                   </td>
                   <td className="py-3.5 px-2.5 text-slate-700 dark:text-slate-300 font-medium">
-                    <span className="block truncate" title={inv.plan}>{inv.plan}</span>
+                    <span className="block leading-snug whitespace-normal break-words" title={inv.plan}>{inv.plan}</span>
                   </td>
                   <td className="py-3.5 px-2.5 font-mono text-slate-800 dark:text-slate-200 text-right whitespace-nowrap">
                     ₹{inv.taxableAmount.toLocaleString('en-IN')}

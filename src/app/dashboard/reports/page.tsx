@@ -437,7 +437,10 @@ export default function ReportsPage() {
 
   const chartPoints = chartData.map((d, index) => {
     const usableWidth = svgWidth - paddingLeft - paddingRight;
-    const x = paddingLeft + (index / (chartData.length - 1)) * usableWidth;
+    const x =
+      chartData.length <= 1
+        ? paddingLeft + usableWidth / 2
+        : paddingLeft + (index / (chartData.length - 1)) * usableWidth;
     const usableHeight = svgHeight - paddingTop - paddingBottom;
     const yRevenue = svgHeight - paddingBottom - (d.revenue / maxRevenueVal) * usableHeight;
     const yMrr = svgHeight - paddingBottom - (d.mrr / maxRevenueVal) * usableHeight;
@@ -691,7 +694,7 @@ export default function ReportsPage() {
         {/* Left: Revenue Overview Animated Chart (8 cols) */}
         <div className="lg:col-span-8 bg-white/95 dark:bg-[#0c162d]/90 border border-purple-500/20 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/60 dark:shadow-black/40 backdrop-blur-md flex flex-col justify-between">
           {/* Chart Header & Legend */}
-          <div className="flex items-center justify-between gap-3 mb-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-2 shrink-0">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
@@ -700,7 +703,7 @@ export default function ReportsPage() {
             </div>
 
             {/* Legend Toggles */}
-            <div className="flex items-center gap-4 text-xs font-medium">
+            <div className="flex items-center gap-3 sm:gap-4 text-xs font-medium">
               <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                 <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-sm shadow-purple-500" />
                 <span>{chartMeta.primaryLabel}</span>
@@ -719,41 +722,60 @@ export default function ReportsPage() {
           {/* Interactive Chart Container */}
           <div className="relative w-full flex-1 min-h-[260px] sm:min-h-[290px] select-none flex items-center justify-center">
             {/* Floating Tooltip matching ChatGPT UI screenshot */}
-            <AnimatePresence>
-              {activeCoord && (
-                <motion.div
-                  key={`tooltip-${activePointIndex}`}
-                  initial={{ opacity: 0, y: -4, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute pointer-events-none z-30 flex flex-col items-center"
+            {activeCoord && (() => {
+              const leftPct = (activeCoord.x / svgWidth) * 100;
+              const topPct = (activeCoord.yRevenue / svgHeight) * 100;
+              const showBelow = topPct < 36;
+              const isNearLeft = leftPct < 20;
+              const isNearRight = leftPct > 80;
+              const translateX = isNearLeft ? '-8%' : isNearRight ? '-92%' : '-50%';
+              const translateY = showBelow ? '14px' : 'calc(-100% - 14px)';
+              const notchAlign = isNearLeft ? 'self-start ml-2' : isNearRight ? 'self-end mr-2' : 'self-center';
+
+              return (
+                <div
+                  className="absolute pointer-events-none z-30"
                   style={{
-                    left: `${(activeCoord.x / svgWidth) * 100}%`,
-                    top: `${(activeCoord.yRevenue / svgHeight) * 100}%`,
-                    transform: 'translate(-50%, -125%)',
+                    left: `${leftPct}%`,
+                    top: `${topPct}%`,
+                    transform: `translate(${translateX}, ${translateY})`,
                   }}
                 >
-                  <div className="bg-slate-50/90 dark:bg-[#0b1426]/95 border border-purple-500/60 rounded-xl px-3.5 py-2 shadow-2xl shadow-purple-950/90 backdrop-blur-md">
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium text-center">
-                      {activeCoord.data.date}
-                    </div>
-                    <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center justify-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-purple-400" />
-                      <span>{activeCoord.data.revenueFormatted}</span>
-                    </div>
-                    {showMRR && (
-                      <div className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 flex items-center justify-center gap-1.5 mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                        <span>{chartMeta.secondaryLabel}: {activeCoord.data.mrrFormatted}</span>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`tooltip-${safeActiveIdx}`}
+                      initial={{ opacity: 0, y: showBelow ? -4 : 4, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className="flex flex-col"
+                    >
+                      {showBelow && (
+                        <div className={`w-2.5 h-2.5 bg-white dark:bg-[#0b1426] border-l border-t border-purple-400 dark:border-purple-500/60 transform rotate-45 -mb-1.5 z-10 ${notchAlign}`} />
+                      )}
+                      <div className="bg-white/95 dark:bg-[#0b1426]/95 border border-purple-300 dark:border-purple-500/60 rounded-xl px-3.5 py-2 shadow-lg shadow-purple-500/15 dark:shadow-2xl dark:shadow-purple-950/90 backdrop-blur-md whitespace-nowrap">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium text-center">
+                          {activeCoord.data.date}
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center justify-center gap-1.5 mt-0.5">
+                          <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
+                          <span>{activeCoord.data.revenueFormatted}</span>
+                        </div>
+                        {showMRR && (
+                          <div className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 flex items-center justify-center gap-1.5 mt-0.5 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
+                            <span>{chartMeta.secondaryLabel}: {activeCoord.data.mrrFormatted}</span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  {/* Tooltip Downward Arrow Notch */}
-                  <div className="w-2.5 h-2.5 bg-slate-50 dark:bg-[#0b1426] border-r border-b border-purple-500/60 transform rotate-45 -mt-1" />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                      {!showBelow && (
+                        <div className={`w-2.5 h-2.5 bg-white dark:bg-[#0b1426] border-r border-b border-purple-400 dark:border-purple-500/60 transform rotate-45 -mt-1.5 ${notchAlign}`} />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              );
+            })()}
 
             {/* SVG Plot */}
             <svg

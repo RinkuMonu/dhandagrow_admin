@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/types';
 import SendNotificationModal, { NotificationRecipientUser } from '@/components/SendNotificationModal';
+import { PaginationBar } from '@/components/PaginationBar';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export default function UsersManagementPage() {
@@ -186,6 +187,9 @@ export default function UsersManagementPage() {
     if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
     setCurrentPage(nextPage);
     fetchUsers(nextPage);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleCreateUser = async (e: React.FormEvent) => {
@@ -512,7 +516,11 @@ export default function UsersManagementPage() {
 
       {/* Mobile View Mode Switcher (Cards vs Table) */}
       <div className="flex md:hidden items-center justify-between text-xs px-1 text-slate-500 dark:text-slate-400">
-        <span>Showing {users.length} accounts</span>
+        <span>
+          {totalFiltered > 0
+            ? `Showing ${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(currentPage * PAGE_SIZE, totalFiltered)} of ${totalFiltered} accounts`
+            : `Showing ${users.length} accounts`}
+        </span>
         <div className="flex items-center bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 rounded-xl p-0.5">
           <button
             onClick={() => setMobileLayout('cards')}
@@ -541,7 +549,8 @@ export default function UsersManagementPage() {
 
       {/* Mobile Cards View (Displayed on mobile/tablet when Cards mode is selected) */}
       {mobileLayout === 'cards' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
+        <div className="space-y-3 md:hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {loading ? (
             <div className="col-span-full bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 p-8 text-center text-slate-500 dark:text-slate-400 text-xs">
               <div className="flex items-center justify-center gap-2">
@@ -703,6 +712,19 @@ export default function UsersManagementPage() {
               );
             })
           )}
+          </div>
+
+          {!loading && totalFiltered > 0 && (
+            <PaginationBar
+              currentPage={currentPage}
+              totalItems={totalFiltered}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              itemLabel="accounts"
+              variant="card"
+              className="border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] shadow-lg shadow-slate-200/60 dark:shadow-black/20"
+            />
+          )}
         </div>
       )}
 
@@ -710,18 +732,18 @@ export default function UsersManagementPage() {
       <div className={`bg-white dark:bg-[#081226] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-lg shadow-slate-200/60 dark:shadow-black/20 overflow-hidden ${
         mobileLayout === 'table' ? 'block' : 'hidden md:block'
       }`}>
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
-          <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left text-xs">
+        <div className="overflow-x-auto xl:overflow-x-visible purple-scrollbar">
+          <table className="w-full min-w-[960px] xl:min-w-0 xl:table-fixed text-left text-xs">
             <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
-                <th className="py-3 pl-3.5 pr-2 w-[24%] font-semibold whitespace-nowrap">Account & Name</th>
-                <th className="py-3 px-1.5 w-[96px] font-semibold whitespace-nowrap">Role</th>
-                <th className="py-3 px-2 font-semibold whitespace-nowrap">Contact Info</th>
-                <th className="py-3 px-1.5 w-[68px] font-semibold whitespace-nowrap">Plan</th>
-                <th className="py-3 px-1.5 w-[66px] font-semibold whitespace-nowrap">Amount</th>
-                <th className="py-3 px-2 w-[94px] font-semibold whitespace-nowrap">AI Credits</th>
-                <th className="py-3 px-1.5 w-[74px] font-semibold whitespace-nowrap">Status</th>
-                <th className="py-3 pl-1.5 pr-3 w-[126px] font-semibold text-right whitespace-nowrap">Actions</th>
+                <th className="py-3 pl-4 pr-3 w-[25%] font-semibold whitespace-nowrap">Account & Name</th>
+                <th className="py-3 px-3 w-[128px] font-semibold whitespace-nowrap">Role</th>
+                <th className="py-3 px-3 font-semibold whitespace-nowrap">Contact Info</th>
+                <th className="py-3 px-3 w-[96px] font-semibold whitespace-nowrap">Plan</th>
+                <th className="py-3 px-2.5 w-[78px] font-semibold whitespace-nowrap">Amount</th>
+                <th className="py-3 px-3 w-[104px] font-semibold whitespace-nowrap">AI Credits</th>
+                <th className="py-3 px-2.5 w-[88px] font-semibold whitespace-nowrap">Status</th>
+                <th className="py-3 pl-2.5 pr-4 w-[134px] font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/5 font-medium">
@@ -754,7 +776,7 @@ export default function UsersManagementPage() {
                       className="hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition cursor-pointer group"
                     >
                       {/* Name & Account */}
-                      <td className="py-3 pl-3.5 pr-2">
+                      <td className="py-3 pl-4 pr-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="relative w-9 h-9 xl:w-10 xl:h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 shadow-sm flex items-center justify-center bg-slate-100/80 dark:bg-white/5 group-hover:border-purple-500/40 transition">
                             <img
@@ -791,7 +813,7 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Role Badge */}
-                      <td className="py-3 px-1.5 whitespace-nowrap">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                           user.role === 'admin'
                             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
@@ -817,13 +839,13 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Contact Info */}
-                      <td className="py-3 px-2">
+                      <td className="py-3 px-3 min-w-0">
                         <div className="text-slate-900 dark:text-white font-mono text-[11px] truncate">{user.phone}</div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate" title={user.email}>{user.email}</div>
                       </td>
 
                       {/* Plan & Cycle */}
-                      <td className="py-3 px-1.5 whitespace-nowrap">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 inline-block mb-0.5 max-w-full truncate">
                           {user.plan}
                         </span>
@@ -831,12 +853,12 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Amount */}
-                      <td className="py-3 px-1.5 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                      <td className="py-3 px-2.5 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
                         ₹{effectiveAmount.toLocaleString('en-IN')}
                       </td>
 
                       {/* AI Credits */}
-                      <td className="py-3 px-2">
+                      <td className="py-3 px-3">
                         <div className="flex items-center justify-between text-[10px] mb-1 gap-1.5">
                           <span className="text-slate-500 dark:text-slate-400">Used</span>
                           <span className="font-mono text-slate-900 dark:text-white whitespace-nowrap">
@@ -858,7 +880,7 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-1.5 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                             user.status === 'active'
@@ -876,7 +898,7 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 pl-1.5 pr-3 text-right whitespace-nowrap">
+                      <td className="py-3 pl-2.5 pr-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-1">
                           <button
                             onClick={(e) => {

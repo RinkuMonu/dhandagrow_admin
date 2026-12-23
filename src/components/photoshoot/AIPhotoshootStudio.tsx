@@ -848,9 +848,9 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       {activeTab === 'requests' && (
         <div className="space-y-4">
           {/* Search, Filter & Quick Type Pills */}
-          <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-3 sm:p-3.5 shadow-lg flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-3.5">
+          <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-3 sm:p-3.5 shadow-lg flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-3 sm:gap-3.5">
             {/* Search Input */}
-            <div className="relative flex-1 min-w-[260px]">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-4 h-4 text-purple-600 dark:text-purple-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
@@ -869,10 +869,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               )}
             </div>
 
-            {/* Filter controls in a single unified row */}
-            <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
+            {/* Filter controls in a responsive wrapping row */}
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full 2xl:w-auto min-w-0">
               {/* Type pills with 1-click page routing */}
-              <div className="flex items-center bg-white dark:bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl p-1 shrink-0 shadow-inner">
+              <div className="flex flex-wrap sm:flex-nowrap items-center bg-white dark:bg-[#081226] border border-purple-500/30 rounded-xl sm:rounded-2xl p-1 w-full sm:w-auto min-w-0 shadow-inner">
                 {(['all', 'avatar', 'product'] as const).map((type) => {
                   const isSelected = selectedTypeFilter === type;
                   const targetHref =
@@ -887,12 +887,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       key={type}
                       href={targetHref}
                       onClick={() => setSelectedTypeFilter(type)}
-                      className={`px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${isSelected
+                      className={`flex-1 sm:flex-initial text-center whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-xs transition cursor-pointer ${isSelected
                           ? 'bg-[#7d36fa] text-white shadow-md shadow-purple-500/30'
                           : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                     >
-                      <span >
+                      <span>
                         {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
                       </span>
                     </Link>
@@ -901,11 +901,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </div>
 
               {/* Business filter */}
-              <div className="relative shrink-0">
+              <div className="relative flex-1 sm:flex-initial min-w-[140px] sm:max-w-[200px]">
                 <select
                   value={businessFilter}
                   onChange={(e) => setBusinessFilter(e.target.value)}
-                  className="appearance-none bg-white dark:bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-800 dark:text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
+                  className="w-full truncate appearance-none bg-white dark:bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-800 dark:text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
                 >
                   <option value="All">All Businesses</option>
                   {allBusinesses.map((b) => (
@@ -918,11 +918,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </div>
 
               {/* Status filter */}
-              <div className="relative shrink-0">
+              <div className="relative flex-1 sm:flex-initial min-w-[120px]">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="appearance-none bg-white dark:bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-800 dark:text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
+                  className="w-full appearance-none bg-white dark:bg-[#081226] border border-purple-500/30 hover:border-purple-400/50 text-slate-800 dark:text-slate-200 text-xs px-3.5 py-2 sm:py-2.5 pr-8 rounded-xl sm:rounded-2xl focus:outline-none focus:border-purple-400 shadow-inner transition cursor-pointer"
                 >
                   <option value="All">All Status</option>
                   <option value="Completed">Completed</option>
@@ -1237,10 +1237,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                     unoptimized
                     className="object-cover"
                   />
-                  <span className="absolute top-2 left-2 text-[10px] bg-black/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
+                  <span className="absolute top-2.5 left-2.5 text-[10px] font-semibold bg-white/95 dark:bg-[#081226]/90 text-purple-700 dark:text-purple-300 px-2.5 py-0.5 rounded-full border border-purple-500/35 shadow-sm backdrop-blur-sm">
                     {style.category}
                   </span>
-                  <span className="absolute top-2 right-2 text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2.5 right-2.5 text-[10px] font-semibold bg-emerald-50/95 dark:bg-[#081226]/90 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full shadow-sm backdrop-blur-sm">
                     Active
                   </span>
                 </div>

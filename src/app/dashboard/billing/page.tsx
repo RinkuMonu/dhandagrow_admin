@@ -500,37 +500,37 @@ export default function BillingManagementPage() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Banner Hero (Logo Removed, Text Shifted to Left) */}
-      <div className="rounded-3xl bg-gradient-to-r from-white dark:from-[#200f49] via-slate-50 dark:via-[#1a0f3d] to-slate-100 dark:to-[#120a2e] border border-purple-500/35 p-5 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+      <div className="rounded-3xl bg-gradient-to-r from-white dark:from-[#200f49] via-slate-50 dark:via-[#1a0f3d] to-slate-100 dark:to-[#120a2e] border border-purple-500/35 p-4 sm:p-7 relative overflow-hidden shadow-[0_0_40px_rgba(125,54,250,0.22)]">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 sm:gap-6">
           
           {/* Left Side: Headings Flush to Left */}
           <div className="space-y-2 min-w-0">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-500/15 dark:bg-purple-900/60 border border-purple-600/40 text-purple-700 dark:text-purple-200 text-xs font-normal">
               <CreditCard className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300" />
-              <span  className="font-normal">Payment &amp; Billing</span>
+              <span className="font-normal">Payment &amp; Billing</span>
             </div>
 
-            <h1 
-              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide whitespace-nowrap"
+            <h1
+              className="text-xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide sm:whitespace-nowrap"
             >
               Payment &amp; Billing Management
             </h1>
 
-            <p  className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal whitespace-nowrap">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal lg:whitespace-nowrap">
               Manage payments, subscriptions and billing information effortlessly.
             </p>
           </div>
 
           {/* Right Side: Date Range Filter Bar (Color: #081226 matching Image 2) */}
-          <div className="flex flex-col items-start lg:items-end gap-2 self-start -mt-2 sm:-mt-3 lg:-mt-3 shrink-0">
-            <div className="flex items-center gap-1 p-1 rounded-full bg-white dark:bg-[#081226] border border-purple-500/40 shadow-inner flex-wrap">
+          <div className="flex flex-col items-stretch sm:items-start lg:items-end gap-2 w-full lg:w-auto lg:-mt-3 lg:shrink-0">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 sm:p-1 rounded-2xl sm:rounded-full bg-white dark:bg-[#081226] border border-purple-500/40 shadow-inner w-full sm:w-auto">
               {(['Today', 'This Week', 'This Month', 'This Year', 'Custom'] as const).map((period) => {
                 const isSelected = timeRange === period;
                 return (
@@ -545,33 +545,35 @@ export default function BillingManagementPage() {
                         showToast(`Showing billing data for ${period}`);
                       }
                     }}
-              className={`px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer flex items-center gap-1.5 font-normal ${
+                    className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 font-normal ${
                       isSelected
                         ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-normal shadow-[0_0_15px_rgba(147,51,234,0.45)]'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
                       }`}
                   >
-                    <span  className="font-normal">{period}</span>
-                    {period === 'Custom' && <Calendar className="w-3 h-3 ml-0.5 text-purple-700 dark:text-purple-300" />}
+                    <span className="font-normal">{period}</span>
+                    {period === 'Custom' && (
+                      <Calendar className={`w-3 h-3 ml-0.5 ${isSelected ? 'text-white' : 'text-purple-700 dark:text-purple-300'}`} />
+                    )}
                   </button>
                 );
               })}
             </div>
 
             {timeRange === 'Custom' && showCustomPicker && (
-              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/40 shadow-xl">
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/40 shadow-xl w-full sm:w-auto">
                 <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                  className="flex-1 min-w-[120px] sm:flex-initial bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                 />
                 <span className="text-xs text-slate-500 dark:text-slate-400">to</span>
                 <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                  className="flex-1 min-w-[120px] sm:flex-initial bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                 />
                 <button
                   type="button"
@@ -584,7 +586,7 @@ export default function BillingManagementPage() {
                     setShowCustomPicker(false);
                     showToast('Showing billing data for Custom range');
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 transition cursor-pointer"
+                  className="w-full sm:w-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 transition cursor-pointer"
                 >
                   Apply
                 </button>
@@ -995,8 +997,8 @@ export default function BillingManagementPage() {
             </button>
           </div>
 
-          {/* Donut Chart & Legend Side by Side with Guaranteed Zero-Overflow */}
-          <div className="flex items-center gap-3 sm:gap-4 xl:gap-5 justify-between w-full my-auto py-2">
+          {/* Donut Chart & Legend Side by Side on Larger Screens, Stacked on Narrow Mobile */}
+          <div className="flex flex-col min-[420px]:flex-row items-center gap-4 xl:gap-5 justify-between w-full my-auto py-2">
             
             {/* SVG Donut Chart */}
             <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
@@ -1046,8 +1048,8 @@ export default function BillingManagementPage() {
               </div>
             </div>
 
-            {/* Legend Labels: flex-1 min-w-0 ensures no clipping or overflow */}
-            <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5">
+            {/* Legend Labels: w-full on stacked mobile, flex-1 min-w-0 when side-by-side */}
+            <div className="w-full min-[420px]:w-auto flex-1 min-w-0 space-y-2 sm:space-y-2.5">
               {planDistribution.items.map((item) => (
                 <div
                   key={item.name}

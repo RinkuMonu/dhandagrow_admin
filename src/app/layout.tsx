@@ -1,6 +1,21 @@
 import type { Metadata } from 'next';
+import { Sora, Nunito_Sans } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
+
+const sora = Sora({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sora',
+  display: 'swap',
+});
+
+const nunitoSans = Nunito_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-nunito-sans',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'DhandaGrow Admin | High-Security Enterprise Suite',
@@ -16,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="light" data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={`light ${sora.variable} ${nunitoSans.variable}`} data-theme="light" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <script
@@ -60,7 +75,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-screen bg-[#f4f7fb] dark:bg-[#081226] text-slate-900 dark:text-[#f8fafc] antialiased selection:bg-purple-500/25 selection:text-purple-950 dark:selection:text-white transition-colors duration-200">
+      <body suppressHydrationWarning className="min-h-screen font-sans bg-[#f4f7fb] dark:bg-[#081226] text-slate-900 dark:text-[#f8fafc] antialiased selection:bg-purple-500/25 selection:text-purple-950 dark:selection:text-white transition-colors duration-200">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

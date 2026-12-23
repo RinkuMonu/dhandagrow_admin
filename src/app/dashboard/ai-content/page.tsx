@@ -638,7 +638,10 @@ function AIContentManagementContent() {
           return (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => {
+                setCurrentPage(1);
+                setSelectedCategory(cat);
+              }}
               className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
                 isActive
                   ? 'text-white font-semibold shadow-md border border-purple-500/40'
@@ -676,7 +679,10 @@ function AIContentManagementContent() {
         <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full md:w-auto">
           <select
             value={selectedPlatform}
-            onChange={(e) => setSelectedPlatform(e.target.value)}
+            onChange={(e) => {
+              setCurrentPage(1);
+              setSelectedPlatform(e.target.value);
+            }}
             className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {PLATFORMS.map((p) => (
@@ -688,7 +694,10 @@ function AIContentManagementContent() {
 
           <select
             value={selectedLanguage}
-            onChange={(e) => setSelectedLanguage(e.target.value)}
+            onChange={(e) => {
+              setCurrentPage(1);
+              setSelectedLanguage(e.target.value);
+            }}
             className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
           >
             {LANGUAGES.map((l) => (
@@ -737,7 +746,10 @@ function AIContentManagementContent() {
 
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory(item.category)}
+                  onClick={() => {
+                    setCurrentPage(1);
+                    setSelectedCategory(item.category);
+                  }}
                   className="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold shrink-0 max-w-[100px] truncate cursor-pointer transition"
                   title={`Filter by category: ${item.category}`}
                 >
@@ -801,7 +813,10 @@ function AIContentManagementContent() {
               <div className="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px] pt-1">
                 <button
                   type="button"
-                  onClick={() => setSelectedPlatform(item.platform)}
+                  onClick={() => {
+                    setCurrentPage(1);
+                    setSelectedPlatform(item.platform);
+                  }}
                   className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
                   title={`Filter by platform: ${item.platform}`}
                 >
@@ -902,20 +917,8 @@ function AIContentManagementContent() {
         ))}
       </div>
 
-      {/* 9-per-page Pagination Bar */}
-      {!loading && (
-        <PaginationBar
-          currentPage={safePage}
-          totalItems={totalItems}
-          pageSize={PAGE_SIZE}
-          onPageChange={setCurrentPage}
-          itemLabel="items"
-          className="bg-slate-50 dark:bg-[#0b1528] border-slate-200/80 dark:border-white/10"
-        />
-      )}
-
       {/* Empty State */}
-      {filteredContent.length === 0 && (
+      {!loading && filteredContent.length === 0 && (
         <div className="rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 p-12 text-center space-y-3">
           <Wand2 className="w-12 h-12 text-purple-600 dark:text-purple-400 mx-auto opacity-50" />
           <h3 className="text-lg text-slate-900 dark:text-white font-normal">No AI content matches your filters</h3>
@@ -924,6 +927,7 @@ function AIContentManagementContent() {
           </p>
           <button
             onClick={() => {
+              setCurrentPage(1);
               setSearchQuery('');
               setSelectedCategory('All Content');
               setSelectedPlatform('All Platforms');
@@ -934,6 +938,19 @@ function AIContentManagementContent() {
             Clear Filters
           </button>
         </div>
+      )}
+
+      {/* 9-per-page Pagination Bar */}
+      {!loading && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={totalItems}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+          itemLabel="items"
+          alwaysShow
+          className="bg-slate-50 dark:bg-[#0b1528] border-slate-200/80 dark:border-white/10"
+        />
       )}
 
       {/* ------------------------------------------------------------- */}

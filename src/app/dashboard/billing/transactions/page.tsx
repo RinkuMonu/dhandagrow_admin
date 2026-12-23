@@ -412,12 +412,12 @@ export default function TransactionsPage() {
       {/* Transactions Table */}
       <div className="bg-white dark:bg-[#0c152b] rounded-2xl border border-purple-500/30 overflow-hidden shadow-[0_0_25px_rgba(125,54,250,0.12)]">
         <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
-          <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
+          <table className="w-full min-w-[840px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-purple-500/20 bg-slate-50/90 dark:bg-[#081024] text-slate-600 dark:text-slate-400 uppercase text-[11px] tracking-wider font-semibold">
                 <th className="py-3 pl-4 pr-2 w-[158px] font-semibold whitespace-nowrap">Order &amp; CF Ref</th>
                 <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Merchant &amp; Business</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Plan / Item</th>
+                <th className="py-3 px-2.5 w-[185px] font-semibold whitespace-nowrap">Plan / Item</th>
                 <th className="py-3 px-2 w-[92px] font-semibold whitespace-nowrap">Method</th>
                 <th className="py-3 px-2 w-[82px] font-semibold whitespace-nowrap">Amount</th>
                 <th className="py-3 px-2 w-[92px] font-semibold whitespace-nowrap">Status</th>
@@ -458,7 +458,7 @@ export default function TransactionsPage() {
                       </div>
                     </td>
                     <td className="py-3.5 px-2.5 text-slate-700 dark:text-slate-300 font-medium">
-                      <span title={txn.planOrItem} className="block truncate">{txn.planOrItem}</span>
+                      <span title={txn.planOrItem} className="block leading-snug whitespace-normal break-words">{txn.planOrItem}</span>
                     </td>
                     <td className="py-3.5 px-2 whitespace-nowrap">
                       <span className="px-2 py-0.5 rounded text-[10px] bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-medium inline-block max-w-full truncate">

@@ -746,17 +746,17 @@ export default function CreditsManagementPage() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-normal animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span >{toastMessage}</span>
+          <span>{toastMessage}</span>
         </div>
       )}
 
             {/* Hero Header Banner */}
-      <div 
-              className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
+      <div
+              className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-4 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 relative overflow-hidden"
       >
-        <div className="space-y-1.5 relative z-10">
+        <div className="space-y-1.5 relative z-10 min-w-0">
           {/* Pill Tag */}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300">
             <CreditCard className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
@@ -764,14 +764,14 @@ export default function CreditsManagementPage() {
           </div>
 
           {/* Title - Pure White */}
-          <h1 
-              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
+          <h1
+              className="text-xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
           >
             Credits Management
           </h1>
 
           {/* Subtitle - Clean White */}
-          <p 
+          <p
               className="text-xs sm:text-sm text-slate-600 dark:text-white/90 font-normal max-w-2xl leading-relaxed"
           >
             Monitor credit usage, manage purchases and track transactions effortlessly.
@@ -779,10 +779,10 @@ export default function CreditsManagementPage() {
         </div>
 
         {/* Action Button: Manual Credit Adjustment with #081226 Background and Purple Border Line */}
-        <div className="flex items-center sm:self-center shrink-0 relative z-10">
+        <div className="flex items-center w-full sm:w-auto sm:self-center shrink-0 relative z-10">
           <button
             onClick={() => setIsAdjustModalOpen(true)}
-              className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-medium shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto px-5 sm:px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-xs sm:text-sm font-medium shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
           >
             <Wallet className="w-4 h-4 text-purple-600 dark:text-purple-400" />
             <span  className="font-normal text-slate-900 dark:text-white">Manual Credit Adjustment</span>
@@ -808,15 +808,15 @@ export default function CreditsManagementPage() {
           </div>
           {/* Purple Sparkline SVG */}
           <div className="mt-3 w-full h-12 overflow-hidden">
-            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+            <svg viewBox="0 0 200 48" preserveAspectRatio="none" className="w-full h-full block" fill="none">
               <defs>
                 <linearGradient id="purpleSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
                   <stop stopColor="#a855f7" stopOpacity="0.35" />
                   <stop offset="1" stopColor="#a855f7" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <path d="M0 38 Q 30 20, 60 28 T 120 18 T 160 12 T 200 6 L 200 48 L 0 48 Z" fill="url(#purpleSparkGrad)" />
-              <path d="M0 38 Q 30 20, 60 28 T 120 18 T 160 12 T 200 6" stroke="#a855f7" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M0 38 C 35 28, 55 24, 80 28 C 110 32, 130 16, 155 18 C 175 20, 185 10, 200 6 L 200 48 L 0 48 Z" fill="url(#purpleSparkGrad)" />
+              <path d="M0 38 C 35 28, 55 24, 80 28 C 110 32, 130 16, 155 18 C 175 20, 185 10, 200 6" stroke="#a855f7" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
             </svg>
           </div>
         </div>
@@ -837,15 +837,15 @@ export default function CreditsManagementPage() {
           </div>
           {/* Emerald Sparkline SVG */}
           <div className="mt-3 w-full h-12 overflow-hidden">
-            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+            <svg viewBox="0 0 200 48" preserveAspectRatio="none" className="w-full h-full block" fill="none">
               <defs>
                 <linearGradient id="emeraldSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
                   <stop stopColor="#10b981" stopOpacity="0.35" />
                   <stop offset="1" stopColor="#10b981" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <path d="M0 34 Q 35 30, 70 20 T 130 22 T 170 14 T 200 8 L 200 48 L 0 48 Z" fill="url(#emeraldSparkGrad)" />
-              <path d="M0 34 Q 35 30, 70 20 T 130 22 T 170 14 T 200 8" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M0 36 C 35 32, 60 22, 90 24 C 120 26, 140 30, 165 18 C 180 11, 190 8, 200 8 L 200 48 L 0 48 Z" fill="url(#emeraldSparkGrad)" />
+              <path d="M0 36 C 35 32, 60 22, 90 24 C 120 26, 140 30, 165 18 C 180 11, 190 8, 200 8" stroke="#10b981" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
             </svg>
           </div>
         </div>
@@ -866,15 +866,15 @@ export default function CreditsManagementPage() {
           </div>
           {/* Amber Sparkline SVG */}
           <div className="mt-3 w-full h-12 overflow-hidden">
-            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+            <svg viewBox="0 0 200 48" preserveAspectRatio="none" className="w-full h-full block" fill="none">
               <defs>
                 <linearGradient id="amberSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
                   <stop stopColor="#f59e0b" stopOpacity="0.35" />
                   <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <path d="M0 26 Q 40 38, 80 24 T 140 28 T 180 16 T 200 12 L 200 48 L 0 48 Z" fill="url(#amberSparkGrad)" />
-              <path d="M0 26 Q 40 38, 80 24 T 140 28 T 180 16 T 200 12" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M0 28 C 35 36, 65 26, 95 22 C 125 18, 145 30, 170 20 C 184 14, 192 10, 200 10 L 200 48 L 0 48 Z" fill="url(#amberSparkGrad)" />
+              <path d="M0 28 C 35 36, 65 26, 95 22 C 125 18, 145 30, 170 20 C 184 14, 192 10, 200 10" stroke="#f59e0b" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
             </svg>
           </div>
         </div>
@@ -895,15 +895,15 @@ export default function CreditsManagementPage() {
           </div>
           {/* Blue/Indigo Sparkline SVG */}
           <div className="mt-3 w-full h-12 overflow-hidden">
-            <svg viewBox="0 0 200 48" className="w-full h-full" fill="none">
+            <svg viewBox="0 0 200 48" preserveAspectRatio="none" className="w-full h-full block" fill="none">
               <defs>
                 <linearGradient id="indigoSparkGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
                   <stop stopColor="#6366f1" stopOpacity="0.35" />
                   <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <path d="M0 36 Q 45 18, 90 28 T 150 16 T 185 22 T 200 14 L 200 48 L 0 48 Z" fill="url(#indigoSparkGrad)" />
-              <path d="M0 36 Q 45 18, 90 28 T 150 16 T 185 22 T 200 14" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M0 36 C 40 24, 70 30, 100 28 C 130 26, 150 18, 172 22 C 185 24, 192 16, 200 14 L 200 48 L 0 48 Z" fill="url(#indigoSparkGrad)" />
+              <path d="M0 36 C 40 24, 70 30, 100 28 C 130 26, 150 18, 172 22 C 185 24, 192 16, 200 14" stroke="#6366f1" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
             </svg>
           </div>
         </div>
@@ -962,7 +962,7 @@ export default function CreditsManagementPage() {
 
             {/* SVG Multi-Line Area Wave Chart - Dynamic Morphing & Glowing Flow */}
             <div
-              className="mt-6 w-full h-64 relative select-none"
+              className="mt-6 w-full h-48 sm:h-64 relative select-none"
               onMouseLeave={() => setHoveredChartIdx(null)}
             >
               <style>{`
@@ -1051,7 +1051,7 @@ export default function CreditsManagementPage() {
                 ].map((grid, i) => (
                   <g key={i}>
                     <line x1="45" y1={grid.y} x2="640" y2={grid.y} stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)'} strokeDasharray="3 3" />
-                    <text x="35" y={grid.y + 4} textAnchor="end" fill="#64748b" fontSize="10" fontWeight="500" fontFamily="sans-serif">
+                    <text x="35" y={grid.y + 4} textAnchor="end" fill="#64748b" fontSize="10" fontWeight="500" fontFamily="var(--font-nunito-sans), sans-serif">
                       {grid.val}
                     </text>
                   </g>
@@ -1214,7 +1214,7 @@ export default function CreditsManagementPage() {
                     fill={hoveredChartIdx === idx || idx === xLabels.length - 1 ? (isDark ? '#e2e8f0' : '#0f172a') : '#64748b'}
                     fontSize="10"
                     fontWeight="500"
-                    fontFamily="sans-serif"
+                    fontFamily="var(--font-nunito-sans), sans-serif"
                     className="transition-colors duration-200"
                   >
                     {item.label}

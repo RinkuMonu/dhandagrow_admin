@@ -10,6 +10,7 @@ interface PaginationBarProps {
   itemLabel?: string;
   variant?: 'card' | 'inline';
   className?: string;
+  alwaysShow?: boolean;
 }
 
 export function PaginationBar({
@@ -20,12 +21,13 @@ export function PaginationBar({
   itemLabel = 'items',
   variant = 'card',
   className = '',
+  alwaysShow = false,
 }: PaginationBarProps) {
-  if (totalItems <= 0) return null;
+  if (totalItems <= 0 && !alwaysShow) return null;
 
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
-  const start = (safePage - 1) * pageSize + 1;
+  const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const end = Math.min(safePage * pageSize, totalItems);
 
   const baseClass =
@@ -38,12 +40,12 @@ export function PaginationBar({
       <span className="text-xs text-slate-500 dark:text-slate-400">
         Showing{' '}
         <span className="text-slate-900 dark:text-white font-semibold">
-          {start}–{end}
+          {totalItems === 0 ? '0' : `${start}–${end}`}
         </span>{' '}
         of <span className="text-slate-900 dark:text-white font-semibold">{totalItems}</span> {itemLabel}
       </span>
 
-      {totalPages > 1 && (
+      {(totalPages > 1 || alwaysShow) && (
         <div className="flex items-center gap-1.5 flex-wrap justify-center">
           <button
             type="button"

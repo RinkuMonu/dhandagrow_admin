@@ -544,7 +544,7 @@ export function Sidebar({
   };
 
   // Render navigation item helper
-  const renderNavItem = (item: NavItem, collapsed: boolean) => {
+  const renderNavItem = (item: NavItem, collapsed: boolean, isMobile: boolean) => {
     const active = isItemActive(item.href);
     const Icon = item.icon;
     const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
@@ -552,6 +552,7 @@ export function Sidebar({
       hasSubItems && item.subItems?.some((sub) => isSubItemActive(item, sub))
     );
     const isExpanded = expandedSubmenus[item.href] ?? (active || false);
+    const scope = isMobile ? 'mobile' : 'desktop';
 
     const activeGradientStyle = isDark
       ? { background: 'linear-gradient(180deg, #2D115F 0%, #150634 50%, #000000 100%)' }
@@ -560,14 +561,20 @@ export function Sidebar({
     const activeStyle = active ? activeGradientStyle : undefined;
     const parentSolidActive = active && !hasActiveSubItem;
     const parentSubtleActive = active && hasActiveSubItem;
-    const parentStyle = parentSolidActive ? activeGradientStyle : undefined;
+
+    const iconMotionProps = prefersReducedMotion
+      ? {}
+      : {
+          animate: active ? { scale: [1, 1.22, 1], rotate: [0, -10, 4, 0] } : { scale: 1, rotate: 0 },
+          transition: { duration: 0.35, ease: 'easeOut' as const },
+        };
 
     if (collapsed) {
       return (
         <div key={item.href} className="relative group flex justify-center py-1">
           <motion.div
             whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 450, damping: 25 }}
           >
             <Link
@@ -578,14 +585,20 @@ export function Sidebar({
               aria-label={item.name}
               className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
                 ? 'text-white border border-purple-500/50 dark:border-[#3d197e]/60 shadow-[0_4px_16px_rgba(125,54,250,0.35)] dark:shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
-                : 'text-slate-600 dark:text-[#F5F5F5]/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]'
+                : 'text-slate-600 dark:text-[#F5F5F5]/70 hover:text-purple-700 dark:hover:text-white hover:bg-purple-500/10 dark:hover:bg-white/[0.06]'
                 }`}
               style={activeStyle}
             >
-              <Icon
-                className={`w-5 h-5 shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:text-slate-900 dark:group-hover:text-white'
-                  }`}
-              />
+              <motion.span
+                key={`collapsed-icon-${item.href}-${active}`}
+                {...iconMotionProps}
+                className="flex items-center justify-center"
+              >
+                <Icon
+                  className={`w-5 h-5 shrink-0 transition-transform duration-200 ${active ? 'text-white' : 'text-slate-500 dark:text-[#F5F5F5]/70 group-hover:scale-110 group-hover:text-purple-600 dark:group-hover:text-purple-400'
+                    }`}
+                />
+              </motion.span>
 
               {/* Notification micro dot in collapsed mode */}
               {item.badge && !active && (
@@ -631,31 +644,57 @@ export function Sidebar({
     if (hasSubItems) {
       return (
         <div key={item.href} className="space-y-1">
-          <div className="relative">
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+            className="relative"
+          >
             <div
-              className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${parentSolidActive
+              className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${parentSolidActive
                 ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
                 : parentSubtleActive
                 ? 'text-purple-700 dark:text-purple-200 bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/25 dark:border-purple-500/30'
-                : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
+                : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.05]'
                 }`}
-              style={parentStyle}
             >
+              {parentSolidActive && (
+                <motion.div
+                  layoutId={prefersReducedMotion ? undefined : `${scope}-sidebar-active-pill`}
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full pointer-events-none"
+                  style={activeGradientStyle}
+                />
+              )}
+
               <Link
                 href={item.subItems?.[0]?.href ?? item.href}
                 onClick={onCloseMobile}
                 onMouseEnter={() => scheduleHoverPrefetch(item.subItems?.[0]?.href ?? item.href)}
                 onMouseLeave={cancelHoverPrefetch}
-                className="relative z-10 flex items-center gap-2 min-w-0 flex-1"
+                className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1"
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors duration-150 ${parentSolidActive
-                    ? 'text-white'
-                    : parentSubtleActive
-                    ? 'text-purple-700 dark:text-purple-300'
-                    : 'text-slate-600 dark:text-[#F5F5F5]/75 group-hover:text-slate-900 dark:group-hover:text-white'
-                    }`}
-                />
+                <motion.span
+                  key={`parent-icon-${item.href}-${active}-${isExpanded}`}
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : active || isExpanded
+                      ? { scale: [1, 1.18, 1], rotate: [0, -8, 4, 0] }
+                      : { scale: 1, rotate: 0 }
+                  }
+                  transition={{ duration: 0.32, ease: 'easeOut' }}
+                  className="flex items-center justify-center shrink-0"
+                >
+                  <Icon
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${parentSolidActive
+                      ? 'text-white'
+                      : parentSubtleActive
+                      ? 'text-purple-600 dark:text-purple-300 group-hover:scale-110'
+                      : 'text-slate-600 dark:text-[#F5F5F5]/75 group-hover:scale-110 group-hover:-rotate-6 group-hover:text-purple-600 dark:group-hover:text-purple-400'
+                      }`}
+                  />
+                </motion.span>
                 <span
                   title={item.name}
                   className={`truncate tracking-normal ${parentSolidActive
@@ -680,25 +719,29 @@ export function Sidebar({
                     {item.badge}
                   </span>
                 )}
-                <button
+                <motion.button
                   suppressHydrationWarning
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.85 }}
                   onClick={(e) => toggleSubmenu(item.href, e)}
-                  className={`p-1 rounded-md transition ${parentSolidActive
+                  className={`p-1 rounded-full transition cursor-pointer ${parentSolidActive
                     ? 'hover:bg-white/15 text-purple-100 hover:text-white'
                     : parentSubtleActive
                     ? 'hover:bg-purple-500/20 text-purple-600 dark:text-purple-300'
-                    : 'hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'hover:bg-purple-500/10 dark:hover:bg-white/10 text-purple-600/80 dark:text-purple-400/80 hover:text-purple-700 dark:hover:text-white'
                     }`}
                   aria-label="Toggle submenu"
                 >
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? (parentSolidActive ? 'rotate-180 text-white' : 'rotate-180 text-purple-700 dark:text-white') : ''
-                      }`}
-                  />
-                </button>
+                  <motion.span
+                    animate={{ rotate: isExpanded ? 180 : 0 }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                    className="flex items-center justify-center"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </motion.span>
+                </motion.button>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Submenu links */}
           <AnimatePresence initial={false}>
@@ -707,28 +750,63 @@ export function Sidebar({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
                 className="pl-6 pr-1 space-y-1 overflow-hidden"
               >
-                {item.subItems?.map((sub) => {
+                {item.subItems?.map((sub, subIdx) => {
                   const subActive = isSubItemActive(item, sub);
                   const SubIcon = sub.icon;
                   return (
-                    <Link
+                    <motion.div
                       key={sub.href}
-                      href={sub.href}
-                      onClick={onCloseMobile}
-                      onMouseEnter={() => scheduleHoverPrefetch(sub.href)}
-                      onMouseLeave={cancelHoverPrefetch}
-                      style={subActive ? activeGradientStyle : undefined}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs transition-all duration-150 ${subActive
-                        ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_4px_14px_rgba(125,54,250,0.28)] font-semibold'
-                        : 'font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
-                        }`}
+                      initial={prefersReducedMotion ? false : { opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.16, delay: prefersReducedMotion ? 0 : subIdx * 0.03 }}
+                      whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                     >
-                      {SubIcon && <SubIcon className={`w-3.5 h-3.5 shrink-0 ${subActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />}
-                      <span className="truncate">{sub.name}</span>
-                    </Link>
+                      <Link
+                        href={sub.href}
+                        onClick={onCloseMobile}
+                        onMouseEnter={() => scheduleHoverPrefetch(sub.href)}
+                        onMouseLeave={cancelHoverPrefetch}
+                        className={`relative flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-colors duration-150 group overflow-hidden ${subActive
+                          ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_4px_14px_rgba(125,54,250,0.28)] font-semibold'
+                          : 'font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.05]'
+                          }`}
+                      >
+                        {subActive && (
+                          <motion.div
+                            layoutId={prefersReducedMotion ? undefined : `${scope}-sidebar-sub-active-pill`}
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                            className="absolute inset-0 rounded-full pointer-events-none"
+                            style={activeGradientStyle}
+                          />
+                        )}
+                        {SubIcon && (
+                          <motion.span
+                            key={`sub-icon-${sub.href}-${subActive}`}
+                            animate={
+                              prefersReducedMotion
+                                ? undefined
+                                : subActive
+                                ? { scale: [1, 1.2, 1], rotate: [0, -8, 0] }
+                                : { scale: 1, rotate: 0 }
+                            }
+                            transition={{ duration: 0.3, ease: 'easeOut' }}
+                            className="relative z-10 flex items-center justify-center shrink-0"
+                          >
+                            <SubIcon
+                              className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${subActive
+                                ? 'text-white'
+                                : 'text-slate-500 dark:text-slate-400 group-hover:scale-110 group-hover:text-purple-600 dark:group-hover:text-purple-400'
+                                }`}
+                            />
+                          </motion.span>
+                        )}
+                        <span className="relative z-10 truncate">{sub.name}</span>
+                      </Link>
+                    </motion.div>
                   );
                 })}
               </motion.div>
@@ -739,24 +817,46 @@ export function Sidebar({
     }
 
     return (
-      <div key={item.href} className="relative">
+      <motion.div
+        key={item.href}
+        whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+        transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+        className="relative"
+      >
         <Link
           href={item.href}
           onClick={onCloseMobile}
           onMouseEnter={() => scheduleHoverPrefetch(item.href)}
           onMouseLeave={cancelHoverPrefetch}
-          className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${active
+          className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${active
             ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
-            : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
+            : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.05]'
             }`}
-          style={activeStyle}
         >
-          {/* Left Side: Bare Icon & Title */}
-          <div className="relative z-10 flex items-center gap-2 min-w-0 flex-1">
-            <Icon
-              className={`w-4 h-4 shrink-0 transition-colors duration-150 ${active ? 'text-white' : 'text-slate-600 dark:text-[#F5F5F5]/75 group-hover:text-slate-900 dark:group-hover:text-white'
-                }`}
+          {active && (
+            <motion.div
+              layoutId={prefersReducedMotion ? undefined : `${scope}-sidebar-active-pill`}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              className="absolute inset-0 rounded-full pointer-events-none"
+              style={activeGradientStyle}
             />
+          )}
+
+          {/* Left Side: Animated Icon & Title */}
+          <div className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
+            <motion.span
+              key={`nav-icon-${item.href}-${active}`}
+              {...iconMotionProps}
+              className="flex items-center justify-center shrink-0"
+            >
+              <Icon
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${active
+                  ? 'text-white'
+                  : 'text-slate-600 dark:text-[#F5F5F5]/75 group-hover:scale-110 group-hover:-rotate-6 group-hover:text-purple-600 dark:group-hover:text-purple-400'
+                  }`}
+              />
+            </motion.span>
             <span
               title={item.name}
               className={`truncate tracking-normal ${active ? 'font-bold text-white' : 'font-semibold text-slate-800 dark:text-[#F5F5F5]/90 group-hover:text-slate-950 dark:group-hover:text-white'
@@ -783,13 +883,13 @@ export function Sidebar({
             </div>
           )}
         </Link>
-      </div>
+      </motion.div>
     );
   };
 
   // Main Inner Content
   const renderSidebarBody = (collapsed: boolean, isMobile: boolean) => (
-    <div className="flex flex-col h-full min-h-0 w-full select-none relative overflow-hidden bg-white dark:bg-[#081226] font-roboto transition-colors duration-200">
+    <div className="flex flex-col h-full min-h-0 w-full select-none relative overflow-hidden bg-white dark:bg-[#081226] font-sans transition-colors duration-200">
       {/* Subtle Ambient Background Mesh */}
       <div className="absolute top-0 left-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.08),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_120%_80%_at_20%_-20%,rgba(125,54,250,0.12),rgba(255,255,255,0))] pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-full h-48 bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.04),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_120%_80%_at_80%_120%,rgba(125,54,250,0.06),rgba(255,255,255,0))] pointer-events-none" />
@@ -921,7 +1021,7 @@ export function Sidebar({
                 )}
 
                 <div className="space-y-1">
-                  {section.items.map((item) => renderNavItem(item, collapsed))}
+                  {section.items.map((item) => renderNavItem(item, collapsed, isMobile))}
                 </div>
               </div>
             ))}
