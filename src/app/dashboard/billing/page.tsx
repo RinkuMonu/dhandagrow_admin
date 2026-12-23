@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
 import {
   CreditCard,
   IndianRupee,
@@ -256,7 +257,6 @@ export default function BillingManagementPage() {
       endDate?: string
     ) => {
       try {
-        setLoadingBilling(true);
         const params = new URLSearchParams();
         params.set('range', range);
         if (range === 'Custom') {
@@ -264,70 +264,81 @@ export default function BillingManagementPage() {
           if (endDate) params.set('endDate', endDate);
         }
 
-        const res = await fetch(`/api/admin/billing?${params.toString()}`);
-        if (!res.ok) return;
-        const data = await res.json();
+        const url = `/api/admin/billing?${params.toString()}`;
+        const applyBillingData = (data: any) => {
+          const rawTx: Transaction[] = Array.isArray(data.transactions) ? data.transactions : [];
+          const mappedTx: RecentTxn[] = rawTx.map((t) => {
+            const parsedDate = new Date(t.date);
+            const formattedDate = Number.isNaN(parsedDate.getTime())
+              ? t.date
+              : parsedDate.toLocaleString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true
+                });
+            const statusLabel: RecentTxn['status'] =
+              t.status === 'failed'
+                ? 'Failed'
+                : t.status === 'pending'
+                ? 'Pending'
+                : 'Paid';
 
-        const rawTx: Transaction[] = Array.isArray(data.transactions) ? data.transactions : [];
-        const mappedTx: RecentTxn[] = rawTx.map((t) => {
-          const parsedDate = new Date(t.date);
-          const formattedDate = Number.isNaN(parsedDate.getTime())
-            ? t.date
-            : parsedDate.toLocaleString('en-IN', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-              });
-          const statusLabel: RecentTxn['status'] =
-            t.status === 'failed'
-              ? 'Failed'
-              : t.status === 'pending'
-              ? 'Pending'
-              : 'Paid';
-
-          return {
-            id: t.id,
-            user: t.userName || 'Active Merchant',
-            email: t.userEmail || 'billing@dhandagrow.com',
-            avatar: getSafeAvatarUrl(undefined, t.userName || 'User'),
-            plan: t.planName || 'Pro',
-            amount: Number(t.amount) || 0,
-            status: statusLabel,
-            date: formattedDate
-          };
-        });
-
-        setTransactions(mappedTx);
-        if (Array.isArray(data.plans) && data.plans.length > 0) {
-          setPlans(data.plans);
-        }
-        if (data.revenueDatasets) {
-          setApiRevenueDatasets(data.revenueDatasets);
-        }
-        if (data.planDistribution && Array.isArray(data.planDistribution.items)) {
-          setPlanDistribution(data.planDistribution);
-        }
-        if (data.metrics) {
-          setMetrics({
-            totalRevenue: Number(data.metrics.totalRevenue) || 0,
-            successfulPayments: Number(data.metrics.successfulPayments) || 0,
-            failedPayments: Number(data.metrics.failedPayments) || 0,
-            pendingPayments: Number(data.metrics.pendingPayments) || 0,
-            successRate: Number(data.metrics.successRate) || 0,
-            comparisonLabel: String(data.metrics.comparisonLabel || 'overall'),
-            revenueChangePct: data.metrics.revenueChangePct ?? null,
-            revenuePositive: Boolean(data.metrics.revenuePositive ?? true),
-            successChangePct: data.metrics.successChangePct ?? null,
-            successPositive: Boolean(data.metrics.successPositive ?? true),
-            failedChangePct: data.metrics.failedChangePct ?? null,
-            failedPositive: Boolean(data.metrics.failedPositive ?? false),
-            pendingChangePct: data.metrics.pendingChangePct ?? null,
-            pendingPositive: Boolean(data.metrics.pendingPositive ?? true)
+            return {
+              id: t.id,
+              user: t.userName || 'Active Merchant',
+              email: t.userEmail || 'billing@dhandagrow.com',
+              avatar: getSafeAvatarUrl(undefined, t.userName || 'User'),
+              plan: t.planName || 'Pro',
+              amount: Number(t.amount) || 0,
+              status: statusLabel,
+              date: formattedDate
+            };
           });
+
+          setTransactions(mappedTx);
+          if (Array.isArray(data.plans) && data.plans.length > 0) {
+            setPlans(data.plans);
+          }
+          if (data.revenueDatasets) {
+            setApiRevenueDatasets(data.revenueDatasets);
+          }
+          if (data.planDistribution && Array.isArray(data.planDistribution.items)) {
+            setPlanDistribution(data.planDistribution);
+          }
+          if (data.metrics) {
+            setMetrics({
+              totalRevenue: Number(data.metrics.totalRevenue) || 0,
+              successfulPayments: Number(data.metrics.successfulPayments) || 0,
+              failedPayments: Number(data.metrics.failedPayments) || 0,
+              pendingPayments: Number(data.metrics.pendingPayments) || 0,
+              successRate: Number(data.metrics.successRate) || 0,
+              comparisonLabel: String(data.metrics.comparisonLabel || 'overall'),
+              revenueChangePct: data.metrics.revenueChangePct ?? null,
+              revenuePositive: Boolean(data.metrics.revenuePositive ?? true),
+              successChangePct: data.metrics.successChangePct ?? null,
+              successPositive: Boolean(data.metrics.successPositive ?? true),
+              failedChangePct: data.metrics.failedChangePct ?? null,
+              failedPositive: Boolean(data.metrics.failedPositive ?? false),
+              pendingChangePct: data.metrics.pendingChangePct ?? null,
+              pendingPositive: Boolean(data.metrics.pendingPositive ?? true)
+            });
+          }
+        };
+
+        const snap = peekAdminSnapshot<any>(url, 30000);
+        if (snap) {
+          applyBillingData(snap);
+          setLoadingBilling(false);
+        } else {
+          setLoadingBilling(true);
         }
+
+        const data = await cachedAdminFetch<any>(url, 30000);
+        if (!data) return;
+        applyBillingData(data);
       } catch {
         // ignore network errors
       } finally {

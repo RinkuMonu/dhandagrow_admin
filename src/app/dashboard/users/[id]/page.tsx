@@ -35,6 +35,7 @@ import {
 import { BusinessUser, BillingCycle, PLAN_PRICING } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 import SendNotificationModal from '@/components/SendNotificationModal';
+import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
 
 export default function UserDetailPage() {
   const params = useParams();
@@ -63,22 +64,29 @@ export default function UserDetailPage() {
 
   useEffect(() => {
     if (!userId) return;
+    let active = true;
+    const url = `/api/admin/users/${userId}`;
+    const snap = peekAdminSnapshot<{ user?: any }>(url, 30000);
+    if (snap?.user) {
+      setUser(snap.user);
+      setLoading(false);
+    }
 
-    fetch(`/api/admin/users/${userId}`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load user');
-        return res.json();
-      })
+    cachedAdminFetch<{ user?: any }>(url, 30000)
       .then((data) => {
-        setUser(data.user);
+        if (!active) return;
+        if (data?.user) setUser(data.user);
         setLoading(false);
       })
       .catch((err) => {
         console.error(err);
-        setLoading(false);
+        if (active) setLoading(false);
       });
 
     loadSentHistory(userId);
+    return () => {
+      active = false;
+    };
   }, [userId]);
 
   const copyToClipboard = (text: string) => {

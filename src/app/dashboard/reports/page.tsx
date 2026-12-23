@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
 import {
   BarChart3,
   Download,
@@ -359,20 +360,28 @@ export default function ReportsPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const applyReportsData = (data: any) => {
+      if (data?.kpis && Array.isArray(data?.chartData) && data.chartData.length > 0) {
+        setApiData({
+          kpis: data.kpis,
+          maxRevenueVal: Number(data.maxRevenueVal) || 200000,
+          chartMeta: data.chartMeta || undefined,
+          chartData: data.chartData,
+          topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
+          categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined
+        });
+      }
+    };
     const loadReports = async () => {
       try {
-        const res = await fetch(`/api/admin/reports?${buildReportsQuery()}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled && data?.kpis && Array.isArray(data?.chartData) && data.chartData.length > 0) {
-          setApiData({
-            kpis: data.kpis,
-            maxRevenueVal: Number(data.maxRevenueVal) || 200000,
-            chartMeta: data.chartMeta || undefined,
-            chartData: data.chartData,
-            topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
-            categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined
-          });
+        const url = `/api/admin/reports?${buildReportsQuery()}`;
+        const snap = peekAdminSnapshot<any>(url, 30000);
+        if (!cancelled && snap) {
+          applyReportsData(snap);
+        }
+        const data = await cachedAdminFetch<any>(url, 30000);
+        if (!cancelled && data) {
+          applyReportsData(data);
         }
       } catch {
         // Fallback to RANGE_DATA_MAP
