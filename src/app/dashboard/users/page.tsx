@@ -3,6 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  cachedAdminFetch,
+  clearAdminFetchCache,
+  peekAdminSnapshot,
+  prefetchAdminFetch,
+} from '@/lib/adminFetch';
+import {
   Users,
   Search,
   Plus,
@@ -116,29 +122,52 @@ export default function UsersManagementPage() {
     };
   }, [openActionMenu]);
 
-  const fetchUsers = async (targetPage = currentPage) => {
-    try {
-      setLoading(true);
-      const query = new URLSearchParams();
-      query.set('page', String(targetPage));
-      query.set('limit', String(PAGE_SIZE));
-      if (searchTerm) query.set('search', searchTerm);
-      if (planFilter !== 'all') query.set('plan', planFilter);
-      if (statusFilter !== 'all') query.set('status', statusFilter);
-      if (roleTab !== 'all') query.set('role', roleTab);
+  const buildUsersUrl = (targetPage: number) => {
+    const query = new URLSearchParams();
+    query.set('page', String(targetPage));
+    query.set('limit', String(PAGE_SIZE));
+    if (searchTerm) query.set('search', searchTerm);
+    if (planFilter !== 'all') query.set('plan', planFilter);
+    if (statusFilter !== 'all') query.set('status', statusFilter);
+    if (roleTab !== 'all') query.set('role', roleTab);
+    return `/api/admin/users?${query.toString()}`;
+  };
 
-      const res = await fetch(`/api/admin/users?${query.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setUsers(data.users || []);
-        setTotalFiltered(typeof data.total === 'number' ? data.total : (data.users || []).length);
-        setTotalPages(typeof data.totalPages === 'number' ? Math.max(1, data.totalPages) : 1);
-        if (typeof data.page === 'number' && data.page !== currentPage) {
-          setCurrentPage(data.page);
+  const applyUsersData = (data: any, targetPage: number) => {
+    setUsers(data.users || []);
+    setTotalFiltered(typeof data.total === 'number' ? data.total : (data.users || []).length);
+    const nextTotalPages = typeof data.totalPages === 'number' ? Math.max(1, data.totalPages) : 1;
+    setTotalPages(nextTotalPages);
+    if (typeof data.page === 'number' && data.page !== targetPage) {
+      setCurrentPage(data.page);
+    }
+    if (data.counts) {
+      setCounts(data.counts);
+    }
+    if (targetPage < nextTotalPages) {
+      prefetchAdminFetch(buildUsersUrl(targetPage + 1), 30000);
+    }
+  };
+
+  const fetchUsers = async (targetPage = currentPage, forceRefresh = false) => {
+    try {
+      const url = buildUsersUrl(targetPage);
+      if (!forceRefresh) {
+        const snap = peekAdminSnapshot<any>(url, 30000);
+        if (snap) {
+          applyUsersData(snap, targetPage);
+          setLoading(false);
+        } else {
+          setLoading(true);
         }
-        if (data.counts) {
-          setCounts(data.counts);
-        }
+      } else {
+        clearAdminFetchCache('/api/admin/users');
+        setLoading(true);
+      }
+
+      const data = await cachedAdminFetch<any>(url, 30000, { forceRefresh });
+      if (data) {
+        applyUsersData(data, targetPage);
       }
     } catch {
       // ignore
@@ -185,7 +214,7 @@ export default function UsersManagementPage() {
           socialAccountsConnected: 3
         });
         showToast(`${createdRole === 'influencer' ? 'Influencer' : 'Business'} account created successfully`);
-        fetchUsers();
+        fetchUsers(currentPage, true);
       } else {
         const errData = await res.json().catch(() => null);
         const msg = errData?.error || 'Failed to create account';
@@ -231,7 +260,7 @@ export default function UsersManagementPage() {
       if (res.ok) {
         setShowEditModal(false);
         showToast('Account record updated');
-        fetchUsers();
+        fetchUsers(currentPage, true);
       } else {
         const errData = await res.json().catch(() => null);
         setEditError(errData?.error || 'Failed to update account');
@@ -264,7 +293,7 @@ export default function UsersManagementPage() {
         }
         setDeleteTarget(null);
         showToast(`Account ${deletedName} removed`);
-        fetchUsers();
+        fetchUsers(currentPage, true);
       } else {
         const errData = await res.json().catch(() => null);
         setDeleteError(errData?.error || 'Failed to delete account');
