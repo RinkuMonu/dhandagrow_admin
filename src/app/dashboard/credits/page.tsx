@@ -1357,17 +1357,17 @@ export default function CreditsManagementPage() {
         </div>
 
         {/* Transactions Table */}
-        <div className="overflow-x-auto purple-scrollbar mt-4 -mx-1 px-1">
-          <table className="w-full text-left border-collapse text-xs">
+        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar mt-4 -mx-1 px-1">
+          <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] sm:text-[11px]">
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Transaction ID</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">User</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Type</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap text-right">Credits</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap text-right">Amount</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap">Status</th>
-                <th className="py-3 px-2.5 font-semibold whitespace-nowrap text-right">Date</th>
+                <th className="py-3 px-2 w-[138px] font-semibold whitespace-nowrap">Transaction ID</th>
+                <th className="py-3 px-2 font-semibold whitespace-nowrap">User</th>
+                <th className="py-3 px-2 w-[114px] font-semibold whitespace-nowrap">Type</th>
+                <th className="py-3 px-2 w-[68px] font-semibold whitespace-nowrap text-right">Credits</th>
+                <th className="py-3 px-2 w-[72px] font-semibold whitespace-nowrap text-right">Amount</th>
+                <th className="py-3 px-2 w-[104px] font-semibold whitespace-nowrap">Status</th>
+                <th className="py-3 px-2 w-[128px] font-semibold whitespace-nowrap text-right">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
@@ -1380,15 +1380,15 @@ export default function CreditsManagementPage() {
                     className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                   >
                     {/* Transaction ID */}
-                    <td className="py-3.5 px-2.5 max-w-[140px] xl:max-w-[180px]" title={txn.id}>
+                    <td className="py-3.5 px-2" title={txn.id}>
                       <span className="block truncate text-purple-700 dark:text-purple-300 font-mono font-medium">
                         {txn.id}
                       </span>
                     </td>
 
                     {/* User */}
-                    <td className="py-3.5 px-2.5 max-w-[175px] xl:max-w-[215px]">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <td className="py-3.5 px-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <img
                           src={txn.avatar}
                           alt={txn.merchantName}
@@ -1406,7 +1406,7 @@ export default function CreditsManagementPage() {
                     </td>
 
                     {/* Type */}
-                    <td className="py-3.5 px-2.5 whitespace-nowrap">
+                    <td className="py-3.5 px-2 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
                           isPurchase
@@ -1419,7 +1419,7 @@ export default function CreditsManagementPage() {
                     </td>
 
                     {/* Credits */}
-                    <td className="py-3.5 px-2.5 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-2 text-right whitespace-nowrap">
                       <span
                         className={`font-mono text-xs font-semibold ${
                           txn.credits > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'
@@ -1430,12 +1430,12 @@ export default function CreditsManagementPage() {
                     </td>
 
                     {/* Amount */}
-                    <td className="py-3.5 px-2.5 text-slate-700 dark:text-slate-300 font-mono font-medium text-right whitespace-nowrap">
+                    <td className="py-3.5 px-2 text-slate-700 dark:text-slate-300 font-mono font-medium text-right whitespace-nowrap">
                       {txn.amount !== undefined && txn.amount > 0 ? `₹${txn.amount.toLocaleString()}` : '—'}
                     </td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-2.5 whitespace-nowrap">
+                    <td className="py-3.5 px-2 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
                           txn.status === 'Success' || txn.status === 'Completed'
@@ -1455,8 +1455,8 @@ export default function CreditsManagementPage() {
                     </td>
 
                     {/* Date */}
-                    <td className="py-3.5 px-2.5 text-slate-500 dark:text-slate-400 font-normal text-[11px] text-right whitespace-nowrap">
-                      {txn.timestamp}
+                    <td className="py-3.5 px-2 text-slate-500 dark:text-slate-400 font-normal text-[11px] text-right whitespace-nowrap">
+                      <span title={txn.timestamp} className="block truncate">{txn.timestamp}</span>
                     </td>
                   </tr>
                 );

@@ -899,18 +899,18 @@ export default function LeadsCRMPage() {
 
       {/* Table / List Mode: High Density View */}
       {viewMode === 'table' && filteredLeads.length > 0 && (
-        <div className="overflow-hidden rounded-2xl bg-white/95 dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+        <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left text-xs">
               <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
                 <tr>
-                  <th className="py-3 px-4">Lead / Business</th>
-                  <th className="py-3 px-4">Contact</th>
-                  <th className="py-3 px-4">Source</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Inquiry Notes</th>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 pl-4 pr-2.5 whitespace-nowrap">Lead / Business</th>
+                  <th className="py-3 px-2.5 whitespace-nowrap">Contact</th>
+                  <th className="py-3 px-2 w-[104px] whitespace-nowrap">Source</th>
+                  <th className="py-3 px-2 w-[112px] whitespace-nowrap">Status</th>
+                  <th className="py-3 px-2.5 whitespace-nowrap">Inquiry Notes</th>
+                  <th className="py-3 px-2 w-[68px] whitespace-nowrap">Date</th>
+                  <th className="py-3 pl-2 pr-4 w-[94px] text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06] text-slate-700 dark:text-slate-300">
@@ -921,37 +921,37 @@ export default function LeadsCRMPage() {
                   return (
                     <tr key={lead.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition">
                       {/* Name & Business */}
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-purple-600/30 border border-purple-400/40 flex items-center justify-center font-bold text-slate-900 dark:text-white shrink-0">
+                      <td className="py-3 pl-4 pr-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-xl bg-purple-500/15 dark:bg-purple-600/30 border border-purple-500/30 dark:border-purple-400/40 flex items-center justify-center font-bold text-purple-700 dark:text-white shrink-0">
                             {lead.name.charAt(0)}
                           </div>
-                          <div>
-                            <div className="font-semibold text-slate-900 dark:text-white">{lead.name}</div>
-                            <div className="text-[11px] text-purple-700/90 dark:text-purple-300/80 flex items-center gap-1">
-                              <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                              <span>{lead.businessName}</span>
+                          <div className="min-w-0 flex-1">
+                            <div title={lead.name} className="font-semibold text-slate-900 dark:text-white truncate">{lead.name}</div>
+                            <div title={lead.businessName} className="text-[11px] text-purple-700/90 dark:text-purple-300/80 flex items-center gap-1 min-w-0">
+                              <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                              <span className="truncate">{lead.businessName}</span>
                             </div>
                           </div>
                         </div>
                       </td>
 
                       {/* Contact */}
-                      <td className="py-3 px-4 font-mono text-[11px]">
-                        <div>{lead.phone}</div>
-                        <div className="text-slate-500 dark:text-slate-400 text-[10px]">{lead.email}</div>
+                      <td className="py-3 px-2.5 font-mono text-[11px]">
+                        <div title={lead.phone} className="truncate">{lead.phone}</div>
+                        <div title={lead.email} className="text-slate-500 dark:text-slate-400 text-[10px] truncate">{lead.email}</div>
                       </td>
 
                       {/* Source */}
-                      <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-[10px]">
+                      <td className="py-3 px-2">
+                        <span title={lead.source} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-[10px] max-w-full">
                           {getSourceIcon(lead.source)}
-                          <span>{lead.source}</span>
+                          <span className="truncate">{lead.source}</span>
                         </span>
                       </td>
 
                       {/* Status Dropdown */}
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         <div className="relative inline-block">
                           <select
                             value={lead.status}
@@ -974,12 +974,12 @@ export default function LeadsCRMPage() {
                       </td>
 
                       {/* Notes */}
-                      <td className="py-3 px-4 max-w-xs truncate text-slate-700 dark:text-slate-300 italic">
+                      <td title={lead.notes} className="py-3 px-2.5 truncate text-slate-700 dark:text-slate-300 italic">
                         &ldquo;{lead.notes}&rdquo;
                       </td>
 
                       {/* Date */}
-                      <td className="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px] font-mono whitespace-nowrap">
+                      <td className="py-3 px-2 text-slate-500 dark:text-slate-400 text-[11px] font-mono whitespace-nowrap">
                         {new Date(lead.submittedAt).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short'
@@ -987,7 +987,7 @@ export default function LeadsCRMPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <a
                             href={`https://wa.me/${cleanPhone}`}

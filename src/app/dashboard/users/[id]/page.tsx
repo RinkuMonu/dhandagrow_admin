@@ -645,7 +645,7 @@ export default function UserDetailPage() {
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/25">
                       {item.messageTypeLabel}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-300 border border-white/10">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/10">
                       {item.moduleLabel}
                     </span>
                   </div>

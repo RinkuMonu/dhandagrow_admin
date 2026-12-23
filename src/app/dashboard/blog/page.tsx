@@ -625,7 +625,7 @@ export default function BlogCMSPage() {
             <div
               key={post.id}
               onClick={() => setReadingPost(post)}
-              className="group glass-card rounded-3xl overflow-hidden border-white/10 hover:border-purple-500/40 transition-all duration-300 flex flex-col cursor-pointer hover:shadow-2xl hover:shadow-purple-900/20 bg-gradient-to-b from-white/[0.03] to-transparent transform hover:-translate-y-1"
+              className="group glass-card rounded-3xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-purple-500/40 transition-all duration-300 flex flex-col cursor-pointer hover:shadow-2xl hover:shadow-purple-900/20 bg-white dark:bg-gradient-to-b dark:from-white/[0.03] dark:to-transparent transform hover:-translate-y-1"
             >
               {/* Cover Image */}
               <div className="relative h-48 w-full overflow-hidden bg-white dark:bg-slate-900">
@@ -735,17 +735,17 @@ export default function BlogCMSPage() {
         </div>
       ) : (
         /* Table View */
-        <div className="glass-card rounded-3xl overflow-hidden border-slate-200/80 dark:border-white/10 shadow-2xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+        <div className="glass-card rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-xl">
+          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-                  <th className="py-4 px-5">Article & Title</th>
-                  <th className="py-4 px-4">Category</th>
-                  <th className="py-4 px-4">Author</th>
-                  <th className="py-4 px-4">Views</th>
-                  <th className="py-4 px-4">Status</th>
-                  <th className="py-4 px-4 text-right">Actions</th>
+                  <th className="py-4 pl-5 pr-3 whitespace-nowrap">Article &amp; Title</th>
+                  <th className="py-4 px-3 w-[124px] whitespace-nowrap">Category</th>
+                  <th className="py-4 px-3 w-[120px] whitespace-nowrap">Author</th>
+                  <th className="py-4 px-3 w-[74px] whitespace-nowrap">Views</th>
+                  <th className="py-4 px-3 w-[98px] whitespace-nowrap">Status</th>
+                  <th className="py-4 pl-3 pr-5 w-[108px] text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/5">
@@ -755,9 +755,9 @@ export default function BlogCMSPage() {
                     onClick={() => setReadingPost(post)}
                     className="hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition cursor-pointer group"
                   >
-                    <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-10 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shrink-0 border border-white/10">
+                    <td className="py-3.5 pl-5 pr-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-12 h-10 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 shrink-0 border border-slate-200 dark:border-white/10">
                           <img
                             src={
                               post.coverImage ||
@@ -767,37 +767,41 @@ export default function BlogCMSPage() {
                             alt=""
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src =
+                                'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=300&auto=format&fit=crop&q=80';
+                            }}
                           />
                         </div>
-                        <div>
-                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition line-clamp-1 max-w-md">
+                        <div className="min-w-0 flex-1">
+                          <div title={post.title} className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition truncate">
                             {post.title}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                          <div title={`/${post.slug}`} className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
                             /{post.slug}
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium">
+                    <td className="py-3.5 px-3">
+                      <span title={post.category} className="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium inline-block max-w-full truncate">
                         {post.category}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <div className="text-slate-900 dark:text-white font-medium">{post.author}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <td className="py-3.5 px-3">
+                      <div title={post.author} className="text-slate-900 dark:text-white font-medium truncate">{post.author}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                         {post.readTime || post.read_time || '5 min'}
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-cyan-600 dark:text-cyan-400">
+                    <td className="py-3.5 px-3 font-mono text-cyan-600 dark:text-cyan-400 whitespace-nowrap">
                       {(post.views || 0).toLocaleString()}
                     </td>
 
-                    <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-3.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => handleToggleStatus(post)}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition ${
