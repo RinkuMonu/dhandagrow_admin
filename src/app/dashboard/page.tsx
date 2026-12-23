@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Users,
   IndianRupee,
@@ -20,7 +21,7 @@ import { RevenueChart, MonthlyData, RevenueChartStats } from '@/components/Reven
 import { AIUsageMetrics } from '@/components/AIUsageMetrics';
 import type { RevenueFlowData } from '@/components/RevenueFlow';
 import type { AIToolMetric } from '@/lib/types';
-import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
+import { cachedAdminFetch, createHoverPrefetch, peekAdminSnapshot, prefetchAdminFetch } from '@/lib/adminFetch';
 
 interface OverviewStats extends RevenueChartStats {
   total_users: number;
@@ -83,6 +84,9 @@ export default function DashboardOverviewPage() {
   const [backendHealth, setBackendHealth] = useState<{ connected: boolean; latencyMs?: number; title?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const router = useRouter();
+  const hoverPrefetchRef = useRef(createHoverPrefetch(120));
+  useEffect(() => () => hoverPrefetchRef.current.cancel(), []);
 
   const applyOverviewData = useCallback((data: any) => {
     if (!data) return;
@@ -329,7 +333,18 @@ export default function DashboardOverviewPage() {
                     return (
                       <tr key={biz.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.03] transition-colors group">
                         <td className="py-3 pr-2">
-                          <Link href={targetHref} className="block">
+                          <Link
+                            href={targetHref}
+                            onMouseEnter={() => {
+                              if (!biz.owner_id) return;
+                              hoverPrefetchRef.current.schedule(() => {
+                                router.prefetch(targetHref);
+                                prefetchAdminFetch(`/api/admin/users/${biz.owner_id}`, 30000);
+                              });
+                            }}
+                            onMouseLeave={() => hoverPrefetchRef.current.cancel()}
+                            className="block"
+                          >
                             <div className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-200 transition-colors">
                               {biz.name}
                             </div>

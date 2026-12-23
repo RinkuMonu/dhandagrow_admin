@@ -151,3 +151,24 @@ export function prefetchAdminFetch(url: string, ttlMs: number = DEFAULT_TTL_MS):
   if (inFlight.has(url)) return;
   void cachedAdminFetch(url, ttlMs);
 }
+
+/**
+ * Debounced hover-prefetch controller shared across UI links/tabs.
+ */
+export function createHoverPrefetch(delayMs: number = 120) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const cancel = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  const schedule = (fn: () => void) => {
+    cancel();
+    timer = setTimeout(() => {
+      timer = null;
+      fn();
+    }, delayMs);
+  };
+  return { schedule, cancel };
+}

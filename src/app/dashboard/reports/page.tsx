@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
+import { cachedAdminFetch, createHoverPrefetch, peekAdminSnapshot, prefetchAdminFetch } from '@/lib/adminFetch';
 import {
   BarChart3,
   Download,
@@ -340,6 +340,9 @@ export default function ReportsPage() {
       metricValue: string;
     }>;
   } | null>(null);
+
+  const hoverPrefetchRef = useRef(createHoverPrefetch(120));
+  useEffect(() => () => hoverPrefetchRef.current.cancel(), []);
 
   const buildReportsQuery = (extra?: Record<string, string>) => {
     const params = new URLSearchParams();
@@ -948,6 +951,13 @@ export default function ReportsPage() {
                 return (
                   <button
                     key={cat.name}
+                    onMouseEnter={() => {
+                      if (cat.name === selectedCategory || cat.name === 'Custom Reports') return;
+                      hoverPrefetchRef.current.schedule(() => {
+                        prefetchAdminFetch(`/api/admin/reports?${buildReportsQuery({ category: cat.name })}`, 30000);
+                      });
+                    }}
+                    onMouseLeave={() => hoverPrefetchRef.current.cancel()}
                     onClick={() => {
                       setSelectedCategory(cat.name);
                       if (cat.name === 'Custom Reports') {
