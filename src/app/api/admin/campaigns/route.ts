@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ObjectId } from 'mongodb';
 import { db } from '@/lib/db';
 import { AUTH_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/security';
 import { fetchFromBackend } from '@/lib/suAiBackend';
+import { getMongoDb } from '@/lib/mongo';
 
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
@@ -115,5 +117,85 @@ export async function PATCH(request: NextRequest) {
   );
 
   return NextResponse.json({ success: true, campaign: updated });
+}
+
+export async function DELETE(request: NextRequest) {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const admin = await verifyAdminToken(token);
+
+  const url = new URL(request.url);
+  let id = url.searchParams.get('id');
+  if (!id) {
+    try {
+      const body = await request.json();
+      id = body?.id;
+    } catch {
+      // ignore empty body
+    }
+  }
+
+  if (!id) {
+    return NextResponse.json({ error: 'Campaign ID is required' }, { status: 400 });
+  }
+
+  // 1. Try SU_AI_Backend delete endpoints
+  let deletedFromBackend = false;
+  try {
+    const resByQuery = await fetchFromBackend<Record<string, unknown>>(
+      `/api/v1/admin/campaigns?id=${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+    if (!resByQuery.error) {
+      deletedFromBackend = true;
+    } else if (resByQuery.status === 404 || resByQuery.status === 405) {
+      const resByPath = await fetchFromBackend<Record<string, unknown>>(
+        `/api/v1/admin/campaigns/${encodeURIComponent(id)}`,
+        { method: 'DELETE' }
+      );
+      if (!resByPath.error) {
+        deletedFromBackend = true;
+      }
+    }
+  } catch (err) {
+    console.error('Backend campaign delete error:', err);
+  }
+
+  // 2. Direct MongoDB delete fallback if backend did not delete
+  let deletedFromMongo = false;
+  if (!deletedFromBackend) {
+    try {
+      const mongoDb = await getMongoDb();
+      if (mongoDb) {
+        const query = ObjectId.isValid(id)
+          ? { $or: [{ _id: new ObjectId(id) }, { _id: id as any }, { id }] }
+          : { $or: [{ _id: id as any }, { id }] };
+        const res1 = await mongoDb.collection('campaigns').deleteOne(query);
+        const res2 = await mongoDb.collection('festival_campaigns').deleteOne(query);
+        deletedFromMongo = res1.deletedCount > 0 || res2.deletedCount > 0;
+      }
+    } catch (err) {
+      console.error('Direct MongoDB campaign delete error:', err);
+    }
+  }
+
+  // 3. In-memory fallback cleanup
+  const deletedLocal = db.deleteCampaign(id);
+
+  if (!deletedFromBackend && !deletedFromMongo && !deletedLocal) {
+    return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
+  }
+
+  logAuditEvent(
+    admin?.name || 'Admin',
+    admin?.email || 'admin@dhandagrow.com',
+    `Deleted Campaign ID: ${id}`,
+    'SETTINGS',
+    'WARNING',
+    request.headers.get('x-forwarded-for') || '127.0.0.1',
+    request.headers.get('user-agent') || 'Browser'
+  );
+
+  return NextResponse.json({ success: true, id, message: 'Campaign deleted successfully' });
 }
 

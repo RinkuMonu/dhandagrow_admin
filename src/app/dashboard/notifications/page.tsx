@@ -40,7 +40,7 @@ const INITIAL_NOTIFICATIONS: ExtendedNotification[] = [
     timestamp: '10 minutes ago',
     read: false,
     pinned: false,
-    actionUrl: '/dashboard/ai-engine'
+    actionUrl: '/dashboard/ai-content'
   },
   {
     id: 'notif-2',
@@ -375,7 +375,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 pb-12 font-sans w-full max-w-full">
+    <>
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 p-3 sm:p-4 rounded-xl bg-slate-50/90 dark:bg-[#0e1f38]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-2xl flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 max-w-[90vw] sm:max-w-md">
@@ -383,6 +383,8 @@ export default function NotificationsPage() {
           <span className="truncate">{toastMessage}</span>
         </div>
       )}
+
+      <div className="space-y-4 sm:space-y-6 pb-12 font-sans w-full max-w-full min-w-0 overflow-x-hidden">
 
       {/* Breadcrumb Navigation */}
       <div className="flex flex-wrap items-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 gap-1.5 sm:gap-2">
@@ -501,9 +503,9 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex items-end justify-between">
-            <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Aggregated events</span>
-            <div className="w-14 sm:w-20 h-5 sm:h-7 shrink-0">
+          <div className="flex items-end justify-between gap-2 min-w-0">
+            <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate min-w-0">Aggregated events</span>
+            <div className="w-12 sm:w-14 xl:w-16 h-5 sm:h-7 shrink-0">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 100 35">
                 <path
                   d="M 0,26 Q 20,26 35,20 T 70,12 T 100,5"
@@ -534,12 +536,12 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex items-end justify-between">
-            <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[11px] font-medium bg-cyan-500/15 dark:bg-cyan-950/60 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 flex items-center gap-1 sm:gap-1.5 truncate">
+          <div className="flex items-end justify-between gap-2 min-w-0">
+            <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[11px] font-medium bg-cyan-500/15 dark:bg-cyan-950/60 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 inline-flex items-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[#06b6d4] shadow-[0_0_6px_#06b6d4] shrink-0" />
               <span className="truncate">Requiring review</span>
             </span>
-            <div className="w-14 sm:w-20 h-5 sm:h-7 shrink-0">
+            <div className="w-12 sm:w-14 xl:w-16 h-5 sm:h-7 shrink-0">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 100 35">
                 <path
                   d="M 0,28 Q 20,28 40,22 T 75,12 T 100,4"
@@ -570,9 +572,9 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex items-end justify-between">
-            <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Firewall & 2FA</span>
-            <div className="w-14 sm:w-20 h-5 sm:h-7 shrink-0">
+          <div className="flex items-end justify-between gap-2 min-w-0">
+            <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate min-w-0">Firewall & 2FA</span>
+            <div className="w-12 sm:w-14 xl:w-16 h-5 sm:h-7 shrink-0">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 100 35">
                 <path
                   d="M 0,27 Q 25,27 45,22 T 80,10 T 100,6"
@@ -605,13 +607,13 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex items-end justify-between">
-            <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+          <div className="flex items-end justify-between gap-2 min-w-0">
+            <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate min-w-0">
               {backendStatus.connected
                 ? `SU AI Backend (${backendStatus.latencyMs}ms)`
                 : 'Backend Unreachable'}
             </span>
-            <div className="w-14 sm:w-20 h-5 sm:h-7 shrink-0">
+            <div className="w-12 sm:w-14 xl:w-16 h-5 sm:h-7 shrink-0">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 100 35">
                 <path
                   d="M 0,20 L 30,20 L 36,8 L 44,30 L 50,14 L 56,24 L 62,20 L 100,20"
@@ -628,9 +630,9 @@ export default function NotificationsPage() {
       </div>
 
       {/* Category Tabs & Search Bar (Responsive Layout) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pt-1">
-        {/* Left Category Tabs (Smooth touch scroll) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none -mx-1 px-1 shrink-0">
+      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-3 sm:gap-4 pt-1 w-full min-w-0">
+        {/* Left Category Tabs */}
+        <div className="flex items-center gap-1.5 flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 scrollbar-none min-w-0 flex-1">
           {[
             { id: 'all', label: `All (${totalCount})` },
             { id: 'unread', label: `Unread (${unreadCount})` },
@@ -663,7 +665,7 @@ export default function NotificationsPage() {
         </div>
 
         {/* Right Search Input */}
-        <div className="relative w-full lg:w-72 shrink-0">
+        <div className="relative w-full xl:w-72 shrink-0">
           <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -825,26 +827,43 @@ export default function NotificationsPage() {
         )}
       </div>
 
+      </div>
+
       {/* NOTIFICATION SETTINGS MODAL (Responsive) */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl max-w-md w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3.5 mb-3 sm:mb-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
+        <div
+          onClick={() => setShowSettingsModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#0B101D] border border-slate-200 dark:border-[#1b253b] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col p-4 sm:p-6 shadow-2xl relative overflow-hidden"
+          >
+            <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-slate-200/80 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-500/15 dark:bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                <div className="w-8 h-8 rounded-lg bg-purple-500/15 dark:bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
                   <Sliders className="w-4 h-4" />
                 </div>
-                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">Notification Preferences</h2>
+                <div>
+                  <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-tight">
+                    Notification Preferences
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Choose which real-time alerts you receive
+                  </p>
+                </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowSettingsModal(false)}
-                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 transition"
+                aria-label="Close Notification Preferences"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 transition cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
 
-            <div className="space-y-3.5 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto overflow-x-hidden purple-scrollbar">
               {[
                 {
                   key: 'userAlerts',
@@ -891,33 +910,59 @@ export default function NotificationsPage() {
                   title: 'Instant Critical Alert Emails',
                   desc: 'Send email on high severity security & server downtime'
                 }
-              ].map((pref) => (
-                <div
-                  key={pref.key}
-                  className="flex items-center justify-between py-2 border-b border-slate-200/80 dark:border-white/[0.04]"
-                >
-                  <div className="pr-2">
-                    <div className="text-xs font-semibold text-slate-900 dark:text-white">{pref.title}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{pref.desc}</div>
+              ].map((pref, index, list) => {
+                const enabled = Boolean(settings[pref.key]);
+                const isLastOdd = list.length % 2 === 1 && index === list.length - 1;
+                return (
+                  <div
+                    key={pref.key}
+                    onClick={() => setSettings({ ...settings, [pref.key]: !enabled })}
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-50/70 dark:bg-white/[0.02] hover:bg-slate-50 dark:hover:bg-white/[0.04] hover:border-purple-400/50 transition-colors cursor-pointer select-none min-w-0 ${
+                      isLastOdd ? 'sm:col-span-2' : ''
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
+                        {pref.title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                        {pref.desc}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      aria-label={`Toggle ${pref.title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSettings({ ...settings, [pref.key]: !enabled });
+                      }}
+                      className={`w-10 h-6 shrink-0 rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer ${
+                        enabled ? 'bg-[#7c3aed]' : 'bg-slate-300 dark:bg-slate-700/70'
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                          enabled ? 'translate-x-4' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
                   </div>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(settings[pref.key])}
-                    onChange={(e) => setSettings({ ...settings, [pref.key]: e.target.checked })}
-                    className="w-4 h-4 rounded border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-purple-600 shrink-0"
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            <div className="pt-3 sm:pt-4 mt-3 sm:mt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-2.5 shrink-0">
+            <div className="pt-3.5 mt-3.5 border-t border-slate-200/80 dark:border-white/10 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-2.5 shrink-0">
               <button
+                type="button"
                 onClick={() => setShowSettingsModal(false)}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5 border border-slate-200/80 dark:border-white/10 transition cursor-pointer text-center"
               >
                 Close
               </button>
               <button
+                type="button"
                 onClick={async () => {
                   setShowSettingsModal(false);
                   showToast('Notification settings saved');
@@ -929,7 +974,7 @@ export default function NotificationsPage() {
                   await fetchNotifications();
                   notifyHeaderRefresh();
                 }}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 shadow-md shadow-purple-600/30 transition cursor-pointer text-center"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#7c3aed] hover:bg-[#6d28d9] shadow-md shadow-purple-600/25 transition cursor-pointer text-center"
               >
                 Save Preferences
               </button>
@@ -945,7 +990,7 @@ export default function NotificationsPage() {
           fetchSentNotifications();
         }}
       />
-    </div>
+    </>
   );
 }
 
@@ -1008,7 +1053,7 @@ function NotificationCard({
           </div>
 
           {/* Description / Message */}
-          <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed max-w-3xl">
+          <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed max-w-3xl break-words">
             {notification.message}
           </p>
 

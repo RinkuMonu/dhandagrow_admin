@@ -10,7 +10,6 @@ import {
   Smartphone,
   Tablet,
   ExternalLink,
-  Eye,
   Edit3,
   Trash2,
   Plus,
@@ -699,7 +698,14 @@ export default function WebsiteBuilderManagementPage() {
             <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
               {paginatedWebsites.map((site) => {
                 return (
-                  <tr key={site.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition-colors group">
+                  <tr
+                    key={site.id}
+                    onClick={() => {
+                      setPreviewingSite(site);
+                      setOpenActionMenu(null);
+                    }}
+                    className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition-colors group cursor-pointer"
+                  >
                     {/* Storefront & Thumbnail */}
                     <td className="py-3 pl-4 pr-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -863,7 +869,7 @@ export default function WebsiteBuilderManagementPage() {
                     </td>
 
                     {/* Actions: 3-dot dropdown trigger */}
-                    <td className="py-3 pl-2 pr-4 text-right">
+                    <td className="py-3 pl-2 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -1445,18 +1451,6 @@ export default function WebsiteBuilderManagementPage() {
           >
             <Edit3 className="w-3.5 h-3.5" />
             <span>Edit Site</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setPreviewingSite(openActionMenu.site);
-              setOpenActionMenu(null);
-            }}
-            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Live Preview</span>
           </button>
 
           <a

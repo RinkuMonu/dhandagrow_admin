@@ -12,6 +12,7 @@ import {
   PLAN_PRICING,
   PLAN_CREDITS
 } from './types';
+import { BUSINESS_DASHBOARD_PLANS } from './plans';
 import bcrypt from 'bcryptjs';
 
 const initialAdminPassword =
@@ -212,72 +213,11 @@ const initialDbState: DatabaseState = {
       socialAccountsConnected: 2
     }
   ],
-  plans: [
-    {
-      id: 'plan-pro',
-      planNumber: 'PLAN 1',
-      bonusBadge: '300 monthly + 50 signup bonus',
-      name: 'Pro',
-      price: 799,
-      period: '/month',
-      description: 'AI creation, marketing, publishing and business tools.',
-      features: [
-        '300 monthly credits',
-        '50 signup bonus credits (one time)',
-        'AI creation, marketing and publishing tools'
-      ],
-      highlighted: false,
-      activeSubscribers: 840
-    },
-    {
-      id: 'plan-pro-plus',
-      planNumber: 'PLAN 2',
-      bonusBadge: '1,500 monthly + 50 signup bonus',
-      name: 'Pro Plus',
-      price: 2999,
-      period: '/month',
-      description: 'Everything in Pro, plus advanced intelligence and business tools.',
-      features: [
-        '1,500 monthly credits',
-        '50 signup bonus credits (one time)',
-        'Business analytics, CRM and AI intelligence'
-      ],
-      highlighted: true,
-      activeSubscribers: 612
-    },
-    {
-      id: 'plan-business',
-      planNumber: 'PLAN 3',
-      bonusBadge: '2,500 monthly + 50 signup bonus',
-      name: 'Business',
-      price: 4999,
-      period: '/month',
-      description: 'Everything in Pro Plus, with the complete business service suite.',
-      features: [
-        '2,500 monthly credits',
-        '50 signup bonus credits (one time)',
-        'Complete AI creation and business intelligence suite'
-      ],
-      highlighted: false,
-      activeSubscribers: 236
-    },
-    {
-      id: 'plan-business-premium',
-      planNumber: 'PLAN 4',
-      bonusBadge: '5,000 monthly + 50 signup bonus',
-      name: 'Business Premium',
-      price: 9999,
-      period: '/month',
-      description: 'Everything in Business, plus premium services and company brand kit.',
-      features: [
-        '5,000 monthly credits',
-        '50 signup bonus credits (one time)',
-        'Premium services and company brand kit'
-      ],
-      highlighted: false,
-      activeSubscribers: 154
-    }
-  ],
+  plans: BUSINESS_DASHBOARD_PLANS.map((plan) => ({
+    ...plan,
+    features: [...plan.features],
+    ...(plan.allFeatures ? { allFeatures: [...plan.allFeatures] } : {}),
+  })),
   transactions: [
     {
       id: 'txn-901',
@@ -734,9 +674,11 @@ class Database {
 
   // Plans & Subscriptions
   getPlans(): PlanConfig[] {
-    // Ensure only the 4 official paid tiers (Pro, Pro Plus, Business, Business Premium) are present
-    if (!this.state.plans.some((p) => p.id === 'plan-business-premium') || this.state.plans.some((p) => p.id === 'plan-free')) {
-      this.state.plans = initialDbState.plans.filter((p) => p.id !== 'plan-free');
+    if (
+      !this.state.plans.some((p) => p.id === 'plan-free') ||
+      !this.state.plans.some((p) => p.id === 'plan-business-premium')
+    ) {
+      this.state.plans = initialDbState.plans;
     }
     return this.state.plans;
   }
@@ -786,6 +728,12 @@ class Database {
     if (index === -1) return null;
     this.state.campaigns[index] = { ...this.state.campaigns[index], ...updates };
     return this.state.campaigns[index];
+  }
+
+  deleteCampaign(id: string): boolean {
+    const len = this.state.campaigns.length;
+    this.state.campaigns = this.state.campaigns.filter((c) => c.id !== id);
+    return this.state.campaigns.length < len;
   }
 
   // Leads

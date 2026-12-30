@@ -9,8 +9,6 @@ import {
   ShieldAlert,
   Lock,
   KeyRound,
-  Laptop,
-  Smartphone,
   AlertTriangle,
   CheckCircle2,
   XCircle,
@@ -21,12 +19,11 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react';
-import { AuditLog, ActiveSession } from '@/lib/types';
+import { AuditLog } from '@/lib/types';
 import { StatsCard } from '@/components/StatsCard';
 
 export default function SecurityCenterPage() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
-  const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [securityStats, setSecurityStats] = useState<{
     loginBlocklistStatus: string;
     totalAuditLogs: number;
@@ -76,7 +73,6 @@ export default function SecurityCenterPage() {
         setAuditLogs(data.auditLogs || []);
         const totalVal = typeof data.totalLogs === 'number' ? data.totalLogs : (data.auditLogs || []).length;
         setTotalLogs(totalVal);
-        setSessions(data.sessions || []);
         setSecurityStats(data.securityStats || null);
         setBlockedLoginIps(data.blockedLoginIps || []);
         if (currentPage * PAGE_SIZE < totalVal) {
@@ -105,24 +101,6 @@ export default function SecurityCenterPage() {
       if (res.ok) {
         setTwoFactorEnabled(nextState);
         setToastMessage(`Two-Factor Authentication ${nextState ? 'Activated' : 'Deactivated'}`);
-        fetchSecurityData();
-        setTimeout(() => setToastMessage(null), 3000);
-      }
-    } catch {
-      // ignore
-    }
-  };
-
-  const handleRevokeSession = async (sessionId: string) => {
-    if (!confirm('Remove this development session record? This demo does not revoke the stateless JWT token.')) return;
-    try {
-      const res = await fetch('/api/admin/security', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'revoke_session', sessionId })
-      });
-      if (res.ok) {
-        setToastMessage('Development session record removed');
         fetchSecurityData();
         setTimeout(() => setToastMessage(null), 3000);
       }
@@ -259,7 +237,7 @@ export default function SecurityCenterPage() {
             <span className="truncate">Security & Audit Intelligence Center</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Application login rate limits, security events and development session records
+            Application login rate limits and live security audit events
           </p>
         </div>
 
@@ -384,193 +362,151 @@ export default function SecurityCenterPage() {
         </div>
 
         {/* Change Admin Password */}
-        <div className="lg:col-span-6 glass-card p-4 sm:p-6">
-          <div className="flex items-center gap-2 mb-2">
-            <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <h2 className="text-base font-medium text-slate-900 dark:text-white">Update Admin Credentials</h2>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
-            Passwords must contain uppercase, numbers, symbols and minimum 8 characters.
-          </p>
-
-          {passwordError && (
-            <div className="p-3 mb-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
-              <XCircle className="w-4 h-4 shrink-0" />
-              <span>{passwordError}</span>
+        <div className="lg:col-span-6 glass-card p-4 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <h2 className="text-base font-medium text-slate-900 dark:text-white">Update Admin Credentials</h2>
             </div>
-          )}
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
+              Passwords must contain uppercase, numbers, symbols and minimum 8 characters.
+            </p>
 
-          {passwordSuccess && (
-            <div className="p-3 mb-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{passwordSuccess}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">Current Passcode</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="Enter current password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="glass-input w-full px-3 pr-10 py-2.5 rounded-xl text-xs font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">New Passcode</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Min 8 characters"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="glass-input w-full px-3 py-2.5 rounded-xl text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">Confirm New</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Re-enter password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="glass-input w-full px-3 py-2.5 rounded-xl text-xs font-mono"
-                />
-              </div>
-            </div>
-
-            {/* Strength Meter */}
-            {newPassword && (
-              <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
-                  <span>Passcode Strength</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                    {strengthScore === 4 ? 'Very Strong' : strengthScore >= 2 ? 'Moderate' : 'Weak'}
-                  </span>
-                </div>
-                <div className="grid grid-cols-4 gap-1 h-1.5">
-                  <div className={`rounded-full ${strengthScore >= 1 ? 'bg-red-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
-                  <div className={`rounded-full ${strengthScore >= 2 ? 'bg-amber-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
-                  <div className={`rounded-full ${strengthScore >= 3 ? 'bg-blue-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
-                  <div className={`rounded-full ${strengthScore >= 4 ? 'bg-emerald-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
-                </div>
+            {passwordError && (
+              <div className="p-3 mb-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+                <XCircle className="w-4 h-4 shrink-0" />
+                <span>{passwordError}</span>
               </div>
             )}
 
-            <div className="pt-3 flex justify-center">
+            {passwordSuccess && (
+              <div className="p-3 mb-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{passwordSuccess}</span>
+              </div>
+            )}
+          </div>
+
+          <form onSubmit={handleChangePassword} className="flex-1 flex flex-col justify-between space-y-4">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">Current Passcode</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Enter current password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="glass-input w-full px-3 pr-10 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">New Passcode</label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Min 8 characters"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="glass-input w-full px-3 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">Confirm New</label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Re-enter password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="glass-input w-full px-3 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Strength Meter */}
+              {newPassword ? (
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                    <span>Passcode Strength</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                      {strengthScore === 4 ? 'Very Strong' : strengthScore >= 2 ? 'Moderate' : 'Weak'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1 h-1.5">
+                    <div className={`rounded-full ${strengthScore >= 1 ? 'bg-red-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
+                    <div className={`rounded-full ${strengthScore >= 2 ? 'bg-amber-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
+                    <div className={`rounded-full ${strengthScore >= 3 ? 'bg-blue-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
+                    <div className={`rounded-full ${strengthScore >= 4 ? 'bg-emerald-400' : 'bg-slate-100/80 dark:bg-white/10'}`} />
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+                  <div>• Use 8+ characters with uppercase, numbers, and special symbols.</div>
+                  <div>• Every password change is logged automatically in the audit trail.</div>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 flex justify-end">
               <button
                 type="submit"
-                style={{
-                  background: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
-                }}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-medium text-white hover:brightness-110 transition shadow-lg shadow-[#fc9a5d]/20 cursor-pointer inline-flex items-center justify-center"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:brightness-110 transition shadow-md shadow-purple-500/25 cursor-pointer inline-flex items-center justify-center"
               >
-                Update Passcode & Re-encrypt
+                Update Passcode &amp; Re-encrypt
               </button>
             </div>
           </form>
         </div>
       </div>
 
-      {/* Active Sessions Grid */}
-      <div className="glass-card p-4 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-start sm:items-center gap-2.5">
-            <Laptop className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5 sm:mt-0" />
-            <div>
-              <h2 className="text-base font-medium text-slate-900 dark:text-white">Active Device Sessions</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Seeded session records; JWT revocation is not connected in this demo.
-              </p>
-            </div>
-          </div>
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-medium self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-            {sessions.length} Active Devices
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-          {sessions.map((sess) => (
-            <div
-              key={sess.id}
-              className="p-4 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
-            >
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-medium text-slate-900 dark:text-white">{sess.browser}</span>
-                  {sess.current && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                      CURRENT DEVICE
-                    </span>
-                  )}
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
-                  {sess.os} • {sess.location}
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                  IP: {sess.ipAddress} • Last active: {sess.lastActive}
-                </div>
-              </div>
-
-              {!sess.current && (
-                <button
-                  onClick={() => handleRevokeSession(sess.id)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition shrink-0 self-start sm:self-auto cursor-pointer"
-                >
-                  Revoke
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Complete Audit Trail Table */}
       <div className="glass-card overflow-hidden">
-        <div className="p-4 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white">Security Audit Events</h2>
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">Security Audit Events</h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Live session, billing, and administrative audit activity</p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="glass-input px-2.5 py-1.5 rounded-xl text-xs text-slate-800 dark:text-slate-200 flex-1 sm:flex-initial"
+              className="glass-input px-3 py-1.5 rounded-xl text-xs text-slate-800 dark:text-slate-200 flex-1 sm:flex-initial cursor-pointer"
             >
-              <option value="ALL">All Categories</option>
-              <option value="AUTH">Authentication</option>
-              <option value="USER_MANAGEMENT">User Management</option>
-              <option value="BILLING">Billing</option>
-              <option value="SETTINGS">Settings</option>
-              <option value="SECURITY">Security</option>
+              <option value="ALL" className="bg-white dark:bg-[#081226]">All Categories</option>
+              <option value="AUTH" className="bg-white dark:bg-[#081226]">Authentication</option>
+              <option value="USER_MANAGEMENT" className="bg-white dark:bg-[#081226]">User Management</option>
+              <option value="BILLING" className="bg-white dark:bg-[#081226]">Billing</option>
+              <option value="SETTINGS" className="bg-white dark:bg-[#081226]">Settings</option>
+              <option value="SECURITY" className="bg-white dark:bg-[#081226]">Security</option>
             </select>
 
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="glass-input px-2.5 py-1.5 rounded-xl text-xs text-slate-800 dark:text-slate-200 flex-1 sm:flex-initial"
+              className="glass-input px-3 py-1.5 rounded-xl text-xs text-slate-800 dark:text-slate-200 flex-1 sm:flex-initial cursor-pointer"
             >
-              <option value="ALL">All Severity</option>
-              <option value="INFO">INFO</option>
-              <option value="WARNING">WARNING</option>
-              <option value="CRITICAL">CRITICAL</option>
+              <option value="ALL" className="bg-white dark:bg-[#081226]">All Severity</option>
+              <option value="INFO" className="bg-white dark:bg-[#081226]">INFO</option>
+              <option value="WARNING" className="bg-white dark:bg-[#081226]">WARNING</option>
+              <option value="CRITICAL" className="bg-white dark:bg-[#081226]">CRITICAL</option>
             </select>
           </div>
         </div>
@@ -579,60 +515,79 @@ export default function SecurityCenterPage() {
           <table className="w-full text-left text-xs min-w-[740px] lg:min-w-0 lg:table-fixed">
             <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
               <tr>
-                <th className="py-3 pl-4 pr-2.5 w-[124px] whitespace-nowrap">Timestamp</th>
-                <th className="py-3 px-2.5 whitespace-nowrap">Administrator</th>
-                <th className="py-3 px-2.5 whitespace-nowrap">Action &amp; Details</th>
-                <th className="py-3 px-2 w-[98px] whitespace-nowrap">Category</th>
-                <th className="py-3 px-2 w-[88px] whitespace-nowrap">Severity</th>
-                <th className="py-3 pl-2 pr-4 w-[138px] whitespace-nowrap">IP &amp; Device</th>
+                <th className="py-3.5 pl-4 sm:pl-5 pr-3 w-[120px] whitespace-nowrap">Timestamp</th>
+                <th className="py-3.5 px-3 w-[175px] whitespace-nowrap">Administrator</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Action &amp; Details</th>
+                <th className="py-3.5 px-2.5 w-[112px] whitespace-nowrap">Category</th>
+                <th className="py-3.5 px-2.5 w-[92px] whitespace-nowrap">Severity</th>
+                <th className="py-3.5 pl-2.5 pr-4 sm:pr-5 w-[132px] whitespace-nowrap text-right">IP &amp; Device</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-white/5 font-normal">
-              {paginatedLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition">
-                  <td className="py-3.5 pl-4 pr-2.5 font-mono text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
-                    {new Date(log.timestamp).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      second: '2-digit'
-                    })}
-                  </td>
-                  <td className="py-3.5 px-2.5">
-                    <div title={log.adminName} className="text-slate-900 dark:text-white font-semibold truncate">{log.adminName}</div>
-                    <div title={log.adminEmail} className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{log.adminEmail}</div>
-                  </td>
-                  <td className="py-3.5 px-2.5">
-                    <span title={log.action} className="text-slate-900 dark:text-white block font-medium truncate">{log.action}</span>
-                    {log.details && (
-                      <span title={log.details} className="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate block">{log.details}</span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-2">
-                    <span title={log.category} className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 inline-block max-w-full truncate">
-                      {log.category}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-2 whitespace-nowrap">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold inline-block ${
-                        log.severity === 'CRITICAL'
-                          ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                          : log.severity === 'WARNING'
-                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                      }`}
-                    >
-                      {log.severity}
-                    </span>
-                  </td>
-                  <td className="py-3.5 pl-2 pr-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    <div title={log.ipAddress} className="truncate">{log.ipAddress}</div>
-                    <div title={log.device} className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{log.device}</div>
+            <tbody className="divide-y divide-slate-200/70 dark:divide-white/5 font-normal">
+              {paginatedLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                    No security audit events match the selected filters.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                paginatedLogs.map((log) => {
+                  const parsedTs = new Date(log.timestamp);
+                  const datePart = Number.isNaN(parsedTs.getTime())
+                    ? log.timestamp
+                    : parsedTs.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                  const timePart = Number.isNaN(parsedTs.getTime())
+                    ? ''
+                    : parsedTs.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+                  return (
+                    <tr key={log.id} className="hover:bg-purple-500/[0.03] dark:hover:bg-white/[0.02] transition">
+                      <td className="py-3.5 pl-4 sm:pl-5 pr-3 font-mono whitespace-nowrap">
+                        <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300">{datePart}</div>
+                        {timePart && (
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{timePart}</div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3">
+                        <div title={log.adminName} className="text-slate-900 dark:text-white font-semibold truncate">{log.adminName}</div>
+                        {log.adminEmail && (
+                          <div title={log.adminEmail} className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate mt-0.5">{log.adminEmail}</div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3">
+                        <span title={log.action} className="text-slate-900 dark:text-white block font-medium truncate">{log.action}</span>
+                        {log.details && (
+                          <span title={log.details} className="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate block mt-0.5">{log.details}</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-2.5">
+                        <span title={log.category} className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 inline-block max-w-full truncate">
+                          {log.category}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-2.5 whitespace-nowrap">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold inline-block ${
+                            log.severity === 'CRITICAL'
+                              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                              : log.severity === 'WARNING'
+                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          }`}
+                        >
+                          {log.severity}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pl-2.5 pr-4 sm:pr-5 font-mono text-[11px] text-slate-600 dark:text-slate-400 text-right">
+                        <div title={log.ipAddress} className="truncate">{log.ipAddress}</div>
+                        {log.device && (
+                          <div title={log.device} className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{log.device}</div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

@@ -27,8 +27,6 @@ import {
   Calendar,
   Trash2,
   Edit3,
-  LayoutGrid,
-  ListFilter,
   PhoneCall,
   ArrowUpRight
 } from 'lucide-react';
@@ -42,11 +40,11 @@ export default function LeadsCRMPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Modal States
+  const [selectedLead, setSelectedLead] = useState<LeadInquiry | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingNoteLead, setEditingNoteLead] = useState<LeadInquiry | null>(null);
   const [editNoteText, setEditNoteText] = useState('');
@@ -130,6 +128,7 @@ export default function LeadsCRMPage() {
         setLeads((prev) =>
           prev.map((l) => (l.id === id ? { ...l, status: nextStatus } : l))
         );
+        setSelectedLead((prev) => (prev?.id === id ? { ...prev, status: nextStatus } : prev));
         showToast(`Lead status updated to ${nextStatus.replace('_', ' ').toUpperCase()}`);
       }
     } catch {
@@ -156,6 +155,9 @@ export default function LeadsCRMPage() {
           prev.map((l) =>
             l.id === editingNoteLead.id ? { ...l, notes: editNoteText } : l
           )
+        );
+        setSelectedLead((prev) =>
+          prev?.id === editingNoteLead.id ? { ...prev, notes: editNoteText } : prev
         );
         showToast('Inquiry notes updated successfully');
         setEditingNoteLead(null);
@@ -225,6 +227,7 @@ export default function LeadsCRMPage() {
       });
       if (res.ok) {
         setLeads((prev) => prev.filter((l) => l.id !== id));
+        setSelectedLead((prev) => (prev?.id === id ? null : prev));
         showToast(`Lead for ${name} removed`);
       }
     } catch {
@@ -385,14 +388,16 @@ export default function LeadsCRMPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <>
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#0e172f]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-6 right-6 z-[70] px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#0e172f]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
+
+      <div className="space-y-6 max-w-7xl mx-auto pb-12">
 
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -550,7 +555,7 @@ export default function LeadsCRMPage() {
             )}
           </div>
 
-          {/* Controls: Source Filter + View Switcher */}
+          {/* Controls: Source Filter + Reset */}
           <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Source Dropdown Filter */}
             <div className="relative w-full sm:w-44">
@@ -566,32 +571,6 @@ export default function LeadsCRMPage() {
                 <option value="About Page" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">About Page</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
-
-            {/* View Mode Toggle: Grid vs Table */}
-            <div className="flex items-center rounded-xl bg-slate-100/80 dark:bg-white/[0.04] p-1 border border-slate-200/80 dark:border-white/10 shrink-0">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg text-xs transition cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-purple-600/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title="Grid Card View"
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded-lg text-xs transition cursor-pointer ${
-                  viewMode === 'table'
-                    ? 'bg-purple-600/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title="Table / List View"
-              >
-                <ListFilter className="w-4 h-4" />
-              </button>
             </div>
 
             {/* Reset Filters Button if Active */}
@@ -696,209 +675,8 @@ export default function LeadsCRMPage() {
         </div>
       )}
 
-      {/* Grid Mode: Modern Responsive Cards */}
-      {viewMode === 'grid' && filteredLeads.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          {paginatedLeads.map((lead) => {
-            const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
-            const statusConfig = getStatusBadgeStyle(lead.status);
-
-            return (
-              <div
-                key={lead.id}
-                className="rounded-3xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-5 sm:p-6 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.22)] transition-all duration-300 group relative"
-              >
-                <div>
-                  {/* Top Bar: Source Badge + Interactive Status Pill */}
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    {/* Source Pill */}
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-medium tracking-wide">
-                      {getSourceIcon(lead.source)}
-                      <span>{lead.source}</span>
-                    </span>
-
-                    {/* Status Dropdown with Custom Chevron */}
-                    <div className="relative shrink-0">
-                      <select
-                        value={lead.status}
-                        onChange={(e) =>
-                          handleUpdateStatus(
-                            lead.id,
-                            e.target.value as LeadInquiry['status']
-                          )
-                        }
-                        className={`appearance-none text-[10px] sm:text-[11px] font-bold tracking-wider uppercase pl-3 pr-7 py-1.5 rounded-full border outline-none cursor-pointer transition-all ${statusConfig.pill}`}
-                      >
-                        <option value="new" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">NEW</option>
-                        <option value="contacted" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">CONTACTED</option>
-                        <option value="demo_scheduled" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">DEMO SCHEDULED</option>
-                        <option value="converted" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">CONVERTED</option>
-                        <option value="lost" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">LOST</option>
-                      </select>
-                      <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Customer / Merchant Profile */}
-                  <div className="flex items-start gap-3.5 mb-3.5">
-                    {/* Gradient Avatar */}
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 flex items-center justify-center text-white text-lg font-bold shrink-0 shadow-md shadow-purple-950/40">
-                      {lead.name.charAt(0).toUpperCase()}
-                    </div>
-
-                    {/* Name & Enterprise */}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition-colors">
-                          {lead.name}
-                        </h3>
-                        <button
-                          onClick={() => handleDeleteLead(lead.id, lead.name)}
-                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
-                          title="Delete Lead"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs text-purple-700 dark:text-purple-300 font-medium mt-0.5 truncate">
-                        <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                        <span className="truncate">{lead.businessName}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Inquiry Notes / Requirements Bubble */}
-                  <div className="mb-4 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] p-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed transition relative group/note">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="italic font-normal text-slate-800 dark:text-slate-200">
-                        &ldquo;{lead.notes}&rdquo;
-                      </p>
-                      <button
-                        onClick={() => {
-                          setEditingNoteLead(lead);
-                          setEditNoteText(lead.notes);
-                        }}
-                        className="opacity-0 group-hover/note:opacity-100 p-1 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 transition shrink-0 cursor-pointer"
-                        title="Edit inquiry note"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Contact Badges (Phone & Email) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-4">
-                    {/* Phone Pill */}
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/95 dark:bg-[#060c1d]/90 border border-purple-500/20 text-slate-700 dark:text-slate-300 group/phone">
-                      <a
-                        href={`tel:${cleanPhone}`}
-                        className="flex items-center gap-2 hover:text-slate-900 dark:hover:text-white transition truncate"
-                        title="Click to Call"
-                      >
-                        <Phone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                        <span className="font-mono text-slate-900 dark:text-white text-[11px] truncate">
-                          {lead.phone}
-                        </span>
-                      </a>
-                      <button
-                        onClick={() => handleCopy(lead.phone, `phone-${lead.id}`, 'Phone')}
-                        className="p-1 text-slate-500 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 transition cursor-pointer"
-                        title="Copy Phone"
-                      >
-                        {copiedKey === `phone-${lead.id}` ? (
-                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
-                        )}
-                      </button>
-                    </div>
-
-                    {/* Email Pill */}
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/95 dark:bg-[#060c1d]/90 border border-purple-500/20 text-slate-700 dark:text-slate-300 group/email">
-                      <a
-                        href={`mailto:${lead.email}`}
-                        onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
-                        className="flex items-center gap-2 hover:text-slate-900 dark:hover:text-white transition truncate"
-                        title="Click to Email"
-                      >
-                        <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                        <span className="text-[11px] truncate text-slate-800 dark:text-slate-200">
-                          {lead.email}
-                        </span>
-                      </a>
-                      <button
-                        onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
-                        className="p-1 text-slate-500 hover:text-purple-700 dark:hover:text-purple-700 dark:text-purple-300 transition cursor-pointer"
-                        title="Copy Email"
-                      >
-                        {copiedKey === `email-${lead.id}` ? (
-                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer Bar: Submitted Time & Action Buttons */}
-                <div className="pt-3.5 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-3 text-xs">
-                  {/* Timestamp */}
-                  <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-[11px] font-mono">
-                    <Clock className="w-3.5 h-3.5 text-slate-500" />
-                    <span>
-                      {new Date(lead.submittedAt).toLocaleDateString('en-IN', {
-                        day: '2-digit',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </span>
-                  </div>
-
-                  {/* Reachout Buttons */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    {/* Call Quick Action */}
-                    <a
-                      href={`tel:${cleanPhone}`}
-                      title={`Call ${lead.name}`}
-                      className="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 transition-all hover:scale-105 active:scale-95 shrink-0"
-                    >
-                      <PhoneCall className="w-3.5 h-3.5" />
-                    </a>
-
-                    {/* WhatsApp Action */}
-                    <a
-                      href={`https://wa.me/${cleanPhone}?text=Namaste%20${encodeURIComponent(
-                        lead.name
-                      )}%20Ji%2C%20thank%20you%20for%20contacting%20DhandaGrow.%20How%20can%20we%20help%20your%20business%20grow%3F`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 border border-emerald-500/35 flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(16,185,129,0.1)] active:scale-95 whitespace-nowrap shrink-0"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>WhatsApp</span>
-                    </a>
-
-                    {/* Email Action */}
-                    <a
-                      href={`mailto:${lead.email}?subject=DhandaGrow%20Demo%20%26%20Consultation`}
-                      onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
-                      className="px-3 py-1.5 rounded-xl text-xs font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 hover:text-slate-900 dark:hover:text-white border border-purple-500/30 flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap shrink-0"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      <span>Email</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Table / List Mode: High Density View */}
-      {viewMode === 'table' && filteredLeads.length > 0 && (
+      {/* List / Table View (Click any row to open Lead Detail Card) */}
+      {filteredLeads.length > 0 && (
         <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
           <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
             <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left text-xs">
@@ -919,16 +697,22 @@ export default function LeadsCRMPage() {
                   const statusConfig = getStatusBadgeStyle(lead.status);
 
                   return (
-                    <tr key={lead.id} className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition">
+                    <tr
+                      key={lead.id}
+                      onClick={() => setSelectedLead(lead)}
+                      className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition cursor-pointer group"
+                    >
                       {/* Name & Business */}
                       <td className="py-3 pl-4 pr-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-xl bg-purple-500/15 dark:bg-purple-600/30 border border-purple-500/30 dark:border-purple-400/40 flex items-center justify-center font-bold text-purple-700 dark:text-white shrink-0">
-                            {lead.name.charAt(0)}
+                            {lead.name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div title={lead.name} className="font-semibold text-slate-900 dark:text-white truncate">{lead.name}</div>
-                            <div title={lead.businessName} className="text-[11px] text-purple-700/90 dark:text-purple-300/80 flex items-center gap-1 min-w-0">
+                            <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
+                              {lead.name}
+                            </div>
+                            <div className="text-[11px] text-purple-700/90 dark:text-purple-300/80 flex items-center gap-1 min-w-0">
                               <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
                               <span className="truncate">{lead.businessName}</span>
                             </div>
@@ -938,20 +722,20 @@ export default function LeadsCRMPage() {
 
                       {/* Contact */}
                       <td className="py-3 px-2.5 font-mono text-[11px]">
-                        <div title={lead.phone} className="truncate">{lead.phone}</div>
-                        <div title={lead.email} className="text-slate-500 dark:text-slate-400 text-[10px] truncate">{lead.email}</div>
+                        <div className="truncate">{lead.phone}</div>
+                        <div className="text-slate-500 dark:text-slate-400 text-[10px] truncate">{lead.email}</div>
                       </td>
 
                       {/* Source */}
                       <td className="py-3 px-2">
-                        <span title={lead.source} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-[10px] max-w-full">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-[10px] max-w-full">
                           {getSourceIcon(lead.source)}
                           <span className="truncate">{lead.source}</span>
                         </span>
                       </td>
 
                       {/* Status Dropdown */}
-                      <td className="py-3 px-2 whitespace-nowrap">
+                      <td className="py-3 px-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <div className="relative inline-block">
                           <select
                             value={lead.status}
@@ -974,7 +758,7 @@ export default function LeadsCRMPage() {
                       </td>
 
                       {/* Notes */}
-                      <td title={lead.notes} className="py-3 px-2.5 truncate text-slate-700 dark:text-slate-300 italic">
+                      <td className="py-3 px-2.5 truncate text-slate-700 dark:text-slate-300 italic">
                         &ldquo;{lead.notes}&rdquo;
                       </td>
 
@@ -987,7 +771,7 @@ export default function LeadsCRMPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
+                      <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1.5">
                           <a
                             href={`https://wa.me/${cleanPhone}`}
@@ -1001,14 +785,14 @@ export default function LeadsCRMPage() {
                           <a
                             href={`mailto:${lead.email}`}
                             onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
-                            className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 text-purple-700 dark:text-purple-300 hover:bg-slate-100/80 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 transition"
+                            className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 text-purple-700 dark:text-purple-300 hover:bg-slate-200/80 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 transition"
                             title="Email"
                           >
                             <Mail className="w-3.5 h-3.5" />
                           </a>
                           <button
                             onClick={() => handleDeleteLead(lead.id, lead.name)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1034,6 +818,206 @@ export default function LeadsCRMPage() {
           itemLabel="leads"
         />
       )}
+      </div>
+
+      {/* Modal: Lead Detail Card (opens when clicking a list row) */}
+      {selectedLead && (() => {
+        const cleanPhone = selectedLead.phone.replace(/[^0-9]/g, '');
+        const statusConfig = getStatusBadgeStyle(selectedLead.status);
+        return (
+          <div
+            onClick={() => setSelectedLead(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#0a1329] border border-purple-500/30 shadow-2xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-5 sm:p-6 cursor-default my-auto"
+            >
+              {/* Top Bar: Source Badge + Status Dropdown + Close */}
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-medium tracking-wide">
+                  {getSourceIcon(selectedLead.source)}
+                  <span>{selectedLead.source}</span>
+                </span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="relative">
+                    <select
+                      value={selectedLead.status}
+                      onChange={(e) =>
+                        handleUpdateStatus(
+                          selectedLead.id,
+                          e.target.value as LeadInquiry['status']
+                        )
+                      }
+                      className={`appearance-none text-[10px] sm:text-[11px] font-bold tracking-wider uppercase pl-3 pr-7 py-1.5 rounded-full border outline-none cursor-pointer transition-all ${statusConfig.pill}`}
+                    >
+                      <option value="new" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">NEW</option>
+                      <option value="contacted" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">CONTACTED</option>
+                      <option value="demo_scheduled" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">DEMO SCHEDULED</option>
+                      <option value="converted" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">CONVERTED</option>
+                      <option value="lost" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">LOST</option>
+                    </select>
+                    <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedLead(null)}
+                    aria-label="Close lead details"
+                    className="p-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Customer / Merchant Profile */}
+              <div className="flex items-start gap-3.5 mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 flex items-center justify-center text-white text-lg font-bold shrink-0 shadow-md shadow-purple-950/30">
+                  {selectedLead.name.charAt(0).toUpperCase()}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate">
+                      {selectedLead.name}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLead(selectedLead.id, selectedLead.name)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer shrink-0"
+                      title="Delete Lead"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-purple-700 dark:text-purple-300 font-medium mt-0.5 truncate">
+                    <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <span className="truncate">{selectedLead.businessName}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Inquiry Notes Bubble */}
+              <div className="mb-4 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] p-3.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="italic font-normal text-slate-800 dark:text-slate-200 break-words">
+                    &ldquo;{selectedLead.notes}&rdquo;
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingNoteLead(selectedLead);
+                      setEditNoteText(selectedLead.notes);
+                    }}
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 transition shrink-0 cursor-pointer"
+                    title="Edit inquiry note"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Contact Badges (Phone & Email) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-5">
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#060c1d]/90 border border-purple-500/20 text-slate-700 dark:text-slate-300">
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    className="flex items-center gap-2 hover:text-slate-900 dark:hover:text-white transition truncate"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <span className="font-mono text-slate-900 dark:text-white text-[11px] truncate">
+                      {selectedLead.phone}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(selectedLead.phone, `phone-${selectedLead.id}`, 'Phone')}
+                    className="p-1 text-slate-500 hover:text-purple-700 dark:text-purple-300 transition cursor-pointer"
+                  >
+                    {copiedKey === `phone-${selectedLead.id}` ? (
+                      <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#060c1d]/90 border border-purple-500/20 text-slate-700 dark:text-slate-300">
+                  <a
+                    href={`mailto:${selectedLead.email}`}
+                    onClick={() => handleCopy(selectedLead.email, `email-${selectedLead.id}`, 'Email')}
+                    className="flex items-center gap-2 hover:text-slate-900 dark:hover:text-white transition truncate"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <span className="text-[11px] truncate text-slate-800 dark:text-slate-200">
+                      {selectedLead.email}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(selectedLead.email, `email-${selectedLead.id}`, 'Email')}
+                    className="p-1 text-slate-500 hover:text-purple-700 dark:text-purple-300 transition cursor-pointer"
+                  >
+                    {copiedKey === `email-${selectedLead.id}` ? (
+                      <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Footer Bar: Submitted Time & Action Buttons */}
+              <div className="pt-3.5 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-[11px] font-mono">
+                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                  <span>
+                    {new Date(selectedLead.submittedAt).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    className="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 transition"
+                    title={`Call ${selectedLead.name}`}
+                  >
+                    <PhoneCall className="w-3.5 h-3.5" />
+                  </a>
+
+                  <a
+                    href={`https://wa.me/${cleanPhone}?text=Namaste%20${encodeURIComponent(
+                      selectedLead.name
+                    )}%20Ji%2C%20thank%20you%20for%20contacting%20DhandaGrow.%20How%20can%20we%20help%20your%20business%20grow%3F`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/35 flex items-center gap-1.5 transition whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+
+                  <a
+                    href={`mailto:${selectedLead.email}?subject=DhandaGrow%20Demo%20%26%20Consultation`}
+                    onClick={() => handleCopy(selectedLead.email, `email-${selectedLead.id}`, 'Email')}
+                    className="px-3 py-1.5 rounded-xl text-xs font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 flex items-center gap-1.5 transition whitespace-nowrap"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                    <span>Email</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Modal: Add Inbound Lead */}
       {isAddModalOpen && (
@@ -1045,38 +1029,38 @@ export default function LeadsCRMPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-3xl bg-white/95 dark:bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-6 sm:p-7 overflow-hidden cursor-default my-auto"
+            className="relative w-full max-w-lg rounded-3xl bg-white/95 dark:bg-[#091226]/95 border border-purple-500/30 shadow-2xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-6 sm:p-7 overflow-hidden cursor-default my-auto"
           >
             {/* Top ambient glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-purple-600/20 via-purple-600/5 to-transparent blur-2xl pointer-events-none" />
 
             <div className="relative z-10 flex items-start justify-between gap-3 mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-lg shadow-purple-950/50 flex items-center justify-center text-white shrink-0">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-md shadow-purple-950/30 flex items-center justify-center text-white shrink-0">
                   <Plus className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                     Add Inbound Lead
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5 leading-snug">
                     Record client inquiry from offline calls, referrals or campaigns
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleFillDemoData}
-                  className="px-2.5 py-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-xs font-medium transition cursor-pointer active:scale-95"
+                  className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-xs font-medium transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
                 >
                   Auto-fill
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
+                  className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -1199,7 +1183,7 @@ export default function LeadsCRMPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1229,7 +1213,7 @@ export default function LeadsCRMPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setEditingNoteLead(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1283,6 +1267,6 @@ export default function LeadsCRMPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

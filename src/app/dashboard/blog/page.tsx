@@ -17,8 +17,6 @@ import {
   Filter,
   Sparkles,
   TrendingUp,
-  LayoutGrid,
-  List,
   Edit3,
   ExternalLink,
   Share2,
@@ -35,6 +33,7 @@ import {
   Monitor,
   Radio,
   Users,
+  MoreVertical,
 } from 'lucide-react';
 import { BlogPost } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
@@ -48,6 +47,151 @@ const CATEGORIES = [
   'Business Growth'
 ];
 
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  // Split on **bold** or `inline code` tokens
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-slate-900 dark:text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-purple-700 dark:text-purple-300 font-mono text-[12px]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function renderArticleContent(content?: string): React.ReactNode {
+  if (!content || !content.trim()) {
+    return (
+      <p className="text-sm text-slate-500 dark:text-slate-400 italic">
+        No article body provided.
+      </p>
+    );
+  }
+
+  const lines = content.replace(/\r\n/g, '\n').split('\n');
+  const blocks: React.ReactNode[] = [];
+  let listItems: { ordered: boolean; text: string }[] = [];
+  let listOrdered = false;
+
+  const flushList = (keyPrefix: string) => {
+    if (listItems.length === 0) return;
+    if (listOrdered) {
+      blocks.push(
+        <ol
+          key={`${keyPrefix}-ol`}
+          className="list-decimal pl-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed"
+        >
+          {listItems.map((item, i) => (
+            <li key={i}>{renderInlineMarkdown(item.text)}</li>
+          ))}
+        </ol>
+      );
+    } else {
+      blocks.push(
+        <ul
+          key={`${keyPrefix}-ul`}
+          className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed marker:text-purple-500"
+        >
+          {listItems.map((item, i) => (
+            <li key={i}>{renderInlineMarkdown(item.text)}</li>
+          ))}
+        </ul>
+      );
+    }
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushList(`empty-${idx}`);
+      return;
+    }
+
+    if (line.startsWith('### ')) {
+      flushList(`h3-${idx}`);
+      blocks.push(
+        <h4 key={idx} className="text-sm sm:text-base font-bold text-slate-900 dark:text-white pt-2">
+          {renderInlineMarkdown(line.slice(4))}
+        </h4>
+      );
+      return;
+    }
+
+    if (line.startsWith('## ')) {
+      flushList(`h2-${idx}`);
+      blocks.push(
+        <h3 key={idx} className="text-base sm:text-lg font-bold text-slate-900 dark:text-white pt-3">
+          {renderInlineMarkdown(line.slice(3))}
+        </h3>
+      );
+      return;
+    }
+
+    if (line.startsWith('# ')) {
+      flushList(`h1-${idx}`);
+      blocks.push(
+        <h2 key={idx} className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white pt-2">
+          {renderInlineMarkdown(line.slice(2))}
+        </h2>
+      );
+      return;
+    }
+
+    if (line.startsWith('> ')) {
+      flushList(`bq-${idx}`);
+      blocks.push(
+        <blockquote
+          key={idx}
+          className="pl-3.5 border-l-2 border-purple-500 text-sm text-slate-600 dark:text-slate-300 italic"
+        >
+          {renderInlineMarkdown(line.slice(2))}
+        </blockquote>
+      );
+      return;
+    }
+
+    const bulletMatch = line.match(/^[-*]\s+(.*)$/);
+    if (bulletMatch) {
+      if (listItems.length > 0 && listOrdered) flushList(`switch-${idx}`);
+      listOrdered = false;
+      listItems.push({ ordered: false, text: bulletMatch[1] });
+      return;
+    }
+
+    const orderedMatch = line.match(/^\d+\.\s+(.*)$/);
+    if (orderedMatch) {
+      if (listItems.length > 0 && !listOrdered) flushList(`switch-${idx}`);
+      listOrdered = true;
+      listItems.push({ ordered: true, text: orderedMatch[1] });
+      return;
+    }
+
+    flushList(`p-${idx}`);
+    blocks.push(
+      <p key={idx} className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        {renderInlineMarkdown(line)}
+      </p>
+    );
+  });
+
+  flushList('end');
+  return blocks;
+}
+
 export default function BlogCMSPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [stats, setStats] = useState({
@@ -60,13 +204,20 @@ export default function BlogCMSPage() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   // Modals
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
   const [readingPost, setReadingPost] = useState<BlogPost | null>(null);
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openActionId) return;
+    const closeMenu = () => setOpenActionId(null);
+    window.addEventListener('click', closeMenu);
+    return () => window.removeEventListener('click', closeMenu);
+  }, [openActionId]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -312,18 +463,20 @@ export default function BlogCMSPage() {
   };
 
   return (
-    <div className="space-y-6 pb-20 animate-in fade-in duration-300">
+    <>
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-purple-900/90 to-slate-900/95 border border-purple-500/40 text-white shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 duration-200">
-          <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin" />
+          <Sparkles className="w-4 h-4 text-purple-400 animate-spin" />
           <span className="text-xs font-medium tracking-wide">{toastMessage}</span>
         </div>
       )}
 
-      {/* Hero Header Card - #081226 Solid Background with Pure White Text & Purple Border Button */}
-      <div 
-              className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
+      <div className="space-y-6 pb-20 animate-in fade-in duration-300">
+
+      {/* Hero Header Card */}
+      <div
+        className="rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#081226] border border-slate-200/80 dark:border-purple-500/35 px-5 sm:px-8 py-5 sm:py-6 shadow-sm dark:shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden"
       >
         {/* Left Hero Content */}
         <div className="space-y-2 relative z-10">
@@ -348,26 +501,28 @@ export default function BlogCMSPage() {
           </p>
         </div>
 
-        {/* Action Buttons: Refresh + New Article with #081226 Background and Purple Border Line */}
-        <div className="flex items-center gap-3 shrink-0 relative z-10">
+        {/* Action Buttons: Refresh + New Article matching page theme */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 relative z-10">
           <button
+            type="button"
             onClick={fetchPosts}
-              className="p-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white shadow-[0_0_16px_rgba(168,85,247,0.3)] transition cursor-pointer"
+            className="p-2.5 rounded-full bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-purple-500/35 hover:border-purple-400/70 text-slate-600 dark:text-purple-300 hover:text-purple-700 dark:hover:text-white hover:bg-purple-50 dark:hover:bg-purple-500/15 shadow-sm transition cursor-pointer"
             title="Refresh Articles"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-700 dark:text-purple-300' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-600 dark:text-purple-300' : ''}`} />
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setEditingPost(null);
               resetForm();
               setShowAddModal(true);
             }}
-              className="px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-sm font-medium shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+            className="px-5 sm:px-6 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-purple-400/30 text-white text-xs sm:text-sm font-semibold shadow-md shadow-purple-500/30 dark:shadow-purple-900/40 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0 active:scale-[0.98]"
           >
-            <Plus className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            <span  className="font-normal text-slate-900 dark:text-white">New Article</span>
+            <Plus className="w-4 h-4 text-white shrink-0" />
+            <span>New Article</span>
           </button>
         </div>
       </div>
@@ -553,43 +708,21 @@ export default function BlogCMSPage() {
               className="px-4 py-2 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-normal outline-none focus:border-purple-500/50 cursor-pointer"
           >
             {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat} className="bg-white dark:bg-slate-900 text-white">
+              <option key={cat} value={cat} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                 {cat === 'All' ? 'All Categories' : cat}
               </option>
             ))}
           </select>
-
-          {/* View mode toggle */}
-          <div className="flex items-center p-1 rounded-2xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-xs">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-xl transition cursor-pointer ${
-                viewMode === 'grid' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-              title="Grid View"
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode('table')}
-              className={`p-2 rounded-xl transition cursor-pointer ${
-                viewMode === 'table' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-              title="List View"
-            >
-              <List className="w-4 h-4" />
-            </button>
-          </div>
         </div>
       </div>
 
       {/* Loading Skeleton */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((n) => (
+        <div className="glass-card rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 p-4 space-y-3">
+          {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="glass-card rounded-3xl overflow-hidden border-slate-200/80 dark:border-white/5 h-80 animate-pulse bg-slate-100/80 dark:bg-white/[0.02]"
+              className="h-14 rounded-xl animate-pulse bg-slate-100/80 dark:bg-white/[0.03]"
             />
           ))}
         </div>
@@ -618,138 +751,26 @@ export default function BlogCMSPage() {
             <span>Create First Article</span>
           </button>
         </div>
-      ) : viewMode === 'grid' ? (
-        /* Grid Cards View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {paginatedPosts.map((post) => (
-            <div
-              key={post.id}
-              onClick={() => setReadingPost(post)}
-              className="group glass-card rounded-3xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-purple-500/40 transition-all duration-300 flex flex-col cursor-pointer hover:shadow-2xl hover:shadow-purple-900/20 bg-white dark:bg-gradient-to-b dark:from-white/[0.03] dark:to-transparent transform hover:-translate-y-1"
-            >
-              {/* Cover Image */}
-              <div className="relative h-48 w-full overflow-hidden bg-white dark:bg-slate-900">
-                <img
-                  src={
-                    post.coverImage ||
-                    post.cover_image ||
-                    'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=800&auto=format&fit=crop&q=80'
-                  }
-                  alt={post.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=800&auto=format&fit=crop&q=80';
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#081226] via-transparent to-black/30" />
-
-                {/* Status Badge */}
-                <div className="absolute top-3 left-3">
-                  <span
-                    onClick={(e) => handleToggleStatus(post, e)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide backdrop-blur-md cursor-pointer transition ${
-                      post.published
-                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30'
-                        : 'bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30'
-                    }`}
-                    title="Click to toggle status"
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        post.published ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-                      }`}
-                    />
-                    {post.published ? 'Published' : 'Draft'}
-                  </span>
-                </div>
-
-                {/* Category Pill */}
-                <div className="absolute top-3 right-3">
-                  <span className="px-2.5 py-1 rounded-full bg-slate-100/70 dark:bg-black/60 backdrop-blur-md border border-slate-200/80 dark:border-white/20 text-purple-700 dark:text-purple-300 text-[10px] font-semibold">
-                    {post.category}
-                  </span>
-                </div>
-
-                {/* Read time */}
-                <div className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  <span>{post.readTime || post.read_time || '5 min read'}</span>
-                </div>
-
-                {/* Views Counter */}
-                <div className="absolute bottom-3 right-3 flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300 font-medium bg-slate-100/70 dark:bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">
-                  <Eye className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                  <span>{(post.views || 0).toLocaleString()}</span>
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition line-clamp-2 leading-snug">
-                    {post.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                    {post.excerpt}
-                  </p>
-                </div>
-
-                {/* Author & Actions Bar */}
-                <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-[10px] font-bold text-purple-700 dark:text-purple-200">
-                      {(post.author || 'D')[0]}
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-semibold text-slate-900 dark:text-white leading-tight">
-                        {post.author}
-                      </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString() : 'Recent'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      onClick={() => handleOpenEdit(post)}
-                      className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
-                      title="Edit Article"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => setDeletingPostId(post.id)}
-                      className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-rose-500/20 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition"
-                      title="Delete Article"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
       ) : (
-        /* Table View */
-        <div className="glass-card rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-xl">
+        /* List View */
+        <div className="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xl">
           <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
             <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-                  <th className="py-4 pl-5 pr-3 whitespace-nowrap">Article &amp; Title</th>
+                  <th className="py-4 pl-5 pr-3 whitespace-nowrap rounded-tl-3xl">Article &amp; Title</th>
                   <th className="py-4 px-3 w-[124px] whitespace-nowrap">Category</th>
                   <th className="py-4 px-3 w-[120px] whitespace-nowrap">Author</th>
                   <th className="py-4 px-3 w-[74px] whitespace-nowrap">Views</th>
                   <th className="py-4 px-3 w-[98px] whitespace-nowrap">Status</th>
-                  <th className="py-4 pl-3 pr-5 w-[108px] text-right whitespace-nowrap">Actions</th>
+                  <th className="py-4 pl-3 pr-5 w-[76px] text-right whitespace-nowrap rounded-tr-3xl">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/5">
-                {paginatedPosts.map((post) => (
+                {paginatedPosts.map((post, idx) => {
+                  const isMenuOpen = openActionId === post.id;
+                  const openUpward = paginatedPosts.length > 2 && idx >= paginatedPosts.length - 2;
+                  return (
                   <tr
                     key={post.id}
                     onClick={() => setReadingPost(post)}
@@ -819,33 +840,74 @@ export default function BlogCMSPage() {
                       </button>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="py-3.5 pl-3 pr-5 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="relative inline-flex justify-end">
                         <button
-                          onClick={() => setReadingPost(post)}
-                          className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
-                          title="Preview Article"
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenActionId((prev) => (prev === post.id ? null : post.id));
+                          }}
+                          aria-label="Article actions"
+                          aria-expanded={isMenuOpen}
+                          className={`p-1.5 rounded-lg border transition cursor-pointer ${
+                            isMenuOpen
+                              ? 'bg-purple-50 dark:bg-purple-500/15 border-purple-400/50 text-purple-700 dark:text-purple-300'
+                              : 'bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/15 border-slate-200/70 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                          title="Actions"
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <MoreVertical className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => handleOpenEdit(post)}
-                          className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
-                          title="Edit"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => setDeletingPostId(post.id)}
-                          className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 hover:bg-rose-500/20 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+
+                        {isMenuOpen && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className={`absolute right-0 ${
+                              openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+                            } w-40 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-purple-500/35 shadow-xl py-1.5 z-50 text-left text-xs`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenActionId(null);
+                                setReadingPost(post);
+                              }}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-500/15 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer font-medium"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                              <span>Preview</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenActionId(null);
+                                handleOpenEdit(post);
+                              }}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
+                            >
+                              <Edit3 className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
+                              <span>Edit</span>
+                            </button>
+                            <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenActionId(null);
+                                setDeletingPostId(post.id);
+                              }}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer font-medium"
+                            >
+                              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -862,6 +924,7 @@ export default function BlogCMSPage() {
           itemLabel="articles"
         />
       )}
+      </div>
 
       {/* CREATE / EDIT ARTICLE MODAL */}
       {showAddModal && (
@@ -925,10 +988,14 @@ export default function BlogCMSPage() {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs outline-none cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs outline-none cursor-pointer"
                   >
                     {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
-                      <option key={cat} value={cat}>
+                      <option
+                        key={cat}
+                        value={cat}
+                        className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                      >
                         {cat}
                       </option>
                     ))}
@@ -1054,7 +1121,7 @@ export default function BlogCMSPage() {
                     type="checkbox"
                     checked={formData.published}
                     onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-white dark:bg-slate-900 border-white/20"
+                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-white dark:bg-slate-900 border-slate-300 dark:border-white/20 accent-purple-600"
                   />
                   <span className="text-xs text-slate-900 dark:text-white font-medium">Publish immediately (Live)</span>
                 </label>
@@ -1064,7 +1131,7 @@ export default function BlogCMSPage() {
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-white dark:bg-slate-900 border-white/20"
+                    className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-white dark:bg-slate-900 border-slate-300 dark:border-white/20 accent-purple-600"
                   />
                   <span className="text-xs text-slate-900 dark:text-white font-medium">Featured on Home</span>
                 </label>
@@ -1099,41 +1166,53 @@ export default function BlogCMSPage() {
 
       {/* SLIDE-OVER ARTICLE READER DRAWER */}
       {readingPost && (
-        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/70 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/75 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
           <div
             className="fixed inset-0"
             onClick={() => setReadingPost(null)}
           />
 
-          <div className="relative w-full max-w-2xl bg-white dark:bg-[#09142e] border-l border-slate-200/80 dark:border-white/10 h-full overflow-y-auto flex flex-col z-10 shadow-2xl animate-in slide-in-from-right duration-300">
-            {/* Header */}
-            <div className="sticky top-0 z-20 p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#09142e]/90 backdrop-blur-md flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-semibold">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-[#09142e] border-l border-slate-200/80 dark:border-white/10 h-full overflow-y-auto overflow-x-hidden purple-scrollbar flex flex-col z-10 shadow-2xl animate-in slide-in-from-right duration-300">
+            {/* Sticky Header */}
+            <div className="sticky top-0 z-20 px-5 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#09142e]/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span className="px-2.5 py-1 rounded-lg bg-purple-500/12 border border-purple-500/25 text-purple-700 dark:text-purple-300 text-xs font-semibold">
                   {readingPost.category}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                     readingPost.published
-                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                      ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/12 border-amber-500/30 text-amber-700 dark:text-amber-300'
                   }`}
                 >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      readingPost.published ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  />
                   {readingPost.published ? 'Published' : 'Draft'}
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
-                  onClick={() => handleOpenEdit(readingPost)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs transition"
+                  type="button"
+                  onClick={() => {
+                    const target = readingPost;
+                    setReadingPost(null);
+                    handleOpenEdit(target);
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-purple-500/15 border border-slate-200/80 dark:border-white/10 hover:border-purple-400/50 text-slate-700 dark:text-slate-200 hover:text-purple-700 dark:hover:text-purple-300 text-xs font-medium transition cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setReadingPost(null)}
-                  className="p-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+                  aria-label="Close article preview"
+                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/15 border border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1141,9 +1220,9 @@ export default function BlogCMSPage() {
             </div>
 
             {/* Reader Content */}
-            <div className="p-6 sm:p-8 space-y-6">
+            <div className="p-5 sm:p-8 space-y-5 sm:space-y-6">
               {/* Cover Image */}
-              <div className="rounded-2xl overflow-hidden border border-white/10 h-64 sm:h-72 w-full bg-white dark:bg-slate-900">
+              <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 h-56 sm:h-72 w-full bg-slate-100 dark:bg-slate-900 shadow-sm">
                 <img
                   src={
                     readingPost.coverImage ||
@@ -1153,52 +1232,70 @@ export default function BlogCMSPage() {
                   alt={readingPost.title}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src =
+                      'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=1000&auto=format&fit=crop&q=80';
+                  }}
                 />
               </div>
 
               {/* Title & Metadata */}
               <div className="space-y-3">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug tracking-tight">
                   {readingPost.title}
                 </h1>
 
-                <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 flex-wrap pt-1">
+                <div className="flex items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
                   <div className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                    <User className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                     <span className="text-slate-900 dark:text-white font-medium">{readingPost.author}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                    <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                     <span>{readingPost.readTime || readingPost.read_time || '5 min read'}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                    <Eye className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
                     <span>{(readingPost.views || 0).toLocaleString()} views</span>
                   </div>
+                  {(readingPost.publishedAt || readingPost.created_at) && (
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>
+                        {new Date(readingPost.publishedAt || readingPost.created_at || '').toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric'
+                        })}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Excerpt callout */}
-              <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-200 text-xs italic leading-relaxed">
-                "{readingPost.excerpt}"
-              </div>
+              {/* Excerpt Callout */}
+              {readingPost.excerpt && (
+                <div className="p-4 rounded-xl bg-purple-50/80 dark:bg-purple-500/10 border border-purple-200/80 dark:border-purple-500/20 border-l-4 border-l-purple-600 dark:border-l-purple-400 text-purple-900 dark:text-purple-200 text-xs sm:text-[13px] leading-relaxed">
+                  {readingPost.excerpt}
+                </div>
+              )}
 
-              {/* Body */}
-              <div className="prose prose-invert prose-sm max-w-none text-slate-700 dark:text-slate-300 leading-relaxed space-y-4 whitespace-pre-line border-t border-slate-200/80 dark:border-white/10 pt-6">
-                {readingPost.content}
+              {/* Formatted Body */}
+              <div className="space-y-3.5 border-t border-slate-200/80 dark:border-white/10 pt-5">
+                {renderArticleContent(readingPost.content)}
               </div>
 
               {/* Tags */}
               {readingPost.tags && readingPost.tags.length > 0 && (
-                <div className="pt-6 border-t border-slate-200/80 dark:border-white/10">
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                <div className="pt-5 border-t border-slate-200/80 dark:border-white/10">
+                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5">
                     Tagged Topics
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {readingPost.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-mono"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-mono"
                       >
                         #{tag}
                       </span>
@@ -1225,13 +1322,13 @@ export default function BlogCMSPage() {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => setDeletingPostId(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
+                className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeletePost}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-lg shadow-rose-600/30 transition"
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-lg shadow-rose-600/30 transition cursor-pointer"
               >
                 Delete Forever
               </button>
@@ -1239,6 +1336,6 @@ export default function BlogCMSPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

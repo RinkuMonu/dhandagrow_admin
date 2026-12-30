@@ -94,6 +94,7 @@ export interface PlanConfig {
   period: string;
   description: string;
   features: string[];
+  allFeatures?: string[];
   highlighted: boolean;
   activeSubscribers: number;
 }

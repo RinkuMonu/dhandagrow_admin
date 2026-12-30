@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
+import { cachedAdminFetch, peekAdminSnapshot, prefetchAdminFetch } from '@/lib/adminFetch';
 import {
   BarChart3,
   Download,
@@ -341,11 +341,11 @@ export default function ReportsPage() {
     }>;
   } | null>(null);
 
-  const buildReportsQuery = (extra?: Record<string, string>) => {
+  const buildReportsQueryFor = (cat: string, extra?: Record<string, string>) => {
     const params = new URLSearchParams();
     params.set('range', dateRange);
-    params.set('category', selectedCategory);
-    if (selectedCategory === 'Custom Reports') {
+    params.set('category', cat);
+    if (cat === 'Custom Reports') {
       if (customStartDate) params.set('startDate', customStartDate);
       if (customEndDate) params.set('endDate', customEndDate);
       params.set('focus', customFocus);
@@ -358,30 +358,84 @@ export default function ReportsPage() {
     return params.toString();
   };
 
+  const buildReportsQuery = (extra?: Record<string, string>) =>
+    buildReportsQueryFor(selectedCategory, extra);
+
+  const REPORTS_CACHE_TTL = 120_000;
+  const categoryCacheRef = useRef<Record<string, any>>({});
+
+  const makeCacheKey = (cat: string) => buildReportsQueryFor(cat);
+
+  const normalizeReportPayload = (data: any) => ({
+    kpis: data.kpis,
+    maxRevenueVal: Number(data.maxRevenueVal) || 200000,
+    chartMeta: data.chartMeta || undefined,
+    chartData: data.chartData,
+    topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
+    categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined
+  });
+
+  const storeCategoryViews = (data: any, activeCat: string) => {
+    if (data?.kpis && Array.isArray(data?.chartData) && data.chartData.length > 0) {
+      categoryCacheRef.current[makeCacheKey(activeCat)] = normalizeReportPayload(data);
+    }
+    if (data?.categoryViews && typeof data.categoryViews === 'object') {
+      for (const [catName, view] of Object.entries<any>(data.categoryViews)) {
+        if (view && Array.isArray(view.chartData) && view.chartData.length > 0) {
+          categoryCacheRef.current[makeCacheKey(catName)] = {
+            kpis: data.kpis,
+            maxRevenueVal: Number(view.maxRevenueVal) || 200000,
+            chartMeta: view.chartMeta || undefined,
+            chartData: view.chartData,
+            topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
+            categoryReports: Array.isArray(view.categoryReports)
+              ? view.categoryReports
+              : Array.isArray(data.categoryReports)
+              ? data.categoryReports
+              : undefined
+          };
+        }
+      }
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
-    const applyReportsData = (data: any) => {
+    const applyReportsData = (data: any, activeCat: string) => {
       if (data?.kpis && Array.isArray(data?.chartData) && data.chartData.length > 0) {
-        setApiData({
-          kpis: data.kpis,
-          maxRevenueVal: Number(data.maxRevenueVal) || 200000,
-          chartMeta: data.chartMeta || undefined,
-          chartData: data.chartData,
-          topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
-          categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined
-        });
+        storeCategoryViews(data, activeCat);
+        const target = categoryCacheRef.current[makeCacheKey(activeCat)] || normalizeReportPayload(data);
+        setApiData(target);
       }
     };
     const loadReports = async () => {
+      const key = makeCacheKey(selectedCategory);
+      const cached = categoryCacheRef.current[key];
+      if (cached) {
+        setApiData(cached);
+        return;
+      }
+
       try {
-        const url = `/api/admin/reports?${buildReportsQuery()}`;
-        const snap = peekAdminSnapshot<any>(url, 30000);
+        const url = `/api/admin/reports?${key}`;
+        const snap = peekAdminSnapshot<any>(url, REPORTS_CACHE_TTL);
         if (!cancelled && snap) {
-          applyReportsData(snap);
+          applyReportsData(snap, selectedCategory);
         }
-        const data = await cachedAdminFetch<any>(url, 30000);
+        const data = await cachedAdminFetch<any>(url, REPORTS_CACHE_TTL);
         if (!cancelled && data) {
-          applyReportsData(data);
+          applyReportsData(data, selectedCategory);
+          if (!data.categoryViews) {
+            const cats = ['Overview', 'Revenue Reports', 'User Reports', 'Subscription Reports'];
+            cats
+              .filter((c) => c !== selectedCategory)
+              .forEach((c) => {
+                const catKey = makeCacheKey(c);
+                if (!categoryCacheRef.current[catKey]) {
+                  prefetchAdminFetch(`/api/admin/reports?${catKey}`, REPORTS_CACHE_TTL);
+                }
+              });
+          }
         }
       } catch {
         // Fallback to RANGE_DATA_MAP
@@ -517,7 +571,7 @@ export default function ReportsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-purple-950/90 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-semibold shadow-2xl backdrop-blur-xl flex items-center gap-2.5"
+            className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-white/95 dark:bg-purple-950/90 border border-purple-300 dark:border-purple-500/40 text-purple-900 dark:text-purple-100 text-xs font-semibold shadow-xl shadow-purple-500/15 dark:shadow-2xl backdrop-blur-xl flex items-center gap-2.5"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{toastMessage}</span>
@@ -830,9 +884,9 @@ export default function ReportsPage() {
 
               {/* Area Under Revenue Curve */}
               <motion.path
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 1 }}
+                transition={{ duration: 0.2 }}
                 d={revenueAreaD}
                 fill="url(#revenue-area-grad)"
               />
@@ -840,9 +894,9 @@ export default function ReportsPage() {
               {/* Optional MRR Curve */}
               {showMRR && (
                 <motion.path
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.5, ease: 'easeInOut' }}
+                  initial={false}
+                  animate={{ pathLength: 1, opacity: 0.8 }}
+                  transition={{ duration: 0.2 }}
                   d={mrrSpline}
                   fill="none"
                   stroke="#38bdf8"
@@ -850,15 +904,14 @@ export default function ReportsPage() {
                   strokeDasharray="5 5"
                   strokeLinecap="round"
                   filter="url(#mrr-neon-glow)"
-                  opacity="0.8"
                 />
               )}
 
               {/* Main Glowing Revenue Spline Curve */}
               <motion.path
-                initial={{ pathLength: 0 }}
+                initial={false}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 1.5, ease: 'easeInOut' }}
+                transition={{ duration: 0.2 }}
                 d={revenueSpline}
                 fill="none"
                 stroke="#a855f7"
@@ -970,7 +1023,24 @@ export default function ReportsPage() {
                 return (
                   <button
                     key={cat.name}
+                    onMouseEnter={() => {
+                      const catKey = makeCacheKey(cat.name);
+                      if (!categoryCacheRef.current[catKey]) {
+                        prefetchAdminFetch(`/api/admin/reports?${catKey}`, REPORTS_CACHE_TTL);
+                      }
+                    }}
                     onClick={() => {
+                      const catKey = makeCacheKey(cat.name);
+                      const cached = categoryCacheRef.current[catKey];
+                      if (cached) {
+                        setApiData(cached);
+                      } else {
+                        const snap = peekAdminSnapshot<any>(`/api/admin/reports?${catKey}`, REPORTS_CACHE_TTL);
+                        if (snap?.kpis && Array.isArray(snap?.chartData) && snap.chartData.length > 0) {
+                          storeCategoryViews(snap, cat.name);
+                          setApiData(categoryCacheRef.current[catKey] || normalizeReportPayload(snap));
+                        }
+                      }
                       setSelectedCategory(cat.name);
                       if (cat.name === 'Custom Reports') {
                         setShowCustomModal(true);

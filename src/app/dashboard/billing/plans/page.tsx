@@ -3,92 +3,46 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  CreditCard,
   IndianRupee,
   Check,
   Edit3,
   CheckCircle2,
   X,
-  Sparkles,
-  ArrowUpRight
+  ChevronDown,
+  Zap
 } from 'lucide-react';
 import { PlanConfig, BillingCycle, PLAN_PRICING } from '@/lib/types';
+import { BUSINESS_DASHBOARD_PLANS } from '@/lib/plans';
+import { cachedAdminFetch, clearAdminFetchCache } from '@/lib/adminFetch';
 
-const OFFICIAL_PLANS: PlanConfig[] = [
-  {
-    id: 'plan-basic',
-    planNumber: 'PLAN 1',
-    bonusBadge: '300 monthly + 50 signup bonus',
-    name: 'Basic Plan',
-    price: 799,
-    period: '/month',
-    description: 'AI creation, marketing, publishing and business tools.',
-    features: [
-      '300 monthly credits',
-      '50 signup bonus credits (one time)',
-      'AI creation, marketing and publishing tools',
-      'Automated GST compliant billing',
-    ],
-    highlighted: false,
-    activeSubscribers: 840,
-  },
-  {
-    id: 'plan-pro',
-    planNumber: 'PLAN 2',
-    bonusBadge: '1,500 monthly + 50 signup bonus',
-    name: 'Pro Plan',
-    price: 2999,
-    period: '/month',
-    description: 'Everything in Basic, plus advanced intelligence and business tools.',
-    features: [
-      '1,500 monthly credits',
-      '50 signup bonus credits (one time)',
-      'Business analytics, CRM and AI intelligence',
-      'Priority Cashfree UPI AutoPay',
-    ],
-    highlighted: true,
-    activeSubscribers: 612,
-  },
-  {
-    id: 'plan-business',
-    planNumber: 'PLAN 3',
-    bonusBadge: '2,500 monthly + 50 signup bonus',
-    name: 'Business Plan',
-    price: 4999,
-    period: '/month',
-    description: 'Everything in Pro, with the complete business service suite.',
-    features: [
-      '2,500 monthly credits',
-      '50 signup bonus credits (one time)',
-      'Complete AI creation and business intelligence suite',
-      'Dedicated Tax & B2B GST Invoicing',
-    ],
-    highlighted: false,
-    activeSubscribers: 236,
-  },
-  {
-    id: 'plan-business-premium',
-    planNumber: 'PLAN 4',
-    bonusBadge: '5,000 monthly + 50 signup bonus',
-    name: 'Business Premium',
-    price: 9999,
-    period: '/month',
-    description: 'Everything in Business, plus premium services and company brand kit.',
-    features: [
-      '5,000 monthly credits',
-      '50 signup bonus credits (one time)',
-      'Enterprise Custom SLA & Direct Cashfree Account',
-      'Full Company Brand Kit & Dedicated Advisor',
-    ],
-    highlighted: false,
-    activeSubscribers: 154,
-  }
-];
+const OFFICIAL_PLANS: PlanConfig[] = BUSINESS_DASHBOARD_PLANS;
+
+function mergeWithBusinessDashboardPlans(incoming: PlanConfig[]): PlanConfig[] {
+  const byId = new Map(incoming.map((p) => [p.id, p]));
+  const byName = new Map(incoming.map((p) => [p.name.trim().toLowerCase(), p]));
+
+  const merged = OFFICIAL_PLANS.map((base) => {
+    const live = byId.get(base.id) || byName.get(base.name.trim().toLowerCase());
+    if (!live) return base;
+    return {
+      ...base,
+      ...live,
+      planNumber: live.planNumber || base.planNumber,
+      bonusBadge: live.bonusBadge || base.bonusBadge,
+      allFeatures: live.allFeatures?.length ? live.allFeatures : base.allFeatures,
+    };
+  });
+
+  const knownIds = new Set(merged.map((p) => p.id));
+  const extraPlans = incoming.filter((p) => !knownIds.has(p.id));
+  return [...merged, ...extraPlans];
+}
 
 export default function PlansPage() {
-  const [plans, setPlans] = useState<PlanConfig[]>([]);
+  const [plans, setPlans] = useState<PlanConfig[]>(OFFICIAL_PLANS);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('Monthly');
+  const [expandedFeatures, setExpandedFeatures] = useState<Record<string, boolean>>({});
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
   const [priceInput, setPriceInput] = useState<number>(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -98,14 +52,13 @@ export default function PlansPage() {
     (async () => {
       try {
         setLoading(true);
-        const { cachedAdminFetch } = await import('@/lib/adminFetch');
         const data = await cachedAdminFetch<any>('/api/admin/billing?range=This%20Month', 5000);
         if (!active || !data) return;
         if (Array.isArray(data.plans) && data.plans.length > 0) {
-          setPlans(data.plans);
+          setPlans(mergeWithBusinessDashboardPlans(data.plans));
         }
       } catch {
-        // ignore network error
+        // ignore network error and keep official plans fallback
       } finally {
         if (active) setLoading(false);
       }
@@ -119,12 +72,14 @@ export default function PlansPage() {
   };
 
   const getCyclePrice = (planName: string, monthlyPrice: number) => {
+    if (monthlyPrice === 0) return 0;
     if (selectedCycle === 'Quarterly') return Math.round(monthlyPrice * 3 * 0.9);
     if (selectedCycle === 'Yearly') return Math.round(monthlyPrice * 12 * 0.8);
     return monthlyPrice || (PLAN_PRICING[planName]?.Monthly ?? 0);
   };
 
-  const getCyclePeriod = () => {
+  const getCyclePeriod = (monthlyPrice: number) => {
+    if (monthlyPrice === 0) return '/ forever';
     if (selectedCycle === 'Quarterly') return '/quarter';
     if (selectedCycle === 'Yearly') return '/year';
     return '/month';
@@ -144,6 +99,7 @@ export default function PlansPage() {
         showToast(data.error || 'Failed to update plan price');
         return;
       }
+      clearAdminFetchCache('/api/admin/billing');
       setPlans(prev => prev.map(p => p.id === editingPlan.id ? { ...p, price: priceInput } : p));
       setEditingPlan(null);
       showToast(`Updated ${editingPlan.name} price to ₹${priceInput}`);
@@ -154,7 +110,9 @@ export default function PlansPage() {
 
   const sortedPlans = React.useMemo(() => {
     const extractOrder = (p: PlanConfig) => {
-      const m = String(p.planNumber || '').match(/\d+/);
+      const label = String(p.planNumber || '').trim().toUpperCase();
+      if (label === 'FREE' || p.id === 'plan-free' || p.price === 0) return 0;
+      const m = label.match(/\d+/);
       return m ? Number(m[0]) : Number(p.price || 0);
     };
     return [...plans].sort((a, b) => extractOrder(a) - extractOrder(b) || a.price - b.price);
@@ -240,11 +198,23 @@ export default function PlansPage() {
       </div>
 
       {/* Plan Cards Grid */}
-      <div className={`grid grid-cols-1 md:grid-cols-2 ${sortedPlans.length <= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-5 pt-2`}>
-        {sortedPlans.map((plan) => (
+      <div
+        className={`grid grid-cols-1 md:grid-cols-2 ${
+          sortedPlans.length >= 5
+            ? 'lg:grid-cols-3 xl:grid-cols-5'
+            : sortedPlans.length <= 3
+            ? 'lg:grid-cols-3'
+            : 'lg:grid-cols-4'
+        } gap-4 pt-2`}
+      >
+        {sortedPlans.map((plan) => {
+          const isFree = plan.price === 0;
+          const isExpanded = Boolean(expandedFeatures[plan.id]);
+          const hasAllFeatures = Array.isArray(plan.allFeatures) && plan.allFeatures.length > 0;
+          return (
           <div
             key={plan.id}
-            className={`rounded-2xl p-5 pt-6 relative flex flex-col justify-between transition-all duration-300 ${
+            className={`rounded-2xl p-4 sm:p-5 pt-6 relative flex flex-col justify-between transition-all duration-300 ${
               plan.highlighted
                 ? 'border-2 border-purple-500 shadow-[0_12px_32px_rgba(125,54,250,0.16)] dark:shadow-xl dark:shadow-purple-950/40 bg-gradient-to-b from-purple-50/60 via-white to-white dark:from-[#140b2b] dark:via-[#0b1528] dark:to-[#081226]'
                 : 'border border-slate-200 dark:border-purple-500/20 hover:border-purple-500/40 bg-white dark:bg-[#081226] shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-lg dark:shadow-black/30 hover:-translate-y-0.5'
@@ -257,20 +227,12 @@ export default function PlansPage() {
             )}
 
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest whitespace-nowrap shrink-0">
                   {plan.planNumber || 'PLAN'}
                 </span>
-                {plan.bonusBadge && (
-                  <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 font-medium whitespace-nowrap truncate">
-                    {plan.bonusBadge}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between mb-1.5">
-                <h3 className="text-xl text-slate-900 dark:text-white font-bold tracking-tight">{plan.name}</h3>
                 <button
+                  type="button"
                   onClick={() => {
                     setEditingPlan(plan);
                     setPriceInput(plan.price);
@@ -282,17 +244,43 @@ export default function PlansPage() {
                 </button>
               </div>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 min-h-[42px] leading-relaxed mb-3 font-normal">{plan.description}</p>
+              <h3 className="text-lg sm:text-xl text-slate-900 dark:text-white font-bold tracking-tight mb-2">
+                {plan.name}
+              </h3>
 
-              <div className="flex items-baseline gap-1 my-3">
-                <span  className="text-3xl text-slate-900 dark:text-white font-mono font-bold">
-                  ₹{getCyclePrice(plan.name, plan.price).toLocaleString('en-IN')}
-                </span>
-                <span  className="text-xs text-slate-500 dark:text-slate-400 font-mono font-normal">{getCyclePeriod()}</span>
+              {plan.bonusBadge && (
+                <div className="mb-3">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 font-medium max-w-full">
+                    <Zap className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <span className="truncate">{plan.bonusBadge}</span>
+                  </span>
+                </div>
+              )}
+
+              <p className="text-xs text-slate-500 dark:text-slate-400 min-h-[38px] leading-relaxed mb-3 font-normal">{plan.description}</p>
+
+              <div className="my-3">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-mono font-bold">
+                    ₹{getCyclePrice(plan.name, plan.price).toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-normal">
+                    {getCyclePeriod(plan.price)}
+                  </span>
+                </div>
+                {isFree ? (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                    No payment or card required.
+                  </p>
+                ) : selectedCycle !== 'Monthly' ? (
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
+                    Base: ₹{plan.price.toLocaleString('en-IN')}/mo ({selectedCycle === 'Quarterly' ? '10% off' : '20% off'})
+                  </p>
+                ) : null}
               </div>
 
-              <div className="space-y-2 mb-5 border-t border-slate-200/80 dark:border-white/10 pt-3.5">
-                <div  className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+              <div className="space-y-2 mb-4 border-t border-slate-200/80 dark:border-white/10 pt-3.5">
+                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                   Key Highlights
                 </div>
                 {plan.features.map((feat, i) => (
@@ -302,16 +290,50 @@ export default function PlansPage() {
                   </div>
                 ))}
               </div>
+
+              {hasAllFeatures && (
+                <div className="mb-4">
+                  {isExpanded && (
+                    <div className="space-y-1.5 mb-2.5 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
+                      <div className="text-[10px] font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-1.5">
+                        All Features Included
+                      </div>
+                      {plan.allFeatures!.map((feat, i) => (
+                        <div key={i} className="flex items-start gap-2 text-[11.5px] text-slate-600 dark:text-slate-300 font-normal">
+                          <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                          <span className="leading-snug font-normal">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedFeatures((prev) => ({
+                        ...prev,
+                        [plan.id]: !prev[plan.id],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer"
+                  >
+                    <span>{isExpanded ? 'Show less' : 'View all features'}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div>
               <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                <span  className="font-normal">Subscribers:</span>
-                <span  className="font-mono text-slate-900 dark:text-white font-normal">{plan.activeSubscribers} merchants</span>
+                <span className="font-normal">Subscribers:</span>
+                <span className="font-mono text-slate-900 dark:text-white font-normal">
+                  {loading && plan.activeSubscribers === 0 ? '...' : `${plan.activeSubscribers} merchants`}
+                </span>
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Edit Price Modal */}
@@ -338,7 +360,7 @@ export default function PlansPage() {
                     value={priceInput}
                     onChange={(e) => setPriceInput(Number(e.target.value))}
                     required
-                    min={1}
+                    min={0}
                     className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-mono focus:outline-none focus:border-purple-500"
                   />
                 </div>

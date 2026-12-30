@@ -131,6 +131,7 @@ export default function InfluencersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [platformFilter, setPlatformFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedCreator, setSelectedCreator] = useState<InfluencerRecord | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -218,6 +219,7 @@ export default function InfluencersPage() {
     setInfluencers((prev) =>
       prev.map((inf) => (inf.id === id ? { ...inf, status: newStatus } : inf))
     );
+    setSelectedCreator((prev) => (prev?.id === id ? { ...prev, status: newStatus } : prev));
     showToast(`Creator status updated to ${newStatus}`);
     try {
       await fetch('/api/admin/influencers', {
@@ -323,14 +325,16 @@ export default function InfluencersPage() {
   const activeCampaignsCount = influencers.filter((i) => i.status === 'Active').length;
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-10">
+    <>
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#0e172f]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-6 right-6 z-[70] px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#0e172f]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
+
+      <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-10">
 
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -515,174 +519,165 @@ export default function InfluencersPage() {
         </div>
       </div>
 
-      {/* Influencers Cards Grid - Fully Responsive */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-        {loading ? (
-          <div className="col-span-full rounded-2xl bg-white/95 dark:bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
-            <UserCheck className="w-10 h-10 text-purple-400/60 mx-auto mb-3 animate-pulse" />
-            <p className="text-xs text-slate-500 dark:text-slate-400">Loading creators from SU_AI_Backend...</p>
-          </div>
-        ) : filteredInfluencers.length === 0 ? (
-          <div className="col-span-full rounded-2xl bg-white/95 dark:bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
-            <UserCheck className="w-12 h-12 text-purple-400/50 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">No creators match your filter</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-normal max-w-sm mx-auto">
-              We couldn&apos;t find any influencer matching your search query or filter selection.
-            </p>
-            <button
-              onClick={resetFilters}
-              className="mt-4 px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 text-xs font-medium transition cursor-pointer"
-            >
-              Clear All Filters
-            </button>
-          </div>
-        ) : (
-          paginatedInfluencers.map((creator) => (
-            <div
-              key={creator.id}
-              className="rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] border border-purple-500/25 hover:border-purple-400/50 p-4 sm:p-5 flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_25px_rgba(125,54,250,0.25)] transition-all duration-300 relative group"
-            >
-              <div>
-                {/* Top Row: Avatar, Name, Handle & Status */}
-                <div className="flex items-start justify-between gap-2.5 mb-3.5">
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {/* Avatar with Platform indicator */}
-                    <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white text-base sm:text-lg font-bold shrink-0 border border-purple-400/40 shadow-md">
-                      {creator.name.charAt(0)}
-                      <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow">
-                        {getPlatformIcon(creator.platform)}
+      {/* Influencers List View (Click any row to open Creator Detail Card) */}
+      {loading ? (
+        <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
+          <UserCheck className="w-10 h-10 text-purple-400/60 mx-auto mb-3 animate-pulse" />
+          <p className="text-xs text-slate-500 dark:text-slate-400">Loading creators from SU_AI_Backend...</p>
+        </div>
+      ) : filteredInfluencers.length === 0 ? (
+        <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
+          <UserCheck className="w-12 h-12 text-purple-400/50 mx-auto mb-3" />
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">No creators match your filter</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-normal max-w-sm mx-auto">
+            We couldn&apos;t find any influencer matching your search query or filter selection.
+          </p>
+          <button
+            onClick={resetFilters}
+            className="mt-4 px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 text-xs font-medium transition cursor-pointer"
+          >
+            Clear All Filters
+          </button>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[780px] lg:min-w-0 lg:table-fixed text-left text-xs">
+              <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
+                <tr>
+                  <th className="py-3 pl-4 pr-2.5 whitespace-nowrap">Creator</th>
+                  <th className="py-3 px-2.5 whitespace-nowrap">Category &amp; Region</th>
+                  <th className="py-3 px-2 w-[88px] whitespace-nowrap">Followers</th>
+                  <th className="py-3 px-2 w-[82px] whitespace-nowrap">Eng. Rate</th>
+                  <th className="py-3 px-2 w-[110px] whitespace-nowrap">Revenue</th>
+                  <th className="py-3 px-2 w-[124px] whitespace-nowrap">Status</th>
+                  <th className="py-3 pl-2 pr-4 w-[112px] text-right whitespace-nowrap">Contact</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06] text-slate-700 dark:text-slate-300">
+                {paginatedInfluencers.map((creator) => (
+                  <tr
+                    key={creator.id}
+                    onClick={() => setSelectedCreator(creator)}
+                    className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition cursor-pointer group"
+                  >
+                    {/* Creator Name, Handle & Platform */}
+                    <td className="py-3 pl-4 pr-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white text-sm font-bold shrink-0 border border-purple-400/40 shadow-sm">
+                          {creator.name.charAt(0).toUpperCase()}
+                          <div className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow">
+                            {getPlatformIcon(creator.platform)}
+                          </div>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
+                            {creator.name}
+                          </div>
+                          <div className="text-[11px] font-mono text-purple-700/90 dark:text-purple-300/80 truncate">
+                            {creator.handle}
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    </td>
 
-                    {/* Name & Handle - Spacious with no truncated overflow */}
-                    <div className="min-w-0 flex-1">
-                      <h3
-                        className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white tracking-tight leading-snug truncate group-hover:text-purple-700 dark:group-hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
-                        title={creator.name}
-                      >
-                        {creator.name}
-                      </h3>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span
-                          className="text-xs font-mono text-purple-700/90 dark:text-purple-300/80 truncate block"
-                          title={creator.handle}
-                        >
-                          {creator.handle}
+                    {/* Category & Location */}
+                    <td className="py-3 px-2.5">
+                      <div className="space-y-1 min-w-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium max-w-full">
+                          <Tag className="w-2.5 h-2.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                          <span className="truncate">{creator.category}</span>
                         </span>
+                        <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <MapPin className="w-3 h-3 text-purple-400/80 shrink-0" />
+                          <span className="truncate">{creator.location}</span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    </td>
 
-                  {/* Sleek Compact Status Pill Dropdown */}
-                  <div className="relative shrink-0">
-                    <select
-                      value={creator.status}
-                      onChange={(e) =>
-                        handleStatusChange(creator.id, e.target.value as InfluencerRecord['status'])
-                      }
-                      className={`appearance-none text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer transition-all ${
-                        creator.status === 'Active'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25 shadow-[0_0_10px_rgba(16,185,129,0.15)]'
-                          : creator.status === 'Negotiation'
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 hover:bg-amber-500/25 shadow-[0_0_10px_rgba(245,158,11,0.15)]'
-                          : creator.status === 'Outreach'
-                          ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40 hover:bg-purple-500/25 shadow-[0_0_10px_rgba(168,85,247,0.15)]'
-                          : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40 hover:bg-sky-500/25 shadow-[0_0_10px_rgba(14,165,233,0.15)]'
-                      }`}
-                    >
-                      <option value="Active" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Active</option>
-                      <option value="Negotiation" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Negotiation</option>
-                      <option value="Outreach" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Outreach</option>
-                      <option value="Completed" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Completed</option>
-                    </select>
-                    <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
+                    {/* Followers */}
+                    <td className="py-3 px-2 font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                      {creator.followers}
+                    </td>
 
-                {/* Badges & Location Row */}
-                <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 dark:text-slate-400 mb-4">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-300 text-[11px] font-medium">
-                    <Tag className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                    <span>{creator.category}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    <MapPin className="w-3 h-3 text-purple-400/80" />
-                    <span>{creator.location}</span>
-                  </span>
-                </div>
-              </div>
+                    {/* Engagement Rate */}
+                    <td className="py-3 px-2 font-mono font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                      {creator.engagementRate}
+                    </td>
 
-              {/* Middle Metrics: Followers, Engagement, Revenue with Divider Lines */}
-              <div className="grid grid-cols-3 gap-1 py-3 px-2 sm:px-3 rounded-xl bg-white/95 dark:bg-[#060c1d]/80 border border-purple-500/20 divide-x divide-slate-200 dark:divide-white/[0.08] text-center mb-4">
-                <div className="px-1">
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
-                    Followers
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5 font-mono">
-                    {creator.followers}
-                  </div>
-                </div>
-                <div className="px-1">
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
-                    Eng. Rate
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
-                    {creator.engagementRate}
-                  </div>
-                </div>
-                <div className="px-1">
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
-                    Revenue
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-purple-700 dark:text-purple-300 mt-0.5 font-mono">
-                    {creator.revenueGenerated}
-                  </div>
-                </div>
-              </div>
+                    {/* Revenue & Deals */}
+                    <td className="py-3 px-2 whitespace-nowrap">
+                      <div className="font-mono font-semibold text-purple-700 dark:text-purple-300">
+                        {creator.revenueGenerated}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {creator.dealsClosed} deals
+                      </div>
+                    </td>
 
-              {/* Bottom Row: Contact Actions & Deals */}
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-white/[0.08] text-xs">
-                {/* Contact Quick Buttons */}
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <a
-                    href={`mailto:${creator.contactEmail}`}
-                    onClick={() => {
-                      navigator.clipboard?.writeText(creator.contactEmail).catch(() => {});
-                      showToast(`Email copied: ${creator.contactEmail}`);
-                    }}
-                    title={`Email: ${creator.contactEmail}`}
-                    className="w-8 h-8 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 transition-all hover:scale-105 active:scale-95"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={`https://wa.me/${creator.contactPhone.replace(/[^0-9]/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={`WhatsApp: ${creator.contactPhone}`}
-                    className="w-8 h-8 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={`tel:${creator.contactPhone.replace(/[^0-9]/g, '')}`}
-                    title={`Call: ${creator.contactPhone}`}
-                    className="w-8 h-8 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25 flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                  </a>
-                </div>
+                    {/* Status Dropdown */}
+                    <td className="py-3 px-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <div className="relative inline-block">
+                        <select
+                          value={creator.status}
+                          onChange={(e) =>
+                            handleStatusChange(creator.id, e.target.value as InfluencerRecord['status'])
+                          }
+                          className={`appearance-none text-[10px] font-semibold uppercase tracking-wider pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer transition-all ${
+                            creator.status === 'Active'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
+                              : creator.status === 'Negotiation'
+                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 hover:bg-amber-500/25'
+                              : creator.status === 'Outreach'
+                              ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40 hover:bg-purple-500/25'
+                              : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40 hover:bg-sky-500/25'
+                          }`}
+                        >
+                          <option value="Active" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Active</option>
+                          <option value="Negotiation" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Negotiation</option>
+                          <option value="Outreach" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Outreach</option>
+                          <option value="Completed" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Completed</option>
+                        </select>
+                        <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </td>
 
-                {/* Deals Closed Pill */}
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300">
-                  <Award className="w-3 h-3 text-purple-400/80" />
-                  <span>{creator.dealsClosed} deals closed</span>
-                </span>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+                    {/* Contact Actions */}
+                    <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <a
+                          href={`mailto:${creator.contactEmail}`}
+                          onClick={() => {
+                            navigator.clipboard?.writeText(creator.contactEmail).catch(() => {});
+                            showToast(`Email copied: ${creator.contactEmail}`);
+                          }}
+                          className="w-7.5 h-7.5 rounded-lg bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 transition"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                        </a>
+                        <a
+                          href={`https://wa.me/${creator.contactPhone.replace(/[^0-9]/g, '')}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-7.5 h-7.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center transition"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </a>
+                        <a
+                          href={`tel:${creator.contactPhone.replace(/[^0-9]/g, '')}`}
+                          className="w-7.5 h-7.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25 flex items-center justify-center transition"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* 9-per-page Pagination Bar */}
       {!loading && (
@@ -693,6 +688,149 @@ export default function InfluencersPage() {
           onPageChange={setCurrentPage}
           itemLabel="creators"
         />
+      )}
+      </div>
+
+      {/* Creator Detail Card Modal (opens on list row click) */}
+      {selectedCreator && (
+        <div
+          onClick={() => setSelectedCreator(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md rounded-3xl bg-white dark:bg-[#0a1329] border border-purple-500/30 shadow-2xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-5 sm:p-6 cursor-default my-auto"
+          >
+            {/* Top Row: Avatar, Name, Handle, Status & Close */}
+            <div className="flex items-start justify-between gap-2.5 mb-4">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white text-lg font-bold shrink-0 border border-purple-400/40 shadow-md">
+                  {selectedCreator.name.charAt(0).toUpperCase()}
+                  <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow">
+                    {getPlatformIcon(selectedCreator.platform)}
+                  </div>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                    {selectedCreator.name}
+                  </h3>
+                  <span className="text-xs font-mono text-purple-700/90 dark:text-purple-300/80 truncate block mt-0.5">
+                    {selectedCreator.handle}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="relative">
+                  <select
+                    value={selectedCreator.status}
+                    onChange={(e) =>
+                      handleStatusChange(selectedCreator.id, e.target.value as InfluencerRecord['status'])
+                    }
+                    className={`appearance-none text-[10px] font-semibold uppercase tracking-wider pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer transition-all ${
+                      selectedCreator.status === 'Active'
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
+                        : selectedCreator.status === 'Negotiation'
+                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40'
+                        : selectedCreator.status === 'Outreach'
+                        ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40'
+                        : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40'
+                    }`}
+                  >
+                    <option value="Active" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Active</option>
+                    <option value="Negotiation" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Negotiation</option>
+                    <option value="Outreach" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Outreach</option>
+                    <option value="Completed" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Completed</option>
+                  </select>
+                  <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCreator(null)}
+                  aria-label="Close creator details"
+                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Category & Location */}
+            <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 dark:text-slate-400 mb-4">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-300 text-[11px] font-medium">
+                <Tag className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+                <span>{selectedCreator.category}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <MapPin className="w-3 h-3 text-purple-400/80" />
+                <span>{selectedCreator.location}</span>
+              </span>
+            </div>
+
+            {/* Metrics */}
+            <div className="grid grid-cols-3 gap-1 py-3 px-3 rounded-xl bg-slate-50 dark:bg-[#060c1d]/80 border border-purple-500/20 divide-x divide-slate-200 dark:divide-white/[0.08] text-center mb-4">
+              <div className="px-1">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
+                  Followers
+                </div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 font-mono">
+                  {selectedCreator.followers}
+                </div>
+              </div>
+              <div className="px-1">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
+                  Eng. Rate
+                </div>
+                <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono">
+                  {selectedCreator.engagementRate}
+                </div>
+              </div>
+              <div className="px-1">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
+                  Revenue
+                </div>
+                <div className="text-sm font-bold text-purple-700 dark:text-purple-300 mt-0.5 font-mono">
+                  {selectedCreator.revenueGenerated}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Contact & Deals */}
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-white/[0.08] text-xs">
+              <div className="flex items-center gap-2">
+                <a
+                  href={`mailto:${selectedCreator.contactEmail}`}
+                  onClick={() => {
+                    navigator.clipboard?.writeText(selectedCreator.contactEmail).catch(() => {});
+                    showToast(`Email copied: ${selectedCreator.contactEmail}`);
+                  }}
+                  className="w-8 h-8 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 transition"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={`https://wa.me/${selectedCreator.contactPhone.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-8 h-8 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center transition"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={`tel:${selectedCreator.contactPhone.replace(/[^0-9]/g, '')}`}
+                  className="w-8 h-8 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25 flex items-center justify-center transition"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                <Award className="w-3 h-3 text-purple-400/80" />
+                <span>{selectedCreator.dealsClosed} deals closed</span>
+              </span>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Add Influencer Modal */}
@@ -705,7 +843,7 @@ export default function InfluencersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl bg-white/95 dark:bg-[#091226]/95 border border-purple-500/30 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-5 sm:p-7 overflow-hidden cursor-default my-auto"
+            className="relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl bg-white/95 dark:bg-[#091226]/95 border border-purple-500/30 shadow-2xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-5 sm:p-7 overflow-hidden cursor-default my-auto"
           >
             {/* Ambient top glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-purple-600/20 via-purple-600/5 to-transparent blur-2xl pointer-events-none" />
@@ -793,30 +931,30 @@ export default function InfluencersPage() {
                     {
                       id: 'Instagram',
                       icon: Instagram,
-                      color: 'text-pink-400',
+                      color: 'text-pink-600 dark:text-pink-400',
                       activeStyle:
-                        'bg-pink-500/20 border-pink-500/60 text-white shadow-[0_0_12px_rgba(244,114,182,0.25)] ring-1 ring-pink-500/50',
+                        'bg-pink-500/15 dark:bg-pink-500/20 border-pink-500/50 text-pink-700 dark:text-pink-200 shadow-sm dark:shadow-[0_0_12px_rgba(244,114,182,0.25)] ring-1 ring-pink-500/40',
                     },
                     {
                       id: 'YouTube',
                       icon: Youtube,
                       color: 'text-red-600 dark:text-red-400',
                       activeStyle:
-                        'bg-red-500/20 border-red-500/60 text-white shadow-[0_0_12px_rgba(239,68,68,0.25)] ring-1 ring-red-500/50',
+                        'bg-red-500/15 dark:bg-red-500/20 border-red-500/50 text-red-700 dark:text-red-200 shadow-sm dark:shadow-[0_0_12px_rgba(239,68,68,0.25)] ring-1 ring-red-500/40',
                     },
                     {
                       id: 'LinkedIn',
                       icon: Linkedin,
                       color: 'text-sky-600 dark:text-sky-400',
                       activeStyle:
-                        'bg-sky-500/20 border-sky-500/60 text-white shadow-[0_0_12px_rgba(14,165,233,0.25)] ring-1 ring-sky-500/50',
+                        'bg-sky-500/15 dark:bg-sky-500/20 border-sky-500/50 text-sky-700 dark:text-sky-200 shadow-sm dark:shadow-[0_0_12px_rgba(14,165,233,0.25)] ring-1 ring-sky-500/40',
                     },
                     {
                       id: 'WhatsApp',
                       icon: MessageCircle,
                       color: 'text-emerald-600 dark:text-emerald-400',
                       activeStyle:
-                        'bg-emerald-500/20 border-emerald-500/60 text-white shadow-[0_0_12px_rgba(16,185,129,0.25)] ring-1 ring-emerald-500/50',
+                        'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-200 shadow-sm dark:shadow-[0_0_12px_rgba(16,185,129,0.25)] ring-1 ring-emerald-500/40',
                     },
                   ].map((p) => {
                     const Icon = p.icon;
@@ -948,7 +1086,7 @@ export default function InfluencersPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-5 py-2.5 rounded-full text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition font-medium cursor-pointer active:scale-95"
+                  className="px-5 py-2.5 rounded-full text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition font-medium cursor-pointer active:scale-95"
                 >
                   Cancel
                 </button>
@@ -965,6 +1103,6 @@ export default function InfluencersPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -31,6 +31,7 @@ import {
   Edit3
 } from 'lucide-react';
 import { PlanConfig, BillingCycle, PLAN_PRICING, Transaction } from '@/lib/types';
+import { BUSINESS_DASHBOARD_PLANS } from '@/lib/plans';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 export interface RecentTxn {
@@ -97,59 +98,7 @@ const RECENT_TRANSACTIONS: RecentTxn[] = [
   },
 ];
 
-const OFFICIAL_PLANS: PlanConfig[] = [
-  {
-    id: 'plan-basic',
-    planNumber: 'PLAN 1',
-    bonusBadge: '300 monthly + 50 signup bonus',
-    name: 'Basic Plan',
-    price: 799,
-    period: '/month',
-    description: 'AI creation, marketing, publishing and business tools.',
-    features: [
-      '300 monthly credits',
-      '50 signup bonus credits (one time)',
-      'AI creation, marketing and publishing tools',
-      'Automated GST compliant billing',
-    ],
-    highlighted: false,
-    activeSubscribers: 840,
-  },
-  {
-    id: 'plan-pro',
-    planNumber: 'PLAN 2',
-    bonusBadge: '1,500 monthly + 50 signup bonus',
-    name: 'Pro Plan',
-    price: 2999,
-    period: '/month',
-    description: 'Everything in Basic, plus advanced intelligence and business tools.',
-    features: [
-      '1,500 monthly credits',
-      '50 signup bonus credits (one time)',
-      'Business analytics, CRM and AI intelligence',
-      'Priority Cashfree UPI AutoPay',
-    ],
-    highlighted: true,
-    activeSubscribers: 612,
-  },
-  {
-    id: 'plan-business',
-    planNumber: 'PLAN 3',
-    bonusBadge: '2,500 monthly + 50 signup bonus',
-    name: 'Business Plan',
-    price: 4999,
-    period: '/month',
-    description: 'Everything in Pro, with the complete business service suite.',
-    features: [
-      '2,500 monthly credits',
-      '50 signup bonus credits (one time)',
-      'Complete AI creation and business intelligence suite',
-      'Dedicated Tax & B2B GST Invoicing',
-    ],
-    highlighted: false,
-    activeSubscribers: 236,
-  },
-];
+const OFFICIAL_PLANS: PlanConfig[] = BUSINESS_DASHBOARD_PLANS;
 
 interface RevenuePoint {
   label: string;

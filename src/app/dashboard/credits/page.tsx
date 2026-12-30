@@ -752,9 +752,9 @@ export default function CreditsManagementPage() {
         </div>
       )}
 
-            {/* Hero Header Banner */}
+      {/* Hero Header Banner */}
       <div
-              className="rounded-2xl sm:rounded-3xl border border-purple-500/35 px-4 sm:px-8 py-5 sm:py-6 shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 relative overflow-hidden"
+        className="rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#081226] border border-slate-200/80 dark:border-purple-500/35 px-4 sm:px-8 py-5 sm:py-6 shadow-sm dark:shadow-[0_0_35px_rgba(125,54,250,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 relative overflow-hidden"
       >
         <div className="space-y-1.5 relative z-10 min-w-0">
           {/* Pill Tag */}
@@ -778,14 +778,15 @@ export default function CreditsManagementPage() {
           </p>
         </div>
 
-        {/* Action Button: Manual Credit Adjustment with #081226 Background and Purple Border Line */}
+        {/* Action Button: Manual Credit Adjustment matching page theme */}
         <div className="flex items-center w-full sm:w-auto sm:self-center shrink-0 relative z-10">
           <button
+            type="button"
             onClick={() => setIsAdjustModalOpen(true)}
-              className="w-full sm:w-auto px-5 sm:px-6 py-2.5 rounded-full bg-white dark:bg-[#081226] border border-purple-500 hover:border-purple-400 text-slate-900 dark:text-white text-xs sm:text-sm font-medium shadow-[0_0_16px_rgba(168,85,247,0.4)] hover:shadow-[0_0_22px_rgba(168,85,247,0.6)] hover:bg-slate-50 dark:hover:bg-[#0c1b38] flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+            className="w-full sm:w-auto px-5 sm:px-6 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-purple-400/30 text-white text-xs sm:text-sm font-semibold shadow-md shadow-purple-500/30 dark:shadow-purple-900/40 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0 active:scale-[0.98]"
           >
-            <Wallet className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            <span  className="font-normal text-slate-900 dark:text-white">Manual Credit Adjustment</span>
+            <Wallet className="w-4 h-4 text-white shrink-0" />
+            <span>Manual Credit Adjustment</span>
           </button>
         </div>
       </div>

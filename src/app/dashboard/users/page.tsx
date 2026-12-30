@@ -500,6 +500,7 @@ export default function UsersManagementPage() {
             <option value="pro">Pro Tier</option>
             <option value="pro plus">Pro Plus</option>
             <option value="business">Business</option>
+            <option value="business premium">Business Premium</option>
           </select>
 
           <select
@@ -1264,7 +1265,7 @@ export default function UsersManagementPage() {
                     </select>
 
                     <div className="absolute right-8 pointer-events-none hidden xs:flex items-center">
-                      {formData.plan === 'Pro' && (
+                      {formData.plan === 'Pro Plus' && (
                         <span className="text-[10px] font-semibold text-[#22d3ee] bg-[#4c1d95]/70 border border-[#7c3aed]/50 px-2 py-0.5 rounded">
                           Most Popular
                         </span>

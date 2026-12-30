@@ -39,8 +39,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const quickLinks = [
     { title: 'User Management', category: 'Pages', href: '/dashboard/users', icon: Users },
     { title: 'Plans & Revenue Analytics', category: 'Pages', href: '/dashboard/billing', icon: CreditCard },
-    { title: 'AI Copywriter & WhatsApp Bot', category: 'AI Engine', href: '/dashboard/ai-engine', icon: Sparkles },
-    { title: 'Active Marketing Campaigns', category: 'Marketing', href: '/dashboard/campaigns', icon: Megaphone },
+    { title: 'AI Content Management', category: 'AI Studio', href: '/dashboard/ai-content', icon: Sparkles },
+    { title: 'Marketing Campaigns', category: 'Marketing', href: '/dashboard/campaigns', icon: Megaphone },
     { title: 'Security Audit Logs & 2FA', category: 'Security', href: '/dashboard/security', icon: Shield },
     { title: 'Reports ', category: 'Analytics', href: '/dashboard/reports', icon: BarChart3 },
     { title: 'Website Blog & Content CMS', category: 'CMS', href: '/dashboard/blog', icon: FileText },

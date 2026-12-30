@@ -247,117 +247,124 @@ export async function GET(request: NextRequest) {
   const totalMs = Math.max(bounds.end.getTime() - bounds.start.getTime(), 1);
   const stepMs = totalMs / bucketCount;
 
-  const isUserCategory =
-    category === 'User Reports' || (category === 'Custom Reports' && focusParam === 'users');
-  const isSubCategory =
-    category === 'Subscription Reports' ||
-    (category === 'Custom Reports' && focusParam === 'subscriptions');
-  const isCurrency = !isUserCategory && !isSubCategory;
+  const buildCategoryChartView = (targetCat: string) => {
+    const isUserCategory =
+      targetCat === 'User Reports' || (targetCat === 'Custom Reports' && focusParam === 'users');
+    const isSubCategory =
+      targetCat === 'Subscription Reports' ||
+      (targetCat === 'Custom Reports' && focusParam === 'subscriptions');
+    const isCurrency = !isUserCategory && !isSubCategory;
 
-  const chartMeta = isUserCategory
-    ? {
-        title: category === 'Custom Reports' ? 'Custom User Report' : 'User Growth Overview',
-        primaryLabel: 'Total Users',
-        secondaryLabel: 'New Signups',
-        isCurrency: false
+    const meta = isUserCategory
+      ? {
+          title: targetCat === 'Custom Reports' ? 'Custom User Report' : 'User Growth Overview',
+          primaryLabel: 'Total Users',
+          secondaryLabel: 'New Signups',
+          isCurrency: false
+        }
+      : isSubCategory
+      ? {
+          title:
+            targetCat === 'Custom Reports' ? 'Custom Subscription Report' : 'Subscriptions Overview',
+          primaryLabel: 'Paid Subscribers',
+          secondaryLabel: 'New Paid',
+          isCurrency: false
+        }
+      : {
+          title:
+            targetCat === 'Revenue Reports'
+              ? 'Revenue & Settlement Overview'
+              : targetCat === 'Custom Reports'
+              ? 'Custom Revenue Report'
+              : 'Revenue Overview',
+          primaryLabel: 'Revenue',
+          secondaryLabel: 'Monthly Revenue',
+          isCurrency: true
+        };
+
+    let cumulativeRev = 0;
+    const series = Array.from({ length: bucketCount }, (_, idx) => {
+      const bStart = new Date(bounds.start.getTime() + idx * stepMs);
+      const bEnd = new Date(bounds.start.getTime() + (idx + 1) * stepMs);
+      const dateLabel = bEnd.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+
+      if (isUserCategory) {
+        const cumUsers = mongoUsers.filter((u: any) => {
+          if (!u.created_at) return true;
+          const d = new Date(u.created_at).getTime();
+          return Number.isNaN(d) || d <= bEnd.getTime();
+        }).length;
+        const newInBucket = mongoUsers.filter((u: any) => {
+          if (!u.created_at) return false;
+          const d = new Date(u.created_at).getTime();
+          return !Number.isNaN(d) && d >= bStart.getTime() && d <= bEnd.getTime();
+        }).length;
+
+        return {
+          date: dateLabel,
+          revenue: cumUsers,
+          mrr: newInBucket,
+          revenueFormatted: `${cumUsers.toLocaleString('en-IN')} users`,
+          mrrFormatted: `${newInBucket.toLocaleString('en-IN')} new`
+        };
       }
-    : isSubCategory
-    ? {
-        title:
-          category === 'Custom Reports' ? 'Custom Subscription Report' : 'Subscriptions Overview',
-        primaryLabel: 'Paid Subscribers',
-        secondaryLabel: 'New Paid',
-        isCurrency: false
+
+      if (isSubCategory) {
+        const isPaidSub = (u: any) => {
+          const plan = String(u.plan || u.subscription_plan || 'Free').toLowerCase();
+          const isActive = u.status !== 'suspended' && u.is_active !== false;
+          return isActive && plan !== 'free';
+        };
+        const cumSubs = mongoUsers.filter((u: any) => {
+          if (!isPaidSub(u)) return false;
+          if (!u.created_at) return true;
+          const d = new Date(u.created_at).getTime();
+          return Number.isNaN(d) || d <= bEnd.getTime();
+        }).length;
+        const newSubsInBucket = mongoUsers.filter((u: any) => {
+          if (!isPaidSub(u) || !u.created_at) return false;
+          const d = new Date(u.created_at).getTime();
+          return !Number.isNaN(d) && d >= bStart.getTime() && d <= bEnd.getTime();
+        }).length;
+
+        return {
+          date: dateLabel,
+          revenue: cumSubs,
+          mrr: newSubsInBucket,
+          revenueFormatted: `${cumSubs.toLocaleString('en-IN')} active`,
+          mrrFormatted: `${newSubsInBucket.toLocaleString('en-IN')} new`
+        };
       }
-    : {
-        title:
-          category === 'Revenue Reports'
-            ? 'Revenue & Settlement Overview'
-            : category === 'Custom Reports'
-            ? 'Custom Revenue Report'
-            : 'Revenue Overview',
-        primaryLabel: 'Revenue',
-        secondaryLabel: 'Monthly Revenue',
-        isCurrency: true
-      };
 
-  let cumulativeRev = 0;
-  const chartData = Array.from({ length: bucketCount }, (_, idx) => {
-    const bStart = new Date(bounds.start.getTime() + idx * stepMs);
-    const bEnd = new Date(bounds.start.getTime() + (idx + 1) * stepMs);
-    const dateLabel = bEnd.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+      const bucketSum = paidInRange
+        .filter((t) => {
+          const d = new Date(t.date).getTime();
+          return d >= bStart.getTime() && d <= bEnd.getTime();
+        })
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
-    if (isUserCategory) {
-      const cumUsers = mongoUsers.filter((u: any) => {
-        if (!u.created_at) return true;
-        const d = new Date(u.created_at).getTime();
-        return Number.isNaN(d) || d <= bEnd.getTime();
-      }).length;
-      const newInBucket = mongoUsers.filter((u: any) => {
-        if (!u.created_at) return false;
-        const d = new Date(u.created_at).getTime();
-        return !Number.isNaN(d) && d >= bStart.getTime() && d <= bEnd.getTime();
-      }).length;
+      cumulativeRev += bucketSum;
+      const mrrSlice = Math.round(bucketSum * 0.45);
 
       return {
         date: dateLabel,
-        revenue: cumUsers,
-        mrr: newInBucket,
-        revenueFormatted: `${cumUsers.toLocaleString('en-IN')} users`,
-        mrrFormatted: `${newInBucket.toLocaleString('en-IN')} new`
+        revenue: cumulativeRev,
+        mrr: mrrSlice,
+        revenueFormatted: `₹${cumulativeRev.toLocaleString('en-IN')}`,
+        mrrFormatted: `₹${mrrSlice.toLocaleString('en-IN')}`
       };
-    }
+    });
 
-    if (isSubCategory) {
-      const isPaidSub = (u: any) => {
-        const plan = String(u.plan || u.subscription_plan || 'Free').toLowerCase();
-        const isActive = u.status !== 'suspended' && u.is_active !== false;
-        return isActive && plan !== 'free';
-      };
-      const cumSubs = mongoUsers.filter((u: any) => {
-        if (!isPaidSub(u)) return false;
-        if (!u.created_at) return true;
-        const d = new Date(u.created_at).getTime();
-        return Number.isNaN(d) || d <= bEnd.getTime();
-      }).length;
-      const newSubsInBucket = mongoUsers.filter((u: any) => {
-        if (!isPaidSub(u) || !u.created_at) return false;
-        const d = new Date(u.created_at).getTime();
-        return !Number.isNaN(d) && d >= bStart.getTime() && d <= bEnd.getTime();
-      }).length;
+    const rawPeak = Math.max(...series.map((p) => Math.max(p.revenue, p.mrr)), isCurrency ? 1000 : 4);
+    const maxVal = isCurrency
+      ? Math.ceil((rawPeak * 1.25) / 1000) * 1000
+      : Math.max(4, Math.ceil((rawPeak * 1.25) / 4) * 4);
 
-      return {
-        date: dateLabel,
-        revenue: cumSubs,
-        mrr: newSubsInBucket,
-        revenueFormatted: `${cumSubs.toLocaleString('en-IN')} active`,
-        mrrFormatted: `${newSubsInBucket.toLocaleString('en-IN')} new`
-      };
-    }
+    return { chartMeta: meta, chartData: series, maxRevenueVal: maxVal };
+  };
 
-    const bucketSum = paidInRange
-      .filter((t) => {
-        const d = new Date(t.date).getTime();
-        return d >= bStart.getTime() && d <= bEnd.getTime();
-      })
-      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-
-    cumulativeRev += bucketSum;
-    const mrrSlice = Math.round(bucketSum * 0.45);
-
-    return {
-      date: dateLabel,
-      revenue: cumulativeRev,
-      mrr: mrrSlice,
-      revenueFormatted: `₹${cumulativeRev.toLocaleString('en-IN')}`,
-      mrrFormatted: `₹${mrrSlice.toLocaleString('en-IN')}`
-    };
-  });
-
-  const rawPeak = Math.max(...chartData.map((p) => Math.max(p.revenue, p.mrr)), isCurrency ? 1000 : 4);
-  const maxRevenueVal = isCurrency
-    ? Math.ceil((rawPeak * 1.25) / 1000) * 1000
-    : Math.max(4, Math.ceil((rawPeak * 1.25) / 4) * 4);
+  const activeView = buildCategoryChartView(category);
+  const { chartMeta, chartData, maxRevenueVal } = activeView;
 
   const topPlans = Object.entries(planCounts)
     .map(([planName, count]) => {
@@ -473,6 +480,29 @@ export async function GET(request: NextRequest) {
     });
   }
 
+  const categoryViews = {
+    Overview: {
+      ...buildCategoryChartView('Overview'),
+      categoryReports: allCategoryReports
+    },
+    'Revenue Reports': {
+      ...buildCategoryChartView('Revenue Reports'),
+      categoryReports: allCategoryReports.filter((r) => r.category === 'Revenue Reports')
+    },
+    'User Reports': {
+      ...buildCategoryChartView('User Reports'),
+      categoryReports: allCategoryReports.filter((r) => r.category === 'User Reports')
+    },
+    'Subscription Reports': {
+      ...buildCategoryChartView('Subscription Reports'),
+      categoryReports: allCategoryReports.filter((r) => r.category === 'Subscription Reports')
+    },
+    'Custom Reports': {
+      ...buildCategoryChartView('Custom Reports'),
+      categoryReports: allCategoryReports.filter((r) => r.category === 'Custom Reports')
+    }
+  };
+
   return NextResponse.json({
     range: bounds.label,
     category,
@@ -490,6 +520,7 @@ export async function GET(request: NextRequest) {
     chartMeta,
     chartData,
     topPlans,
-    categoryReports
+    categoryReports,
+    categoryViews
   });
 }

@@ -150,14 +150,6 @@ export const navSections: NavSection[] = [
     title: 'Growth & Intelligence',
     items: [
       {
-        name: 'AI Tools & Engine',
-        href: '/dashboard/ai-engine',
-        icon: Sparkles,
-        badge: 'Active',
-        badgeColor: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30',
-        badgePulse: true,
-      },
-      {
         name: 'AI Photoshoot Studio',
         href: '/dashboard/photoshoot',
         icon: Camera,
@@ -194,7 +186,8 @@ export const navSections: NavSection[] = [
         name: 'Marketing Campaigns',
         href: '/dashboard/campaigns',
         icon: Megaphone,
-        badge: null,
+        badge: 'Coming Soon',
+        badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
       },
       {
         name: 'Influencers',
@@ -282,10 +275,8 @@ const SIDEBAR_PREFETCH_API: Record<string, string> = {
   '/dashboard/billing/invoices': '/api/admin/billing/invoices?page=1&limit=10',
   '/dashboard/credits': '/api/admin/credits?page=1&limit=10',
   '/dashboard/credits/transactions': '/api/admin/credits?page=1&limit=10',
-  '/dashboard/ai-engine': '/api/admin/ai-tools',
   '/dashboard/ai-content': '/api/admin/ai-content?page=1&limit=9',
   '/dashboard/website-builder': '/api/admin/website-builder?page=1&limit=8',
-  '/dashboard/campaigns': '/api/admin/campaigns?page=1&limit=9',
   '/dashboard/influencers': '/api/admin/influencers?page=1&limit=9',
   '/dashboard/leads': '/api/admin/leads?page=1&limit=8',
   '/dashboard/support': '/api/admin/support?page=1&limit=5&range=Last+30+Days',
@@ -583,7 +574,7 @@ export function Sidebar({
               onMouseEnter={() => scheduleHoverPrefetch(item.href)}
               onMouseLeave={cancelHoverPrefetch}
               aria-label={item.name}
-              className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${active
+              className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${active
                 ? 'text-white border border-purple-500/50 dark:border-[#3d197e]/60 shadow-[0_4px_16px_rgba(125,54,250,0.35)] dark:shadow-[0_4px_16px_rgba(45,17,95,0.5)]'
                 : 'text-slate-600 dark:text-[#F5F5F5]/70 hover:text-purple-700 dark:hover:text-white hover:bg-purple-500/10 dark:hover:bg-white/[0.06]'
                 }`}
@@ -651,6 +642,7 @@ export function Sidebar({
             className="relative"
           >
             <div
+              style={parentSolidActive ? activeGradientStyle : undefined}
               className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${parentSolidActive
                 ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
                 : parentSubtleActive
@@ -658,21 +650,12 @@ export function Sidebar({
                 : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.05]'
                 }`}
             >
-              {parentSolidActive && (
-                <motion.div
-                  layoutId={prefersReducedMotion ? undefined : `${scope}-sidebar-active-pill`}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  className="absolute inset-0 rounded-full pointer-events-none"
-                  style={activeGradientStyle}
-                />
-              )}
-
               <Link
                 href={item.subItems?.[0]?.href ?? item.href}
                 onClick={onCloseMobile}
                 onMouseEnter={() => scheduleHoverPrefetch(item.subItems?.[0]?.href ?? item.href)}
                 onMouseLeave={cancelHoverPrefetch}
-                className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1"
+                className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 focus:outline-none"
               >
                 <motion.span
                   key={`parent-icon-${item.href}-${active}-${isExpanded}`}
@@ -770,19 +753,12 @@ export function Sidebar({
                         onClick={onCloseMobile}
                         onMouseEnter={() => scheduleHoverPrefetch(sub.href)}
                         onMouseLeave={cancelHoverPrefetch}
-                        className={`relative flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-colors duration-150 group overflow-hidden ${subActive
+                        style={subActive ? activeGradientStyle : undefined}
+                        className={`relative flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-colors duration-150 group overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${subActive
                           ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_4px_14px_rgba(125,54,250,0.28)] font-semibold'
                           : 'font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.05]'
                           }`}
                       >
-                        {subActive && (
-                          <motion.div
-                            layoutId={prefersReducedMotion ? undefined : `${scope}-sidebar-sub-active-pill`}
-                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                            className="absolute inset-0 rounded-full pointer-events-none"
-                            style={activeGradientStyle}
-                          />
-                        )}
                         {SubIcon && (
                           <motion.span
                             key={`sub-icon-${sub.href}-${subActive}`}
@@ -829,19 +805,12 @@ export function Sidebar({
           onClick={onCloseMobile}
           onMouseEnter={() => scheduleHoverPrefetch(item.href)}
           onMouseLeave={cancelHoverPrefetch}
-          className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-150 group overflow-hidden ${active
+          style={active ? activeGradientStyle : undefined}
+          className={`relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-150 group overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${active
             ? 'text-white border border-purple-500/40 dark:border-[#3d197e]/60 shadow-[0_6px_20px_rgba(125,54,250,0.28)] dark:shadow-[0_6px_24px_rgba(45,17,95,0.45)]'
             : 'text-slate-600 dark:text-[#F5F5F5]/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.05]'
             }`}
         >
-          {active && (
-            <motion.div
-              layoutId={prefersReducedMotion ? undefined : `${scope}-sidebar-active-pill`}
-              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              className="absolute inset-0 rounded-full pointer-events-none"
-              style={activeGradientStyle}
-            />
-          )}
 
           {/* Left Side: Animated Icon & Title */}
           <div className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
@@ -970,7 +939,6 @@ export function Sidebar({
           '/dashboard/brandkit': 'users',
           '/dashboard/billing': 'monetization',
           '/dashboard/credits': 'monetization',
-          '/dashboard/ai-engine': 'ai-management',
           '/dashboard/ai-content': 'ai-management',
           '/dashboard/photoshoot': 'ai-management',
           '/dashboard/campaigns': 'marketing',

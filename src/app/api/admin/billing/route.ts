@@ -108,21 +108,38 @@ export async function GET(request: NextRequest) {
   try {
     const mongoDb = await getMongoDb();
     if (mongoDb) {
-      const [txDocs, activeSubsCount, planDocs] = await Promise.all([
+      const [txDocs, activeSubsCount, planDocs, userPlanDocs] = await Promise.all([
         mongoDb.collection('payment_transactions').find({}).sort({ _id: -1 }).limit(500).toArray(),
         mongoDb.collection('subscriptions').countDocuments({
           status: 'active',
           plan_id: { $nin: [null, '', 'FREE', 'free'] },
         }),
         mongoDb.collection('billing_plans').find({}).limit(20).toArray(),
+        mongoDb.collection('users').find({}, { projection: { plan: 1, subscription_plan: 1 } }).limit(5000).toArray(),
       ]);
+
+      const planCounts = new Map<string, number>();
+      for (const u of userPlanDocs) {
+        const planKey = String(u.plan || u.subscription_plan || 'Free').trim() || 'Free';
+        planCounts.set(planKey, (planCounts.get(planKey) || 0) + 1);
+      }
 
       activePaidSubscribers = activeSubsCount;
       if (planDocs.length > 0) {
         plans = planDocs.map((p: any) => {
           const { _id, ...rest } = p;
-          return { ...rest, id: String(p.id || _id) };
+          const pName = String(p.name || '');
+          return {
+            ...rest,
+            id: String(p.id || _id),
+            activeSubscribers: p.activeSubscribers ?? planCounts.get(pName) ?? 0,
+          };
         });
+      } else {
+        plans = plans.map((p) => ({
+          ...p,
+          activeSubscribers: planCounts.get(p.name) ?? p.activeSubscribers ?? 0,
+        }));
       }
 
       transactions = txDocs.map((t: any, idx: number) => ({
@@ -239,11 +256,29 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json(backendRes.data);
   }
 
-  const updated = db.updatePlan(id, {
+  let updated = db.updatePlan(id, {
     ...(price !== undefined ? { price: Number(price) } : {}),
     ...(description !== undefined ? { description } : {}),
     ...(features !== undefined ? { features } : {})
   });
+
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const updateSet: Record<string, unknown> = { updated_at: new Date() };
+      if (price !== undefined) updateSet.price = Number(price);
+      if (description !== undefined) updateSet.description = String(description);
+      if (features !== undefined) updateSet.features = features;
+      await mongoDb.collection('billing_plans').updateOne({ id }, { $set: updateSet });
+      const mongoUpdated = await mongoDb.collection('billing_plans').findOne({ id });
+      if (mongoUpdated) {
+        const { _id, ...rest } = mongoUpdated;
+        updated = { ...rest, id: String(mongoUpdated.id || _id) } as typeof updated;
+      }
+    }
+  } catch (err) {
+    console.error('Billing PATCH MongoDB fallback error:', err);
+  }
 
   if (!updated) return NextResponse.json({ error: 'Plan not found' }, { status: 404 });
 

@@ -419,6 +419,7 @@ function BrandKitContent() {
   const [editingKit, setEditingKit] = useState<BrandKitRecord | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [newSloganInput, setNewSloganInput] = useState('');
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -880,141 +881,155 @@ function BrandKitContent() {
         </div>
       </div>
 
-      {/* Brand Kits Grid (Visual Banner + Palette Dots + Profile + Bottom Bar) */}
+      {/* Brand Kits List View */}
       {loading ? (
         <div className="rounded-2xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 p-12 text-center space-y-3">
           <Palette className="w-10 h-10 text-purple-600 dark:text-purple-400 mx-auto animate-pulse" />
           <p className="text-sm text-slate-500 dark:text-slate-400">Loading brand kits from database...</p>
         </div>
-      ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-        {paginatedKits.map((kit) => (
-          <div
-            key={kit.id}
-            onClick={() => handleOpenStudio(kit)}
-            className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:border-purple-500/45 hover:shadow-[0_14px_34px_rgba(125,54,250,0.16)] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between group"
-          >
-            {/* Top Visual Banner */}
-            <div className="relative w-full h-32 sm:h-36 overflow-hidden border-b border-slate-200/70 dark:border-white/[0.06] bg-gradient-to-r from-white dark:from-[#0d162d] to-slate-100 dark:to-[#121c38] flex items-center justify-center">
-              {kit.bannerUrl ? (
-                <img
-                  src={kit.bannerUrl}
-                  alt={kit.businessName}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center px-5 pt-3 pb-8 bg-gradient-to-br from-purple-100/70 via-slate-50 to-indigo-100/70 dark:from-[#060c1c] dark:via-[#0b152d] dark:to-[#060c1c]">
-                  <span
-                    title={kit.businessName}
-                    className="text-base sm:text-lg font-bold tracking-[0.14em] leading-snug text-center text-slate-700 dark:text-white/90 uppercase font-sans line-clamp-2 break-words"
-                  >
-                    {kit.businessName}
-                  </span>
-                </div>
-              )}
-
-              {/* Gradient Bottom Fade */}
-              <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0c162b] via-transparent to-transparent opacity-60 pointer-events-none" />
-
-              {/* Banner Overlay Badge: Typography Indicator + Color Dots */}
-              <div className="absolute bottom-2 sm:bottom-2.5 right-2 sm:right-2.5 flex items-center gap-1.5 bg-white/90 dark:bg-black/60 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/15 shadow-lg">
-                {kit.typography?.headingFont && (
-                  <span className="text-[10px] font-serif text-slate-800 dark:text-white/90 font-bold pr-1.5 border-r border-slate-300 dark:border-white/20">
-                    Aa
-                  </span>
-                )}
-                <div className="flex items-center -space-x-1">
-                  {[
-                    kit.colors.primary,
-                    kit.colors.secondary,
-                    kit.colors.accent,
-                    kit.colors.darkNeutral,
-                    kit.colors.lightNeutral,
-                  ].map((color, idx) => (
-                    <span
-                      key={idx}
-                      className="w-3.5 h-3.5 rounded-full border border-slate-200/80 dark:border-white/40 shadow-sm"
-                      style={{ backgroundColor: color }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Card Content Body */}
-            <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-3.5">
-              {/* Title & Status Badge Row */}
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 dark:text-white truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-                    {kit.businessName}
-                  </h3>
-                  <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                </div>
-
-                <span
-                  className={`shrink-0 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium px-2 sm:px-2.5 py-0.5 rounded-full border ${kit.completionPercentage === 100
-                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300'
-                    }`}
+      ) : paginatedKits.length > 0 ? (
+        <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 shadow-[0_6px_22px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] overflow-hidden">
+          <table className="w-full table-fixed text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.02] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                <th className="py-3.5 pl-4 pr-2 w-[45%] sm:w-[38%] md:w-[31%] lg:w-[27%]">Brand &amp; Owner</th>
+                <th className="py-3.5 px-2 w-[23%] sm:w-[20%] md:w-[17%] lg:w-[15%]">Industry</th>
+                <th className="hidden md:table-cell py-3.5 px-2 md:w-[19%] lg:w-[15%]">Palette &amp; Font</th>
+                <th className="hidden lg:table-cell py-3.5 px-2 lg:w-[23%]">Tagline</th>
+                <th className="py-3.5 px-2 w-[96px] sm:w-[108px]">Status</th>
+                <th className="py-3.5 pl-1 pr-3 sm:pr-4 text-right w-[46px]">View</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200/70 dark:divide-white/[0.06] text-xs">
+              {paginatedKits.map((kit) => (
+                <tr
+                  key={kit.id}
+                  onClick={() => handleOpenStudio(kit)}
+                  className="hover:bg-purple-500/[0.04] dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
                 >
-                  {kit.completionPercentage === 100 ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <Clock className="w-3.5 h-3.5" />
-                  )}
-                  {kit.completionPercentage}% Done
-                </span>
-              </div>
+                  {/* Brand & Owner */}
+                  <td className="py-3 pl-4 pr-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-slate-50 dark:bg-[#081226] shrink-0">
+                        {kit.logoUrl && !failedLogos[kit.id] ? (
+                          <img
+                            src={kit.logoUrl}
+                            alt=""
+                            onError={() =>
+                              setFailedLogos((prev) => ({ ...prev, [kit.id]: true }))
+                            }
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-purple-600 dark:text-purple-400">
+                            <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                          </div>
+                        )}
+                        <span className="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-white dark:border-[#0c162b]" />
+                      </div>
 
-              {/* User Profile Info Row */}
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#081226] shrink-0">
-                  {kit.logoUrl ? (
-                    <img
-                      src={kit.logoUrl}
-                      alt={kit.userName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-purple-600 dark:text-purple-400">
-                      <Building2 className="w-5 h-5" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span
+                            title={kit.businessName}
+                            className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors"
+                          >
+                            {kit.businessName}
+                          </span>
+                          {kit.aiSynced && (
+                            <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <User className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                          <span className="truncate">{kit.userName}</span>
+                          {kit.tradeName && kit.tradeName !== kit.businessName && (
+                            <span className="hidden sm:inline truncate text-slate-400 dark:text-slate-500">• {kit.tradeName}</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                  <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-200 dark:border-[#0c162b]" />
-                </div>
+                  </td>
 
-                <div className="min-w-0 flex-1 truncate">
-                  <p className="text-xs text-purple-700 dark:text-purple-300 truncate flex items-center gap-1">
-                    <User className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                    <span className="truncate">
-                      User: <span className="text-slate-900 dark:text-white font-medium">{kit.userName}</span>
+                  {/* Industry */}
+                  <td className="py-3 px-2">
+                    <span
+                      title={kit.industry}
+                      className="inline-block max-w-full truncate text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100/80 dark:bg-[#181f38] text-purple-700 dark:text-purple-300 border border-purple-500/20 font-medium align-middle"
+                    >
+                      {kit.industry}
                     </span>
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    {kit.tradeName}
-                  </p>
-                </div>
-              </div>
+                  </td>
 
-              {/* Industry Category Badge */}
-              <div>
-                <span className="inline-block text-[10px] sm:text-[11px] px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-50 dark:bg-[#181f38] text-purple-700 dark:text-purple-300 border border-purple-500/20 font-normal">
-                  {kit.industry}
-                </span>
-              </div>
+                  {/* Palette & Font */}
+                  <td className="hidden md:table-cell py-3 px-2">
+                    <div className="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-white/[0.04] px-2 py-1 rounded-full border border-slate-200/80 dark:border-white/10 max-w-full">
+                      {kit.typography?.headingFont && (
+                        <span className="text-[10px] font-serif text-slate-800 dark:text-white/90 font-bold pr-1.5 border-r border-slate-300 dark:border-white/20 shrink-0">
+                          Aa
+                        </span>
+                      )}
+                      <div className="flex items-center -space-x-1 shrink-0">
+                        {[
+                          kit.colors.primary,
+                          kit.colors.secondary,
+                          kit.colors.accent,
+                          kit.colors.darkNeutral,
+                          kit.colors.lightNeutral,
+                        ].map((color, idx) => (
+                          <span
+                            key={idx}
+                            title={color}
+                            className="w-3 h-3 rounded-full border border-slate-200/80 dark:border-white/40 shadow-xs"
+                            style={{ backgroundColor: color }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </td>
 
-              {/* Bottom Tagline Bar */}
-              <div className="w-full bg-slate-50 dark:bg-[#081022] border border-slate-200/80 dark:border-white/5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 truncate font-normal">
-                {kit.tagline || kit.slogans[0] || (
-                  <span className="text-slate-400 dark:text-slate-500 italic">No tagline added yet</span>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      )}
+                  {/* Tagline */}
+                  <td className="hidden lg:table-cell py-3 px-2">
+                    <p
+                      title={kit.tagline || kit.slogans[0] || ''}
+                      className="text-xs text-slate-700 dark:text-slate-300 truncate"
+                    >
+                      {kit.tagline || kit.slogans[0] || (
+                        <span className="text-slate-400 dark:text-slate-500 italic">No tagline added yet</span>
+                      )}
+                    </p>
+                  </td>
+
+                  {/* Completion Status */}
+                  <td className="py-3 px-2 whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                        kit.completionPercentage === 100
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {kit.completionPercentage === 100 ? (
+                        <CheckCircle2 className="w-3 h-3 shrink-0" />
+                      ) : (
+                        <Clock className="w-3 h-3 shrink-0" />
+                      )}
+                      {kit.completionPercentage}% Done
+                    </span>
+                  </td>
+
+                  {/* Action Arrow */}
+                  <td className="py-3 pl-1 pr-3 sm:pr-4 text-right whitespace-nowrap">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                      <ChevronRight className="w-4 h-4" />
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
 
       {/* 9-per-page Pagination Bar */}
       {!loading && (

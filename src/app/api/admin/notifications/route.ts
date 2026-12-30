@@ -17,7 +17,7 @@ const SEED_NOTIFICATIONS = [
     timestamp: '10 minutes ago',
     read: false,
     pinned: false,
-    actionUrl: '/dashboard/ai-engine',
+    actionUrl: '/dashboard/ai-content',
     createdAt: new Date(Date.now() - 10 * 60 * 1000)
   },
   {
