@@ -23,6 +23,8 @@ export default function LoginPage() {
   // Form states — initialize empty to avoid hydration mismatch
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [requires2FA, setRequires2FA] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockActive, setCapsLockActive] = useState(false);
@@ -190,12 +192,19 @@ export default function LoginPage() {
         body: JSON.stringify({
           email,
           password,
+          ...(requires2FA && otpCode ? { otpCode } : {}),
           rememberMe
         }),
       });
 
       const data = await res.json();
 
+      if (data?.requires2FA && !data.success) {
+        setRequires2FA(true);
+        setError(res.ok ? null : (data.error || 'Invalid verification code.'));
+        setLoading(false);
+        return;
+      }
 
       if (!res.ok || !data.success) {
         setError(data.error || data.message || 'Authentication failed. Please verify credentials.');
@@ -397,6 +406,24 @@ export default function LoginPage() {
               </div>
             )}
           </div>
+
+          {requires2FA && (
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                2FA Verification Code
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value)}
+                required
+                placeholder="Enter 6-digit OTP code"
+                suppressHydrationWarning
+                className="w-full px-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#081226] border border-purple-500/40 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono tracking-widest focus:outline-none focus:border-[#fc9a5d] focus:ring-1 focus:ring-[#fc9a5d] transition-all"
+              />
+            </div>
+          )}
 
           {/* Remember Me & Edge Shield */}
           <div className="flex items-center justify-between gap-3 pt-2 pb-1 select-none">

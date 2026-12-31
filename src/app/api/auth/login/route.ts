@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyPassword, createAdminToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { authenticateAdminViaBackend } from '@/lib/adminAuth';
-import { checkRateLimit, isLoginIpBlocked, recordFailedAttempt, resetRateLimit, logAuditEvent } from '@/lib/security';
+import {
+  checkRateLimitPersistent,
+  isLoginIpBlockedPersistent,
+  recordFailedAttemptPersistent,
+  resetRateLimitPersistent,
+  logAuditEventPersistent,
+} from '@/lib/security';
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,8 +23,8 @@ export async function POST(request: NextRequest) {
     const ip = forwardedFor ? forwardedFor.split(',')[0].trim() : '127.0.0.1';
     const userAgent = request.headers.get('user-agent') || 'Unknown Device';
 
-    if (isLoginIpBlocked(ip)) {
-      logAuditEvent('Security Guard', 'security@dhandagrow.com', 'Blocked admin sign-in attempt', 'SECURITY', 'WARNING', ip, userAgent);
+    if (await isLoginIpBlockedPersistent(ip)) {
+      await logAuditEventPersistent('Security Guard', 'security@dhandagrow.com', 'Blocked admin sign-in attempt', 'SECURITY', 'WARNING', ip, userAgent);
       return NextResponse.json({ error: 'Sign-in is blocked from this IP address.' }, { status: 403 });
     }
 
@@ -31,10 +37,10 @@ export async function POST(request: NextRequest) {
 
     const normalizedEmail = email.trim().toLowerCase();
     const rateKey = `${ip}_${normalizedEmail}`;
-    const rateCheck = checkRateLimit(rateKey);
+    const rateCheck = await checkRateLimitPersistent(rateKey);
 
     if (!rateCheck.allowed) {
-      logAuditEvent(
+      await logAuditEventPersistent(
         'Security Guard',
         email,
         `Brute Force Block: Account locked temporarily`,
@@ -79,8 +85,8 @@ export async function POST(request: NextRequest) {
         authSource: backendAuth.admin.source,
       };
     } else if (backendAuth.outcome === 'rejected' || backendAuth.outcome === 'forbidden') {
-      const lockStatus = recordFailedAttempt(rateKey);
-      logAuditEvent(
+      const lockStatus = await recordFailedAttemptPersistent(rateKey);
+      await logAuditEventPersistent(
         'Admin Portal',
         normalizedEmail,
         `Failed Backend Admin Login: ${backendAuth.error}`,
@@ -103,8 +109,8 @@ export async function POST(request: NextRequest) {
       const localAdmin = db.findAdminByEmail(normalizedEmail);
 
       if (!localAdmin) {
-        const lockStatus = recordFailedAttempt(rateKey);
-        logAuditEvent(
+        const lockStatus = await recordFailedAttemptPersistent(rateKey);
+        await logAuditEventPersistent(
           'Anonymous / Unknown',
           email,
           `Failed Login Attempt: Unknown email`,
@@ -125,7 +131,7 @@ export async function POST(request: NextRequest) {
       }
 
       if (localAdmin.status === 'suspended') {
-        logAuditEvent(
+        await logAuditEventPersistent(
           localAdmin.name,
           localAdmin.email,
           `Suspended admin login attempt`,
@@ -145,8 +151,8 @@ export async function POST(request: NextRequest) {
       const isPasswordValid = await verifyPassword(password, localAdmin.passwordHash);
 
       if (!isPasswordValid) {
-        const lockStatus = recordFailedAttempt(rateKey);
-        logAuditEvent(
+        const lockStatus = await recordFailedAttemptPersistent(rateKey);
+        await logAuditEventPersistent(
           localAdmin.name,
           localAdmin.email,
           `Failed Login Attempt: Bad password`,
@@ -178,39 +184,56 @@ export async function POST(request: NextRequest) {
     }
 
     // Reset rate limiter on valid password
-    resetRateLimit(rateKey);
+    await resetRateLimitPersistent(rateKey);
 
-    // Two-factor authentication check (only if OTP code is supplied)
-    if (admin.twoFactorEnabled && otpCode) {
-      const otpRateKey = `${rateKey}_2fa`;
-      const otpRateCheck = checkRateLimit(otpRateKey);
-      if (!otpRateCheck.allowed) {
-        return NextResponse.json(
-          { error: 'Too many invalid verification codes. Try again later.', retryAfter: otpRateCheck.retryAfterSeconds },
-          { status: 429 }
-        );
-      }
-
+    // Two-factor authentication check when enabled for this admin account
+    if (admin.twoFactorEnabled) {
       const expectedOtp = process.env.ADMIN_2FA_CODE || (process.env.NODE_ENV === 'production' ? '' : '654321');
-      if (expectedOtp && otpCode !== expectedOtp) {
-        const lockStatus = recordFailedAttempt(otpRateKey);
-        logAuditEvent(
-          admin.name,
-          admin.email,
-          `Invalid 2FA OTP code entered`,
-          'SECURITY',
-          'WARNING',
-          ip,
-          userAgent,
-          'A verification code did not match.'
-        );
-
+      if (expectedOtp && !otpCode) {
         return NextResponse.json(
-          { error: 'Invalid verification code.', remainingAttempts: lockStatus.locked ? 0 : Math.max(0, otpRateCheck.remainingAttempts - 1) },
-          { status: 401 }
+          {
+            success: false,
+            requires2FA: true,
+            message: 'Two-factor verification code required.',
+          },
+          { status: 200 }
         );
       }
-      resetRateLimit(otpRateKey);
+
+      if (expectedOtp && otpCode) {
+        const otpRateKey = `${rateKey}_2fa`;
+        const otpRateCheck = await checkRateLimitPersistent(otpRateKey);
+        if (!otpRateCheck.allowed) {
+          return NextResponse.json(
+            { error: 'Too many invalid verification codes. Try again later.', retryAfter: otpRateCheck.retryAfterSeconds },
+            { status: 429 }
+          );
+        }
+
+        if (String(otpCode).trim() !== expectedOtp) {
+          const lockStatus = await recordFailedAttemptPersistent(otpRateKey);
+          await logAuditEventPersistent(
+            admin.name,
+            admin.email,
+            `Invalid 2FA OTP code entered`,
+            'SECURITY',
+            'WARNING',
+            ip,
+            userAgent,
+            'A verification code did not match.'
+          );
+
+          return NextResponse.json(
+            {
+              error: 'Invalid verification code.',
+              requires2FA: true,
+              remainingAttempts: lockStatus.locked ? 0 : Math.max(0, otpRateCheck.remainingAttempts - 1),
+            },
+            { status: 401 }
+          );
+        }
+        await resetRateLimitPersistent(otpRateKey);
+      }
     }
 
     // Generate JWT Token
@@ -226,7 +249,7 @@ export async function POST(request: NextRequest) {
     );
 
     // Log successful auth
-    logAuditEvent(
+    await logAuditEventPersistent(
       admin.name,
       admin.email,
       `Super Admin Login Successful`,

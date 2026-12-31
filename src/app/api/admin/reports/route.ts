@@ -102,13 +102,46 @@ export async function GET(request: NextRequest) {
   let businessmenCount = 0;
   let influencersCount = 0;
   const planCounts: Record<string, number> = {};
-  let mongoUsers: any[] = [];
-  let transactions: Transaction[] = [...db.getTransactions()];
+  const dynamicPlanPricing: Record<string, number> = {};
+  const canonicalPlanNames: Record<string, string> = {};
+  for (const [k, v] of Object.entries(PLAN_PRICING)) {
+    dynamicPlanPricing[k] = v?.Monthly ?? 0;
+    canonicalPlanNames[k.toLowerCase()] = k;
+  }
 
-  // 1. Fetch users & transactions from MongoDB
+  const normalizePlanName = (raw: any): string => {
+    const s = String(raw || 'Free').trim();
+    if (!s) return 'Free';
+    const low = s.toLowerCase();
+    if (canonicalPlanNames[low]) return canonicalPlanNames[low];
+    const stripped = low.endsWith(' plan') ? low.slice(0, -5).trim() : low;
+    if (canonicalPlanNames[stripped]) return canonicalPlanNames[stripped];
+    return s
+      .split(/\s+/)
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ''))
+      .join(' ');
+  };
+
+  let newSubsInRange = 0;
+  let mongoUsers: any[] = [];
+  let transactions: Transaction[] = [];
+
+  // 1. Fetch plans, users & transactions from MongoDB
   try {
     const mongoDb = await getMongoDb();
     if (mongoDb) {
+      const planDocs = await mongoDb
+        .collection('billing_plans')
+        .find({}, { projection: { name: 1, price: 1 } })
+        .toArray();
+      for (const pd of planDocs as any[]) {
+        const pName = String(pd.name || '').trim();
+        if (pName) {
+          dynamicPlanPricing[pName] = Math.round(Number(pd.price) || 0);
+          canonicalPlanNames[pName.toLowerCase()] = pName;
+        }
+      }
+
       const users = await mongoDb
         .collection('users')
         .find(
@@ -128,7 +161,7 @@ export async function GET(request: NextRequest) {
         .toArray();
 
       const filteredUsers =
-        category === 'Custom Reports'
+        category === 'Custom Reports' || roleParam !== 'all' || planParam.toLowerCase() !== 'all'
           ? users.filter((u: any) => {
               if (roleParam !== 'all') {
                 const rawRole = String(u.role || u.accountType || '').toLowerCase();
@@ -137,7 +170,7 @@ export async function GET(request: NextRequest) {
                 if (normalizedRole !== roleParam) return false;
               }
               if (planParam.toLowerCase() !== 'all') {
-                const userPlan = String(u.plan || u.subscription_plan || 'Free').toLowerCase();
+                const userPlan = normalizePlanName(u.plan || u.subscription_plan || 'Free').toLowerCase();
                 if (userPlan !== planParam.toLowerCase()) return false;
               }
               return true;
@@ -147,10 +180,17 @@ export async function GET(request: NextRequest) {
       mongoUsers = filteredUsers;
       totalUsersCount = filteredUsers.length;
       for (const u of filteredUsers as any[]) {
-        const planRaw = String(u.plan || u.subscription_plan || 'Free').trim() || 'Free';
+        const planRaw = normalizePlanName(u.plan || u.subscription_plan || 'Free');
         const isActive = u.status !== 'suspended' && u.is_active !== false;
-        if (isActive && planRaw.toLowerCase() !== 'free') {
+        const isPaid = isActive && planRaw.toLowerCase() !== 'free';
+        if (isPaid) {
           activeSubscriptionsCount += 1;
+          if (u.created_at) {
+            const d = new Date(u.created_at);
+            if (!Number.isNaN(d.getTime()) && d >= bounds.start && d <= bounds.end) {
+              newSubsInRange += 1;
+            }
+          }
         }
         planCounts[planRaw] = (planCounts[planRaw] || 0) + 1;
 
@@ -173,48 +213,69 @@ export async function GET(request: NextRequest) {
         const d = new Date(u.created_at);
         return !Number.isNaN(d.getTime()) && d >= bounds.prevStart && d <= bounds.prevEnd;
       }).length;
+
+      const rawTxs = await mongoDb.collection('payment_transactions').find({}).toArray();
+      transactions = rawTxs.map((t: any, idx: number) => ({
+        id: String(t.transaction_id || t._id || `tx-${idx}`),
+        invoiceNumber: t.order_id || `INV-${idx + 1}`,
+        userName: t.user_name || 'Merchant',
+        userEmail: t.user_email || '',
+        planName: t.plan_name || t.plan || 'Pro',
+        amount: Number(t.amount) || 0,
+        tax: Number(t.gst_amount) || 0,
+        status: (
+          ['paid', 'success', 'captured', 'completed'].includes(String(t.status || '').toLowerCase())
+            ? 'paid'
+            : String(t.status || '').toLowerCase() === 'failed'
+            ? 'failed'
+            : String(t.status || '').toLowerCase() === 'refunded'
+            ? 'refunded'
+            : 'pending'
+        ) as 'paid' | 'pending' | 'failed' | 'refunded',
+        paymentMethod: 'Razorpay' as const,
+        date: t.created_at ? new Date(t.created_at).toISOString() : new Date().toISOString()
+      }));
     }
   } catch (err) {
-    console.error('Reports MongoDB users fetch error:', err);
+    console.error('Reports MongoDB fetch error:', err);
   }
 
-  // 2. Merge backend transactions if available
-  try {
-    const health = await checkBackendHealth();
-    if (health.connected) {
-      const remoteTx = await getBackendTransactions().catch(() => null);
-      if (Array.isArray(remoteTx) && remoteTx.length > 0) {
-        const mappedRemote: Transaction[] = remoteTx.map((t: any, idx: number) => ({
-          id: String(t.id || t._id || `tx-backend-${idx}`),
-          invoiceNumber: t.invoice_number || `INV-2026-${String(idx + 1).padStart(4, '0')}`,
-          userName: t.user_name || t.business_name || 'Active Merchant',
-          userEmail: t.user_email || t.email || 'billing@dhandagrow.com',
-          planName: t.plan || t.plan_name || 'Pro',
-          amount: Number(t.amount) || 0,
-          tax: Number(t.tax || t.gst) || 0,
-          status: (
-            t.status === 'failed' || t.status === 'refunded' || t.status === 'pending'
-              ? t.status
-              : 'paid'
-          ) as 'paid' | 'pending' | 'failed' | 'refunded',
-          paymentMethod: 'Razorpay' as const,
-          date: t.created_at ? new Date(t.created_at).toISOString() : new Date().toISOString()
-        }));
-
-        const existingIds = new Set(mappedRemote.map((t) => t.id));
-        const uniqueLocal = transactions.filter((t) => !existingIds.has(t.id));
-        transactions = [...mappedRemote, ...uniqueLocal];
+  // 2. Merge backend transactions if available and local list empty
+  if (transactions.length === 0) {
+    try {
+      const health = await checkBackendHealth();
+      if (health.connected) {
+        const remoteTx = await getBackendTransactions().catch(() => null);
+        if (Array.isArray(remoteTx) && remoteTx.length > 0) {
+          transactions = remoteTx.map((t: any, idx: number) => ({
+            id: String(t.id || t._id || `tx-backend-${idx}`),
+            invoiceNumber: t.invoice_number || `INV-2026-${String(idx + 1).padStart(4, '0')}`,
+            userName: t.user_name || t.business_name || 'Active Merchant',
+            userEmail: t.user_email || t.email || 'billing@dhandagrow.com',
+            planName: t.plan || t.plan_name || 'Pro',
+            amount: Number(t.amount) || 0,
+            tax: Number(t.tax || t.gst) || 0,
+            status: (
+              t.status === 'failed' || t.status === 'refunded' || t.status === 'pending'
+                ? t.status
+                : 'paid'
+            ) as 'paid' | 'pending' | 'failed' | 'refunded',
+            paymentMethod: 'Razorpay' as const,
+            date: t.created_at ? new Date(t.created_at).toISOString() : new Date().toISOString()
+          }));
+        }
       }
+    } catch {
+      // Graceful fallback
     }
-  } catch {
-    // Graceful fallback
   }
 
-  if (category === 'Custom Reports' && planParam.toLowerCase() !== 'all') {
+  if (planParam.toLowerCase() !== 'all') {
     const targetPlan = planParam.toLowerCase();
-    transactions = transactions.filter((t) =>
-      String(t.planName || '').toLowerCase().includes(targetPlan)
-    );
+    transactions = transactions.filter((t) => {
+      const norm = normalizePlanName(t.planName).toLowerCase();
+      return norm === targetPlan || String(t.planName || '').toLowerCase().includes(targetPlan);
+    });
   }
 
   const paidInRange = transactions.filter((t) => {
@@ -229,18 +290,32 @@ export async function GET(request: NextRequest) {
     return !Number.isNaN(d.getTime()) && d >= bounds.prevStart && d <= bounds.prevEnd;
   });
 
-  const totalRevenue = paidInRange.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-  const prevRevenue = paidInPrev.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const totalRevenue = Math.round(paidInRange.reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+  const prevRevenue = Math.round(paidInPrev.reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-  const monthlyRevenue = transactions
-    .filter((t) => {
-      if (t.status !== 'paid') return false;
-      const d = new Date(t.date);
-      return !Number.isNaN(d.getTime()) && d >= monthStart && d <= bounds.end;
-    })
-    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const prevMonthEnd = new Date(monthStart.getTime() - 1);
+  const prevMonthStart = new Date(prevMonthEnd.getFullYear(), prevMonthEnd.getMonth(), 1, 0, 0, 0, 0);
+
+  const monthlyRevenue = Math.round(
+    transactions
+      .filter((t) => {
+        if (t.status !== 'paid') return false;
+        const d = new Date(t.date);
+        return !Number.isNaN(d.getTime()) && d >= monthStart && d <= bounds.end;
+      })
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
+  );
+  const prevMonthRevenue = Math.round(
+    transactions
+      .filter((t) => {
+        if (t.status !== 'paid') return false;
+        const d = new Date(t.date);
+        return !Number.isNaN(d.getTime()) && d >= prevMonthStart && d <= prevMonthEnd;
+      })
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
+  );
 
   // Build 6 evenly spaced timeline points across [bounds.start, bounds.end] tailored to category
   const bucketCount = 6;
@@ -277,8 +352,8 @@ export async function GET(request: NextRequest) {
               : targetCat === 'Custom Reports'
               ? 'Custom Revenue Report'
               : 'Revenue Overview',
-          primaryLabel: 'Revenue',
-          secondaryLabel: 'Monthly Revenue',
+          primaryLabel: 'Cumulative Revenue',
+          secondaryLabel: 'Period Revenue',
           isCurrency: true
         };
 
@@ -344,14 +419,15 @@ export async function GET(request: NextRequest) {
         .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
       cumulativeRev += bucketSum;
-      const mrrSlice = Math.round(bucketSum * 0.45);
+      const cumInt = Math.round(cumulativeRev);
+      const periodInt = Math.round(bucketSum);
 
       return {
         date: dateLabel,
-        revenue: cumulativeRev,
-        mrr: mrrSlice,
-        revenueFormatted: `₹${cumulativeRev.toLocaleString('en-IN')}`,
-        mrrFormatted: `₹${mrrSlice.toLocaleString('en-IN')}`
+        revenue: cumInt,
+        mrr: periodInt,
+        revenueFormatted: `₹${cumInt.toLocaleString('en-IN')}`,
+        mrrFormatted: `₹${periodInt.toLocaleString('en-IN')}`
       };
     });
 
@@ -366,21 +442,40 @@ export async function GET(request: NextRequest) {
   const activeView = buildCategoryChartView(category);
   const { chartMeta, chartData, maxRevenueVal } = activeView;
 
-  const topPlans = Object.entries(planCounts)
-    .map(([planName, count]) => {
-      const monthlyUnit = PLAN_PRICING[planName]?.Monthly ?? 0;
-      const estRevenue = count * monthlyUnit;
-      return {
-        title: `${planName} Plan`,
-        revenue: `₹${estRevenue.toLocaleString('en-IN')}`,
-        growth: `${totalRevenue > 0 ? Math.round((estRevenue / totalRevenue) * 1000) / 10 : 0}% share`,
-        users: `${count.toLocaleString('en-IN')} subscribers`,
-        rawCount: count,
-        rawRevenue: estRevenue
-      };
-    })
+  const txRevByPlan: Record<string, number> = {};
+  for (const t of paidInRange) {
+    const pNorm = normalizePlanName(t.planName || 'Other');
+    txRevByPlan[pNorm] = (txRevByPlan[pNorm] || 0) + (Number(t.amount) || 0);
+  }
+  const hasTxRev = Object.values(txRevByPlan).reduce((s, v) => s + v, 0) > 0;
+  const allPlanKeys = Array.from(
+    new Set([...Object.keys(planCounts), ...Object.keys(txRevByPlan)])
+  );
+  const rawPlanItems = allPlanKeys.map((planName) => {
+    const count = planCounts[planName] || 0;
+    const txRev = Math.round(txRevByPlan[planName] || 0);
+    const estRev = count * (dynamicPlanPricing[planName] ?? 0);
+    const revVal = hasTxRev ? txRev : estRev;
+    return { planName, count, revVal };
+  });
+  const totalPlansRevBasis = Math.max(
+    1,
+    rawPlanItems.reduce((s, x) => s + x.revVal, 0)
+  );
+  const topPlans = rawPlanItems
+    .map(({ planName, count, revVal }) => ({
+      title:
+        planName.toLowerCase().endsWith('plan') || planName.toLowerCase().includes('fee')
+          ? planName
+          : `${planName} Plan`,
+      revenue: `₹${revVal.toLocaleString('en-IN')}`,
+      growth: `${Math.round((revVal / totalPlansRevBasis) * 1000) / 10}% share`,
+      users: count > 0 ? `${count.toLocaleString('en-IN')} subscribers` : 'Paid transactions',
+      rawCount: count,
+      rawRevenue: revVal
+    }))
     .sort((a, b) => b.rawRevenue - a.rawRevenue || b.rawCount - a.rawCount)
-    .slice(0, 4);
+    .slice(0, 5);
 
   const failedInRange = transactions.filter((t) => {
     if (t.status !== 'failed') return false;
@@ -503,24 +598,33 @@ export async function GET(request: NextRequest) {
     }
   };
 
+  const prevActiveSubs = Math.max(0, activeSubscriptionsCount - newSubsInRange);
+
   return NextResponse.json({
     range: bounds.label,
     category,
     kpis: {
       totalUsers: totalUsersCount.toLocaleString('en-IN'),
-      usersTrend: formatTrend(rangeUsersCount, prevUsersCount, '↑ 12.5%'),
+      usersTrend: formatTrend(rangeUsersCount, prevUsersCount, '0%'),
       totalRevenue: `₹${totalRevenue.toLocaleString('en-IN')}`,
-      revenueTrend: formatTrend(totalRevenue, prevRevenue, '↑ 18.2%'),
+      revenueTrend: formatTrend(totalRevenue, prevRevenue, totalRevenue > 0 ? '↑ 100%' : '0%'),
       activeSubscriptions: activeSubscriptionsCount.toLocaleString('en-IN'),
-      subsTrend: '↑ 10.1%',
+      subsTrend: formatTrend(activeSubscriptionsCount, prevActiveSubs, activeSubscriptionsCount > 0 ? '↑ 100%' : '0%'),
       monthlyRevenue: `₹${monthlyRevenue.toLocaleString('en-IN')}`,
-      mrrTrend: '↑ 8.4%'
+      mrrTrend: formatTrend(monthlyRevenue, prevMonthRevenue, monthlyRevenue > 0 ? '↑ 100%' : '0%')
     },
     maxRevenueVal,
     chartMeta,
     chartData,
     topPlans,
     categoryReports,
-    categoryViews
+    categoryViews,
+    availablePlans: Array.from(new Set(Object.keys(dynamicPlanPricing).filter(Boolean))).sort(),
+    metaStats: {
+      paidCount: paidInRange.length,
+      failedCount: failedInRange,
+      pendingCount: pendingInRange,
+      newUsers: rangeUsersCount
+    }
   });
 }

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AUTH_COOKIE_NAME, verifyAdminToken, hashPassword, verifyPassword } from '@/lib/auth';
 import { resolveAuthenticatedAdmin, updateAdminPasswordEverywhere } from '@/lib/adminAuth';
-import { validatePasswordStrength, logAuditEvent } from '@/lib/security';
+import { validatePasswordStrength, logAuditEventPersistent } from '@/lib/security';
+import { recordBackendSecurityAudit } from '@/lib/suAiBackend';
+import { createAdminNotification } from '@/lib/notifications';
 
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
@@ -36,16 +38,38 @@ export async function POST(request: NextRequest) {
   const newHash = await hashPassword(newPassword);
   await updateAdminPasswordEverywhere(admin, newHash);
 
-  logAuditEvent(
+  const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
+  const userAgent = request.headers.get('user-agent') || 'Browser';
+
+  await logAuditEventPersistent(
     admin.name,
     admin.email,
     'Admin Password Changed',
     'SECURITY',
     'WARNING',
-    request.headers.get('x-forwarded-for') || '127.0.0.1',
-    request.headers.get('user-agent') || 'Browser',
+    ipAddress,
+    userAgent,
     'Admin successfully updated account security credentials.'
   );
+
+  await recordBackendSecurityAudit({
+    adminName: admin.name,
+    adminEmail: admin.email,
+    action: 'Admin Password Changed',
+    category: 'SECURITY',
+    severity: 'WARNING',
+    ipAddress,
+    userAgent,
+    details: 'Admin successfully updated account security credentials.',
+  }).catch(() => null);
+
+  await createAdminNotification({
+    title: 'Admin Password Changed',
+    message: `${admin.name} (${admin.email}) updated their admin security credentials.`,
+    type: 'warning',
+    category: 'Security',
+    actionUrl: '/dashboard/security',
+  });
 
   return NextResponse.json({ success: true, message: 'Password updated successfully' });
 }

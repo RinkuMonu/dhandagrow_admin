@@ -28,111 +28,30 @@ import {
   Tag,
   Sparkles,
   RotateCcw,
+  MoreVertical,
+  Edit3,
+  Trash2,
 } from 'lucide-react';
 import { InfluencerRecord } from '@/lib/types';
-
-const INITIAL_INFLUENCERS: InfluencerRecord[] = [
-  {
-    id: 'inf-1',
-    name: 'Pooja Sharma',
-    handle: '@poojasharma_ethnic',
-    platform: 'Instagram',
-    category: 'Retail & Dukan',
-    followers: '185K',
-    engagementRate: '4.8%',
-    location: 'Surat, Gujarat',
-    status: 'Active',
-    dealsClosed: 8,
-    revenueGenerated: '₹3,40,000',
-    contactEmail: 'pooja.collab@gmail.com',
-    contactPhone: '+91 98251 44321',
-  },
-  {
-    id: 'inf-2',
-    name: 'Aman Verma',
-    handle: '@delhifoodanddukan',
-    platform: 'Instagram',
-    category: 'Food & Cafe',
-    followers: '320K',
-    engagementRate: '6.2%',
-    location: 'Delhi NCR',
-    status: 'Active',
-    dealsClosed: 12,
-    revenueGenerated: '₹4,85,000',
-    contactEmail: 'aman@delhifoodie.in',
-    contactPhone: '+91 99110 55432',
-  },
-  {
-    id: 'inf-3',
-    name: 'Tech Vyapar Hindi',
-    handle: '@techvyapar',
-    platform: 'YouTube',
-    category: 'Tech & AI',
-    followers: '540K',
-    engagementRate: '7.1%',
-    location: 'Jaipur, Rajasthan',
-    status: 'Negotiation',
-    dealsClosed: 3,
-    revenueGenerated: '₹1,20,000',
-    contactEmail: 'business@techvyapar.com',
-    contactPhone: '+91 94140 22319',
-  },
-  {
-    id: 'inf-4',
-    name: 'Vikram Rajput',
-    handle: '@vikram_retailgrowth',
-    platform: 'LinkedIn',
-    category: 'Local Business',
-    followers: '42K',
-    engagementRate: '5.4%',
-    location: 'Mumbai, Maharashtra',
-    status: 'Active',
-    dealsClosed: 5,
-    revenueGenerated: '₹2,10,000',
-    contactEmail: 'vikram@retailedge.co',
-    contactPhone: '+91 98200 99881',
-  },
-  {
-    id: 'inf-5',
-    name: 'Ritu Khandelwal',
-    handle: '@jaipurfashionwalk',
-    platform: 'Instagram',
-    category: 'Retail & Dukan',
-    followers: '96K',
-    engagementRate: '3.9%',
-    location: 'Jaipur, Rajasthan',
-    status: 'Outreach',
-    dealsClosed: 0,
-    revenueGenerated: '₹0',
-    contactEmail: 'ritu@fashionwalk.in',
-    contactPhone: '+91 97841 33210',
-  },
-  {
-    id: 'inf-6',
-    name: 'Harshita Rao',
-    handle: '@bengalurubusinessbuzz',
-    platform: 'Instagram',
-    category: 'Local Business',
-    followers: '210K',
-    engagementRate: '5.1%',
-    location: 'Bengaluru, Karnataka',
-    status: 'Completed',
-    dealsClosed: 6,
-    revenueGenerated: '₹1,95,000',
-    contactEmail: 'harshita@buzzblr.com',
-    contactPhone: '+91 98450 77112',
-  },
-];
 
 export default function InfluencersPage() {
   const [influencers, setInfluencers] = useState<InfluencerRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [summary, setSummary] = useState({ audienceReach: '0', attributedRevenue: '₹0' });
+  const [summary, setSummary] = useState({
+    totalCreators: 0,
+    activeCount: 0,
+    audienceReach: '0',
+    attributedRevenue: '₹0',
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [platformFilter, setPlatformFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedCreator, setSelectedCreator] = useState<InfluencerRecord | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingCreator, setEditingCreator] = useState<InfluencerRecord | null>(null);
+  const [deleteConfirmCreator, setDeleteConfirmCreator] = useState<InfluencerRecord | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // New influencer form state
@@ -146,16 +65,28 @@ export default function InfluencersPage() {
   const [newEmail, setNewEmail] = useState('');
   const [newPhone, setNewPhone] = useState('');
 
-  // Close modal on Escape key
+  // Close modal / menus on Escape key or outside click
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && modalOpen) {
-        setModalOpen(false);
+      if (e.key === 'Escape') {
+        if (openMenuId) setOpenMenuId(null);
+        if (deleteConfirmCreator) setDeleteConfirmCreator(null);
+        if (modalOpen) {
+          setModalOpen(false);
+          setEditingCreator(null);
+        }
       }
     };
+    const handleOutsideClick = () => {
+      if (openMenuId) setOpenMenuId(null);
+    };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [modalOpen]);
+    window.addEventListener('click', handleOutsideClick);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('click', handleOutsideClick);
+    };
+  }, [modalOpen, openMenuId, deleteConfirmCreator]);
 
   const [totalItems, setTotalItems] = useState(0);
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -216,9 +147,18 @@ export default function InfluencersPage() {
   };
 
   const handleStatusChange = async (id: string, newStatus: InfluencerRecord['status']) => {
+    const prevItem = influencers.find((i) => i.id === id);
+    const wasActive = prevItem?.status === 'Active';
+    const isNowActive = newStatus === 'Active';
     setInfluencers((prev) =>
       prev.map((inf) => (inf.id === id ? { ...inf, status: newStatus } : inf))
     );
+    if (wasActive !== isNowActive) {
+      setSummary((prev) => ({
+        ...prev,
+        activeCount: Math.max(0, prev.activeCount + (isNowActive ? 1 : -1)),
+      }));
+    }
     setSelectedCreator((prev) => (prev?.id === id ? { ...prev, status: newStatus } : prev));
     showToast(`Creator status updated to ${newStatus}`);
     try {
@@ -232,12 +172,102 @@ export default function InfluencersPage() {
     }
   };
 
+  const openCreateModal = () => {
+    setEditingCreator(null);
+    setNewName('');
+    setNewHandle('');
+    setNewPlatform('Instagram');
+    setNewCategory('Retail & Dukan');
+    setNewFollowers('');
+    setNewEngagement('');
+    setNewLocation('');
+    setNewEmail('');
+    setNewPhone('');
+    setModalOpen(true);
+  };
+
+  const openEditModal = (creator: InfluencerRecord) => {
+    setEditingCreator(creator);
+    setNewName(creator.name || '');
+    setNewHandle(creator.handle || '');
+    setNewPlatform(creator.platform || 'Instagram');
+    setNewCategory(creator.category || 'Retail & Dukan');
+    setNewFollowers(creator.followers || '');
+    setNewEngagement(creator.engagementRate || '');
+    setNewLocation(creator.location || '');
+    setNewEmail(creator.contactEmail || '');
+    setNewPhone(creator.contactPhone || '');
+    setOpenMenuId(null);
+    setModalOpen(true);
+  };
+
+  const handleDeleteInfluencer = async (creator: InfluencerRecord) => {
+    setDeletingId(creator.id);
+    try {
+      const res = await fetch(`/api/admin/influencers?id=${encodeURIComponent(creator.id)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || 'Failed to delete creator');
+      }
+      setInfluencers((prev) => prev.filter((i) => i.id !== creator.id));
+      setTotalItems((prev) => Math.max(0, prev - 1));
+      setSummary((prev) => ({
+        ...prev,
+        totalCreators: Math.max(0, prev.totalCreators - 1),
+        activeCount: Math.max(0, prev.activeCount - (creator.status === 'Active' ? 1 : 0)),
+      }));
+      if (selectedCreator?.id === creator.id) setSelectedCreator(null);
+      setDeleteConfirmCreator(null);
+      showToast(`Deleted "${creator.name}" successfully`);
+    } catch (err: any) {
+      showToast(err?.message || 'Could not delete creator');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const handleAddInfluencer = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
     const nameToSave = newName.trim() || 'Ramesh Soni (Creator)';
     const rawHandle = newHandle.trim() || 'surat_vyapar';
     const handleToSave = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+
+    if (editingCreator) {
+      const updatedFields: Partial<InfluencerRecord> = {
+        name: nameToSave,
+        handle: handleToSave,
+        platform: newPlatform,
+        category: newCategory,
+        followers: newFollowers.trim() || editingCreator.followers || '0',
+        engagementRate: newEngagement.trim() || editingCreator.engagementRate || '4.5%',
+        location: newLocation.trim() || editingCreator.location || 'India',
+        contactEmail: newEmail.trim() || editingCreator.contactEmail,
+        contactPhone: newPhone.trim() || editingCreator.contactPhone,
+      };
+      try {
+        const res = await fetch('/api/admin/influencers', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: editingCreator.id, ...updatedFields }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error || 'Failed to update creator');
+        }
+        const merged = { ...editingCreator, ...updatedFields } as InfluencerRecord;
+        setInfluencers((prev) => prev.map((inf) => (inf.id === editingCreator.id ? merged : inf)));
+        setSelectedCreator((prev) => (prev?.id === editingCreator.id ? merged : prev));
+        setModalOpen(false);
+        setEditingCreator(null);
+        showToast(`Creator "${nameToSave}" updated successfully`);
+      } catch (err: any) {
+        showToast(err?.message || 'Failed to update creator');
+      }
+      return;
+    }
 
     let newCreator: InfluencerRecord = {
       id: `inf-${Date.now()}`,
@@ -270,6 +300,11 @@ export default function InfluencersPage() {
     }
 
     setInfluencers([newCreator, ...influencers]);
+    setTotalItems((prev) => prev + 1);
+    setSummary((prev) => ({
+      ...prev,
+      totalCreators: prev.totalCreators + 1,
+    }));
     setModalOpen(false);
     showToast(`Influencer "${nameToSave}" added successfully`);
 
@@ -322,7 +357,9 @@ export default function InfluencersPage() {
     }
   };
 
-  const activeCampaignsCount = influencers.filter((i) => i.status === 'Active').length;
+  const totalCreatorsDisplay = summary.totalCreators || totalItems || influencers.length;
+  const activeCampaignsCount =
+    summary.activeCount || influencers.filter((i) => i.status === 'Active').length;
 
   return (
     <>
@@ -353,7 +390,7 @@ export default function InfluencersPage() {
         </div>
 
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={openCreateModal}
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition-all border border-purple-400/40 shadow-lg shadow-purple-950/40 hover:shadow-purple-900/60 cursor-pointer w-full sm:w-auto active:scale-95"
         >
           <Plus className="w-4 h-4" />
@@ -364,7 +401,7 @@ export default function InfluencersPage() {
       {/* Top Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Metric 1 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -375,7 +412,7 @@ export default function InfluencersPage() {
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white tracking-tight">
-            {influencers.length}
+            {totalCreatorsDisplay}
           </div>
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-normal truncate">
             Active creator partners
@@ -383,7 +420,7 @@ export default function InfluencersPage() {
         </div>
 
         {/* Metric 2 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -402,7 +439,7 @@ export default function InfluencersPage() {
         </div>
 
         {/* Metric 3 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -421,7 +458,7 @@ export default function InfluencersPage() {
         </div>
 
         {/* Metric 4 */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -441,7 +478,7 @@ export default function InfluencersPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329]/90 border border-purple-500/30 p-3.5 sm:p-4 shadow-[0_4px_20px_rgba(0,0,0,0.3)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329]/90 border border-purple-500/30 p-3.5 sm:p-4 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search input with Clear Icon */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-purple-400/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -515,7 +552,7 @@ export default function InfluencersPage() {
       <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
         <div>
           Showing <span className="font-semibold text-slate-900 dark:text-white">{filteredInfluencers.length}</span> of{' '}
-          <span className="font-semibold text-slate-900 dark:text-white">{influencers.length}</span> creators
+          <span className="font-semibold text-slate-900 dark:text-white">{totalItems || influencers.length}</span> creators
         </div>
       </div>
 
@@ -540,97 +577,249 @@ export default function InfluencersPage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
-          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
-            <table className="w-full min-w-[780px] lg:min-w-0 lg:table-fixed text-left text-xs">
+        <div className="rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] overflow-visible">
+          {/* Desktop & Tablet Responsive Table (no horizontal scrolling) */}
+          <div className="hidden md:block w-full">
+            <table className="w-full table-fixed text-left text-xs">
               <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
                 <tr>
-                  <th className="py-3 pl-4 pr-2.5 whitespace-nowrap">Creator</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Category &amp; Region</th>
-                  <th className="py-3 px-2 w-[88px] whitespace-nowrap">Followers</th>
-                  <th className="py-3 px-2 w-[82px] whitespace-nowrap">Eng. Rate</th>
-                  <th className="py-3 px-2 w-[110px] whitespace-nowrap">Revenue</th>
-                  <th className="py-3 px-2 w-[124px] whitespace-nowrap">Status</th>
-                  <th className="py-3 pl-2 pr-4 w-[112px] text-right whitespace-nowrap">Contact</th>
+                  <th className="py-3 pl-4 pr-2 w-[26%] whitespace-nowrap">Creator</th>
+                  <th className="py-3 px-2 w-[22%] whitespace-nowrap">Category &amp; Region</th>
+                  <th className="py-3 px-2 w-[10%] whitespace-nowrap">Followers</th>
+                  <th className="py-3 px-2 w-[10%] whitespace-nowrap">Eng. Rate</th>
+                  <th className="py-3 px-2 w-[11%] whitespace-nowrap">Revenue</th>
+                  <th className="py-3 px-2 w-[13%] whitespace-nowrap">Status</th>
+                  <th className="py-3 pl-2 pr-4 w-[8%] text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06] text-slate-700 dark:text-slate-300">
-                {paginatedInfluencers.map((creator) => (
-                  <tr
-                    key={creator.id}
-                    onClick={() => setSelectedCreator(creator)}
-                    className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition cursor-pointer group"
-                  >
-                    {/* Creator Name, Handle & Platform */}
-                    <td className="py-3 pl-4 pr-2.5">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white text-sm font-bold shrink-0 border border-purple-400/40 shadow-sm">
-                          {creator.name.charAt(0).toUpperCase()}
-                          <div className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow">
-                            {getPlatformIcon(creator.platform)}
+                {paginatedInfluencers.map((creator, rowIdx) => {
+                  const openMenuUp = rowIdx >= paginatedInfluencers.length - 2 && paginatedInfluencers.length > 2;
+                  const menuOpen = openMenuId === creator.id;
+                  const cleanPhone = (creator.contactPhone || '').replace(/[^0-9]/g, '');
+
+                  return (
+                    <tr
+                      key={creator.id}
+                      onClick={() => setSelectedCreator(creator)}
+                      className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition cursor-pointer group"
+                    >
+                      {/* Creator Name, Handle & Platform */}
+                      <td className="py-3 pl-4 pr-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white text-sm font-bold shrink-0 border border-purple-400/40 shadow-sm">
+                            {creator.name.charAt(0).toUpperCase()}
+                            <div className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow">
+                              {getPlatformIcon(creator.platform)}
+                            </div>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
+                              {creator.name}
+                            </div>
+                            <div className="text-[11px] font-mono text-purple-700/90 dark:text-purple-300/80 truncate">
+                              {creator.handle}
+                            </div>
                           </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
-                            {creator.name}
-                          </div>
-                          <div className="text-[11px] font-mono text-purple-700/90 dark:text-purple-300/80 truncate">
-                            {creator.handle}
+                      </td>
+
+                      {/* Category & Location */}
+                      <td className="py-3 px-2">
+                        <div className="space-y-1 min-w-0">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium max-w-full">
+                            <Tag className="w-2.5 h-2.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                            <span className="truncate">{creator.category}</span>
+                          </span>
+                          <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            <MapPin className="w-3 h-3 text-purple-400/80 shrink-0" />
+                            <span className="truncate">{creator.location}</span>
                           </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* Category & Location */}
-                    <td className="py-3 px-2.5">
-                      <div className="space-y-1 min-w-0">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium max-w-full">
-                          <Tag className="w-2.5 h-2.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                          <span className="truncate">{creator.category}</span>
-                        </span>
-                        <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          <MapPin className="w-3 h-3 text-purple-400/80 shrink-0" />
-                          <span className="truncate">{creator.location}</span>
+                      {/* Followers */}
+                      <td className="py-3 px-2 font-mono font-semibold text-slate-900 dark:text-white truncate">
+                        {creator.followers}
+                      </td>
+
+                      {/* Engagement Rate */}
+                      <td className="py-3 px-2 font-mono font-semibold text-emerald-600 dark:text-emerald-400 truncate">
+                        {creator.engagementRate}
+                      </td>
+
+                      {/* Revenue & Deals */}
+                      <td className="py-3 px-2">
+                        <div className="font-mono font-semibold text-purple-700 dark:text-purple-300 truncate">
+                          {creator.revenueGenerated}
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          {creator.dealsClosed} deals
+                        </div>
+                      </td>
+
+                      {/* Status Dropdown */}
+                      <td className="py-3 px-2" onClick={(e) => e.stopPropagation()}>
+                        <div className="relative inline-block max-w-full">
+                          <select
+                            value={creator.status}
+                            onChange={(e) =>
+                              handleStatusChange(creator.id, e.target.value as InfluencerRecord['status'])
+                            }
+                            className={`appearance-none max-w-full text-[10px] font-semibold uppercase tracking-wider pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer transition-all ${
+                              creator.status === 'Active'
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
+                                : creator.status === 'Negotiation'
+                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 hover:bg-amber-500/25'
+                                : creator.status === 'Outreach'
+                                ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40 hover:bg-purple-500/25'
+                                : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40 hover:bg-sky-500/25'
+                            }`}
+                          >
+                            <option value="Active" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Active</option>
+                            <option value="Negotiation" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Negotiation</option>
+                            <option value="Outreach" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Outreach</option>
+                            <option value="Completed" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Completed</option>
+                          </select>
+                          <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+                      </td>
+
+                      {/* 3-Dot Actions Menu (Email, WhatsApp, Call, Edit, Delete) */}
+                      <td className="py-3 pl-2 pr-4 text-right relative" onClick={(e) => e.stopPropagation()}>
+                        <div className="relative inline-flex justify-end">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuId(menuOpen ? null : creator.id);
+                            }}
+                            aria-label="Creator actions"
+                            className={`p-2 rounded-xl border transition cursor-pointer ${
+                              menuOpen
+                                ? 'bg-purple-500/15 border-purple-500/40 text-purple-700 dark:text-purple-300'
+                                : 'bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+
+                          {menuOpen && (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className={`absolute right-0 z-40 w-44 rounded-2xl bg-white dark:bg-[#0c162d] border border-purple-500/30 shadow-2xl dark:shadow-[0_12px_32px_rgba(0,0,0,0.75)] py-1.5 text-left ${
+                                openMenuUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+                              }`}
+                            >
+                              <a
+                                href={`mailto:${creator.contactEmail}`}
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(creator.contactEmail).catch(() => {});
+                                  showToast(`Email copied: ${creator.contactEmail}`);
+                                  setOpenMenuId(null);
+                                }}
+                                className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-white/[0.06] transition"
+                              >
+                                <Mail className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Email Creator</span>
+                              </a>
+                              <a
+                                href={`https://wa.me/${cleanPhone}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={() => setOpenMenuId(null)}
+                                className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 transition"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>WhatsApp</span>
+                              </a>
+                              <a
+                                href={`tel:${cleanPhone}`}
+                                onClick={() => setOpenMenuId(null)}
+                                className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 transition"
+                              >
+                                <Phone className="w-3.5 h-3.5" />
+                                <span>Call</span>
+                              </a>
+
+                              <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(creator)}
+                                className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-500/10 transition cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                <span>Edit</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  setDeleteConfirmCreator(creator);
+                                }}
+                                className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Responsive List View (zero horizontal overflow) */}
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-white/[0.08]">
+            {paginatedInfluencers.map((creator, rowIdx) => {
+              const openMenuUp = rowIdx >= paginatedInfluencers.length - 2 && paginatedInfluencers.length > 2;
+              const menuOpen = openMenuId === creator.id;
+              const cleanPhone = (creator.contactPhone || '').replace(/[^0-9]/g, '');
+
+              return (
+                <div
+                  key={creator.id}
+                  onClick={() => setSelectedCreator(creator)}
+                  className="p-3.5 space-y-2.5 hover:bg-purple-50/40 dark:hover:bg-white/[0.03] transition cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] flex items-center justify-center text-white text-sm font-bold shrink-0 border border-purple-400/40">
+                        {creator.name.charAt(0).toUpperCase()}
+                        <div className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow">
+                          {getPlatformIcon(creator.platform)}
                         </div>
                       </div>
-                    </td>
-
-                    {/* Followers */}
-                    <td className="py-3 px-2 font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                      {creator.followers}
-                    </td>
-
-                    {/* Engagement Rate */}
-                    <td className="py-3 px-2 font-mono font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      {creator.engagementRate}
-                    </td>
-
-                    {/* Revenue & Deals */}
-                    <td className="py-3 px-2 whitespace-nowrap">
-                      <div className="font-mono font-semibold text-purple-700 dark:text-purple-300">
-                        {creator.revenueGenerated}
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                          {creator.name}
+                        </div>
+                        <div className="text-[11px] font-mono text-purple-700/90 dark:text-purple-300/80 truncate">
+                          {creator.handle}
+                        </div>
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {creator.dealsClosed} deals
-                      </div>
-                    </td>
+                    </div>
 
-                    {/* Status Dropdown */}
-                    <td className="py-3 px-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <div className="relative inline-block">
+                    <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <div className="relative">
                         <select
                           value={creator.status}
                           onChange={(e) =>
                             handleStatusChange(creator.id, e.target.value as InfluencerRecord['status'])
                           }
-                          className={`appearance-none text-[10px] font-semibold uppercase tracking-wider pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer transition-all ${
+                          className={`appearance-none text-[10px] font-semibold uppercase tracking-wider pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer ${
                             creator.status === 'Active'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
                               : creator.status === 'Negotiation'
-                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 hover:bg-amber-500/25'
+                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40'
                               : creator.status === 'Outreach'
-                              ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40 hover:bg-purple-500/25'
-                              : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40 hover:bg-sky-500/25'
+                              ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40'
+                              : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40'
                           }`}
                         >
                           <option value="Active" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Active</option>
@@ -640,41 +829,111 @@ export default function InfluencersPage() {
                         </select>
                         <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
-                    </td>
 
-                    {/* Contact Actions */}
-                    <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1.5">
-                        <a
-                          href={`mailto:${creator.contactEmail}`}
-                          onClick={() => {
-                            navigator.clipboard?.writeText(creator.contactEmail).catch(() => {});
-                            showToast(`Email copied: ${creator.contactEmail}`);
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenuId(menuOpen ? null : creator.id);
                           }}
-                          className="w-7.5 h-7.5 rounded-lg bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 transition"
+                          aria-label="Creator actions"
+                          className="p-1.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 cursor-pointer"
                         >
-                          <Mail className="w-3.5 h-3.5" />
-                        </a>
-                        <a
-                          href={`https://wa.me/${creator.contactPhone.replace(/[^0-9]/g, '')}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="w-7.5 h-7.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center transition"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                        </a>
-                        <a
-                          href={`tel:${creator.contactPhone.replace(/[^0-9]/g, '')}`}
-                          className="w-7.5 h-7.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25 flex items-center justify-center transition"
-                        >
-                          <Phone className="w-3.5 h-3.5" />
-                        </a>
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+
+                        {menuOpen && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className={`absolute right-0 z-40 w-44 rounded-2xl bg-white dark:bg-[#0c162d] border border-purple-500/30 shadow-2xl py-1.5 text-left ${
+                              openMenuUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+                            }`}
+                          >
+                            <a
+                              href={`mailto:${creator.contactEmail}`}
+                              onClick={() => {
+                                navigator.clipboard?.writeText(creator.contactEmail).catch(() => {});
+                                showToast(`Email copied: ${creator.contactEmail}`);
+                                setOpenMenuId(null);
+                              }}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-white/[0.06]"
+                            >
+                              <Mail className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                              <span>Email Creator</span>
+                            </a>
+                            <a
+                              href={`https://wa.me/${cleanPhone}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={() => setOpenMenuId(null)}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              <span>WhatsApp</span>
+                            </a>
+                            <a
+                              href={`tel:${cleanPhone}`}
+                              onClick={() => setOpenMenuId(null)}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/10"
+                            >
+                              <Phone className="w-3.5 h-3.5" />
+                              <span>Call</span>
+                            </a>
+                            <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(creator)}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-500/10 cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setDeleteConfirmCreator(creator);
+                              }}
+                              className="w-full px-3 py-2 flex items-center gap-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-medium">
+                      <Tag className="w-2.5 h-2.5" />
+                      <span>{creator.category}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-purple-400/80" />
+                      <span>{creator.location}</span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5">
+                      <div className="text-[9px] uppercase text-slate-500">Followers</div>
+                      <div className="font-mono font-semibold text-slate-900 dark:text-white">{creator.followers}</div>
+                    </div>
+                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5">
+                      <div className="text-[9px] uppercase text-slate-500">Eng. Rate</div>
+                      <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">{creator.engagementRate}</div>
+                    </div>
+                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5">
+                      <div className="text-[9px] uppercase text-slate-500">Revenue</div>
+                      <div className="font-mono font-semibold text-purple-700 dark:text-purple-300">{creator.revenueGenerated}</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -824,20 +1083,49 @@ export default function InfluencersPage() {
                 </a>
               </div>
 
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300">
-                <Award className="w-3 h-3 text-purple-400/80" />
-                <span>{selectedCreator.dealsClosed} deals closed</span>
-              </span>
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = selectedCreator;
+                    setSelectedCreator(null);
+                    openEditModal(target);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-sky-400 transition cursor-pointer"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = selectedCreator;
+                    setSelectedCreator(null);
+                    setDeleteConfirmCreator(target);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-600 dark:text-rose-400 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Delete</span>
+                </button>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                  <Award className="w-3 h-3 text-purple-400/80" />
+                  <span>{selectedCreator.dealsClosed} deals</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Add Influencer Modal */}
+      {/* Add / Edit Influencer Modal */}
       {modalOpen && (
         <div
           onClick={(e) => {
-            if (e.target === e.currentTarget) setModalOpen(false);
+            if (e.target === e.currentTarget) {
+              setModalOpen(false);
+              setEditingCreator(null);
+            }
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
         >
@@ -852,29 +1140,36 @@ export default function InfluencersPage() {
             <div className="relative z-10 flex items-start justify-between gap-3 mb-5 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 shadow-lg shadow-purple-950/50 flex items-center justify-center text-white shrink-0">
-                  <Plus className="w-5 h-5" />
+                  {editingCreator ? <Edit3 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                    Add Influencer Partner
+                    {editingCreator ? 'Edit Influencer Partner' : 'Add Influencer Partner'}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
-                    Record creator profile for regional marketing campaigns & affiliate tracking
+                    {editingCreator
+                      ? 'Update creator details, reach metrics and contact info'
+                      : 'Record creator profile for regional marketing campaigns & affiliate tracking'}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2">
+                {!editingCreator && (
+                  <button
+                    type="button"
+                    onClick={fillDemoData}
+                    className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-[11px] sm:text-xs font-medium transition cursor-pointer active:scale-95 whitespace-nowrap"
+                  >
+                    Auto-fill Sample
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={fillDemoData}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-[11px] sm:text-xs font-medium transition cursor-pointer active:scale-95 whitespace-nowrap"
-                >
-                  Auto-fill Sample
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => {
+                    setModalOpen(false);
+                    setEditingCreator(null);
+                  }}
                   className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer active:scale-95"
                   aria-label="Close modal"
                 >
@@ -1085,7 +1380,10 @@ export default function InfluencersPage() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => {
+                    setModalOpen(false);
+                    setEditingCreator(null);
+                  }}
                   className="px-5 py-2.5 rounded-full text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition font-medium cursor-pointer active:scale-95"
                 >
                   Cancel
@@ -1096,10 +1394,55 @@ export default function InfluencersPage() {
                   className="px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] transition border border-purple-400/40 shadow-lg shadow-purple-950/40 cursor-pointer flex items-center gap-2 active:scale-95"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Save Influencer</span>
+                  <span>{editingCreator ? 'Update Influencer' : 'Save Influencer'}</span>
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Creator Confirmation Modal */}
+      {deleteConfirmCreator && (
+        <div
+          onClick={() => setDeleteConfirmCreator(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#0B101D] border border-rose-500/30 p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Delete Creator?
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Remove <span className="font-semibold text-slate-800 dark:text-slate-200">{deleteConfirmCreator.name}</span> ({deleteConfirmCreator.handle}) permanently?
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmCreator(null)}
+                className="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-white/[0.1] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingId === deleteConfirmCreator.id}
+                onClick={() => handleDeleteInfluencer(deleteConfirmCreator)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-md cursor-pointer disabled:opacity-60"
+              >
+                {deletingId === deleteConfirmCreator.id ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
           </div>
         </div>
       )}

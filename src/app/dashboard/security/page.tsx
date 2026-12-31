@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { cachedAdminFetch, prefetchAdminFetch } from '@/lib/adminFetch';
+import { cachedAdminFetch, clearAdminFetchCache, prefetchAdminFetch } from '@/lib/adminFetch';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
   Shield,
@@ -29,6 +29,8 @@ export default function SecurityCenterPage() {
     totalAuditLogs: number;
     activeSessionsCount: number;
     twoFactorEnforcedRate: string;
+    twoFactorProtectedCount?: number;
+    totalAdminAccounts?: number;
     blockedAttemptsLast24h: number;
     blockedLoginIpsCount: number;
     threatLevel: string;
@@ -37,7 +39,8 @@ export default function SecurityCenterPage() {
 
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [severityFilter, setSeverityFilter] = useState('ALL');
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [loadingSecurity, setLoadingSecurity] = useState(true);
 
   // Password change state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -59,7 +62,7 @@ export default function SecurityCenterPage() {
     setCurrentPage(1);
   }, [categoryFilter, severityFilter]);
 
-  const fetchSecurityData = async () => {
+  const fetchSecurityData = async (forceRefresh = false) => {
     try {
       const params = new URLSearchParams({
         page: String(currentPage),
@@ -68,13 +71,20 @@ export default function SecurityCenterPage() {
       if (categoryFilter !== 'ALL') params.set('category', categoryFilter);
       if (severityFilter !== 'ALL') params.set('severity', severityFilter);
 
-      const data = await cachedAdminFetch<any>(`/api/admin/security?${params.toString()}`, 30000);
+      const url = `/api/admin/security?${params.toString()}`;
+      if (forceRefresh) {
+        clearAdminFetchCache('/api/admin/security');
+      }
+      const data = await cachedAdminFetch<any>(url, forceRefresh ? 0 : 30000);
       if (data) {
         setAuditLogs(data.auditLogs || []);
         const totalVal = typeof data.totalLogs === 'number' ? data.totalLogs : (data.auditLogs || []).length;
         setTotalLogs(totalVal);
         setSecurityStats(data.securityStats || null);
         setBlockedLoginIps(data.blockedLoginIps || []);
+        if (typeof data.currentAdmin2FA === 'boolean') {
+          setTwoFactorEnabled(data.currentAdmin2FA);
+        }
         if (currentPage * PAGE_SIZE < totalVal) {
           const nextParams = new URLSearchParams(params);
           nextParams.set('page', String(currentPage + 1));
@@ -83,6 +93,8 @@ export default function SecurityCenterPage() {
       }
     } catch {
       // ignore
+    } finally {
+      setLoadingSecurity(false);
     }
   };
 
@@ -101,7 +113,7 @@ export default function SecurityCenterPage() {
       if (res.ok) {
         setTwoFactorEnabled(nextState);
         setToastMessage(`Two-Factor Authentication ${nextState ? 'Activated' : 'Deactivated'}`);
-        fetchSecurityData();
+        await fetchSecurityData(true);
         setTimeout(() => setToastMessage(null), 3000);
       }
     } catch {
@@ -118,11 +130,15 @@ export default function SecurityCenterPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'block_ip', ipToBlock })
       });
+      const data = await res.json().catch(() => null);
       if (res.ok) {
         setToastMessage(`IP ${ipToBlock} blocked from admin sign-in`);
         setIpToBlock('');
-        fetchSecurityData();
+        await fetchSecurityData(true);
         setTimeout(() => setToastMessage(null), 3000);
+      } else if (data?.error) {
+        setToastMessage(data.error);
+        setTimeout(() => setToastMessage(null), 3500);
       }
     } catch {
       // ignore
@@ -138,7 +154,7 @@ export default function SecurityCenterPage() {
       });
       if (res.ok) {
         setToastMessage(`Sign-in block removed for ${ip}`);
-        fetchSecurityData();
+        await fetchSecurityData(true);
         setTimeout(() => setToastMessage(null), 3000);
       }
     } catch {
@@ -170,7 +186,7 @@ export default function SecurityCenterPage() {
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
-        fetchSecurityData();
+        await fetchSecurityData(true);
       }
     } catch {
       setPasswordError('Network error while updating password.');
@@ -256,12 +272,12 @@ export default function SecurityCenterPage() {
           title="Admin Login Blocks"
           value={String(securityStats?.blockedLoginIpsCount ?? 0)}
           icon={Lock}
-          description="In-process sign-in blocklist"
+          description="MongoDB persisted IP blocklist"
           accentColor="brand"
         />
         <StatsCard
           title="Threat Level"
-          value={securityStats?.threatLevel || 'Monitor'}
+          value={securityStats?.threatLevel || 'Healthy'}
           icon={AlertTriangle}
           description="Based on recent audit events"
           accentColor="blue"
@@ -277,7 +293,11 @@ export default function SecurityCenterPage() {
           title="2FA Enforcement"
           value={securityStats?.twoFactorEnforcedRate || '0%'}
           icon={KeyRound}
-          description="Admin accounts protected"
+          description={
+            typeof securityStats?.totalAdminAccounts === 'number'
+              ? `${securityStats.twoFactorProtectedCount ?? 0} of ${securityStats.totalAdminAccounts} admins protected`
+              : 'Admin accounts protected'
+          }
           accentColor="green"
         />
       </div>
@@ -302,13 +322,14 @@ export default function SecurityCenterPage() {
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Status:{' '}
                     <span className={twoFactorEnabled ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-amber-600 dark:text-amber-400 font-medium'}>
-                      {twoFactorEnabled ? 'Enabled & Required' : 'Disabled'}
+                      {loadingSecurity ? 'Checking...' : twoFactorEnabled ? 'Enabled & Required' : 'Disabled'}
                     </span>
                   </span>
                 </div>
                 <button
                   onClick={handleToggle2FA}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition shrink-0 self-start sm:self-auto cursor-pointer ${
+                  disabled={loadingSecurity}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition shrink-0 self-start sm:self-auto cursor-pointer disabled:opacity-50 ${
                     twoFactorEnabled
                       ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
                       : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
@@ -319,8 +340,8 @@ export default function SecurityCenterPage() {
               </div>
 
               <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/80 dark:border-white/5 space-y-1">
-                {process.env.NODE_ENV !== 'production' && <div>• Development OTP code: <code className="text-emerald-600 dark:text-emerald-400 font-medium font-mono">654321</code></div>}
-                <div>• This scaffold uses a fixed code; connect a real TOTP or OTP provider before production.</div>
+                <div>• Persistence: 2FA status &amp; admin login locks are synced with MongoDB.</div>
+                <div>• Login OTP check activates automatically on sign-in when 2FA is enabled.</div>
                 <div>• Login rate limit: 5 failed attempts locks the key for 15 minutes.</div>
               </div>
             </div>
@@ -355,7 +376,7 @@ export default function SecurityCenterPage() {
                     <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 cursor-pointer">Unblock</button>
                   </div>
                 ))}
-                <p className="text-[10px] text-slate-500 dark:text-slate-400">Blocks apply to admin sign-in only and reset when the server restarts.</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">Blocks apply to admin sign-in only and persist in MongoDB.</p>
               </div>
             )}
           </div>

@@ -29,80 +29,6 @@ interface ExtendedNotification extends SystemNotification {
   pinned?: boolean;
 }
 
-const INITIAL_NOTIFICATIONS: ExtendedNotification[] = [
-  {
-    id: 'notif-1',
-    title: 'High AI Token Spike Detected',
-    message:
-      'WhatsApp Automated Sales & Chat Bot generated 34,120 API requests in the last 4 hours, crossing 85% of standard peak thresholds.',
-    type: 'warning',
-    category: 'AI Engine',
-    timestamp: '10 minutes ago',
-    read: false,
-    pinned: false,
-    actionUrl: '/dashboard/ai-content'
-  },
-  {
-    id: 'notif-2',
-    title: 'New Pro Plus Annual Subscription Activated',
-    message:
-      'Rajdhani Saree Mandir (Surat) upgraded to Pro Plus Annual Plan (₹28,790) via Razorpay UPI.',
-    type: 'success',
-    category: 'Billing',
-    timestamp: '28 minutes ago',
-    read: false,
-    pinned: false,
-    actionUrl: '/dashboard/billing'
-  },
-  {
-    id: 'notif-3',
-    title: 'Blocked IP from Admin Sign-in Attempt',
-    message:
-      'Firewall automatically blocked IP 185.220.101.5 (Tor Exit Node) after 5 repeated invalid 2FA attempts.',
-    type: 'alert',
-    category: 'Security',
-    timestamp: '1 hour ago',
-    read: false,
-    pinned: false,
-    actionUrl: '/dashboard/security'
-  },
-  {
-    id: 'notif-4',
-    title: '4 High-Intent Leads Received',
-    message:
-      'New merchant inquiries received from Delhi, Jaipur and Mumbai requesting custom DhandaGrow WhatsApp CRM onboarding.',
-    type: 'info',
-    category: 'Leads',
-    timestamp: '2 hours ago',
-    read: true,
-    pinned: false,
-    actionUrl: '/dashboard/leads'
-  },
-  {
-    id: 'notif-5',
-    title: 'Meta Ad Campaign Performance Milestone',
-    message:
-      'Weekend Monsoon Combo 40% Off campaign crossed 45,600 reach with 412 verified retail conversions.',
-    type: 'success',
-    category: 'Campaigns',
-    timestamp: '5 hours ago',
-    read: true,
-    pinned: false,
-    actionUrl: '/dashboard/campaigns'
-  },
-  {
-    id: 'notif-6',
-    title: 'Automated Database Backup Completed',
-    message:
-      'Nightly incremental backup of all 1,840 merchant profiles and transaction ledgers encrypted and synced to cold storage.',
-    type: 'info',
-    category: 'System',
-    timestamp: 'Yesterday at 04:00 AM',
-    read: true,
-    pinned: false
-  }
-];
-
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<ExtendedNotification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -245,21 +171,28 @@ export default function NotificationsPage() {
     };
   }, []);
 
-  const notifyHeaderRefresh = () => {
+  const notifyHeaderRefresh = async () => {
+    const { clearAdminFetchCache } = await import('@/lib/adminFetch');
+    clearAdminFetchCache('/api/admin/notifications');
     window.dispatchEvent(new Event('dhandagrow-notifications-updated'));
   };
 
   const markAsRead = async (id: string) => {
+    const target = notifications.find((n) => n.id === id);
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    if (target && !target.read) {
+      setApiUnreadCount((c) => (typeof c === 'number' ? Math.max(0, c - 1) : c));
+    }
     showToast('Notification marked as read');
     await fetch('/api/admin/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'markRead', id })
     }).catch(() => {});
-    notifyHeaderRefresh();
+    await notifyHeaderRefresh();
+    fetchNotifications();
   };
 
   const togglePin = async (id: string) => {
@@ -271,27 +204,39 @@ export default function NotificationsPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'togglePin', id })
     }).catch(() => {});
-    notifyHeaderRefresh();
+    await notifyHeaderRefresh();
+    fetchNotifications();
   };
 
   const markAllAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setApiUnreadCount(0);
     showToast('All notifications marked as read');
     await fetch('/api/admin/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'markAllRead' })
     }).catch(() => {});
-    notifyHeaderRefresh();
+    await notifyHeaderRefresh();
+    fetchNotifications();
   };
 
   const deleteNotification = async (id: string) => {
+    const target = notifications.find((n) => n.id === id);
     setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setApiTotalCount((c) => (typeof c === 'number' ? Math.max(0, c - 1) : c));
+    if (target && !target.read) {
+      setApiUnreadCount((c) => (typeof c === 'number' ? Math.max(0, c - 1) : c));
+    }
+    if (target && target.category.toLowerCase() === 'security') {
+      setApiSecurityCount((c) => (typeof c === 'number' ? Math.max(0, c - 1) : c));
+    }
     showToast('Notification removed');
     await fetch(`/api/admin/notifications?id=${encodeURIComponent(id)}`, {
       method: 'DELETE'
     }).catch(() => {});
-    notifyHeaderRefresh();
+    await notifyHeaderRefresh();
+    fetchNotifications();
   };
 
   const clearAllRead = async () => {
@@ -301,7 +246,8 @@ export default function NotificationsPage() {
     await fetch('/api/admin/notifications?clearRead=true', {
       method: 'DELETE'
     }).catch(() => {});
-    notifyHeaderRefresh();
+    await notifyHeaderRefresh();
+    fetchNotifications();
   };
 
   // Metrics

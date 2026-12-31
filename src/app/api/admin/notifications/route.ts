@@ -6,86 +6,6 @@ import { fetchFromBackend } from '@/lib/suAiBackend';
 
 export const dynamic = 'force-dynamic';
 
-const SEED_NOTIFICATIONS = [
-  {
-    id: 'notif-1',
-    title: 'High AI Token Spike Detected',
-    message:
-      'WhatsApp Automated Sales & Chat Bot generated 34,120 API requests in the last 4 hours, crossing 85% of standard peak thresholds.',
-    type: 'warning',
-    category: 'AI Engine',
-    timestamp: '10 minutes ago',
-    read: false,
-    pinned: false,
-    actionUrl: '/dashboard/ai-content',
-    createdAt: new Date(Date.now() - 10 * 60 * 1000)
-  },
-  {
-    id: 'notif-2',
-    title: 'New Pro Plus Annual Subscription Activated',
-    message:
-      'Rajdhani Saree Mandir (Surat) upgraded to Pro Plus Annual Plan (₹28,790) via Razorpay UPI.',
-    type: 'success',
-    category: 'Billing',
-    timestamp: '28 minutes ago',
-    read: false,
-    pinned: false,
-    actionUrl: '/dashboard/billing',
-    createdAt: new Date(Date.now() - 28 * 60 * 1000)
-  },
-  {
-    id: 'notif-3',
-    title: 'Blocked IP from Admin Sign-in Attempt',
-    message:
-      'Firewall automatically blocked IP 185.220.101.5 (Tor Exit Node) after 5 repeated invalid 2FA attempts.',
-    type: 'alert',
-    category: 'Security',
-    timestamp: '1 hour ago',
-    read: false,
-    pinned: false,
-    actionUrl: '/dashboard/security',
-    createdAt: new Date(Date.now() - 60 * 60 * 1000)
-  },
-  {
-    id: 'notif-4',
-    title: '4 High-Intent Leads Received',
-    message:
-      'New merchant inquiries received from Delhi, Jaipur and Mumbai requesting custom DhandaGrow WhatsApp CRM onboarding.',
-    type: 'info',
-    category: 'Leads',
-    timestamp: '2 hours ago',
-    read: true,
-    pinned: false,
-    actionUrl: '/dashboard/leads',
-    createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000)
-  },
-  {
-    id: 'notif-5',
-    title: 'Meta Ad Campaign Performance Milestone',
-    message:
-      'Weekend Monsoon Combo 40% Off campaign crossed 45,600 reach with 412 verified retail conversions.',
-    type: 'success',
-    category: 'Campaigns',
-    timestamp: '5 hours ago',
-    read: true,
-    pinned: false,
-    actionUrl: '/dashboard/campaigns',
-    createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000)
-  },
-  {
-    id: 'notif-6',
-    title: 'Automated Database Backup Completed',
-    message:
-      'Nightly incremental backup of all 1,840 merchant profiles and transaction ledgers encrypted and synced to cold storage.',
-    type: 'info',
-    category: 'System',
-    timestamp: 'Yesterday at 04:00 AM',
-    read: true,
-    pinned: false,
-    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
-  }
-];
-
 const DEFAULT_SETTINGS = {
   emailAlerts: true,
   criticalSpikePush: true,
@@ -113,18 +33,20 @@ export async function GET(request: NextRequest) {
     const mongoDb = await getMongoDb();
     if (!mongoDb) {
       return NextResponse.json({
-        notifications: SEED_NOTIFICATIONS,
+        notifications: [],
         settings: DEFAULT_SETTINGS,
-        unreadCount: SEED_NOTIFICATIONS.filter((n) => !n.read).length
+        unreadCount: 0,
+        totalCount: 0,
+        securityCount: 0,
+        total: 0,
+        page: 1,
+        limit: 8,
+        totalPages: 1
       });
     }
 
     const col = mongoDb.collection('admin_notifications');
-    let docs = await col.find({}).sort({ createdAt: -1 }).toArray();
-    if (docs.length === 0) {
-      await col.insertMany(SEED_NOTIFICATIONS);
-      docs = await col.find({}).sort({ createdAt: -1 }).toArray();
-    }
+    const docs = await col.find({}).sort({ createdAt: -1 }).limit(200).toArray();
 
     const settingsDoc = await mongoDb
       .collection('admin_notification_settings')
@@ -132,7 +54,7 @@ export async function GET(request: NextRequest) {
 
     const mergedSettings = { ...DEFAULT_SETTINGS, ...(settingsDoc?.settings || {}) };
 
-    const notifications = docs
+    const allEnabledNotifications = docs
       .map((d: any) => ({
         id: String(d.id || d._id),
         title: d.title,
@@ -140,16 +62,67 @@ export async function GET(request: NextRequest) {
         type: d.type || 'info',
         category: d.category || 'System',
         timestamp: d.createdAt ? formatRelativeTime(d.createdAt) : d.timestamp || 'Just now',
+        createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : undefined,
         read: Boolean(d.read),
         pinned: Boolean(d.pinned),
         actionUrl: d.actionUrl || undefined
       }))
       .filter((n) => isNotificationCategoryEnabled(n.category, mergedSettings));
 
+    const unreadCount = allEnabledNotifications.filter((n) => !n.read).length;
+    const securityCount = allEnabledNotifications.filter(
+      (n) => String(n.category || '').toLowerCase() === 'security'
+    ).length;
+    const totalCount = allEnabledNotifications.length;
+
+    const category = url.searchParams.get('category');
+    const search = url.searchParams.get('search')?.trim().toLowerCase() || '';
+    const pageParam = url.searchParams.get('page');
+    const limitParam = url.searchParams.get('limit');
+
+    let filtered = [...allEnabledNotifications].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+    if (category && category !== 'all') {
+      if (category === 'unread') {
+        filtered = filtered.filter((n) => !n.read);
+      } else {
+        filtered = filtered.filter(
+          (n) => String(n.category || '').toLowerCase() === category.toLowerCase()
+        );
+      }
+    }
+    if (search) {
+      filtered = filtered.filter(
+        (n) =>
+          String(n.title || '').toLowerCase().includes(search) ||
+          String(n.message || '').toLowerCase().includes(search) ||
+          String(n.category || '').toLowerCase().includes(search)
+      );
+    }
+
+    const total = filtered.length;
+    let paged = filtered;
+    let safePage = 1;
+    let limit = total || 8;
+    let totalPages = 1;
+    if (pageParam || limitParam) {
+      const p = Math.max(1, Number(pageParam || 1));
+      limit = Math.max(1, Math.min(200, Number(limitParam || 8)));
+      totalPages = Math.max(1, Math.ceil(total / limit));
+      safePage = Math.min(p, totalPages);
+      const start = (safePage - 1) * limit;
+      paged = filtered.slice(start, start + limit);
+    }
+
     return NextResponse.json({
-      notifications,
+      notifications: paged,
       settings: mergedSettings,
-      unreadCount: notifications.filter((n) => !n.read).length
+      unreadCount,
+      totalCount,
+      securityCount,
+      total,
+      page: safePage,
+      limit,
+      totalPages
     });
   } catch (err: any) {
     console.error('Error fetching notifications:', err);

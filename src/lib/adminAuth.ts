@@ -77,6 +77,21 @@ export async function authenticateAdminViaBackend(
           status: 403,
         };
       }
+      let dbTwoFactorEnabled: boolean | undefined;
+      try {
+        const mongoDb = await getMongoDb();
+        if (mongoDb) {
+          const userDoc = await mongoDb.collection('users').findOne(
+            { email: normalizedEmail },
+            { projection: { twoFactorEnabled: 1 } }
+          );
+          if (userDoc && typeof userDoc.twoFactorEnabled === 'boolean') {
+            dbTwoFactorEnabled = userDoc.twoFactorEnabled;
+          }
+        }
+      } catch {
+        // fallback to payload / local admin
+      }
       return {
         outcome: 'authenticated',
         admin: {
@@ -89,7 +104,9 @@ export async function authenticateAdminViaBackend(
           email: String(payload.user.email || normalizedEmail).toLowerCase(),
           role: 'SUPER_ADMIN',
           avatar: localAdmin?.avatar || DEFAULT_ADMIN_AVATAR,
-          twoFactorEnabled: Boolean(localAdmin?.twoFactorEnabled),
+          twoFactorEnabled: Boolean(
+            dbTwoFactorEnabled ?? payload.user.twoFactorEnabled ?? localAdmin?.twoFactorEnabled
+          ),
           status: 'active',
           source: 'su_ai_backend',
         },
@@ -150,7 +167,11 @@ export async function authenticateAdminViaBackend(
             email: String(userDoc.email || normalizedEmail).toLowerCase(),
             role: 'SUPER_ADMIN',
             avatar: userDoc.profileImageUrl || userDoc.image || localAdmin?.avatar || DEFAULT_ADMIN_AVATAR,
-            twoFactorEnabled: Boolean(localAdmin?.twoFactorEnabled),
+            twoFactorEnabled: Boolean(
+              typeof userDoc.twoFactorEnabled === 'boolean'
+                ? userDoc.twoFactorEnabled
+                : localAdmin?.twoFactorEnabled
+            ),
             status: 'active',
             source: 'mongodb',
           },
@@ -198,7 +219,11 @@ export async function resolveAuthenticatedAdmin(
             email: String(userDoc.email || payload.email).toLowerCase(),
             role: localAdmin?.role || mapAdminRole(payload.role),
             avatar: userDoc.profileImageUrl || userDoc.image || localAdmin?.avatar || DEFAULT_ADMIN_AVATAR,
-            twoFactorEnabled: Boolean(localAdmin?.twoFactorEnabled),
+            twoFactorEnabled: Boolean(
+              typeof userDoc.twoFactorEnabled === 'boolean'
+                ? userDoc.twoFactorEnabled
+                : localAdmin?.twoFactorEnabled
+            ),
             status: userDoc.status === 'suspended' || userDoc.is_active === false ? 'suspended' : 'active',
             createdAt: userDoc.created_at
               ? new Date(userDoc.created_at).toISOString()
@@ -258,4 +283,78 @@ export async function updateAdminPasswordEverywhere(
   if (localAdmin) {
     db.updateAdminPassword(localAdmin.id, newHash);
   }
+}
+
+export async function updateAdmin2FAEverywhere(
+  admin: AuthenticatedAdminRecord,
+  enabled: boolean
+): Promise<void> {
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const filter = ObjectId.isValid(admin.id)
+        ? { _id: new ObjectId(admin.id) }
+        : { email: admin.email.trim().toLowerCase() };
+      await mongoDb.collection('users').updateOne(filter, {
+        $set: {
+          twoFactorEnabled: Boolean(enabled),
+          updated_at: new Date(),
+        },
+      });
+    }
+  } catch (err) {
+    console.error('Failed to update admin 2FA in MongoDB:', err);
+  }
+
+  const localAdmin = db.findAdminById(admin.id) || db.findAdminByEmail(admin.email);
+  if (localAdmin) {
+    db.updateAdmin2FA(localAdmin.id, Boolean(enabled));
+  }
+}
+
+export async function listAdminsForSecurityOverview(): Promise<
+  {
+    id: string;
+    name: string;
+    email: string;
+    role: AdminRole;
+    twoFactorEnabled: boolean;
+    status: 'active' | 'suspended';
+  }[]
+> {
+  try {
+    const mongoDb = await getMongoDb();
+    if (mongoDb) {
+      const docs = await mongoDb
+        .collection('users')
+        .find(
+          { role: { $in: ['admin', 'super_admin', 'superadmin', 'administrator'] } },
+          { projection: { name: 1, fullName: 1, email: 1, role: 1, twoFactorEnabled: 1, status: 1, is_active: 1 } }
+        )
+        .limit(100)
+        .toArray();
+
+      if (docs.length > 0) {
+        return docs.map((u: any) => ({
+          id: String(u._id),
+          name: String(u.fullName || u.name || u.email || 'Admin'),
+          email: String(u.email || '').toLowerCase(),
+          role: mapAdminRole(u.role),
+          twoFactorEnabled: Boolean(u.twoFactorEnabled),
+          status: u.status === 'suspended' || u.is_active === false ? 'suspended' : 'active',
+        }));
+      }
+    }
+  } catch {
+    // Fallback to local seed admins
+  }
+
+  return db.getAllAdmins().map((a) => ({
+    id: a.id,
+    name: a.name,
+    email: a.email,
+    role: a.role,
+    twoFactorEnabled: a.twoFactorEnabled,
+    status: a.status,
+  }));
 }

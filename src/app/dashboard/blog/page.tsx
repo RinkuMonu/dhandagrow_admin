@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { cachedAdminFetch, prefetchAdminFetch } from '@/lib/adminFetch';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { cachedAdminFetch, clearAdminFetchCache, prefetchAdminFetch } from '@/lib/adminFetch';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
   FileText,
@@ -34,12 +34,16 @@ import {
   Radio,
   Users,
   MoreVertical,
+  Upload,
 } from 'lucide-react';
 import { BlogPost } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 
 const CATEGORIES = [
   'All',
+  'AI & Tech',
+  'Content Strategy',
+  'Analytics & AI',
   'AI Marketing',
   'Fashion & Retail',
   'Local SEO',
@@ -236,6 +240,9 @@ export default function BlogCMSPage() {
   });
 
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreviewError, setImagePreviewError] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -328,6 +335,7 @@ export default function BlogCMSPage() {
   // Open Edit Modal
   const handleOpenEdit = (post: BlogPost) => {
     setEditingPost(post);
+    setImagePreviewError(false);
     setFormData({
       title: post.title,
       slug: post.slug,
@@ -368,6 +376,7 @@ export default function BlogCMSPage() {
         });
 
         if (res.ok) {
+          clearAdminFetchCache('/api/admin/blog');
           showToast('Article updated successfully!');
           setShowAddModal(false);
           setEditingPost(null);
@@ -385,6 +394,7 @@ export default function BlogCMSPage() {
         });
 
         if (res.ok) {
+          clearAdminFetchCache('/api/admin/blog');
           showToast('New article published to CMS!');
           setShowAddModal(false);
           resetForm();
@@ -402,6 +412,7 @@ export default function BlogCMSPage() {
   };
 
   const resetForm = () => {
+    setImagePreviewError(false);
     setFormData({
       title: '',
       slug: '',
@@ -428,11 +439,13 @@ export default function BlogCMSPage() {
         method: 'PATCH'
       });
       if (res.ok) {
+        clearAdminFetchCache('/api/admin/blog');
         const data = await res.json();
         setPosts((prev) =>
           prev.map((p) => (p.id === post.id ? { ...p, published: data.published } : p))
         );
         showToast(`Article marked as ${data.published ? 'Published' : 'Draft'}`);
+        fetchPosts();
       }
     } catch (err) {
       console.error(err);
@@ -449,16 +462,45 @@ export default function BlogCMSPage() {
         method: 'DELETE'
       });
       if (res.ok) {
+        clearAdminFetchCache('/api/admin/blog');
         setPosts((prev) => prev.filter((p) => p.id !== deletingPostId));
         showToast('Article deleted successfully');
         setDeletingPostId(null);
         if (readingPost?.id === deletingPostId) {
           setReadingPost(null);
         }
+        fetchPosts();
       }
     } catch (err) {
       console.error(err);
       showToast('Failed to delete post');
+    }
+  };
+
+  const handleCoverImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/blog/upload', {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.url) {
+        showToast(data?.error || 'Failed to upload image');
+        return;
+      }
+      setImagePreviewError(false);
+      setFormData((prev) => ({ ...prev, cover_image: data.url }));
+      showToast('Cover image uploaded!');
+    } catch {
+      showToast('Failed to upload image');
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -855,7 +897,6 @@ export default function BlogCMSPage() {
                               ? 'bg-purple-50 dark:bg-purple-500/15 border-purple-400/50 text-purple-700 dark:text-purple-300'
                               : 'bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/15 border-slate-200/70 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                           }`}
-                          title="Actions"
                         >
                           <MoreVertical className="w-4 h-4" />
                         </button>
@@ -867,17 +908,6 @@ export default function BlogCMSPage() {
                               openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
                             } w-40 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-purple-500/35 shadow-xl py-1.5 z-50 text-left text-xs`}
                           >
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenActionId(null);
-                                setReadingPost(post);
-                              }}
-                              className="w-full px-3 py-2 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-500/15 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer font-medium"
-                            >
-                              <Eye className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                              <span>Preview</span>
-                            </button>
                             <button
                               type="button"
                               onClick={() => {
@@ -1003,32 +1033,81 @@ export default function BlogCMSPage() {
                 </div>
               </div>
 
-              {/* Cover Image URL + Preview */}
+              {/* Cover Image Upload + URL + Preview */}
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Cover Image URL
+                  Cover Image (Upload or URL)
                 </label>
-                <div className="flex gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleCoverImageUpload}
+                  className="hidden"
+                />
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
-                    type="url"
+                    type="text"
                     value={formData.cover_image}
-                    onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
-                    placeholder="https://images.unsplash.com/photo-..."
+                    onChange={(e) => {
+                      setImagePreviewError(false);
+                      setFormData({ ...formData, cover_image: e.target.value });
+                    }}
+                    placeholder="Upload image or paste URL (e.g. https://... or /blog/...)"
                     className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white text-xs outline-none"
                   />
+                  <button
+                    type="button"
+                    disabled={uploadingImage}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 disabled:opacity-60 shadow-sm shadow-purple-500/25"
+                  >
+                    <Upload className={`w-3.5 h-3.5 ${uploadingImage ? 'animate-bounce' : ''}`} />
+                    <span>{uploadingImage ? 'Uploading...' : 'Upload Image'}</span>
+                  </button>
                 </div>
-                {formData.cover_image && (
-                  <div className="mt-2 h-28 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/10 relative">
-                    <img
-                      src={formData.cover_image}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=400';
+
+                {formData.cover_image ? (
+                  <div className="mt-2.5 relative rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-100/70 dark:bg-white/[0.03]">
+                    {imagePreviewError ? (
+                      <div className="h-28 flex flex-col items-center justify-center gap-1.5 px-4 text-center">
+                        <ImageIcon className="w-5 h-5 text-slate-400" />
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Image preview unavailable. Upload an image file or paste a valid image URL.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="h-32 relative">
+                        <img
+                          src={formData.cover_image}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                          onError={() => setImagePreviewError(true)}
+                        />
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImagePreviewError(false);
+                        setFormData({ ...formData, cover_image: '' });
                       }}
-                    />
+                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white transition cursor-pointer"
+                      title="Remove cover image"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="mt-2 w-full py-4 px-4 rounded-xl border border-dashed border-slate-300 dark:border-white/15 hover:border-purple-500/60 bg-slate-50/70 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 flex items-center justify-center gap-2 text-xs transition cursor-pointer"
+                  >
+                    <ImageIcon className="w-4 h-4 shrink-0" />
+                    <span>{uploadingImage ? 'Uploading cover image...' : 'Click to choose a cover image from your computer (JPG, PNG, WebP)'}</span>
+                  </button>
                 )}
               </div>
 

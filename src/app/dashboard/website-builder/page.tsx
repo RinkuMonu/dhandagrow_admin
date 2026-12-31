@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { PaginationBar } from '@/components/PaginationBar';
+import { GeneratedWebsiteRenderer, GeneratedWebsiteData } from '@/components/GeneratedWebsiteRenderer';
 import {
   Globe,
   Layout,
@@ -35,7 +36,8 @@ import {
   User,
   Zap,
   Tag,
-  MoreVertical
+  MoreVertical,
+  Loader2
 } from 'lucide-react';
 
 const SIGNATURE_GRADIENT = 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)';
@@ -56,6 +58,14 @@ export interface ClientWebsite {
   thumbnailUrl: string;
   isAvatarThumb?: boolean;
   pagesCount: number;
+  pageNames?: string[];
+  previewItems?: Array<{
+    title: string;
+    subtitle: string;
+    price: string;
+    tag: string;
+    imageUrl: string;
+  }>;
   monthlyVisitors: string;
   totalOrders: number;
   whatsAppNumber: string;
@@ -63,140 +73,6 @@ export interface ClientWebsite {
   createdAt: string;
   lastUpdated: string;
 }
-
-const INITIAL_WEBSITES: ClientWebsite[] = [
-  {
-    id: 'ws-101',
-    businessName: 'dmart.com',
-    userName: 'Radhakishan Damani',
-    userAvatar: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'DMart Ready Express Storefront',
-    tagline: 'Wholesale Savings on Daily Grocery & Staples',
-    subdomain: 'dmart-ready.dhandagrow.site',
-    customDomain: 'dmartready.com',
-    hasSSL: true,
-    industry: 'Retail & Grocery',
-    templateName: 'Vyapar Supermarket Pro',
-    themeColor: '#059669',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 8,
-    monthlyVisitors: '64.5K',
-    totalOrders: 10,
-    whatsAppNumber: '+91 98201 12345',
-    status: 'Live',
-    createdAt: '12 days ago',
-    lastUpdated: '1 hour ago'
-  },
-  {
-    id: 'ws-102',
-    businessName: 'organicfresh.com',
-    userName: 'Anita Patel',
-    userAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'Organic Fresh Storefront',
-    tagline: 'Farm-Fresh Certified Organic Fruits & Veggies',
-    subdomain: 'organic-fresh.dhandagrow.site',
-    hasSSL: true,
-    industry: 'Organic & Grocery',
-    templateName: 'GreenFresh Theme',
-    themeColor: '#10b981',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
-    isAvatarThumb: true,
-    pagesCount: 5,
-    monthlyVisitors: '21.2K',
-    totalOrders: 340,
-    whatsAppNumber: '+91 98791 22334',
-    status: 'Live',
-    createdAt: '18 days ago',
-    lastUpdated: '3 hours ago'
-  },
-  {
-    id: 'ws-103',
-    businessName: 'electrohub.com',
-    userName: 'Kabir Sen',
-    userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'Electro Hub Storefront',
-    tagline: 'Next-Gen Smartwatches, Audio & Gadgets',
-    subdomain: 'electro-hub.dhandagrow.site',
-    hasSSL: true,
-    industry: 'Electronics',
-    templateName: 'CyberStore V2',
-    themeColor: '#3b82f6',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 12,
-    monthlyVisitors: '0',
-    totalOrders: 0,
-    whatsAppNumber: '+91 98210 99887',
-    status: 'Deploying',
-    createdAt: '22 days ago',
-    lastUpdated: 'Just now'
-  },
-  {
-    id: 'ws-104',
-    businessName: 'royalsweets.com',
-    userName: 'Suresh Agrawal',
-    userAvatar: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'Royal Sweets & Pure Ghee Mithai Box',
-    tagline: 'Traditional Kaju Katli, Motichoor & Festive Hampers',
-    subdomain: 'royalsweets.dhandagrow.site',
-    customDomain: 'royalsweetsonline.com',
-    hasSSL: true,
-    industry: 'Food & Dining',
-    templateName: 'Artisan Sweets & Gourmet Catalog',
-    themeColor: '#f0449b',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 5,
-    monthlyVisitors: '24.9K',
-    totalOrders: 670,
-    whatsAppNumber: '+91 99112 33445',
-    status: 'Live',
-    createdAt: '1 month ago',
-    lastUpdated: '2 days ago'
-  },
-  {
-    id: 'ws-105',
-    businessName: 'urbanstep.com',
-    userName: 'Neha Gupta',
-    userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'Urban Step Streetwear & Sneaker Club',
-    tagline: 'Limited Edition High-Tops & Casual Footwear',
-    subdomain: 'urbanstep.dhandagrow.site',
-    customDomain: 'urbanstepfootwear.in',
-    hasSSL: true,
-    industry: 'Fashion & Apparel',
-    templateName: 'Modern Streetwear Store',
-    themeColor: '#fc9a5d',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 4,
-    monthlyVisitors: '11.8K',
-    totalOrders: 185,
-    whatsAppNumber: '+91 98101 55667',
-    status: 'Draft',
-    createdAt: '3 days ago',
-    lastUpdated: 'Yesterday'
-  },
-  {
-    id: 'ws-106',
-    businessName: 'modernliving.com',
-    userName: 'Amit Sharma',
-    userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    storeTitle: 'Modern Living Teak Furnishings',
-    tagline: 'Handcrafted Solid Wood Living & Bedroom Decor',
-    subdomain: 'modernliving.dhandagrow.site',
-    customDomain: 'modernlivinginteriors.in',
-    hasSSL: true,
-    industry: 'Services',
-    templateName: 'Minimalist Interior & Living Catalog',
-    themeColor: '#0284c7',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80',
-    pagesCount: 6,
-    monthlyVisitors: '9.2K',
-    totalOrders: 64,
-    whatsAppNumber: '+91 98330 44556',
-    status: 'Live',
-    createdAt: '2 months ago',
-    lastUpdated: '5 days ago'
-  }
-];
 
 export default function WebsiteBuilderManagementPage() {
   const [websites, setWebsites] = useState<ClientWebsite[]>([]);
@@ -206,9 +82,29 @@ export default function WebsiteBuilderManagementPage() {
   const [industryFilter, setIndustryFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
 
-  // Preview State (multi-device preview drawer)
+  // Preview State (multi-device preview drawer + live full project fetch)
   const [previewingSite, setPreviewingSite] = useState<ClientWebsite | null>(null);
+  const [previewFullSite, setPreviewFullSite] = useState<GeneratedWebsiteData | null>(null);
+  const [previewLoading, setPreviewLoading] = useState<boolean>(false);
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+
+  const openSitePreview = async (site: ClientWebsite) => {
+    setPreviewingSite(site);
+    setPreviewFullSite(null);
+    setPreviewLoading(true);
+    setOpenActionMenu(null);
+    try {
+      const res = await fetch(`/api/admin/website-builder?id=${encodeURIComponent(site.id)}`);
+      const json = await res.json();
+      if (res.ok && json?.site) {
+        setPreviewFullSite(json.site);
+      }
+    } catch {
+      // Fallback handled in render below
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
 
   // Edit Modal State
   const [editingSite, setEditingSite] = useState<ClientWebsite | null>(null);
@@ -251,7 +147,17 @@ export default function WebsiteBuilderManagementPage() {
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [totalItems, setTotalItems] = useState(0);
-  const [apiStats, setApiStats] = useState<{ totalWebsites: number; liveCount: number; sslCount: number; totalOrders: number } | null>(null);
+  const [apiStats, setApiStats] = useState<{
+    totalWebsites: number;
+    liveCount: number;
+    draftCount?: number;
+    customDomainCount?: number;
+    sslCount: number;
+    totalOrders: number;
+    totalTraffic?: string;
+    recent30dCount?: number;
+    industries?: string[];
+  } | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 8;
@@ -308,15 +214,25 @@ export default function WebsiteBuilderManagementPage() {
   // Server-paginated Websites
   const filteredWebsites = websites;
 
-  // Unique Industries
+  // Unique Industries (prefer live full-DB list)
   const allIndustries = useMemo(() => {
+    if (apiStats?.industries && apiStats.industries.length > 0) {
+      return apiStats.industries;
+    }
     return Array.from(new Set(websites.map((w) => w.industry)));
-  }, [websites]);
+  }, [apiStats, websites]);
 
   // KPIs
   const totalCount = apiStats?.totalWebsites ?? totalItems;
   const liveCount = apiStats?.liveCount ?? websites.filter((w) => w.status === 'Live').length;
-  const customDomainCount = websites.filter((w) => Boolean(w.customDomain)).length;
+  const draftCount = apiStats?.draftCount ?? websites.filter((w) => w.status === 'Draft').length;
+  const customDomainCount =
+    apiStats?.customDomainCount ?? websites.filter((w) => Boolean(w.customDomain)).length;
+  const sslCount = apiStats?.sslCount ?? websites.filter((w) => w.hasSSL).length;
+  const totalTraffic = apiStats?.totalTraffic ?? '0';
+  const recent30dCount = apiStats?.recent30dCount ?? 0;
+  const totalOrdersCount = apiStats?.totalOrders ?? websites.reduce((s, w) => s + (w.totalOrders || 0), 0);
+  const liveRate = totalCount > 0 ? Math.round((liveCount / totalCount) * 1000) / 10 : 0;
 
   // Handle Save Edit
   const handleSaveEdit = async (e: React.FormEvent) => {
@@ -389,6 +305,18 @@ export default function WebsiteBuilderManagementPage() {
     }
 
     setWebsites((prev) => [createdSite, ...prev]);
+    setTotalItems((prev) => prev + 1);
+    setApiStats((prev) =>
+      prev
+        ? {
+            ...prev,
+            totalWebsites: prev.totalWebsites + 1,
+            liveCount: createdSite.status === 'Live' ? prev.liveCount + 1 : prev.liveCount,
+            draftCount: createdSite.status === 'Draft' ? (prev.draftCount ?? 0) + 1 : prev.draftCount,
+            recent30dCount: (prev.recent30dCount ?? 0) + 1,
+          }
+        : prev
+    );
     setIsDeployModalOpen(false);
     setDeployTitle('');
     setDeploySubdomain('');
@@ -405,6 +333,23 @@ export default function WebsiteBuilderManagementPage() {
       // optimistic fallback
     }
     setWebsites((prev) => prev.filter((w) => w.id !== id));
+    setTotalItems((prev) => Math.max(0, prev - 1));
+    if (site) {
+      setApiStats((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalWebsites: Math.max(0, prev.totalWebsites - 1),
+              liveCount: site.status === 'Live' ? Math.max(0, prev.liveCount - 1) : prev.liveCount,
+              draftCount:
+                site.status === 'Draft'
+                  ? Math.max(0, (prev.draftCount ?? 0) - 1)
+                  : prev.draftCount,
+              sslCount: site.hasSSL ? Math.max(0, prev.sslCount - 1) : prev.sslCount,
+            }
+          : prev
+      );
+    }
     setDeletingId(null);
     setToastMessage(`Removed website "${site?.storeTitle || 'store'}".`);
     setTimeout(() => setToastMessage(null), 3000);
@@ -462,7 +407,7 @@ export default function WebsiteBuilderManagementPage() {
 
           <div className="flex items-end justify-between gap-3">
             <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-none">
-              {websites.length}
+              {totalCount}
             </span>
             <svg className="w-20 sm:w-24 h-7 text-purple-600 dark:text-purple-400 shrink-0" viewBox="0 0 80 28" fill="none">
               <defs>
@@ -478,10 +423,10 @@ export default function WebsiteBuilderManagementPage() {
 
           <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
-              +12.5% This Month
+              +{recent30dCount} This Month
             </span>
             <span className="text-slate-500 dark:text-slate-400 truncate">
-              100% Responsive
+              {draftCount} Drafts
             </span>
           </div>
         </div>
@@ -515,10 +460,10 @@ export default function WebsiteBuilderManagementPage() {
 
           <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
             <span className="text-teal-600 dark:text-teal-400 font-semibold whitespace-nowrap">
-              98.98% Global Uptime
+              {liveRate}% Publish Rate
             </span>
             <span className="text-slate-500 dark:text-slate-400 truncate">
-              Active Edge
+              Active Storefronts
             </span>
           </div>
         </div>
@@ -552,7 +497,7 @@ export default function WebsiteBuilderManagementPage() {
 
           <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
             <span className="text-purple-700 dark:text-purple-300 font-semibold whitespace-nowrap">
-              Auto SSL &amp; DNS Verified
+              {sslCount}/{totalCount} SSL Secured
             </span>
             <span className="text-slate-500 dark:text-slate-400 truncate">
               TLS Enabled
@@ -573,7 +518,7 @@ export default function WebsiteBuilderManagementPage() {
 
           <div className="flex items-end justify-between gap-3">
             <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight leading-none">
-              184.2K
+              {totalTraffic}
             </span>
             <svg className="w-20 sm:w-24 h-7 text-amber-500 dark:text-[#fc9a5d] shrink-0" viewBox="0 0 80 28" fill="none">
               <defs>
@@ -589,7 +534,7 @@ export default function WebsiteBuilderManagementPage() {
 
           <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
             <span className="text-[#d96821] dark:text-[#fc9a5d] font-semibold whitespace-nowrap">
-              -18.4% This Month
+              {totalOrdersCount} Total Orders
             </span>
             <span className="text-slate-500 dark:text-slate-400 truncate">
               Monthly Visits
@@ -635,7 +580,11 @@ export default function WebsiteBuilderManagementPage() {
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                 >
-                  {t === 'All' ? `All Stores (${websites.length})` : t === 'Live' ? `Live (${liveCount})` : 'Drafts'}
+                  {t === 'All'
+                    ? `All Stores (${totalCount})`
+                    : t === 'Live'
+                    ? `Live (${liveCount})`
+                    : `Drafts (${draftCount})`}
                 </button>
               );
             })}
@@ -682,17 +631,17 @@ export default function WebsiteBuilderManagementPage() {
 
       {/* Client Websites Directory Table */}
       <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0c1222] border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl">
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar w-full">
-          <table className="min-w-[740px] lg:min-w-0 lg:table-fixed w-full text-left text-xs border-collapse">
+        <div className="hidden md:block w-full">
+          <table className="w-full table-fixed text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#080d19]/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                <th className="py-3.5 pl-4 pr-2.5 whitespace-nowrap">Storefront</th>
+                <th className="py-3.5 pl-4 pr-2.5 w-[24%] whitespace-nowrap">Storefront</th>
                 <th className="py-3.5 px-2.5 w-[15%] whitespace-nowrap">Merchant</th>
-                <th className="py-3.5 px-2.5 whitespace-nowrap">Domain &amp; SSL</th>
+                <th className="py-3.5 px-2.5 w-[19%] whitespace-nowrap">Domain &amp; SSL</th>
                 <th className="py-3.5 px-2.5 w-[16%] whitespace-nowrap">Template</th>
-                <th className="py-3.5 px-2.5 w-[11%] whitespace-nowrap">Traffic</th>
-                <th className="py-3.5 px-2.5 w-[106px] whitespace-nowrap">Status</th>
-                <th className="py-3.5 pl-2 pr-4 w-[78px] text-right whitespace-nowrap">Actions</th>
+                <th className="py-3.5 px-2.5 w-[10%] whitespace-nowrap">Traffic</th>
+                <th className="py-3.5 px-2.5 w-[98px] whitespace-nowrap">Status</th>
+                <th className="py-3.5 pl-2 pr-4 w-[68px] text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
@@ -700,10 +649,7 @@ export default function WebsiteBuilderManagementPage() {
                 return (
                   <tr
                     key={site.id}
-                    onClick={() => {
-                      setPreviewingSite(site);
-                      setOpenActionMenu(null);
-                    }}
+                    onClick={() => openSitePreview(site)}
                     className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition-colors group cursor-pointer"
                   >
                     {/* Storefront & Thumbnail */}
@@ -918,6 +864,92 @@ export default function WebsiteBuilderManagementPage() {
           </table>
         </div>
 
+        {/* Mobile Card View (< md) - Zero Horizontal Scroll */}
+        <div className="md:hidden divide-y divide-slate-200 dark:divide-white/[0.06]">
+          {paginatedWebsites.map((site) => (
+            <div
+              key={site.id}
+              onClick={() => openSitePreview(site)}
+              className="p-3.5 space-y-2.5 hover:bg-purple-50/40 dark:hover:bg-white/[0.03] transition cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="relative w-11 h-9 rounded-lg overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#08101e]">
+                    <Image
+                      src={site.thumbnailUrl}
+                      alt={site.storeTitle}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                      {site.storeTitle}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {site.businessName} • {site.industry}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                      site.status === 'Live'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                        : site.status === 'Deploying'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30'
+                        : 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30'
+                    }`}
+                  >
+                    {site.status}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (openActionMenu?.site.id === site.id) {
+                        setOpenActionMenu(null);
+                        return;
+                      }
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const menuWidth = 180;
+                      const openUp = window.innerHeight - rect.bottom < 190;
+                      setOpenActionMenu({
+                        site,
+                        top: openUp ? rect.top - 6 : rect.bottom + 6,
+                        left: Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)),
+                        openUp,
+                      });
+                    }}
+                    className="p-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 cursor-pointer"
+                    aria-label={`Actions for ${site.storeTitle}`}
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400 pt-0.5">
+                <span className="truncate max-w-[60%]">{site.templateName} ({site.pagesCount} pages)</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                  {site.monthlyVisitors} visits
+                </span>
+              </div>
+            </div>
+          ))}
+
+          {filteredWebsites.length === 0 && (
+            <div className="py-10 px-4 text-center text-slate-500 dark:text-slate-400">
+              <AlertCircle className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+              <span className="text-xs font-normal">
+                No storefronts found matching your search filters.
+              </span>
+            </div>
+          )}
+        </div>
+
         {/* 8-per-page Pagination Bar */}
         {!loading && (
           <PaginationBar
@@ -934,174 +966,154 @@ export default function WebsiteBuilderManagementPage() {
 
       {/* MULTI-DEVICE LIVE PREVIEW DRAWER (Desktop / Tablet / Mobile) */}
       {previewingSite && (
-        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/85 backdrop-blur-md flex justify-end animate-in fade-in">
-          <div className="w-full max-w-5xl bg-white dark:bg-[#081226] border-l border-purple-900/40 h-full flex flex-col shadow-2xl">
+        <div
+          onClick={() => {
+            setPreviewingSite(null);
+            setPreviewFullSite(null);
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-md flex justify-end animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl bg-white dark:bg-[#081226] sm:border-l border-purple-900/40 h-full flex flex-col shadow-2xl overflow-hidden"
+          >
             {/* Drawer Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#060c18]">
-              <div className="space-y-0.5 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <h3  className="text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white font-bold truncate">
-                    {previewingSite.storeTitle}
-                  </h3>
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full uppercase">
-                    {previewingSite.status}
-                  </span>
+            <div className="px-3.5 py-3 sm:px-5 sm:py-4 border-b border-slate-200/80 dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 bg-white dark:bg-[#060c18] shrink-0">
+              <div className="flex items-start justify-between gap-2 min-w-0 flex-1">
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <h3 className="text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white font-bold truncate max-w-[210px] sm:max-w-md">
+                      {previewingSite.storeTitle}
+                    </h3>
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full uppercase shrink-0">
+                      {previewingSite.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-normal truncate">
+                    {previewingSite.customDomain
+                      ? `https://${previewingSite.customDomain}`
+                      : `${previewingSite.businessName} • ${previewingSite.pagesCount} Generated Pages`}
+                  </p>
                 </div>
-                <p  className="text-xs text-slate-500 dark:text-slate-400 font-normal truncate">
-                  https://{previewingSite.customDomain || previewingSite.subdomain}
-                </p>
+
+                <button
+                  onClick={() => {
+                    setPreviewingSite(null);
+                    setPreviewFullSite(null);
+                  }}
+                  aria-label="Close preview"
+                  className="lg:hidden p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition shrink-0 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              {/* Device Selector Switcher */}
-              <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto">
-                <div className="flex items-center bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 rounded-2xl p-1 shrink-0">
+              {/* Device Selector Switcher & Open Full Site */}
+              <div className="flex items-center justify-between lg:justify-end gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0 flex-wrap">
+                <div className="flex items-center bg-slate-100/80 dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 rounded-2xl p-1 shrink-0">
                   <button
                     onClick={() => setPreviewDevice('desktop')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       previewDevice === 'desktop'
                         ? 'bg-[#7d36fa] text-white shadow'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Laptop className="w-3.5 h-3.5" />
-                    <span  className="hidden sm:inline">Desktop</span>
+                    <span className="hidden xs:inline sm:inline">Desktop</span>
                   </button>
                   <button
                     onClick={() => setPreviewDevice('tablet')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       previewDevice === 'tablet'
                         ? 'bg-[#7d36fa] text-white shadow'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Tablet className="w-3.5 h-3.5" />
-                    <span  className="hidden sm:inline">Tablet</span>
+                    <span className="hidden xs:inline sm:inline">Tablet</span>
                   </button>
                   <button
                     onClick={() => setPreviewDevice('mobile')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       previewDevice === 'mobile'
                         ? 'bg-[#7d36fa] text-white shadow'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Smartphone className="w-3.5 h-3.5" />
-                    <span  className="hidden sm:inline">Mobile</span>
+                    <span className="hidden xs:inline sm:inline">Mobile</span>
                   </button>
                 </div>
 
+                <a
+                  href={`/site-preview/${encodeURIComponent(previewingSite.id)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-medium transition whitespace-nowrap"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open Full Site</span>
+                </a>
+
                 <button
-                  onClick={() => setPreviewingSite(null)}
-                  className="p-1.5 sm:p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition shrink-0"
+                  onClick={() => {
+                    setPreviewingSite(null);
+                    setPreviewFullSite(null);
+                  }}
+                  aria-label="Close preview"
+                  className="hidden lg:inline-flex p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* Live Rendered Store Simulator Canvas */}
-            <div className="flex-1 overflow-y-auto overflow-x-auto p-3 sm:p-6 bg-white dark:bg-[#040812] flex items-start justify-center">
+            {/* Live Rendered Store Simulator Canvas (Actual Generated Website from DB) */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 sm:p-5 bg-slate-100 dark:bg-[#040812] flex items-start justify-center">
               <div
                 className={`transition-all duration-300 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-white text-slate-900 shadow-2xl w-full ${
                   previewDevice === 'desktop'
-                    ? 'max-w-4xl'
+                    ? 'max-w-5xl'
                     : previewDevice === 'tablet'
                     ? 'max-w-[720px]'
-                    : 'max-w-[360px]'
+                    : 'max-w-[375px]'
                 }`}
               >
-                {/* Store Header Navigation */}
-                <div className="bg-white dark:bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
-                  <div className="flex items-center gap-2">
-                    <Store className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                    <span className="font-medium text-sm truncate">{previewingSite.businessName}</span>
+                {previewLoading ? (
+                  <div className="py-24 flex flex-col items-center justify-center gap-3 text-xs text-slate-500">
+                    <Loader2 className="w-7 h-7 animate-spin text-purple-600" />
+                    <span>Fetching generated website pages &amp; theme from database...</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded text-[10px]">
-                      WhatsApp Direct
-                    </span>
-                    <button className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-normal">
-                      Chat to Order
-                    </button>
-                  </div>
-                </div>
-
-                {/* Hero Banner Section */}
-                <div
-                  className="p-6 sm:p-8 text-white relative overflow-hidden"
-                  style={{
-                    background: `linear-gradient(135deg, ${previewingSite.themeColor} 0%, #090e1f 100%)`
-                  }}
-                >
-                  <span className="bg-slate-100/80 dark:bg-white/20 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide uppercase inline-block mb-2 font-normal">
-                    {previewingSite.industry}
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-normal leading-tight max-w-xl">
-                    {previewingSite.storeTitle}
-                  </h2>
-                  <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-lg font-normal">
-                    {previewingSite.tagline}
-                  </p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <button className="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-normal shadow">
-                      Explore Products
-                    </button>
-                    <button className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/15 text-slate-900 dark:text-white text-xs font-normal">
-                      Order via WhatsApp
-                    </button>
-                  </div>
-                </div>
-
-                {/* Categories Bar */}
-                <div className="bg-slate-50 px-5 py-3 border-b border-slate-200 flex items-center gap-2 overflow-x-auto text-xs text-slate-700">
-                  <span className="font-normal text-slate-900 bg-white px-3 py-1 rounded-full border border-slate-300 shadow-sm shrink-0">
-                    All Products
-                  </span>
-                  <span className="bg-white px-3 py-1 rounded-full border border-slate-200 shrink-0">Best Deals</span>
-                  <span className="bg-white px-3 py-1 rounded-full border border-slate-200 shrink-0">New In Stock</span>
-                  <span className="bg-white px-3 py-1 rounded-full border border-slate-200 shrink-0">Top Rated</span>
-                </div>
-
-                {/* Sample Products Grid */}
-                <div className="p-6 grid grid-cols-2 sm:grid-cols-3 gap-4 bg-white">
-                  {[
-                    { title: 'Premium Festive Selection', price: '₹799', was: '₹1,299', tag: '38% OFF' },
-                    { title: 'Wholesale Super Saver Pack', price: '₹1,499', was: '₹2,199', tag: 'Best Seller' },
-                    { title: 'Artisan Crafted Specialty', price: '₹499', was: '₹749', tag: 'Fresh Arrival' }
-                  ].map((p, idx) => (
-                    <div key={idx} className="border border-slate-200 rounded-2xl p-3 flex flex-col justify-between space-y-2">
-                      <div className="aspect-square w-full rounded-xl bg-slate-100 overflow-hidden relative border border-slate-100">
-                        <Image
-                          src={previewingSite.thumbnailUrl}
-                          alt={p.title}
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-                        <span className="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[9px] px-1.5 py-0.5 rounded font-normal">
-                          {p.tag}
-                        </span>
-                      </div>
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-normal text-slate-800 line-clamp-1">{p.title}</span>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-sm font-normal text-slate-900">{p.price}</span>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 line-through">{p.was}</span>
-                        </div>
-                      </div>
-                      <button className="w-full py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-normal flex items-center justify-center gap-1">
-                        <span>WhatsApp Order</span>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Store Footer */}
-                <div className="p-4 bg-white dark:bg-slate-900 text-slate-400 text-xs flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
-                  <span>Powered by DhandaGrow AI Website Engine</span>
-                  <span>WhatsApp: {previewingSite.whatsAppNumber}</span>
-                </div>
+                ) : (
+                  <GeneratedWebsiteRenderer
+                    compact
+                    viewport={previewDevice}
+                    siteData={
+                      previewFullSite || {
+                        id: previewingSite.id,
+                        business_name: previewingSite.businessName,
+                        business_category: previewingSite.industry,
+                        status: previewingSite.status,
+                        theme: { primary: previewingSite.themeColor },
+                        pages: [
+                          {
+                            name: 'Home',
+                            sections: [
+                              {
+                                type: 'hero',
+                                title: previewingSite.storeTitle,
+                                subtitle: previewingSite.tagline,
+                                image_url: previewingSite.thumbnailUrl,
+                              },
+                            ],
+                          },
+                        ],
+                      }
+                    }
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -1454,7 +1466,11 @@ export default function WebsiteBuilderManagementPage() {
           </button>
 
           <a
-            href={`https://${openActionMenu.site.customDomain || openActionMenu.site.subdomain}`}
+            href={
+              openActionMenu.site.customDomain
+                ? `https://${openActionMenu.site.customDomain}`
+                : `/site-preview/${encodeURIComponent(openActionMenu.site.id)}`
+            }
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setOpenActionMenu(null)}

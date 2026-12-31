@@ -25,79 +25,41 @@ import {
   Zap,
   ChevronRight,
   RefreshCw,
-  X
+  X,
+  Trash2,
+  Mail,
+  Copy,
+  Check,
+  Pause,
+  Play,
+  Loader2,
+  RotateCcw
 } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 
-interface ReportItem {
+// Dynamic Report & Schedule Types
+interface ReportScheduleItem {
   id: string;
-  title: string;
-  description: string;
-  category: 'Revenue' | 'Users' | 'AI' | 'Marketing';
-  period: string;
-  format: 'CSV' | 'PDF' | 'XLSX';
-  fileSize: string;
-  generatedDate: string;
-  status: 'Ready' | 'Processing';
+  category: string;
+  range: string;
+  frequency: string;
+  dayOfWeek: string;
+  time: string;
+  format: string;
+  recipientEmail: string;
+  active: boolean;
+  nextRunAt: string;
+  createdAt: string;
 }
 
-const mockReports: ReportItem[] = [
-  {
-    id: 'rep-01',
-    title: 'Monthly Revenue & GST Billing Statement',
-    description: 'Detailed breakdown of merchant subscriptions, Razorpay/Stripe transactions, and GST calculations.',
-    category: 'Revenue',
-    period: 'November 2026',
-    format: 'CSV',
-    fileSize: '2.4 MB',
-    generatedDate: 'Nov 15, 2026',
-    status: 'Ready',
-  },
-  {
-    id: 'rep-02',
-    title: 'Merchant Onboarding & Growth Analytics',
-    description: 'User registration velocity, active store metrics, and regional merchant distribution across India.',
-    category: 'Users',
-    period: 'Last 30 Days',
-    format: 'PDF',
-    fileSize: '4.1 MB',
-    generatedDate: 'Nov 16, 2026',
-    status: 'Ready',
-  },
-  {
-    id: 'rep-03',
-    title: 'AI Engine Token Usage & Prompt Consumption',
-    description: 'Deep-dive audit of Gemini 2.0 API calls, WhatsApp marketing bot queries, and copy generation quotas.',
-    category: 'AI',
-    period: 'Q3 - Q4 2026',
-    format: 'XLSX',
-    fileSize: '1.8 MB',
-    generatedDate: 'Nov 17, 2026',
-    status: 'Ready',
-  },
-  {
-    id: 'rep-04',
-    title: 'Marketing Campaign ROI & Conversion Funnel',
-    description: 'Meta Ads, Google Search campaigns, lead acquisition costs (CAC), and customer lifetime value (LTV).',
-    category: 'Marketing',
-    period: 'Oct - Nov 2026',
-    format: 'PDF',
-    fileSize: '3.6 MB',
-    generatedDate: 'Nov 14, 2026',
-    status: 'Ready',
-  },
-  {
-    id: 'rep-05',
-    title: 'Platform Churn & Retention Cohort Analysis',
-    description: '90-day retention curves, subscription renewal rates, and churn reason categorisation.',
-    category: 'Revenue',
-    period: 'Quarterly',
-    format: 'CSV',
-    fileSize: '1.2 MB',
-    generatedDate: 'Nov 10, 2026',
-    status: 'Ready',
-  },
-];
+interface AiSummaryData {
+  source: string;
+  generatedAt: string;
+  headline: string;
+  healthStatus: string;
+  highlights: string[];
+  recommendations: string[];
+}
 
 // High-fidelity animated neon wavy sparkline matching the ChatGPT UI mockup
 function WaveSparkline({
@@ -187,99 +149,6 @@ interface RangeKpis {
   mrrTrend: string;
 }
 
-const RANGE_DATA_MAP: Record<
-  string,
-  { kpis: RangeKpis; maxRevenueVal: number; chartData: ChartPoint[] }
-> = {
-  'Last 7 Days': {
-    kpis: {
-      totalUsers: '1,840',
-      usersTrend: '↑ 6.2%',
-      totalRevenue: '₹48,900',
-      revenueTrend: '↑ 9.4%',
-      activeSubscriptions: '642',
-      subsTrend: '↑ 4.8%',
-      monthlyRevenue: '₹14,250',
-      mrrTrend: '↑ 5.1%'
-    },
-    maxRevenueVal: 80000,
-    chartData: [
-      { date: 'Nov 29', revenue: 32000, mrr: 11000, revenueFormatted: '₹32,000', mrrFormatted: '₹11,000' },
-      { date: 'Nov 30', revenue: 41000, mrr: 13500, revenueFormatted: '₹41,000', mrrFormatted: '₹13,500' },
-      { date: 'Dec 01', revenue: 38500, mrr: 12800, revenueFormatted: '₹38,500', mrrFormatted: '₹12,800' },
-      { date: 'Dec 02', revenue: 52000, mrr: 16200, revenueFormatted: '₹52,000', mrrFormatted: '₹16,200' },
-      { date: 'Dec 03', revenue: 48900, mrr: 14250, revenueFormatted: '₹48,900', mrrFormatted: '₹14,250' },
-      { date: 'Dec 04', revenue: 61500, mrr: 18400, revenueFormatted: '₹61,500', mrrFormatted: '₹18,400' },
-      { date: 'Dec 05', revenue: 68000, mrr: 21000, revenueFormatted: '₹68,000', mrrFormatted: '₹21,000' }
-    ]
-  },
-  'Last 30 Days': {
-    kpis: {
-      totalUsers: '0',
-      usersTrend: '0%',
-      totalRevenue: '₹0',
-      revenueTrend: '0%',
-      activeSubscriptions: '0',
-      subsTrend: '0%',
-      monthlyRevenue: '₹0',
-      mrrTrend: '0%'
-    },
-    maxRevenueVal: 200000,
-    chartData: [
-      { date: 'Nov 11', revenue: 65000, mrr: 22000, revenueFormatted: '₹65,000', mrrFormatted: '₹22,000' },
-      { date: 'Nov 14', revenue: 98000, mrr: 29000, revenueFormatted: '₹98,000', mrrFormatted: '₹29,000' },
-      { date: 'Nov 17', revenue: 124000, mrr: 34000, revenueFormatted: '₹1,24,000', mrrFormatted: '₹34,000' },
-      { date: 'Nov 20', revenue: 104000, mrr: 31000, revenueFormatted: '₹1,04,000', mrrFormatted: '₹31,000' },
-      { date: 'Nov 23', revenue: 154320, mrr: 45210, revenueFormatted: '₹1,54,320', mrrFormatted: '₹45,210' },
-      { date: 'Nov 26', revenue: 118000, mrr: 36000, revenueFormatted: '₹1,18,000', mrrFormatted: '₹36,000' },
-      { date: 'Nov 29', revenue: 168000, mrr: 48000, revenueFormatted: '₹1,68,000', mrrFormatted: '₹48,000' },
-      { date: 'Dec 02', revenue: 152000, mrr: 44000, revenueFormatted: '₹1,52,000', mrrFormatted: '₹44,000' }
-    ]
-  },
-  'Last 90 Days': {
-    kpis: {
-      totalUsers: '34,920',
-      usersTrend: '↑ 24.8%',
-      totalRevenue: '₹4,82,650',
-      revenueTrend: '↑ 29.5%',
-      activeSubscriptions: '8,910',
-      subsTrend: '↑ 19.3%',
-      monthlyRevenue: '₹1,38,400',
-      mrrTrend: '↑ 16.7%'
-    },
-    maxRevenueVal: 550000,
-    chartData: [
-      { date: 'Sep 15', revenue: 185000, mrr: 54000, revenueFormatted: '₹1,85,000', mrrFormatted: '₹54,000' },
-      { date: 'Sep 30', revenue: 230000, mrr: 68000, revenueFormatted: '₹2,30,000', mrrFormatted: '₹68,000' },
-      { date: 'Oct 15', revenue: 295000, mrr: 86000, revenueFormatted: '₹2,95,000', mrrFormatted: '₹86,000' },
-      { date: 'Oct 30', revenue: 342000, mrr: 98000, revenueFormatted: '₹3,42,000', mrrFormatted: '₹98,000' },
-      { date: 'Nov 15', revenue: 418000, mrr: 118000, revenueFormatted: '₹4,18,000', mrrFormatted: '₹1,18,000' },
-      { date: 'Nov 30', revenue: 482650, mrr: 138400, revenueFormatted: '₹4,82,650', mrrFormatted: '₹1,38,400' }
-    ]
-  },
-  'This Financial Year': {
-    kpis: {
-      totalUsers: '86,400',
-      usersTrend: '↑ 42.1%',
-      totalRevenue: '₹18,45,000',
-      revenueTrend: '↑ 38.6%',
-      activeSubscriptions: '21,340',
-      subsTrend: '↑ 31.4%',
-      monthlyRevenue: '₹2,15,800',
-      mrrTrend: '↑ 24.2%'
-    },
-    maxRevenueVal: 2000000,
-    chartData: [
-      { date: 'Apr', revenue: 620000, mrr: 120000, revenueFormatted: '₹6,20,000', mrrFormatted: '₹1,20,000' },
-      { date: 'May', revenue: 790000, mrr: 142000, revenueFormatted: '₹7,90,000', mrrFormatted: '₹1,42,000' },
-      { date: 'Jul', revenue: 1050000, mrr: 165000, revenueFormatted: '₹10,50,000', mrrFormatted: '₹1,65,000' },
-      { date: 'Sep', revenue: 1340000, mrr: 184000, revenueFormatted: '₹13,40,000', mrrFormatted: '₹1,84,000' },
-      { date: 'Oct', revenue: 1590000, mrr: 198000, revenueFormatted: '₹15,90,000', mrrFormatted: '₹1,98,000' },
-      { date: 'Dec', revenue: 1845000, mrr: 215800, revenueFormatted: '₹18,45,000', mrrFormatted: '₹2,15,800' }
-    ]
-  }
-};
-
 // Smooth Catmull-Rom spline curve calculation
 function calculateSmoothPath(points: { x: number; y: number }[]): string {
   if (points.length === 0) return '';
@@ -319,6 +188,20 @@ export default function ReportsPage() {
   const [customRole, setCustomRole] = useState<'all' | 'businessman' | 'influencer'>('all');
   const [customPlan, setCustomPlan] = useState<string>('all');
   const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
+  const [showScheduleModal, setShowScheduleModal] = useState<boolean>(false);
+  const [schedules, setSchedules] = useState<ReportScheduleItem[]>([]);
+  const [schedulesLoading, setSchedulesLoading] = useState<boolean>(false);
+  const [savingSchedule, setSavingSchedule] = useState<boolean>(false);
+  const [schedCategory, setSchedCategory] = useState<string>('Overview');
+  const [schedFrequency, setSchedFrequency] = useState<string>('Weekly');
+  const [schedDay, setSchedDay] = useState<string>('Monday');
+  const [schedTime, setSchedTime] = useState<string>('09:00');
+  const [schedEmail, setSchedEmail] = useState<string>('admin@dhandagrow.com');
+  const [showAiModal, setShowAiModal] = useState<boolean>(false);
+  const [aiLoading, setAiLoading] = useState<boolean>(false);
+  const [aiSummary, setAiSummary] = useState<AiSummaryData | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [copiedAi, setCopiedAi] = useState<boolean>(false);
   const [apiData, setApiData] = useState<{
     kpis: RangeKpis;
     maxRevenueVal: number;
@@ -339,6 +222,13 @@ export default function ReportsPage() {
       format: string;
       metricValue: string;
     }>;
+    availablePlans?: string[];
+    metaStats?: {
+      paidCount: number;
+      failedCount: number;
+      pendingCount: number;
+      newUsers: number;
+    };
   } | null>(null);
 
   const buildReportsQueryFor = (cat: string, extra?: Record<string, string>) => {
@@ -372,7 +262,9 @@ export default function ReportsPage() {
     chartMeta: data.chartMeta || undefined,
     chartData: data.chartData,
     topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
-    categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined
+    categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined,
+    availablePlans: Array.isArray(data.availablePlans) ? data.availablePlans : undefined,
+    metaStats: data.metaStats || undefined
   });
 
   const storeCategoryViews = (data: any, activeCat: string) => {
@@ -392,12 +284,33 @@ export default function ReportsPage() {
               ? view.categoryReports
               : Array.isArray(data.categoryReports)
               ? data.categoryReports
-              : undefined
+              : undefined,
+            availablePlans: Array.isArray(data.availablePlans) ? data.availablePlans : undefined,
+            metaStats: data.metaStats || undefined
           };
         }
       }
     }
   };
+
+  const loadSchedules = async () => {
+    setSchedulesLoading(true);
+    try {
+      const res = await fetch('/api/admin/reports/schedules');
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.schedules)) setSchedules(json.schedules);
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setSchedulesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadSchedules();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -511,14 +424,9 @@ export default function ReportsPage() {
   const safeActiveIdx = Math.min(activePointIndex, chartPoints.length - 1);
   const activeCoord = chartPoints[safeActiveIdx] || chartPoints[0];
 
-  const handleDownload = (report: ReportItem) => {
-    setToastMessage(`Downloading ${report.title} (${report.format})...`);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
-  };
-
   const handleExportAll = () => {
+    const liveCategoryReports = apiData?.categoryReports || [];
+    const liveTopPlans = apiData?.topPlans || [];
     const csvRows: string[] = [
       'Section,Metric / Title,Value / Detail,Trend / Format,Extra',
       `"Summary","Date Range","${dateRange}","${selectedCategory}","Generated ${new Date().toISOString()}"`,
@@ -527,13 +435,16 @@ export default function ReportsPage() {
       `"KPI","Active Subscriptions","${kpis.activeSubscriptions}","${kpis.subsTrend}",""`,
       `"KPI","Monthly Revenue","${kpis.monthlyRevenue}","${kpis.mrrTrend}",""`,
       '',
-      'Timeline Date,Cumulative Revenue (INR),MRR (INR)',
+      `Timeline Date,${chartMeta.primaryLabel},${chartMeta.secondaryLabel}`,
       ...chartData.map((pt) => `"${pt.date}",${pt.revenue},${pt.mrr}`),
       '',
-      'Report ID,Title,Category,Period,Format,Size,Generated Date',
-      ...filteredReports.map(
+      'Plan Tier,Subscribers,Revenue,Share',
+      ...liveTopPlans.map((p) => `"${p.title}","${p.users}","${p.revenue}","${p.growth}"`),
+      '',
+      'Report ID,Title,Category,Period,Format,Metric,Description',
+      ...liveCategoryReports.map(
         (r) =>
-          `"${r.id}","${r.title}","${r.category}","${r.period}","${r.format}","${r.fileSize}","${r.generatedDate}"`
+          `"${r.id}","${r.title}","${r.category}","${r.period}","${r.format}","${r.metricValue}","${r.description}"`
       )
     ];
 
@@ -548,19 +459,93 @@ export default function ReportsPage() {
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    setToastMessage(`Exported ${selectedCategory} summary (${dateRange}) as CSV.`);
+    setToastMessage(`Exported live ${selectedCategory} summary (${dateRange}) as CSV.`);
     setTimeout(() => {
       setToastMessage(null);
     }, 3500);
   };
 
-  const filteredReports =
-    selectedCategory === 'Overview' || selectedCategory === 'All'
-      ? mockReports
-      : mockReports.filter(
-        (r) =>
-          r.category.toLowerCase() === selectedCategory.replace(' Reports', '').toLowerCase()
-      );
+  const handleOpenAiSummary = async () => {
+    setShowAiModal(true);
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const res = await fetch('/api/admin/reports/ai-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          range: dateRange,
+          category: selectedCategory,
+          kpis,
+          topPlans: apiData?.topPlans || [],
+          metaStats: apiData?.metaStats || {},
+          chartData
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error || 'Failed to generate AI summary');
+      setAiSummary(json);
+    } catch (err: any) {
+      setAiError(err?.message || 'Unable to generate summary right now.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleCreateSchedule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSchedule(true);
+    try {
+      const res = await fetch('/api/admin/reports/schedules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: schedCategory,
+          range: dateRange,
+          frequency: schedFrequency,
+          dayOfWeek: schedDay,
+          time: schedTime,
+          format: 'CSV',
+          recipientEmail: schedEmail
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error || 'Failed to save schedule');
+      if (json.schedule) setSchedules((prev) => [json.schedule, ...prev]);
+      setToastMessage(`Saved ${schedFrequency.toLowerCase()} schedule for ${schedCategory}`);
+      setTimeout(() => setToastMessage(null), 3000);
+    } catch (err: any) {
+      setToastMessage(err?.message || 'Could not save schedule');
+      setTimeout(() => setToastMessage(null), 3000);
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
+
+  const handleToggleSchedule = async (item: ReportScheduleItem) => {
+    const nextActive = !item.active;
+    setSchedules((prev) => prev.map((s) => (s.id === item.id ? { ...s, active: nextActive } : s)));
+    await fetch('/api/admin/reports/schedules', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: item.id, active: nextActive })
+    }).catch(() => {});
+  };
+
+  const handleDeleteSchedule = async (id: string) => {
+    setSchedules((prev) => prev.filter((s) => s.id !== id));
+    await fetch(`/api/admin/reports/schedules?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    }).catch(() => {});
+    setToastMessage('Deleted report schedule');
+    setTimeout(() => setToastMessage(null), 2500);
+  };
+
+  const activeFiltersCount =
+    (customStartDate ? 1 : 0) +
+    (customEndDate ? 1 : 0) +
+    (customRole !== 'all' ? 1 : 0) +
+    (customPlan !== 'all' ? 1 : 0);
 
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
@@ -638,7 +623,13 @@ export default function ReportsPage() {
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">Total Users</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span
+                  className={`font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5 ${
+                    String(kpis.usersTrend || '').startsWith('↓')
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
                   {kpis.usersTrend}
                 </span>
               </div>
@@ -666,7 +657,13 @@ export default function ReportsPage() {
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">Total Revenue</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span
+                  className={`font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5 ${
+                    String(kpis.revenueTrend || '').startsWith('↓')
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
                   {kpis.revenueTrend}
                 </span>
               </div>
@@ -694,7 +691,13 @@ export default function ReportsPage() {
               </div>
               <div className="flex items-center justify-between gap-1 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 <span className="truncate">Active Subscriptions</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span
+                  className={`font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5 ${
+                    String(kpis.subsTrend || '').startsWith('↓')
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
                   {kpis.subsTrend}
                 </span>
               </div>
@@ -724,7 +727,13 @@ export default function ReportsPage() {
                 <span className="truncate">
                   Monthly Revenue
                 </span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5">
+                <span
+                  className={`font-semibold shrink-0 text-[10px] sm:text-[11px] xl:text-xs flex items-center gap-0.5 ${
+                    String(kpis.mrrTrend || '').startsWith('↓')
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
                   {kpis.mrrTrend}
                 </span>
               </div>
@@ -1162,9 +1171,17 @@ export default function ReportsPage() {
               </button>
 
               <button
-                onClick={() => setToastMessage('Scheduled recurring export for every Monday 9:00 AM')}
-                className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
+                onClick={() => {
+                  setShowScheduleModal(true);
+                  loadSchedules();
+                }}
+                className="relative p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
+                {schedules.filter((s) => s.active).length > 0 && (
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                    {schedules.filter((s) => s.active).length}
+                  </span>
+                )}
                 <div className="p-2 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform">
                   <Calendar className="w-4 h-4" />
                 </div>
@@ -1172,9 +1189,14 @@ export default function ReportsPage() {
               </button>
 
               <button
-                onClick={() => setToastMessage('Filter modal opened')}
-                className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
+                onClick={() => setShowCustomModal(true)}
+                className="relative p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
+                {activeFiltersCount > 0 && (
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+                    {activeFiltersCount}
+                  </span>
+                )}
                 <div className="p-2 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
                   <Filter className="w-4 h-4" />
                 </div>
@@ -1182,7 +1204,7 @@ export default function ReportsPage() {
               </button>
 
               <button
-                onClick={() => setToastMessage('AI generating executive revenue report...')}
+                onClick={handleOpenAiSummary}
                 className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer group hover:border-purple-500/40"
               >
                 <div className="p-2 rounded-lg bg-[#fc9a5d]/15 text-[#fc9a5d] group-hover:scale-110 transition-transform">
@@ -1289,31 +1311,336 @@ export default function ReportsPage() {
                     className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 text-slate-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     <option value="all">All Plans</option>
-                    <option value="Free">Free</option>
-                    <option value="Pro">Pro</option>
-                    <option value="Pro Plus">Pro Plus</option>
-                    <option value="Business">Business</option>
-                    <option value="Business Premium">Business Premium</option>
+                    {(apiData?.availablePlans && apiData.availablePlans.length > 0
+                      ? apiData.availablePlans
+                      : ['Free', 'Pro', 'Pro Plus', 'Business', 'Business Premium']
+                    ).map((planName) => (
+                      <option key={planName} value={planName}>
+                        {planName}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2.5">
+              <div className="pt-3 flex items-center justify-between gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setShowCustomModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-300 cursor-pointer"
+                  onClick={() => {
+                    setCustomStartDate('');
+                    setCustomEndDate('');
+                    setCustomFocus('revenue');
+                    setCustomRole('all');
+                    setCustomPlan('all');
+                    setSelectedCategory('Overview');
+                    setShowCustomModal(false);
+                    setToastMessage('Filters reset to live Overview');
+                    setTimeout(() => setToastMessage(null), 2500);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.06] cursor-pointer"
                 >
-                  Cancel
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold shadow-lg shadow-purple-600/30 cursor-pointer"
-                >
-                  Generate Report
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCustomModal(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200/70 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] hover:from-[#371675] hover:to-[#8c48ff] text-white font-semibold shadow-lg shadow-purple-600/30 cursor-pointer"
+                  >
+                    Apply Filters
+                  </button>
+                </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Schedule Automated Exports Modal */}
+      {showScheduleModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
+          onClick={() => setShowScheduleModal(false)}
+        >
+          <div
+            className="bg-white dark:bg-[#0B101D] max-w-lg w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Schedule Recurring Reports
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowScheduleModal(false)}
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSchedule} className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1">Report Category</label>
+                  <select
+                    value={schedCategory}
+                    onChange={(e) => setSchedCategory(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                  >
+                    <option value="Overview">Overview</option>
+                    <option value="Revenue Reports">Revenue Reports</option>
+                    <option value="User Reports">User Reports</option>
+                    <option value="Subscription Reports">Subscription Reports</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1">Frequency</label>
+                  <select
+                    value={schedFrequency}
+                    onChange={(e) => setSchedFrequency(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                  >
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {schedFrequency === 'Weekly' && (
+                  <div>
+                    <label className="block text-slate-700 dark:text-slate-300 mb-1">Day of Week</label>
+                    <select
+                      value={schedDay}
+                      onChange={(e) => setSchedDay(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                    >
+                      {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className={schedFrequency === 'Weekly' ? '' : 'col-span-2'}>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1">Send Time</label>
+                  <input
+                    type="time"
+                    value={schedTime}
+                    onChange={(e) => setSchedTime(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1">Recipient Email</label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      required
+                      value={schedEmail}
+                      onChange={(e) => setSchedEmail(e.target.value)}
+                      placeholder="admin@dhandagrow.com"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-white dark:bg-[#0e1628] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={savingSchedule}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] hover:from-[#371675] hover:to-[#8c48ff] text-white font-semibold shadow-md disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+                  >
+                    {savingSchedule && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    Save Schedule
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 space-y-2">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Active &amp; Saved Schedules ({schedules.length})
+              </div>
+              {schedulesLoading ? (
+                <div className="py-4 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading schedules...
+                </div>
+              ) : schedules.length === 0 ? (
+                <div className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                  No automated report schedules saved yet. Create one above.
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {schedules.map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          {s.category} • {s.frequency}{s.frequency === 'Weekly' ? ` (${s.dayOfWeek})` : ''} at {s.time}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {s.recipientEmail} • Next: {new Date(s.nextRunAt).toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSchedule(s)}
+                          title={s.active ? 'Pause schedule' : 'Resume schedule'}
+                          className={`p-1.5 rounded-lg border text-xs cursor-pointer ${
+                            s.active
+                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-slate-200/70 dark:bg-white/5 border-slate-300 dark:border-white/10 text-slate-500'
+                          }`}
+                        >
+                          {s.active ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSchedule(s.id)}
+                          title="Delete schedule"
+                          className="p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AI Executive Summary Modal */}
+      {showAiModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
+          onClick={() => setShowAiModal(false)}
+        >
+          <div
+            className="bg-white dark:bg-[#0B101D] max-w-lg w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#fc9a5d]" />
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    AI Executive Summary
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {selectedCategory} • {dateRange}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAiModal(false)}
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {aiLoading ? (
+              <div className="py-10 flex flex-col items-center justify-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                <Loader2 className="w-6 h-6 animate-spin text-purple-600 dark:text-purple-400" />
+                <span>Analyzing live database metrics and generating executive report...</span>
+              </div>
+            ) : aiError ? (
+              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400">
+                {aiError}
+              </div>
+            ) : aiSummary ? (
+              <div className="space-y-4 text-xs">
+                <div className="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 mb-0.5">
+                      {aiSummary.source}
+                    </div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white">
+                      {aiSummary.headline}
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
+                    {aiSummary.healthStatus}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 mb-2">
+                    Key Highlights
+                  </div>
+                  <ul className="space-y-2">
+                    {aiSummary.highlights.map((h, i) => (
+                      <li
+                        key={i}
+                        className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 text-slate-700 dark:text-slate-200 leading-relaxed"
+                      >
+                        • {h}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 mb-2">
+                    Recommended Actions
+                  </div>
+                  <ul className="space-y-2">
+                    {aiSummary.recommendations.map((r, i) => (
+                      <li
+                        key={i}
+                        className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-slate-800 dark:text-slate-200 leading-relaxed"
+                      >
+                        → {r}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="pt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handleOpenAiSummary}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200/70 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Regenerate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const text = `${aiSummary.headline}\n\nHighlights:\n${aiSummary.highlights.map((h) => `- ${h}`).join('\n')}\n\nRecommendations:\n${aiSummary.recommendations.map((r) => `- ${r}`).join('\n')}`;
+                      navigator.clipboard?.writeText(text);
+                      setCopiedAi(true);
+                      setTimeout(() => setCopiedAi(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] text-white font-semibold shadow-md cursor-pointer"
+                  >
+                    {copiedAi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedAi ? 'Copied!' : 'Copy Summary'}
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       )}
