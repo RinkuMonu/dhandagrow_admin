@@ -1052,8 +1052,8 @@ export default function BillingManagementPage() {
           </div>
 
           {/* Transactions Table (Desktop/Tablet) + Stacked Cards (Mobile) */}
-          <div className="hidden sm:block w-full">
-            <table className="w-full table-fixed text-left border-collapse text-xs">
+          <div className="hidden sm:block overflow-x-auto md:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[560px] md:min-w-0 md:table-fixed text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/20 text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
                   <th className="py-2.5 pl-1 pr-2 w-[34%] font-semibold whitespace-nowrap">User</th>

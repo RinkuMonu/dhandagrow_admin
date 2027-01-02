@@ -757,9 +757,9 @@ function AIContentManagementContent() {
         </div>
       ) : filteredContent.length > 0 ? (
         <div className="rounded-2xl bg-white dark:bg-[#0b1528] border border-purple-500/25 shadow-lg shadow-slate-200/50 dark:shadow-lg overflow-hidden">
-          {/* Desktop / Tablet List Table (no horizontal overflow) */}
-          <div className="hidden md:block w-full">
-            <table className="w-full table-fixed text-left text-xs border-collapse">
+          {/* Desktop / Tablet List Table */}
+          <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[780px] lg:min-w-0 lg:table-fixed text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#081226] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <th className="py-3.5 pl-4 pr-2 w-[21%] whitespace-nowrap">Business &amp; User</th>

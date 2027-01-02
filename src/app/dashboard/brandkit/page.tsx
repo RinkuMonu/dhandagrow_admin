@@ -1069,7 +1069,8 @@ function BrandKitContent() {
         </div>
       ) : paginatedKits.length > 0 ? (
         <div className="rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/10 shadow-[0_6px_22px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] overflow-hidden">
-          <table className="w-full table-fixed text-left border-collapse">
+          <div className="overflow-x-auto md:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[520px] md:min-w-0 md:table-fixed text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.02] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
                 <th className="py-3.5 pl-4 pr-2 w-[45%] sm:w-[38%] md:w-[31%] lg:w-[27%]">Brand &amp; Owner</th>
@@ -1219,6 +1220,7 @@ function BrandKitContent() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : null}
 

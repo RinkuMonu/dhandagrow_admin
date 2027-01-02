@@ -365,7 +365,7 @@ export default function InvoicesPage() {
                 </div>
                 <button
                   onClick={() => handleDownloadInvoicePDF(inv)}
-                  className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold text-[11px] transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100/80 dark:bg-purple-500/15 dark:hover:bg-purple-500/25 border border-purple-200/80 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold text-[11px] transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>PDF</span>
@@ -385,7 +385,7 @@ export default function InvoicesPage() {
                 <th className="py-3.5 px-2.5 w-[92px] font-semibold whitespace-nowrap text-right">Taxable</th>
                 <th className="py-3.5 px-2.5 w-[88px] font-semibold whitespace-nowrap text-right">GST (18%)</th>
                 <th className="py-3.5 px-2.5 w-[98px] font-semibold whitespace-nowrap text-right">Total Paid</th>
-                <th className="py-3.5 pl-2.5 pr-4 w-[112px] font-semibold whitespace-nowrap text-right">PDF</th>
+                <th className="py-3.5 pl-3 pr-4 w-[124px] font-semibold whitespace-nowrap text-center">PDF</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-purple-500/10">
@@ -425,10 +425,10 @@ export default function InvoicesPage() {
                   <td className="py-3.5 px-2.5 font-mono font-bold text-slate-900 dark:text-white text-right whitespace-nowrap">
                     ₹{inv.totalAmount.toLocaleString('en-IN')}
                   </td>
-                  <td className="py-3.5 pl-2.5 pr-4 text-right whitespace-nowrap">
+                  <td className="py-3.5 pl-3 pr-4 text-center whitespace-nowrap">
                     <button
                       onClick={() => handleDownloadInvoicePDF(inv)}
-                      className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold text-[11px] transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100/80 dark:bg-purple-500/15 dark:hover:bg-purple-500/25 border border-purple-200/80 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold text-[11px] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>

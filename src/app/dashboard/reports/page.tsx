@@ -1237,7 +1237,7 @@ export default function ReportsPage() {
           onClick={() => setShowCustomModal(false)}
         >
           <div
-            className="bg-white dark:bg-[#0B101D] max-w-md w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
+            className="bg-white dark:bg-[#0B101D] max-w-md w-full max-h-[90vh] overflow-y-auto purple-scrollbar p-5 sm:p-6 rounded-3xl border border-purple-500/30 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">

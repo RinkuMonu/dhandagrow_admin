@@ -1386,8 +1386,8 @@ export default function CreditsManagementPage() {
         </div>
 
         {/* Transactions Table (Desktop/Tablet) + Stacked Cards (Mobile) */}
-        <div className="hidden md:block w-full mt-4">
-          <table className="w-full table-fixed text-left border-collapse text-xs">
+        <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar mt-4">
+          <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] sm:text-[11px]">
                 <th className="py-3 px-2 w-[17%] font-semibold whitespace-nowrap">Transaction ID</th>
@@ -1739,8 +1739,8 @@ export default function CreditsManagementPage() {
 
       {/* MODAL 2: Edit Service Credit Rate */}
       {isEditServiceModalOpen && selectedServiceToEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-md overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto purple-scrollbar flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
             <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <Sliders className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -1818,8 +1818,8 @@ export default function CreditsManagementPage() {
 
       {/* MODAL 3: Create New Credit Package */}
       {isAddPackageModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-lg overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto purple-scrollbar flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
             <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <Wallet className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -1929,8 +1929,8 @@ export default function CreditsManagementPage() {
 
       {/* MODAL 4: Transaction Details Inspector Modal */}
       {selectedTxnDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-lg overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto purple-scrollbar flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
             <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 to-transparent">
               <div className="flex items-center gap-2.5">
                 <History className="w-4 h-4 text-purple-600 dark:text-purple-400" />

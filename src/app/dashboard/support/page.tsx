@@ -2231,8 +2231,8 @@ export default function SupportManagementPage() {
 
       {/* MODAL 2: Process Refund Request Modal */}
       {isRefundModalOpen && refundTicketToProcess && refundTicketToProcess.refund && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-amber-500/40 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-amber-500/40 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto purple-scrollbar p-5 sm:p-6 space-y-5 shadow-[0_0_50px_rgba(245,158,11,0.2)]">
             {/* Header */}
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">

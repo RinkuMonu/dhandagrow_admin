@@ -631,8 +631,8 @@ export default function WebsiteBuilderManagementPage() {
 
       {/* Client Websites Directory Table */}
       <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0c1222] border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl">
-        <div className="hidden md:block w-full">
-          <table className="w-full table-fixed text-left text-xs border-collapse">
+        <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+          <table className="w-full min-w-[800px] lg:min-w-0 lg:table-fixed text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#080d19]/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 <th className="py-3.5 pl-4 pr-2.5 w-[24%] whitespace-nowrap">Storefront</th>

@@ -578,9 +578,9 @@ export default function InfluencersPage() {
         </div>
       ) : (
         <div className="rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-lg shadow-slate-200/60 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] overflow-visible">
-          {/* Desktop & Tablet Responsive Table (no horizontal scrolling) */}
-          <div className="hidden md:block w-full">
-            <table className="w-full table-fixed text-left text-xs">
+          {/* Desktop & Tablet Responsive Table */}
+          <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+            <table className="w-full min-w-[780px] lg:min-w-0 lg:table-fixed text-left text-xs">
               <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
                 <tr>
                   <th className="py-3 pl-4 pr-2 w-[26%] whitespace-nowrap">Creator</th>
