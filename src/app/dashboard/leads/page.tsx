@@ -391,40 +391,40 @@ export default function LeadsCRMPage() {
     <>
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-[70] px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#0e172f]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-[70] px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#0e172f]/95 border border-purple-500/40 text-purple-700 dark:text-purple-200 text-xs font-medium shadow-xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_20px_rgba(168,85,247,0.25)] flex items-center gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+          <span className="break-words">{toastMessage}</span>
         </div>
       )}
 
-      <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      <div className="space-y-4 sm:space-y-6 max-w-[1800px] mx-auto pb-12 min-w-0">
 
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 flex items-center justify-center shrink-0 text-white shadow-lg shadow-purple-950/40">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] border border-purple-400/40 flex items-center justify-center shrink-0 text-white shadow-lg shadow-purple-950/40">
             <Inbox className="w-5 h-5" />
           </div>
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2 flex-wrap">
-              <span>Leads & Inquiries CRM</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-semibold font-mono whitespace-nowrap">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2 flex-wrap leading-snug">
+              <span>Leads &amp; Inquiries CRM</span>
+              <span className="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-semibold font-mono whitespace-nowrap">
                 {leads.length} Leads
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 font-normal leading-relaxed">
-              Inbound inquiries from dhandagrow.com landing page, pricing calculator & WhatsApp triggers
+              Inbound inquiries from dhandagrow.com landing page, pricing calculator &amp; WhatsApp triggers
             </p>
           </div>
         </div>
 
         {/* Header Right Action Buttons */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-nowrap self-start sm:self-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
           <button
             onClick={fetchLeads}
             disabled={loading}
             title="Refresh Leads"
-            className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+            className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
           >
             <RotateCcw className={`w-4 h-4 ${loading ? 'animate-spin text-purple-600 dark:text-purple-400' : ''}`} />
           </button>
@@ -432,32 +432,32 @@ export default function LeadsCRMPage() {
           <button
             onClick={handleExportCSV}
             title="Export CSV"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+            className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 transition cursor-pointer active:scale-95 whitespace-nowrap"
           >
             <Download className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-            <span className="whitespace-nowrap">Export CSV</span>
+            <span>Export CSV</span>
           </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7d36fa] to-[#6a25e3] hover:from-[#6c2ee0] hover:to-[#5c1fd0] transition-all border border-purple-400/40 shadow-lg shadow-purple-950/40 hover:shadow-purple-900/60 cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+            className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7d36fa] to-[#6a25e3] hover:from-[#6c2ee0] hover:to-[#5c1fd0] transition-all border border-purple-400/40 shadow-lg shadow-purple-950/40 hover:shadow-purple-900/60 cursor-pointer active:scale-95 whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
-            <span className="whitespace-nowrap">Add Inbound Lead</span>
+            <span>Add Inbound Lead</span>
           </button>
         </div>
       </div>
 
       {/* Top 4 KPI Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 min-w-0">
         {/* Metric 1: Total Leads */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group min-w-0">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
               Total Inquiries
             </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <div className="w-7 h-7 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
               <Users className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -470,13 +470,13 @@ export default function LeadsCRMPage() {
         </div>
 
         {/* Metric 2: New Leads */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group min-w-0">
           <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/15 rounded-full blur-xl group-hover:bg-purple-500/25 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
               New Inquiries
             </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-700 dark:text-purple-300">
+            <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -484,19 +484,19 @@ export default function LeadsCRMPage() {
             {newLeadsCount}
           </div>
           <div className="text-[10px] sm:text-xs text-purple-700/90 dark:text-purple-300/80 mt-1.5 font-medium truncate flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
             Pending initial reachout
           </div>
         </div>
 
         {/* Metric 3: Pipeline / Demos */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group min-w-0">
           <div className="absolute top-0 right-0 w-20 h-20 bg-sky-500/10 rounded-full blur-xl group-hover:bg-sky-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
               In Discussion
             </span>
-            <div className="w-7 h-7 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400">
+            <div className="w-7 h-7 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
               <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -504,24 +504,24 @@ export default function LeadsCRMPage() {
             {pipelineCount}
           </div>
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-normal truncate">
-            Contacted & demo scheduled
+            Contacted &amp; demo scheduled
           </div>
         </div>
 
         {/* Metric 4: Converted & Win Rate */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white dark:from-[#0c1838]/85 via-slate-50 dark:via-[#0a1329]/90 to-slate-100 dark:to-[#081226] p-4 sm:p-5 border border-purple-500/25 hover:border-purple-400/50 shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(125,54,250,0.2)] transition-all duration-300 group min-w-0">
           <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all pointer-events-none" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
               Converted / Won
             </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tracking-tight flex items-baseline gap-2">
             <span>{convertedCount}</span>
-            <span className="text-xs font-normal text-emerald-400/80 font-sans">
+            <span className="text-xs font-normal text-emerald-600 dark:text-emerald-400/80 font-sans">
               ({conversionRate}% rate)
             </span>
           </div>
@@ -532,17 +532,17 @@ export default function LeadsCRMPage() {
       </div>
 
       {/* Filter and Search Bar Section */}
-      <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329]/90 border border-purple-500/30 p-3.5 sm:p-4 shadow-[0_4px_20px_rgba(0,0,0,0.3)] space-y-3">
+      <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329]/90 border border-purple-500/30 p-3.5 sm:p-4 shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] space-y-3 min-w-0">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search input with Clear Icon */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-purple-400/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search by lead name, business shop, phone number, email or inquiry note..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.06] focus:bg-slate-100/80 dark:focus:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-normal outline-none transition-all"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.06] focus:bg-white dark:focus:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-normal outline-none transition-all"
             />
             {searchQuery && (
               <button
@@ -556,13 +556,13 @@ export default function LeadsCRMPage() {
           </div>
 
           {/* Controls: Source Filter + Reset */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             {/* Source Dropdown Filter */}
-            <div className="relative w-full sm:w-44">
+            <div className="relative flex-1 sm:flex-initial sm:w-44 min-w-0">
               <select
                 value={sourceFilter}
                 onChange={(e) => setSourceFilter(e.target.value)}
-                className="appearance-none w-full pl-3 pr-8 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/40 text-xs text-slate-800 dark:text-slate-200 font-normal cursor-pointer outline-none transition-all"
+                className="appearance-none w-full pl-3 pr-8 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/40 text-xs text-slate-800 dark:text-slate-200 font-normal cursor-pointer outline-none transition-all"
               >
                 <option value="all" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">All Sources</option>
                 <option value="Website Landing" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">Website Landing</option>
@@ -578,7 +578,7 @@ export default function LeadsCRMPage() {
               <button
                 onClick={resetFilters}
                 title="Reset filters"
-                className="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-medium transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
+                className="px-3 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-medium transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Reset</span>
@@ -588,7 +588,7 @@ export default function LeadsCRMPage() {
         </div>
 
         {/* Status Filter Tab Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 scrollbar-none text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
           {[
             { id: 'all', label: 'All Inquiries', count: leads.length },
             { id: 'new', label: 'New', count: leads.filter((l) => l.status === 'new').length },
@@ -650,24 +650,24 @@ export default function LeadsCRMPage() {
 
       {/* Empty State */}
       {filteredLeads.length === 0 && (
-        <div className="rounded-3xl bg-white/95 dark:bg-[#0a1329]/80 border border-purple-500/30 p-12 text-center shadow-lg">
-          <Inbox className="w-12 h-12 text-purple-400/50 mx-auto mb-3" />
+        <div className="rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#0a1329]/80 border border-purple-500/30 p-6 sm:p-12 text-center shadow-sm dark:shadow-lg">
+          <Inbox className="w-11 h-11 sm:w-12 sm:h-12 text-purple-400/50 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-slate-900 dark:text-white">No inquiries found</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-normal max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-normal max-w-sm mx-auto leading-relaxed">
             We couldn&apos;t find any lead matching your search query or filter selection.
           </p>
-          <div className="mt-4 flex items-center justify-center gap-3">
+          <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
             {hasActiveFilters && (
               <button
                 onClick={resetFilters}
-                className="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 text-xs font-medium transition cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 text-xs font-medium transition cursor-pointer whitespace-nowrap"
               >
                 Clear All Filters
               </button>
             )}
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-[#7d36fa] hover:bg-[#6c2ee0] text-white text-xs font-medium transition cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#7d36fa] hover:bg-[#6c2ee0] text-white text-xs font-medium transition cursor-pointer whitespace-nowrap"
             >
               Add Inbound Lead
             </button>
@@ -677,8 +677,98 @@ export default function LeadsCRMPage() {
 
       {/* List / Table View (Click any row to open Lead Detail Card) */}
       {filteredLeads.length > 0 && (
-        <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
-          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+        <div className="overflow-hidden rounded-2xl bg-white dark:bg-[#0a1329]/90 border border-purple-500/30 shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] min-w-0">
+          {/* Mobile Card View (< md) */}
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-white/[0.06]">
+            {paginatedLeads.map((lead) => {
+              const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+              const statusConfig = getStatusBadgeStyle(lead.status);
+              return (
+                <div
+                  key={lead.id}
+                  onClick={() => setSelectedLead(lead)}
+                  className="p-3.5 sm:p-4 space-y-2.5 hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition cursor-pointer text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-purple-500/15 dark:bg-purple-600/30 border border-purple-500/30 dark:border-purple-400/40 flex items-center justify-center font-bold text-purple-700 dark:text-white shrink-0">
+                        {lead.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-slate-900 dark:text-white truncate">{lead.name}</div>
+                        <div className="text-[11px] text-purple-700/90 dark:text-purple-300/80 flex items-center gap-1 min-w-0">
+                          <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                          <span className="truncate">{lead.businessName}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        value={lead.status}
+                        onChange={(e) => handleUpdateStatus(lead.id, e.target.value as LeadInquiry['status'])}
+                        className={`appearance-none text-[10px] font-bold uppercase pl-2.5 pr-6 py-1 rounded-full border outline-none cursor-pointer ${statusConfig.pill}`}
+                      >
+                        <option value="new" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">NEW</option>
+                        <option value="contacted" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">CONTACTED</option>
+                        <option value="demo_scheduled" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">DEMO</option>
+                        <option value="converted" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">CONVERTED</option>
+                        <option value="lost" className="bg-white dark:bg-[#081226] text-slate-900 dark:text-white">LOST</option>
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {lead.notes && (
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300 italic line-clamp-2 break-words">
+                      &ldquo;{lead.notes}&rdquo;
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-[10px]">
+                        {getSourceIcon(lead.source)}
+                        <span>{lead.source}</span>
+                      </span>
+                      <span className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
+                        {new Date(lead.submittedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <a
+                        href={`https://wa.me/${cleanPhone}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition"
+                        title="WhatsApp"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                      </a>
+                      <a
+                        href={`mailto:${lead.email}`}
+                        onClick={() => handleCopy(lead.email, `email-${lead.id}`, 'Email')}
+                        className="p-1.5 rounded-lg bg-slate-100/80 dark:bg-white/5 text-purple-700 dark:text-purple-300 hover:bg-slate-200/80 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 transition"
+                        title="Email"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                      </a>
+                      <button
+                        onClick={() => handleDeleteLead(lead.id, lead.name)}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
             <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left text-xs">
               <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
                 <tr>
@@ -834,7 +924,7 @@ export default function LeadsCRMPage() {
               className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#0a1329] border border-purple-500/30 shadow-2xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(125,54,250,0.22)] p-5 sm:p-6 cursor-default my-auto"
             >
               {/* Top Bar: Source Badge + Status Dropdown + Close */}
-              <div className="flex items-center justify-between gap-2 mb-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-medium tracking-wide">
                   {getSourceIcon(selectedLead.source)}
                   <span>{selectedLead.source}</span>
@@ -880,7 +970,7 @@ export default function LeadsCRMPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug break-words">
                       {selectedLead.name}
                     </h3>
                     <button

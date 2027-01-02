@@ -983,7 +983,7 @@ export default function WebsiteBuilderManagementPage() {
                 <div className="space-y-0.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400 shrink-0" />
-                    <h3 className="text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white font-bold truncate max-w-[210px] sm:max-w-md">
+                    <h3 className="text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white font-bold break-words">
                       {previewingSite.storeTitle}
                     </h3>
                     <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full uppercase shrink-0">

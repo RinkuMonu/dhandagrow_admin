@@ -35,7 +35,9 @@ import {
   Zap,
   Globe,
   Instagram,
-  Smile
+  Smile,
+  MoreVertical,
+  ChevronDown
 } from 'lucide-react';
 
 export interface AIContentItem {
@@ -275,6 +277,28 @@ function AIContentManagementContent() {
   const [editingContent, setEditingContent] = useState<AIContentItem | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [deletingItem, setDeletingItem] = useState<{ id: string; topic: string; businessName: string } | null>(null);
+  const [openMenu, setOpenMenu] = useState<{
+    item: AIContentItem;
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const close = () => setOpenMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openMenu]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -422,7 +446,7 @@ function AIContentManagementContent() {
   const paginatedContent = contentList;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#081226] text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-3 sm:px-5 lg:px-6 pb-12 font-normal space-y-4 sm:space-y-5">
+    <div className="max-w-7xl mx-auto px-1 sm:px-2 pb-12 font-normal space-y-4 sm:space-y-5">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-50 dark:bg-[#16203a] border border-purple-500/40 text-purple-700 dark:text-purple-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -631,8 +655,8 @@ function AIContentManagementContent() {
         </div>
       </div>
 
-      {/* Category Pills Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1.5 purple-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0">
+      {/* Category Pills Navigation (Clean responsive wrap, no clipped scrollbar) */}
+      <div className="flex flex-wrap items-center gap-2">
         {CATEGORIES.map((cat) => {
           const isActive = selectedCategory === cat;
           return (
@@ -642,7 +666,7 @@ function AIContentManagementContent() {
                 setCurrentPage(1);
                 setSelectedCategory(cat);
               }}
-              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
                 isActive
                   ? 'text-white font-semibold shadow-md border border-purple-500/40'
                   : 'bg-white dark:bg-[#081226] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-purple-500/25 hover:border-purple-400/50 hover:bg-slate-50 dark:hover:bg-[#0c1836]'
@@ -662,260 +686,356 @@ function AIContentManagementContent() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0a1329] border border-purple-500/30 p-3.5 sm:p-4.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 shadow-lg">
+      <div className="rounded-2xl bg-white/95 dark:bg-[#0a1329] border border-purple-500/25 p-3 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-md shadow-slate-200/50 dark:shadow-lg">
         {/* Search */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+        <div className="relative flex-1 min-w-0">
+          <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Search AI copy by topic, business name, user, keywords..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-400 shadow-inner transition"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-purple-500/30 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-500 transition"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Platform & Language Dropdowns */}
-        <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full md:w-auto">
-          <select
-            value={selectedPlatform}
-            onChange={(e) => {
-              setCurrentPage(1);
-              setSelectedPlatform(e.target.value);
-            }}
-            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
-          >
-            {PLATFORMS.map((p) => (
-              <option key={p} value={p} className="bg-white dark:bg-[#081226]">
-                {p}
-              </option>
-            ))}
-          </select>
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full md:w-auto shrink-0">
+          <div className="relative w-full sm:w-36">
+            <select
+              value={selectedPlatform}
+              onChange={(e) => {
+                setCurrentPage(1);
+                setSelectedPlatform(e.target.value);
+              }}
+              className="appearance-none w-full pl-3.5 pr-8 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-500 cursor-pointer"
+            >
+              {PLATFORMS.map((p) => (
+                <option key={p} value={p} className="bg-white dark:bg-[#081226]">
+                  {p}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
 
-          <select
-            value={selectedLanguage}
-            onChange={(e) => {
-              setCurrentPage(1);
-              setSelectedLanguage(e.target.value);
-            }}
-            className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-400 shadow-inner cursor-pointer"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l} value={l} className="bg-white dark:bg-[#081226]">
-                {l}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full sm:w-36">
+            <select
+              value={selectedLanguage}
+              onChange={(e) => {
+                setCurrentPage(1);
+                setSelectedLanguage(e.target.value);
+              }}
+              className="appearance-none w-full pl-3.5 pr-8 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-purple-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-purple-500 cursor-pointer"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l} value={l} className="bg-white dark:bg-[#081226]">
+                  {l}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
       </div>
 
-      {/* AI Content Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-        {paginatedContent.map((item) => (
-          <div
-            key={item.id}
-            className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 hover:border-purple-500/50 transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:shadow-lg hover:shadow-[0_10px_30px_rgba(125,54,250,0.14)] group relative overflow-hidden"
-          >
-            {/* Header: Business Logo, Business Name, User Name, Category Badge */}
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2.5 min-w-0">
-                <div
-                  onClick={() => handleOpenCreateModal(item)}
-                  className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer group/title"
-                  title={`${item.businessName} — User: ${item.userName}`}
-                >
-                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 shrink-0 flex items-center justify-center group-hover/title:border-purple-500/50 transition">
-                    {item.businessLogo ? (
-                      <img src={item.businessLogo} alt={item.businessName} className="w-full h-full object-cover" />
-                    ) : (
-                      <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-[15px] text-slate-900 dark:text-white truncate font-semibold group-hover/title:text-purple-700 dark:group-hover/title:text-purple-300 transition">
-                      {item.businessName}
-                    </h3>
-                    <p className="text-xs text-purple-700 dark:text-purple-300 flex items-center gap-1 min-w-0">
-                      <User className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                      <span className="truncate">
-                        User: <strong className="text-slate-900 dark:text-white font-medium">{item.userName}</strong>
-                      </span>
-                    </p>
-                  </div>
-                </div>
+      {/* AI Content List View (Responsive Desktop Table + Mobile Stacked Cards) */}
+      {loading ? (
+        <div className="rounded-2xl bg-white dark:bg-[#0b1528] border border-purple-500/25 p-12 text-center shadow-md space-y-2">
+          <Wand2 className="w-8 h-8 text-purple-500 mx-auto animate-pulse" />
+          <p className="text-xs text-slate-500 dark:text-slate-400">Loading AI generated content...</p>
+        </div>
+      ) : filteredContent.length > 0 ? (
+        <div className="rounded-2xl bg-white dark:bg-[#0b1528] border border-purple-500/25 shadow-lg shadow-slate-200/50 dark:shadow-lg overflow-hidden">
+          {/* Desktop / Tablet List Table (no horizontal overflow) */}
+          <div className="hidden md:block w-full">
+            <table className="w-full table-fixed text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#081226] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="py-3.5 pl-4 pr-2 w-[21%] whitespace-nowrap">Business &amp; User</th>
+                  <th className="py-3.5 px-2 w-[34%] whitespace-nowrap">Topic &amp; Copy Preview</th>
+                  <th className="py-3.5 px-2 w-[17%] whitespace-nowrap">Category &amp; Platform</th>
+                  <th className="py-3.5 px-2 w-[13%] whitespace-nowrap">Model &amp; Score</th>
+                  <th className="py-3.5 px-2 w-[9%] whitespace-nowrap">Created</th>
+                  <th className="py-3.5 pl-2 pr-4 w-[6%] text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
+                {paginatedContent.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => handleOpenCreateModal(item)}
+                    className="hover:bg-purple-50/50 dark:hover:bg-white/[0.03] transition cursor-pointer group"
+                  >
+                    {/* Business & User */}
+                    <td className="py-3.5 pl-4 pr-2 align-top">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-purple-500/10 shrink-0 flex items-center justify-center">
+                          {item.businessLogo ? (
+                            <img src={item.businessLogo} alt={item.businessName} className="w-full h-full object-cover" />
+                          ) : (
+                            <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div
+                            title={item.businessName}
+                            className="font-semibold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition truncate"
+                          >
+                            {item.businessName}
+                          </div>
+                          <div
+                            title={item.userName}
+                            className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate mt-0.5"
+                          >
+                            <User className="w-3 h-3 text-purple-500 shrink-0" />
+                            <span className="truncate">{item.userName}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCurrentPage(1);
-                    setSelectedCategory(item.category);
-                  }}
-                  className="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold shrink-0 max-w-[100px] truncate cursor-pointer transition"
-                  title={`Filter by category: ${item.category}`}
-                >
-                  {item.category.split('&')[0].trim()}
-                </button>
-              </div>
+                    {/* Topic & Copy Preview */}
+                    <td className="py-3.5 px-2 align-top">
+                      <div className="space-y-1 min-w-0">
+                        <div
+                          title={item.topic}
+                          className="font-semibold text-slate-800 dark:text-slate-100 truncate"
+                        >
+                          {item.topic}
+                        </div>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                          {item.copyText.replace(/\s+/g, ' ').trim()}
+                        </p>
+                        {item.hashtags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-0.5">
+                            {item.hashtags.slice(0, 3).map((h, i) => (
+                              <span
+                                key={i}
+                                className="text-[10px] text-purple-600 dark:text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded-md font-mono truncate max-w-[110px]"
+                              >
+                                {h}
+                              </span>
+                            ))}
+                            {item.hashtags.length > 3 && (
+                              <span className="text-[10px] text-slate-400 px-1">
+                                +{item.hashtags.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </td>
 
-              {/* Topic Title */}
-              <div
-                onClick={() => handleOpenCreateModal(item)}
-                className="flex items-center gap-2 cursor-pointer group/topic min-w-0"
-                title={item.topic}
-              >
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider shrink-0">
-                  Topic:
-                </span>
-                <span className="text-xs text-slate-800 dark:text-slate-200 font-semibold truncate group-hover/topic:text-purple-700 dark:group-hover/topic:text-purple-300 transition">
-                  {item.topic}
-                </span>
-              </div>
+                    {/* Category & Platform */}
+                    <td className="py-3.5 px-2 align-top">
+                      <div className="space-y-1.5 min-w-0">
+                        <span
+                          title={item.category}
+                          className="inline-block max-w-full truncate text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/25 text-purple-700 dark:text-purple-300 font-semibold"
+                        >
+                          {item.category}
+                        </span>
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                          <Globe className="w-3 h-3 text-purple-500 shrink-0" />
+                          <span className="capitalize truncate">{item.platform}</span>
+                          <span className="text-slate-300 dark:text-slate-600">•</span>
+                          <span className="truncate">{item.language}</span>
+                        </div>
+                      </div>
+                    </td>
 
-              {/* Copy Preview Box - Fully Clickable to open editor */}
-              <div
-                onClick={() => handleOpenCreateModal(item)}
-                className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-[#081226] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/40 space-y-2 relative group/copy cursor-pointer transition shadow-inner"
-                title="Click to open and edit this copy"
-              >
-                <pre className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed line-clamp-6">
-                  {item.copyText}
-                </pre>
+                    {/* Model, Tone & Accuracy */}
+                    <td className="py-3.5 px-2 align-top">
+                      <div className="space-y-1 min-w-0">
+                        <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate" title={`${item.aiModel} (${item.tone})`}>
+                          {item.aiModel.split(' ')[0]} • {item.tone.split(' ')[0]}
+                        </div>
+                        <div className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
+                          <CheckCircle2 className="w-3 h-3 shrink-0" />
+                          <span>{item.aiAccuracyScore}%</span>
+                        </div>
+                      </div>
+                    </td>
 
-                {/* Hashtags - Clickable to copy */}
-                {item.hashtags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80 dark:border-white/5">
-                    {item.hashtags.map((h, i) => (
+                    {/* Created Date */}
+                    <td className="py-3.5 px-2 align-top text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                      {item.createdAt}
+                    </td>
+
+                    {/* 3-Dot Actions */}
+                    <td className="py-3.5 pl-2 pr-4 align-top text-right" onClick={(e) => e.stopPropagation()}>
                       <button
-                        key={i}
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          copyToClipboard(h, `${item.id}-hash-${i}`);
-                          showToast(`Copied ${h} to clipboard!`);
+                          if (openMenu?.item.id === item.id) {
+                            setOpenMenu(null);
+                            return;
+                          }
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const menuWidth = 176;
+                          const openUp = window.innerHeight - rect.bottom < 175;
+                          setOpenMenu({
+                            item,
+                            top: openUp ? rect.top - 6 : rect.bottom + 6,
+                            left: Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)),
+                            openUp,
+                          });
                         }}
-                        className="text-[10px] text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/25 px-1.5 py-0.5 rounded-lg font-mono transition cursor-pointer"
-                        title="Click to copy hashtag"
+                        aria-label={`Actions for ${item.topic}`}
+                        className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 hover:border-purple-500/40 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
                       >
-                        {h}
+                        <MoreVertical className="w-4 h-4" />
                       </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex justify-end pt-1 opacity-0 group-hover/copy:opacity-100 transition pointer-events-none">
-                  <span className="text-[10px] font-medium text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/80 border border-purple-500/40 px-2.5 py-0.5 rounded-full shadow-xs">
-                    Click to Edit ✏️
-                  </span>
-                </div>
-              </div>
-
-              {/* Metadata row */}
-              <div className="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px] pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCurrentPage(1);
-                    setSelectedPlatform(item.platform);
-                  }}
-                  className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
-                  title={`Filter by platform: ${item.platform}`}
-                >
-                  <Globe className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span className="truncate">
-                    Platform: <strong className="text-slate-800 dark:text-slate-200 font-medium capitalize">{item.platform}</strong>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => showToast(`AI Model: ${item.aiModel}`)}
-                  className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
-                  title={`AI Model: ${item.aiModel}`}
-                >
-                  <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span className="truncate">
-                    Model: <strong className="text-slate-800 dark:text-slate-200 font-medium">{item.aiModel.split(' ')[0]}</strong>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => showToast(`Brand Tone: ${item.tone}`)}
-                  className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 text-left cursor-pointer transition"
-                  title={`Brand Tone: ${item.tone}`}
-                >
-                  <Smile className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span className="truncate">
-                    Tone: <strong className="text-slate-800 dark:text-slate-200 font-medium">{item.tone.split(' ')[0]}</strong>
-                  </span>
-                </button>
-                <div className="flex items-center gap-1.5 min-w-0 text-slate-500 dark:text-slate-400">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="truncate">
-                    Accuracy: <strong className="text-emerald-700 dark:text-emerald-300 font-mono font-semibold">{item.aiAccuracyScore}%</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Timestamp & Actions */}
-            <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
-                <span className="truncate">{item.createdAt}</span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {/* Copy Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      copyToClipboard(item.copyText, item.id);
-                    }}
-                    title="Copy Full AI Copy Text"
-                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 active:scale-95 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0"
-                  >
-                    {copiedId === item.id ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-
-                  {/* Delete Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDeletingItem({ id: item.id, topic: item.topic, businessName: item.businessName });
-                    }}
-                    title="Delete Content Copy"
-                    className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-rose-500/15 active:scale-95 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer border border-slate-200 dark:border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* Edit / Rewrite Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleOpenCreateModal(item);
-                  }}
-                  style={{
-                    background: SIGNATURE_GRADIENT,
-                  }}
-                  className="h-8 px-3 rounded-xl text-white text-xs hover:brightness-110 active:scale-95 shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition cursor-pointer font-semibold whitespace-nowrap shrink-0"
-                >
-                  <Edit3 className="w-3.5 h-3.5 shrink-0" />
-                  <span className="whitespace-nowrap">Edit / Rewrite</span>
-                </button>
-              </div>
-            </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ))}
-      </div>
+
+          {/* Mobile Stacked Responsive List (< md, zero horizontal overflow) */}
+          <div className="md:hidden divide-y divide-slate-200/80 dark:divide-white/[0.06]">
+            {paginatedContent.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => handleOpenCreateModal(item)}
+                className="p-3.5 space-y-2.5 hover:bg-purple-50/40 dark:hover:bg-white/[0.03] transition cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 bg-purple-500/10 shrink-0 flex items-center justify-center">
+                      {item.businessLogo ? (
+                        <img src={item.businessLogo} alt={item.businessName} className="w-full h-full object-cover" />
+                      ) : (
+                        <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                        {item.businessName}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {item.userName} • {item.platform}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/25 text-purple-700 dark:text-purple-300 font-semibold max-w-[92px] truncate">
+                      {item.category.split('&')[0].trim()}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (openMenu?.item.id === item.id) {
+                          setOpenMenu(null);
+                          return;
+                        }
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const menuWidth = 176;
+                        const openUp = window.innerHeight - rect.bottom < 175;
+                        setOpenMenu({
+                          item,
+                          top: openUp ? rect.top - 6 : rect.bottom + 6,
+                          left: Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)),
+                          openUp,
+                        });
+                      }}
+                      aria-label={`Actions for ${item.topic}`}
+                      className="p-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 cursor-pointer"
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                    {item.topic}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                    {item.copyText.replace(/\s+/g, ' ').trim()}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
+                  <span className="truncate">{item.aiModel.split(' ')[0]} • {item.language}</span>
+                  <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
+                    {item.aiAccuracyScore}% • {item.createdAt}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Floating 3-Dot Action Menu */}
+      {openMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            top: openMenu.top,
+            left: openMenu.left,
+            transform: openMenu.openUp ? 'translateY(-100%)' : undefined,
+          }}
+          className="fixed z-[80] w-44 rounded-2xl bg-white dark:bg-[#0f172a] border border-purple-500/30 shadow-xl py-1.5 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              const target = openMenu.item;
+              setOpenMenu(null);
+              handleOpenCreateModal(target);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 transition cursor-pointer font-medium"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>View / Edit</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const target = openMenu.item;
+              setOpenMenu(null);
+              copyToClipboard(target.copyText, target.id);
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition cursor-pointer font-medium"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            <span>Copy Text</span>
+          </button>
+
+          <div className="my-1 border-t border-slate-200/80 dark:border-white/10" />
+
+          <button
+            type="button"
+            onClick={() => {
+              const target = openMenu.item;
+              setOpenMenu(null);
+              setDeletingItem({ id: target.id, topic: target.topic, businessName: target.businessName });
+            }}
+            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer font-medium"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete Copy</span>
+          </button>
+        </div>
+      )}
 
       {/* Empty State */}
       {!loading && filteredContent.length === 0 && (

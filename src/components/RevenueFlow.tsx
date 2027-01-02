@@ -186,7 +186,7 @@ export function RevenueFlow({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0 whitespace-nowrap ml-auto">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0 ml-auto">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0" /> Plans
           </span>
@@ -200,15 +200,15 @@ export function RevenueFlow({
       </div>
 
       {/* SVG SANKEY CANVAS */}
-      <div className="w-full flex-1 flex items-center justify-center overflow-hidden py-1 min-h-[240px]">
+      <div className="w-full flex-1 flex items-center justify-start sm:justify-center overflow-x-auto sm:overflow-hidden purple-scrollbar py-1 min-h-[220px] sm:min-h-[240px]">
         {isLoading ? (
-          <div className="text-xs text-slate-500 dark:text-slate-400 animate-pulse">Loading live MongoDB payment flow...</div>
+          <div className="w-full text-center text-xs text-slate-500 dark:text-slate-400 animate-pulse">Loading live MongoDB payment flow...</div>
         ) : graph.nodes.length === 0 ? (
-          <div className="text-xs text-slate-500 dark:text-slate-400">No verified payment transactions recorded yet.</div>
+          <div className="w-full text-center text-xs text-slate-500 dark:text-slate-400">No verified payment transactions recorded yet.</div>
         ) : (
           <svg
             viewBox="0 0 760 328"
-            className="w-full h-auto select-none"
+            className="w-full min-w-[520px] sm:min-w-0 h-auto select-none"
             role="img"
             aria-label="Live backend business revenue distribution flow"
           >
@@ -438,7 +438,7 @@ export function RevenueFlow({
       </div>
 
       {/* Summary KPI Cards Grid (100% live from SU_AI_Backend) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-slate-200 dark:border-white/[0.08] mt-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 pt-3 border-t border-slate-200 dark:border-white/[0.08] mt-3">
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 transition shadow-sm">
           <div className="flex items-center justify-between gap-1.5 mb-1">
             <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gross Collected</span>

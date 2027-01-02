@@ -1115,7 +1115,7 @@ export default function SupportManagementPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 font-roboto">
+    <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16 min-w-0">
       {/* Fullscreen Image Lightbox */}
       {previewImage && (
         <div
@@ -1152,38 +1152,34 @@ export default function SupportManagementPage() {
 
       {/* Header Banner */}
       <div
-        className="rounded-3xl bg-white/95 dark:bg-[#081226] border border-slate-200/80 dark:border-purple-500/30 p-6 sm:p-7 shadow-sm dark:shadow-[0_0_30px_rgba(125,54,250,0.12)] relative"
+        className="rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#081226] border border-slate-200/80 dark:border-purple-500/30 p-4 sm:p-6 md:p-7 shadow-sm dark:shadow-[0_0_30px_rgba(125,54,250,0.12)] relative overflow-hidden"
       >
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
           {/* Breadcrumb, Title & Subtitle */}
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <Home className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+              <Home className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
               <span className="text-slate-500">›</span>
-              <span  className="font-normal text-slate-700 dark:text-slate-300">
-                Support & Customer Management
+              <span className="font-normal text-slate-700 dark:text-slate-300 truncate">
+                Support &amp; Customer Management
               </span>
             </div>
 
-            <h1 
-              className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
-            >
-              Support & Customer Management
+            <h1 className="text-xl sm:text-2xl lg:text-3xl text-slate-900 dark:text-white font-bold tracking-wide">
+              Support &amp; Customer Management
             </h1>
 
-            <p 
-              className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal max-w-2xl leading-relaxed"
-            >
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal max-w-2xl leading-relaxed">
               Resolve customer queries, manage support tickets and provide better assistance.
             </p>
           </div>
 
           {/* Action Button: Create Ticket matching page theme */}
-          <div className="flex items-center sm:self-center shrink-0">
+          <div className="flex items-center sm:self-center shrink-0 w-full md:w-auto">
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-5 sm:px-6 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-purple-400/30 text-white text-xs sm:text-sm font-semibold shadow-md shadow-purple-500/30 dark:shadow-purple-900/40 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0 active:scale-[0.98]"
+              className="w-full md:w-auto px-5 sm:px-6 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-purple-400/30 text-white text-xs sm:text-sm font-semibold shadow-md shadow-purple-500/30 dark:shadow-purple-900/40 flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0 active:scale-[0.98]"
             >
               <Send className="w-4 h-4 text-white shrink-0" />
               <span>Create Ticket</span>
@@ -1192,30 +1188,30 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* 4 Metric KPI Cards with Wave Sparklines matching Image 2 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+      {/* 4 Metric KPI Cards with Wave Sparklines */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
         {/* Card 1: Total Tickets */}
-        <div className="rounded-2xl bg-slate-50 dark:bg-[#0b1428] border border-purple-500/40 shadow-[0_0_20px_rgba(125,54,250,0.15)] p-4 flex items-center justify-between transition hover:border-purple-500/70">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2.5">
+        <div className="rounded-2xl bg-white dark:bg-[#0b1428] border border-purple-500/35 shadow-[0_6px_20px_rgba(125,54,250,0.08)] dark:shadow-[0_0_20px_rgba(125,54,250,0.15)] p-4 flex items-center justify-between gap-2 min-w-0 overflow-hidden transition hover:border-purple-500/70">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
-              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
+              <span className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Total Tickets
               </span>
             </div>
             <div className="pt-1">
-              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
+              <p className="text-2xl text-slate-900 dark:text-white font-bold truncate">
                 {totalTicketsMetric}
               </p>
-              <p  className="text-xs text-emerald-600 dark:text-emerald-400 font-normal flex items-center gap-1 pt-0.5">
-                <span>•</span> <span>{totalTicketsMetric} in selected range</span>
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-normal flex items-center gap-1 pt-0.5 truncate">
+                <span>•</span> <span className="truncate">{totalTicketsMetric} in selected range</span>
               </p>
             </div>
           </div>
           {/* Purple Sparkline Wave */}
-          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+          <svg className="w-16 sm:w-20 xl:w-24 h-10 sm:h-12 shrink-0" viewBox="0 0 100 40" fill="none">
             <defs>
               <linearGradient id="purpleWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#be32ff" />
@@ -1237,27 +1233,27 @@ export default function SupportManagementPage() {
         </div>
 
         {/* Card 2: Resolved Tickets */}
-        <div className="rounded-2xl bg-slate-50 dark:bg-[#0b1428] border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)] p-4 flex items-center justify-between transition hover:border-emerald-500/70">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2.5">
+        <div className="rounded-2xl bg-white dark:bg-[#0b1428] border border-emerald-500/35 shadow-[0_6px_20px_rgba(16,185,129,0.08)] dark:shadow-[0_0_20px_rgba(16,185,129,0.15)] p-4 flex items-center justify-between gap-2 min-w-0 overflow-hidden transition hover:border-emerald-500/70">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                 <Check className="w-4 h-4" />
               </div>
-              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
+              <span className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Resolved Tickets
               </span>
             </div>
             <div className="pt-1">
-              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
+              <p className="text-2xl text-slate-900 dark:text-white font-bold truncate">
                 {resolvedTicketsMetric}
               </p>
-              <p  className="text-xs text-emerald-600 dark:text-emerald-400 font-normal flex items-center gap-1 pt-0.5">
-                <span>✓</span> <span>{totalTicketsMetric > 0 ? Math.round((resolvedTicketsMetric / totalTicketsMetric) * 100) : 0}% resolution rate</span>
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-normal flex items-center gap-1 pt-0.5 truncate">
+                <span>✓</span> <span className="truncate">{totalTicketsMetric > 0 ? Math.round((resolvedTicketsMetric / totalTicketsMetric) * 100) : 0}% resolution rate</span>
               </p>
             </div>
           </div>
           {/* Green Sparkline Wave */}
-          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+          <svg className="w-16 sm:w-20 xl:w-24 h-10 sm:h-12 shrink-0" viewBox="0 0 100 40" fill="none">
             <defs>
               <linearGradient id="greenWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#10b981" />
@@ -1279,27 +1275,27 @@ export default function SupportManagementPage() {
         </div>
 
         {/* Card 3: Pending Tickets */}
-        <div className="rounded-2xl bg-slate-50 dark:bg-[#0b1428] border border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)] p-4 flex items-center justify-between transition hover:border-amber-500/70">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2.5">
+        <div className="rounded-2xl bg-white dark:bg-[#0b1428] border border-amber-500/35 shadow-[0_6px_20px_rgba(245,158,11,0.08)] dark:shadow-[0_0_20px_rgba(245,158,11,0.15)] p-4 flex items-center justify-between gap-2 min-w-0 overflow-hidden transition hover:border-amber-500/70">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
-              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
+              <span className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Pending Tickets
               </span>
             </div>
             <div className="pt-1">
-              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
+              <p className="text-2xl text-slate-900 dark:text-white font-bold truncate">
                 {pendingTicketsMetric}
               </p>
-              <p  className="text-xs text-amber-600 dark:text-amber-400 font-normal flex items-center gap-1 pt-0.5">
-                <span>•</span> <span>{totalTicketsMetric > 0 ? Math.round((pendingTicketsMetric / totalTicketsMetric) * 100) : 0}% pending queue</span>
+              <p className="text-xs text-amber-600 dark:text-amber-400 font-normal flex items-center gap-1 pt-0.5 truncate">
+                <span>•</span> <span className="truncate">{totalTicketsMetric > 0 ? Math.round((pendingTicketsMetric / totalTicketsMetric) * 100) : 0}% pending queue</span>
               </p>
             </div>
           </div>
           {/* Amber Sparkline Wave */}
-          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+          <svg className="w-16 sm:w-20 xl:w-24 h-10 sm:h-12 shrink-0" viewBox="0 0 100 40" fill="none">
             <defs>
               <linearGradient id="amberWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#f59e0b" />
@@ -1321,27 +1317,27 @@ export default function SupportManagementPage() {
         </div>
 
         {/* Card 4: Avg. Response Time */}
-        <div className="rounded-2xl bg-slate-50 dark:bg-[#0b1428] border border-blue-500/40 shadow-[0_0_20px_rgba(59,130,246,0.15)] p-4 flex items-center justify-between transition hover:border-blue-500/70">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2.5">
+        <div className="rounded-2xl bg-white dark:bg-[#0b1428] border border-blue-500/35 shadow-[0_6px_20px_rgba(59,130,246,0.08)] dark:shadow-[0_0_20px_rgba(59,130,246,0.15)] p-4 flex items-center justify-between gap-2 min-w-0 overflow-hidden transition hover:border-blue-500/70">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-700 dark:text-blue-300 shrink-0">
                 <Star className="w-4 h-4" />
               </div>
-              <span  className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
+              <span className="text-xs text-slate-700 dark:text-slate-300 font-normal truncate">
                 Avg. Response Time
               </span>
             </div>
             <div className="pt-1">
-              <p  className="text-2xl text-slate-900 dark:text-white font-bold">
+              <p className="text-2xl text-slate-900 dark:text-white font-bold truncate">
                 {avgResponseTimeMetric}
               </p>
-              <p  className="text-xs text-blue-600 dark:text-blue-400 font-normal flex items-center gap-1 pt-0.5">
-                <span>•</span> <span>{tickets.filter(t => t.isSlaBreached).length} SLA breached</span>
+              <p className="text-xs text-blue-600 dark:text-blue-400 font-normal flex items-center gap-1 pt-0.5 truncate">
+                <span>•</span> <span className="truncate">{tickets.filter(t => t.isSlaBreached).length} SLA breached</span>
               </p>
             </div>
           </div>
           {/* Blue Sparkline Wave */}
-          <svg className="w-24 h-12 shrink-0" viewBox="0 0 100 40" fill="none">
+          <svg className="w-16 sm:w-20 xl:w-24 h-10 sm:h-12 shrink-0" viewBox="0 0 100 40" fill="none">
             <defs>
               <linearGradient id="blueWaveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#3b82f6" />
@@ -1363,10 +1359,10 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Filter Tabs & Search Controls Bar matching Image 2 */}
-      <div className="bg-slate-50 dark:bg-[#0b1428] p-3 sm:p-4 rounded-2xl border border-purple-500/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-[0_0_20px_rgba(125,54,250,0.1)]">
+      {/* Filter Tabs & Search Controls Bar */}
+      <div className="bg-white dark:bg-[#0b1428] p-3 sm:p-4 rounded-2xl border border-purple-500/25 dark:border-purple-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_0_20px_rgba(125,54,250,0.1)] min-w-0">
         {/* Status Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           {/* All Tickets */}
           <button
             onClick={() => setActiveStatusTab('All')}
@@ -1434,19 +1430,21 @@ export default function SupportManagementPage() {
         </div>
 
         {/* Right Controls: Date Range & Search Input */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto shrink-0 min-w-0">
           {/* Date Range Dropdown */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100/70 dark:bg-black/40 border border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-500 transition font-medium cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 sm:py-1.5 rounded-full bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-purple-400 transition font-medium cursor-pointer whitespace-nowrap"
             >
-              <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              <span>{dateRange}</span>
-              <ChevronDown className="w-3 h-3 text-slate-500 dark:text-slate-400" />
+              <span className="inline-flex items-center gap-2">
+                <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                <span>{dateRange}</span>
+              </span>
+              <ChevronDown className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" />
             </button>
             {isDateDropdownOpen && (
-              <div className="absolute right-0 top-9 z-30 w-36 rounded-xl bg-white dark:bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
+              <div className="absolute left-0 sm:left-auto sm:right-0 top-10 sm:top-9 z-30 w-full sm:w-36 rounded-xl bg-white dark:bg-[#0c162d] border border-purple-500/40 shadow-2xl py-1 text-xs">
                 {['Today', 'Last 7 Days', 'Last 30 Days', 'This Month', 'All Time'].map(d => (
                   <button
                     key={d}
@@ -1455,7 +1453,7 @@ export default function SupportManagementPage() {
                       setCurrentPage(1);
                       setIsDateDropdownOpen(false);
                     }}
-              className={`w-full text-left px-3 py-1.5 transition font-normal ${
+                    className={`w-full text-left px-3 py-1.5 transition font-normal cursor-pointer ${
                       dateRange === d ? 'text-purple-700 dark:text-purple-300 bg-purple-500/20' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5'
                     }`}
                   >
@@ -1467,19 +1465,19 @@ export default function SupportManagementPage() {
           </div>
 
           {/* Search Box */}
-          <div className="relative min-w-[200px]">
+          <div className="relative w-full sm:w-[210px] lg:w-[220px] min-w-0">
             <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search tickets..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-full bg-slate-100/70 dark:bg-black/40 border border-slate-700/60 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500/60 transition"
+              className="w-full pl-8 pr-7 py-2 sm:py-1.5 rounded-full bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-slate-700/60 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500/60 transition"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -1488,10 +1486,137 @@ export default function SupportManagementPage() {
         </div>
       </div>
 
-      {/* Tickets Table */}
-      <div className="bg-white dark:bg-[#081226] rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl">
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
-          <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
+      {/* Tickets List (Responsive Mobile Cards + Desktop Table) */}
+      <div className="bg-white dark:bg-[#081226] rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden shadow-xl min-w-0">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-slate-200/80 dark:divide-white/5">
+          {paginatedTickets.length === 0 ? (
+            <div className="py-10 px-4 text-center text-slate-500 dark:text-slate-400 flex flex-col items-center gap-2">
+              <HelpCircle className="w-8 h-8 text-slate-500" />
+              <span className="text-sm">No support tickets found matching current filters.</span>
+              <button
+                onClick={() => {
+                  setActiveStatusTab('All');
+                  setSearchQuery('');
+                }}
+                className="cursor-pointer text-xs text-purple-600 dark:text-purple-400 underline"
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            paginatedTickets.map((ticket) => (
+              <div
+                key={`mob-${ticket.id}`}
+                onClick={() => {
+                  setSelectedTicket(ticket);
+                  setIsDetailDrawerOpen(true);
+                  setActiveDrawerTab('conversation');
+                  setOpenActionMenu(null);
+                }}
+                className="p-3.5 space-y-2.5 hover:bg-slate-50 dark:hover:bg-purple-900/10 transition-colors cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="w-8 h-8 rounded-full overflow-hidden relative shrink-0 border border-purple-500/30">
+                      <Image
+                        src={ticket.customerAvatar}
+                        alt={ticket.customerName}
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-mono text-[11px] font-semibold text-purple-700 dark:text-purple-300 shrink-0">
+                          {ticket.id}
+                        </span>
+                        <span className="text-slate-300 dark:text-slate-600">•</span>
+                        <p className="text-slate-900 dark:text-white text-xs font-semibold truncate">
+                          {ticket.customerName}
+                        </p>
+                      </div>
+                      <p className="text-slate-500 dark:text-slate-400 text-[11px] truncate">
+                        {ticket.customerEmail}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (openActionMenu?.ticket.id === ticket.id) {
+                        setOpenActionMenu(null);
+                        return;
+                      }
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const menuWidth = 180;
+                      const openUp = window.innerHeight - rect.bottom < 190;
+                      setOpenActionMenu({
+                        ticket,
+                        top: openUp ? rect.top - 6 : rect.bottom + 6,
+                        left: Math.max(
+                          8,
+                          Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)
+                        ),
+                        openUp,
+                      });
+                    }}
+                    className="p-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 shrink-0 cursor-pointer"
+                    aria-label={`Actions for ${ticket.id}`}
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-slate-900 dark:text-white text-xs font-semibold line-clamp-1">
+                    {ticket.subject}
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400 text-[11px] line-clamp-2">
+                    {ticket.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5 text-[10.5px]">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300 font-medium">
+                      {ticket.category}
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-full border font-medium ${
+                      ticket.priority === 'High' || ticket.priority === 'Critical'
+                        ? 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300'
+                        : ticket.priority === 'Medium'
+                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                        : 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
+                    }`}>
+                      {ticket.priority}
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-full border font-medium ${
+                      ticket.status === 'Open'
+                        ? 'bg-purple-500/15 border-purple-500/40 text-purple-700 dark:text-purple-300'
+                        : ticket.status === 'In Progress'
+                        ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-300'
+                        : ticket.status === 'Resolved'
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-slate-100 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700/60 text-slate-700 dark:text-slate-300'
+                    }`}>
+                      {ticket.status}
+                    </span>
+                  </div>
+                  <span className="text-slate-500 dark:text-slate-400 text-[10px]">
+                    {ticket.createdAt}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop / Tablet Table View */}
+        <div className="hidden md:block overflow-x-auto xl:overflow-x-visible purple-scrollbar">
+          <table className="w-full min-w-[760px] xl:min-w-0 xl:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#060c18]/60 text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
                 <th className="py-3.5 pl-4 pr-2 w-[82px] whitespace-nowrap">Ticket ID</th>
@@ -1756,7 +1881,7 @@ export default function SupportManagementPage() {
                   </span>
                 </div>
 
-                <h2  className="text-lg sm:text-xl text-slate-900 dark:text-white font-bold truncate">
+                <h2 className="text-base sm:text-xl text-slate-900 dark:text-white font-bold break-words leading-snug">
                   {selectedTicket.subject}
                 </h2>
 
@@ -1792,7 +1917,7 @@ export default function SupportManagementPage() {
             </div>
 
             {/* Modal Subnav Tabs */}
-            <div className="px-6 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] flex items-center gap-4 text-xs">
+            <div className="px-4 sm:px-6 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#081226] flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
               <button
                 onClick={() => setActiveDrawerTab('conversation')}
               className={`py-3 font-medium border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${

@@ -1,9 +1,15 @@
 'use client';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PaginationBar } from '@/components/PaginationBar';
 import { usePathname } from 'next/navigation';
+import {
+  cachedAdminFetch,
+  clearAdminFetchCache,
+  peekAdminSnapshot,
+  prefetchAdminFetch,
+} from '@/lib/adminFetch';
 import {
   Sparkles,
   Camera,
@@ -438,9 +444,16 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [totalItems, setTotalItems] = useState(0);
+  const [apiStats, setApiStats] = useState<{
+    totalSessions: number;
+    avatarCount: number;
+    productCount: number;
+    completedCount: number;
+  } | null>(null);
   const [apiBusinesses, setApiBusinesses] = useState<string[]>([]);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [refreshTick, setRefreshTick] = useState(0);
   const PAGE_SIZE = 8;
 
   useEffect(() => {
@@ -452,26 +465,49 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     setCurrentPage(1);
   }, [selectedTypeFilter, businessFilter, statusFilter, debouncedSearch]);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        setLoading(true);
-        const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
-        const params = new URLSearchParams({
-          page: String(currentPage),
-          limit: String(PAGE_SIZE),
-        });
-        if (selectedTypeFilter !== 'all') params.set('photoshoot_type', selectedTypeFilter);
-        if (businessFilter !== 'All') params.set('business', businessFilter);
-        if (statusFilter !== 'All') params.set('status', statusFilter);
-        if (debouncedSearch) params.set('search', debouncedSearch);
+  const loadPhotoshootData = useCallback(
+    async (forceRefresh = false) => {
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PAGE_SIZE),
+      });
+      if (selectedTypeFilter !== 'all') params.set('photoshoot_type', selectedTypeFilter);
+      if (businessFilter !== 'All') params.set('business', businessFilter);
+      if (statusFilter !== 'All') params.set('status', statusFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
 
-        const data = await cachedAdminFetch<{ items?: any[]; models?: any[]; businesses?: string[]; total?: number }>(
-          `/api/admin/photoshoot?${params.toString()}`,
-          30000
-        );
-        if (!active || !data) return;
+      const url = `/api/admin/photoshoot?${params.toString()}`;
+      if (!forceRefresh) {
+        const snap = peekAdminSnapshot<{
+          items?: any[];
+          models?: any[];
+          businesses?: string[];
+          stats?: any;
+          total?: number;
+        }>(url, 5 * 60 * 1000);
+        if (snap && Array.isArray(snap.items)) {
+          setItems(snap.items);
+          setTotalItems(typeof snap.total === 'number' ? snap.total : snap.items.length);
+          if (snap.stats) setApiStats(snap.stats);
+          if (Array.isArray(snap.businesses)) setApiBusinesses(snap.businesses);
+          if (Array.isArray(snap.models) && snap.models.length > 0) setAvatarModels(snap.models);
+          setLoading(false);
+        } else {
+          setLoading(true);
+        }
+      } else {
+        clearAdminFetchCache('/api/admin/photoshoot');
+      }
+
+      try {
+        const data = await cachedAdminFetch<{
+          items?: any[];
+          models?: any[];
+          businesses?: string[];
+          stats?: any;
+          total?: number;
+        }>(url, 15000, { forceRefresh });
+        if (!data) return;
         if (Array.isArray(data.items)) {
           setItems(data.items);
           const tot = typeof data.total === 'number' ? data.total : data.items.length;
@@ -479,19 +515,24 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           if (currentPage < Math.ceil(tot / PAGE_SIZE)) {
             const nextParams = new URLSearchParams(params);
             nextParams.set('page', String(currentPage + 1));
-            prefetchAdminFetch(`/api/admin/photoshoot?${nextParams.toString()}`, 30000);
+            prefetchAdminFetch(`/api/admin/photoshoot?${nextParams.toString()}`, 15000);
           }
         }
+        if (data.stats) setApiStats(data.stats);
         if (Array.isArray(data.businesses)) setApiBusinesses(data.businesses);
         if (Array.isArray(data.models) && data.models.length > 0) setAvatarModels(data.models);
       } catch {
         // ignore network error
       } finally {
-        if (active) setLoading(false);
+        setLoading(false);
       }
-    })();
-    return () => { active = false; };
-  }, [currentPage, selectedTypeFilter, businessFilter, statusFilter, debouncedSearch]);
+    },
+    [currentPage, selectedTypeFilter, businessFilter, statusFilter, debouncedSearch]
+  );
+
+  useEffect(() => {
+    void loadPhotoshootData(refreshTick > 0);
+  }, [loadPhotoshootData, refreshTick]);
 
   // Server-paginated List
   const filteredItems = items;
@@ -502,11 +543,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     return Array.from(new Set(items.map((i) => i.businessName)));
   }, [apiBusinesses, items]);
 
-  // KPI calculations
-  const totalCount = items.length;
-  const avatarCount = items.filter((i) => i.photoshootType === 'avatar').length;
-  const productCount = items.filter((i) => i.photoshootType === 'product').length;
-  const completedCount = items.filter((i) => i.status === 'Completed').length;
+  // KPI calculations from full MongoDB stats (fallback to current items)
+  const totalCount = apiStats?.totalSessions ?? totalItems;
+  const avatarCount = apiStats?.avatarCount ?? items.filter((i) => i.photoshootType === 'avatar').length;
+  const productCount = apiStats?.productCount ?? items.filter((i) => i.photoshootType === 'product').length;
+  const completedCount = apiStats?.completedCount ?? items.filter((i) => i.status === 'Completed').length;
 
   // Handle Save Edit
   const handleSaveEdit = async (e: React.FormEvent) => {
@@ -530,6 +571,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       // optimistic fallback
     }
 
+    clearAdminFetchCache('/api/admin/photoshoot');
     setItems((prev) =>
       prev.map((item) => (item.id === editingItem.id ? { ...editingItem } : item))
     );
@@ -562,6 +604,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
       // optimistic fallback
     }
 
+    clearAdminFetchCache('/api/admin/photoshoot');
     setAvatarModels((prev) =>
       prev.map((m) => (m.id === updatedModel.id ? updatedModel : m))
     );
@@ -589,6 +632,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
     } catch {
       // optimistic fallback
     }
+    clearAdminFetchCache('/api/admin/photoshoot');
     setItems((prev) => prev.filter((i) => i.id !== id));
     setDeletingId(null);
     setToastMessage(`Deleted photoshoot session for "${itemToDelete?.productName || 'product'}".`);
@@ -640,11 +684,11 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         {/* Row 1: Full-Width Breadcrumbs & Status Tag (Zero clipping, full banner clearance) */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-slate-500 dark:text-slate-400 font-normal shrink-0">AI Photoshoot</span>
+            <span className="text-slate-500 dark:text-slate-400 font-normal shrink-0">AI Avatar &amp; Try-On</span>
             <span className="text-slate-600 shrink-0">›</span>
             <span className="inline-flex items-center gap-1.5 text-purple-700 dark:text-purple-300 font-medium truncate">
               <Camera className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span>Product & AI Model Management</span>
+              <span>Avatar &amp; Virtual Try-On Management</span>
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40 font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-sm">
@@ -659,12 +703,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           <div className="space-y-0.5 min-w-0">
             {/* Title */}
             <h1 className="text-lg sm:text-xl lg:text-2xl text-slate-900 dark:text-white font-bold tracking-tight">
-              AI Photoshoot & Model Management
+              AI Avatar &amp; Try-On Management
             </h1>
 
             {/* Subtitle - no truncation mid-word */}
             <p className="text-slate-700 dark:text-slate-300 text-xs max-w-xl font-normal leading-relaxed mt-0.5">
-              Monitor client photoshoot sessions, see assigned AI models, edit assignments and manage renders.
+              Monitor AI Avatar &amp; Virtual Try-On sessions, see assigned AI models, edit assignments and manage renders.
             </p>
           </div>
 
@@ -672,39 +716,46 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0 pt-1 lg:pt-0">
             {/* Studio Switcher Buttons */}
             <div className="flex items-center bg-white dark:bg-[#060c18] border border-purple-500/30 rounded-xl p-0.5 overflow-x-auto purple-scrollbar max-w-full shrink-0 shadow-inner">
-              <Link
-                href="/dashboard/photoshoot/avatar"
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
-                  pathname === '/dashboard/photoshoot/avatar' || (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot')
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                <User className="w-3 h-3 text-purple-700 dark:text-purple-300 shrink-0" />
-                <span>Avatar Studio</span>
-              </Link>
-              <Link
-                href="/dashboard/photoshoot/product"
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
-                  pathname === '/dashboard/photoshoot/product' || (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot')
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                <Box className="w-3 h-3 text-pink-700 dark:text-pink-300 shrink-0" />
-                <span>Product Studio</span>
-              </Link>
-              <Link
-                href="/dashboard/photoshoot"
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
-                  pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all'
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                <Camera className="w-3 h-3 text-emerald-700 dark:text-emerald-300 shrink-0" />
-                <span>All Studios</span>
-              </Link>
+              {[
+                {
+                  href: '/dashboard/photoshoot/avatar',
+                  label: 'AI Avatar',
+                  Icon: User,
+                  iconColor: 'text-purple-700 dark:text-purple-300',
+                  active:
+                    pathname === '/dashboard/photoshoot/avatar' ||
+                    (selectedTypeFilter === 'avatar' && pathname !== '/dashboard/photoshoot'),
+                },
+                {
+                  href: '/dashboard/photoshoot/product',
+                  label: 'Virtual Try-On',
+                  Icon: Box,
+                  iconColor: 'text-pink-700 dark:text-pink-300',
+                  active:
+                    pathname === '/dashboard/photoshoot/product' ||
+                    (selectedTypeFilter === 'product' && pathname !== '/dashboard/photoshoot'),
+                },
+                {
+                  href: '/dashboard/photoshoot',
+                  label: 'All Studios',
+                  Icon: Camera,
+                  iconColor: 'text-emerald-700 dark:text-emerald-300',
+                  active: pathname === '/dashboard/photoshoot' && selectedTypeFilter === 'all',
+                },
+              ].map(({ href, label, Icon, iconColor, active }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap font-medium flex-1 sm:flex-initial ${
+                    active
+                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-900/50 border border-purple-400/40'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : iconColor}`} />
+                  <span>{label}</span>
+                </Link>
+              ))}
             </div>
 
             {/* Action buttons on mobile */}
@@ -722,18 +773,19 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <span>Models Library</span>
               </button>
 
-              {/* Reset Button */}
+              {/* Refresh & Reset Button */}
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setBusinessFilter('All');
                   setStatusFilter('All');
                   setSelectedTypeFilter(initialType);
-                  setToastMessage('Reset all photoshoot search and filters.');
+                  setRefreshTick((t) => t + 1);
+                  setToastMessage('Refreshing live photoshoot & avatar data...');
                   setTimeout(() => setToastMessage(null), 2000);
                 }}
                 className="p-1.5 rounded-xl bg-white dark:bg-[#060c18] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-purple-500/30 hover:border-purple-400/50 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs transition cursor-pointer shrink-0 shadow-sm"
-                title="Reset Search and Filters"
+                title="Refresh Live Data & Reset Filters"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
               </button>
@@ -767,7 +819,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         <div className="rounded-xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-cyan-400/90 transition-all">
           <div className="min-w-0">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
-              Avatar Model Shoots
+              AI Avatar Shoots
             </span>
             <span className="text-xl sm:text-2xl text-slate-900 dark:text-white font-mono font-bold block tracking-tight my-0.5">
               {avatarCount}
@@ -785,7 +837,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         <div className="rounded-xl bg-gradient-to-br from-white dark:from-[#251325]/90 via-slate-50 dark:via-[#0d142b] to-slate-100 dark:to-[#081226] border border-pink-500/40 border-t-2 border-t-pink-400 shadow-md py-2.5 px-3.5 sm:py-3 sm:px-4 flex items-center justify-between group hover:border-pink-400/90 transition-all">
           <div className="min-w-0">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block truncate">
-              3D Product Shoots
+              Virtual Try-On Shoots
             </span>
             <span className="text-xl sm:text-2xl text-slate-900 dark:text-white font-mono font-bold block tracking-tight my-0.5">
               {productCount}
@@ -893,7 +945,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                         }`}
                     >
                       <span>
-                        {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'Avatar Shoots' : 'Product Shoots'}
+                        {type === 'all' ? 'All Shoots' : type === 'avatar' ? 'AI Avatar' : 'Virtual Try-On'}
                       </span>
                     </Link>
                   );
@@ -934,9 +986,101 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
             </div>
           </div>
 
-          {/* Table of Client Products & Model Selections */}
-          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/35 overflow-hidden shadow-xl">
-            <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+          {/* Client Products & Model Selections (Mobile Cards < md + Desktop/Tablet Table >= md) */}
+          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/35 overflow-hidden shadow-xl min-w-0">
+            {/* Mobile Card View (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-white/[0.06]">
+              {paginatedItems.length === 0 ? (
+                <div className="py-10 px-4 text-center text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-col items-center justify-center space-y-2">
+                    <AlertCircle className="w-7 h-7 text-slate-500" />
+                    <span className="text-xs">No photoshoot sessions matched your search filters.</span>
+                  </div>
+                </div>
+              ) : (
+                paginatedItems.map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() => setViewingItem(item)}
+                    className="p-3.5 sm:p-4 space-y-2.5 hover:bg-slate-100/80 dark:hover:bg-purple-950/20 transition-colors cursor-pointer text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2.5 min-w-0">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#060c18]">
+                          <StudioThumb src={item.productRawImage} alt={item.productName} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-slate-900 dark:text-white font-semibold block leading-snug line-clamp-2">
+                            {item.productName}
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate mt-0.5">
+                            {item.businessName} • {item.userName}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-purple-500/40 bg-white dark:bg-[#060c18] shrink-0">
+                          <StudioThumb src={item.renderedOutputImage} alt="Output" />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (openActionMenu?.item.id === item.id) {
+                              setOpenActionMenu(null);
+                              return;
+                            }
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const menuWidth = 180;
+                            const openUp = window.innerHeight - rect.bottom < 160;
+                            setOpenActionMenu({
+                              item,
+                              top: openUp ? rect.top - 6 : rect.bottom + 6,
+                              left: Math.max(
+                                8,
+                                Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)
+                              ),
+                              openUp,
+                            });
+                          }}
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 cursor-pointer"
+                          aria-label={`Actions for ${item.productName}`}
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span className="text-[10px] font-medium text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full truncate max-w-[120px]">
+                          {item.productCategory}
+                        </span>
+                        <span className="text-[11px] text-slate-700 dark:text-slate-300 truncate max-w-[130px]">
+                          {item.selectedModelName}
+                        </span>
+                      </div>
+
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${
+                          item.status === 'Completed'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
+                            : item.status === 'Processing'
+                            ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+                        <span>{item.status}</span>
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
               <table className="w-full min-w-[760px] lg:min-w-0 lg:table-fixed text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#060c18]/60 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
@@ -953,7 +1097,8 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   {paginatedItems.map((item) => (
                     <tr
                       key={item.id}
-                      className="hover:bg-slate-100/80 dark:hover:bg-purple-950/20 transition-colors group"
+                      onClick={() => setViewingItem(item)}
+                      className="hover:bg-slate-100/80 dark:hover:bg-purple-950/20 transition-colors cursor-pointer group"
                     >
                       {/* Product & Category */}
                       <td className="py-3 pl-4 pr-2.5">
@@ -962,16 +1107,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             <StudioThumb src={item.productRawImage} alt={item.productName} />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span
-                              title={item.productName}
-                              className="text-slate-900 dark:text-white font-semibold block truncate"
-                            >
+                            <span className="text-slate-900 dark:text-white font-semibold block truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
                               {item.productName}
                             </span>
-                            <span
-                              title={item.productCategory}
-                              className="text-[10px] font-medium text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block max-w-full truncate mt-0.5"
-                            >
+                            <span className="text-[10px] font-medium text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full inline-block max-w-full truncate mt-0.5">
                               {item.productCategory}
                             </span>
                           </div>
@@ -981,16 +1120,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       {/* Client / User */}
                       <td className="py-3 px-3">
                         <div className="space-y-0.5 min-w-0">
-                          <span
-                            title={item.businessName}
-                            className="text-slate-800 dark:text-slate-200 font-semibold block truncate"
-                          >
+                          <span className="text-slate-800 dark:text-slate-200 font-semibold block truncate">
                             {item.businessName}
                           </span>
-                          <span
-                            title={`User: ${item.userName}`}
-                            className="text-[11px] text-slate-500 dark:text-slate-400 font-normal block truncate"
-                          >
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal block truncate">
                             User: {item.userName}
                           </span>
                         </div>
@@ -1008,20 +1141,14 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <span
-                                title={item.selectedModelName}
-                                className="text-slate-900 dark:text-white font-semibold truncate"
-                              >
+                              <span className="text-slate-900 dark:text-white font-semibold truncate">
                                 {item.selectedModelName}
                               </span>
                               <span className="text-[9px] font-semibold bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded uppercase shrink-0">
                                 {item.photoshootType}
                               </span>
                             </div>
-                            <span
-                              title={`ID: ${item.selectedModelId}`}
-                              className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate"
-                            >
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate">
                               ID: {item.selectedModelId}
                             </span>
                           </div>
@@ -1030,16 +1157,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
 
                       {/* Pose & Environment */}
                       <td className="py-3 px-3">
-                        <span
-                          title={item.modelPoseOrBackdrop}
-                          className="text-slate-700 dark:text-slate-300 font-medium block truncate"
-                        >
+                        <span className="text-slate-700 dark:text-slate-300 font-medium block truncate">
                           {item.modelPoseOrBackdrop}
                         </span>
-                        <span
-                          title={item.lightingOrEnvironment}
-                          className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate"
-                        >
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate">
                           {item.lightingOrEnvironment}
                         </span>
                       </td>
@@ -1048,9 +1169,12 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       <td className="py-3 px-3">
                         <button
                           type="button"
-                          onClick={() => setViewingItem(item)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setViewingItem(item);
+                          }}
+                          aria-label={`View details for ${item.productName}`}
                           className="relative w-10 h-10 rounded-xl overflow-hidden border border-purple-500/40 bg-white dark:bg-[#060c18] group-hover:scale-105 transition shadow-sm cursor-pointer block"
-                          title="Click to view 4K render"
                         >
                           <StudioThumb src={item.renderedOutputImage} alt="Output" />
                           <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
@@ -1098,7 +1222,6 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                             });
                           }}
                           className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 hover:border-purple-500/40 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
-                          title="Actions"
                           aria-label={`Actions for ${item.productName}`}
                         >
                           <MoreVertical className="w-4 h-4" />
@@ -1268,10 +1391,10 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   <Edit3 className="w-5 h-5 text-purple-700 dark:text-purple-300" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg text-slate-900 dark:text-white font-bold truncate">
+                  <h3 className="text-base sm:text-lg text-slate-900 dark:text-white font-bold break-words">
                     Edit Photoshoot &amp; AI Model Assignment
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal truncate">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal break-words">
                     Modify client details, swap the assigned AI model, or adjust prompt directives.
                   </p>
                 </div>
@@ -1528,7 +1651,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                 <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2.5 py-0.5 rounded-full uppercase">
                   {viewingItem.photoshootType} Session Inspection
                 </span>
-                <h3 className="text-base sm:text-lg text-slate-900 dark:text-white font-bold mt-1 truncate">
+                <h3 className="text-base sm:text-lg text-slate-900 dark:text-white font-bold mt-1 break-words">
                   {viewingItem.productName}
                 </h3>
               </div>

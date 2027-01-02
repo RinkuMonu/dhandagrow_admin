@@ -50,6 +50,19 @@ export const PLAN_CREDITS: Record<string, number> = {
   'Business Premium': 5050, // 5000 monthly + 50 signup bonus
 };
 
+export interface LoginDeviceInfo {
+  sessionId?: string;
+  device?: string;
+  browser?: string;
+  deviceType?: string;
+  os?: string;
+  ip?: string;
+  location?: string;
+  loginMethod?: string;
+  userAgent?: string;
+  loggedInAt?: string;
+}
+
 export interface BusinessUser {
   id: string;
   businessName: string;
@@ -63,6 +76,10 @@ export interface BusinessUser {
   followerCount?: number;
   website?: string;
   lastActive?: string;
+  lastLoginAt?: string;
+  activeSessionId?: string | null;
+  activeDevice?: LoginDeviceInfo | null;
+  loginHistory?: LoginDeviceInfo[];
   firstName?: string;
   lastName?: string;
   emailVerified?: boolean;

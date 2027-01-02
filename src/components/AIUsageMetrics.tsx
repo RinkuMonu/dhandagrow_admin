@@ -165,7 +165,7 @@ export function AIUsageMetrics({
                 </div>
 
                 {/* Row 3: Live Sub-metrics (Model, Credits, Latency/Share) */}
-                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/70 dark:border-white/[0.04]">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/70 dark:border-white/[0.04]">
                   <div className="flex items-center gap-1 min-w-0">
                     <span className="text-slate-400 dark:text-slate-500 text-[9px] font-sans">Model:</span>
                     <span className="text-purple-700 dark:text-purple-300 font-medium truncate">

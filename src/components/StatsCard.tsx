@@ -49,12 +49,12 @@ export function StatsCard({
 
   return (
     <div
-      className={`rounded-2xl p-4 flex flex-col justify-between transition-all duration-200 group border border-slate-200/80 dark:border-white/10 ${accent.hoverBorder} bg-white dark:bg-[#081226] shadow-sm dark:shadow-lg shadow-slate-200/60 dark:shadow-black/20 min-h-[124px]`}
+      className={`rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between transition-all duration-200 group border border-slate-200/80 dark:border-white/10 ${accent.hoverBorder} bg-white dark:bg-[#081226] shadow-sm dark:shadow-lg shadow-slate-200/60 dark:shadow-black/20 min-h-[116px] sm:min-h-[124px] min-w-0`}
     >
       {/* Top Row: Metric Value & Accent Icon Badge */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="min-w-0">
-          <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white tracking-tight truncate">
+      <div className="flex items-start justify-between gap-2.5 min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="text-lg sm:text-xl lg:text-2xl font-bold font-mono text-slate-900 dark:text-white tracking-tight truncate">
             {value}
           </div>
           {change && (

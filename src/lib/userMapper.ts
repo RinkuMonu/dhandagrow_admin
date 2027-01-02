@@ -1,4 +1,4 @@
-import { BusinessUser } from './types';
+import { BusinessUser, LoginDeviceInfo } from './types';
 
 export function mapMongoUserToBusinessUser(u: any, idx = 0): BusinessUser {
   const uId = String(u.id || u._id || `user-${idx}`);
@@ -115,6 +115,44 @@ export function mapMongoUserToBusinessUser(u: any, idx = 0): BusinessUser {
       ? Math.max(0, creditsTotal - u.credits_remaining)
       : 0;
 
+  const toIso = (val: any): string | undefined => {
+    if (!val) return undefined;
+    try {
+      const d = val instanceof Date ? val : new Date(val);
+      return Number.isNaN(d.getTime()) ? String(val) : d.toISOString();
+    } catch {
+      return String(val);
+    }
+  };
+
+  const mapLoginEntry = (raw: any): LoginDeviceInfo | null => {
+    if (!raw || typeof raw !== 'object') return null;
+    return {
+      sessionId: raw.sessionId ? String(raw.sessionId) : undefined,
+      device: raw.device || raw.browser || undefined,
+      browser: raw.browser || raw.device || undefined,
+      deviceType: raw.deviceType || undefined,
+      os: raw.os || undefined,
+      ip: raw.ip || raw.ipAddress || undefined,
+      location: raw.location || raw.deviceLocation || undefined,
+      loginMethod: raw.loginMethod || raw.login_method || undefined,
+      userAgent: raw.userAgent || raw.user_agent || undefined,
+      loggedInAt: toIso(raw.loggedInAt || raw.logged_in_at),
+    };
+  };
+
+  const loginHistory: LoginDeviceInfo[] = Array.isArray(u.login_history)
+    ? u.login_history.map(mapLoginEntry).filter((item: LoginDeviceInfo | null): item is LoginDeviceInfo => Boolean(item))
+    : Array.isArray(u.loginHistory)
+    ? u.loginHistory.map(mapLoginEntry).filter((item: LoginDeviceInfo | null): item is LoginDeviceInfo => Boolean(item))
+    : [];
+
+  const activeDevice =
+    mapLoginEntry(u.active_device || u.activeDevice) ||
+    (loginHistory.length > 0 ? loginHistory[0] : null);
+
+  const lastLoginAt = toIso(u.last_login_at || u.lastLoginAt || activeDevice?.loggedInAt);
+
   return {
     id: uId,
     businessName,
@@ -137,6 +175,10 @@ export function mapMongoUserToBusinessUser(u: any, idx = 0): BusinessUser {
     status,
     joinedDate,
     lastActive,
+    lastLoginAt,
+    activeSessionId: u.active_session_id || u.activeSessionId || null,
+    activeDevice,
+    loginHistory,
     aiCreditsUsed: creditsUsed,
     aiCreditsTotal: creditsTotal,
     revenueGenerated: typeof u.revenue === 'number' ? u.revenue : 0,

@@ -917,18 +917,18 @@ export default function InfluencersPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 pt-1 text-[11px]">
+                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5 min-w-0">
                       <div className="text-[9px] uppercase text-slate-500">Followers</div>
-                      <div className="font-mono font-semibold text-slate-900 dark:text-white">{creator.followers}</div>
+                      <div className="font-mono font-semibold text-slate-900 dark:text-white truncate">{creator.followers}</div>
                     </div>
-                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5">
+                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5 min-w-0">
                       <div className="text-[9px] uppercase text-slate-500">Eng. Rate</div>
-                      <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">{creator.engagementRate}</div>
+                      <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 truncate">{creator.engagementRate}</div>
                     </div>
-                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5">
+                    <div className="rounded-lg bg-slate-100/80 dark:bg-white/[0.03] px-2.5 py-1.5 min-w-0">
                       <div className="text-[9px] uppercase text-slate-500">Revenue</div>
-                      <div className="font-mono font-semibold text-purple-700 dark:text-purple-300">{creator.revenueGenerated}</div>
+                      <div className="font-mono font-semibold text-purple-700 dark:text-purple-300 truncate">{creator.revenueGenerated}</div>
                     </div>
                   </div>
                 </div>
@@ -970,7 +970,7 @@ export default function InfluencersPage() {
                   </div>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight break-words leading-snug">
                     {selectedCreator.name}
                   </h3>
                   <span className="text-xs font-mono text-purple-700/90 dark:text-purple-300/80 truncate block mt-0.5">
@@ -1027,7 +1027,7 @@ export default function InfluencersPage() {
             </div>
 
             {/* Metrics */}
-            <div className="grid grid-cols-3 gap-1 py-3 px-3 rounded-xl bg-slate-50 dark:bg-[#060c1d]/80 border border-purple-500/20 divide-x divide-slate-200 dark:divide-white/[0.08] text-center mb-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 min-[360px]:gap-1 py-3 px-3 rounded-xl bg-slate-50 dark:bg-[#060c1d]/80 border border-purple-500/20 divide-y min-[360px]:divide-y-0 min-[360px]:divide-x divide-slate-200 dark:divide-white/[0.08] text-center mb-4">
               <div className="px-1">
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">
                   Followers

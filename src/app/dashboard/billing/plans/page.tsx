@@ -42,7 +42,7 @@ export default function PlansPage() {
   const [plans, setPlans] = useState<PlanConfig[]>(OFFICIAL_PLANS);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('Monthly');
-  const [expandedFeatures, setExpandedFeatures] = useState<Record<string, boolean>>({});
+  const [expandedPlanId, setExpandedPlanId] = useState<string | null>(null);
   const [editingPlan, setEditingPlan] = useState<PlanConfig | null>(null);
   const [priceInput, setPriceInput] = useState<number>(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -119,7 +119,7 @@ export default function PlansPage() {
   }, [plans]);
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-2 sm:px-4 lg:px-5 pb-14 font-normal space-y-5 overflow-x-hidden">
+    <div className="max-w-[1800px] mx-auto text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 px-1 sm:px-3 pb-14 font-normal space-y-5 overflow-x-clip min-w-0">
       
       {/* Toast */}
       {toastMessage && (
@@ -197,37 +197,37 @@ export default function PlansPage() {
         </div>
       </div>
 
-      {/* Plan Cards Grid */}
+      {/* Plan Cards Grid (strictly 1 card expanded at a time + responsive breakpoints with zero clipping) */}
       <div
-        className={`grid grid-cols-1 md:grid-cols-2 ${
+        className={`grid grid-cols-1 sm:grid-cols-2 ${
           sortedPlans.length >= 5
-            ? 'lg:grid-cols-3 xl:grid-cols-5'
+            ? 'lg:grid-cols-3 2xl:grid-cols-5'
             : sortedPlans.length <= 3
             ? 'lg:grid-cols-3'
             : 'lg:grid-cols-4'
-        } gap-4 pt-2`}
+        } items-start gap-4 sm:gap-5 pt-4`}
       >
         {sortedPlans.map((plan) => {
           const isFree = plan.price === 0;
-          const isExpanded = Boolean(expandedFeatures[plan.id]);
+          const isExpanded = expandedPlanId === plan.id;
           const hasAllFeatures = Array.isArray(plan.allFeatures) && plan.allFeatures.length > 0;
           return (
           <div
             key={plan.id}
-            className={`rounded-2xl p-4 sm:p-5 pt-6 relative flex flex-col justify-between transition-all duration-300 ${
+            className={`rounded-2xl p-4 sm:p-5 pt-6 relative flex flex-col justify-between transition-all duration-300 min-w-0 ${
               plan.highlighted
                 ? 'border-2 border-purple-500 shadow-[0_12px_32px_rgba(125,54,250,0.16)] dark:shadow-xl dark:shadow-purple-950/40 bg-gradient-to-b from-purple-50/60 via-white to-white dark:from-[#140b2b] dark:via-[#0b1528] dark:to-[#081226]'
                 : 'border border-slate-200 dark:border-purple-500/20 hover:border-purple-500/40 bg-white dark:bg-[#081226] shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-lg dark:shadow-black/30 hover:-translate-y-0.5'
             }`}
           >
             {plan.highlighted && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white shadow-md whitespace-nowrap">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white shadow-md whitespace-nowrap z-10">
                 Most Popular
               </span>
             )}
 
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest whitespace-nowrap shrink-0">
                   {plan.planNumber || 'PLAN'}
                 </span>
@@ -237,34 +237,34 @@ export default function PlansPage() {
                     setEditingPlan(plan);
                     setPriceInput(plan.price);
                   }}
-                  className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
                   title="Change Plan Price"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <h3 className="text-lg sm:text-xl text-slate-900 dark:text-white font-bold tracking-tight mb-2">
+              <h3 className="text-lg xl:text-xl text-slate-900 dark:text-white font-bold tracking-tight mb-2 break-words">
                 {plan.name}
               </h3>
 
               {plan.bonusBadge && (
                 <div className="mb-3">
-                  <span className="inline-flex items-center gap-1.5 text-[10.5px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 font-medium max-w-full">
-                    <Zap className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                    <span className="truncate">{plan.bonusBadge}</span>
+                  <span className="inline-flex items-start gap-1.5 text-[10.5px] px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 font-medium leading-snug max-w-full">
+                    <Zap className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                    <span className="break-words">{plan.bonusBadge}</span>
                   </span>
                 </div>
               )}
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 min-h-[38px] leading-relaxed mb-3 font-normal">{plan.description}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 min-h-[40px] leading-relaxed mb-3 font-normal">{plan.description}</p>
 
-              <div className="my-3">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-mono font-bold">
+              <div className="my-3 min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                  <span className="text-2xl xl:text-[26px] text-slate-900 dark:text-white font-mono font-bold tracking-tight">
                     ₹{getCyclePrice(plan.name, plan.price).toLocaleString('en-IN')}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-normal">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-normal whitespace-nowrap">
                     {getCyclePeriod(plan.price)}
                   </span>
                 </div>
@@ -276,7 +276,11 @@ export default function PlansPage() {
                   <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
                     Base: ₹{plan.price.toLocaleString('en-IN')}/mo ({selectedCycle === 'Quarterly' ? '10% off' : '20% off'})
                   </p>
-                ) : null}
+                ) : (
+                  <p className="text-[11px] text-transparent select-none mt-1 hidden sm:block" aria-hidden="true">
+                    &nbsp;
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2 mb-4 border-t border-slate-200/80 dark:border-white/10 pt-3.5">
@@ -286,7 +290,7 @@ export default function PlansPage() {
                 {plan.features.map((feat, i) => (
                   <div key={i} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 font-normal">
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                    <span className="leading-snug font-normal">{feat}</span>
+                    <span className="leading-snug font-normal break-words">{feat}</span>
                   </div>
                 ))}
               </div>
@@ -294,14 +298,14 @@ export default function PlansPage() {
               {hasAllFeatures && (
                 <div className="mb-4">
                   {isExpanded && (
-                    <div className="space-y-1.5 mb-2.5 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
+                    <div className="space-y-1.5 mb-2.5 pt-2.5 border-t border-slate-200/70 dark:border-white/10 animate-in fade-in duration-150">
                       <div className="text-[10px] font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-1.5">
                         All Features Included
                       </div>
                       {plan.allFeatures!.map((feat, i) => (
                         <div key={i} className="flex items-start gap-2 text-[11.5px] text-slate-600 dark:text-slate-300 font-normal">
                           <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                          <span className="leading-snug font-normal">{feat}</span>
+                          <span className="leading-snug font-normal break-words">{feat}</span>
                         </div>
                       ))}
                     </div>
@@ -309,12 +313,9 @@ export default function PlansPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      setExpandedFeatures((prev) => ({
-                        ...prev,
-                        [plan.id]: !prev[plan.id],
-                      }))
+                      setExpandedPlanId((prev) => (prev === plan.id ? null : plan.id))
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer"
                   >
                     <span>{isExpanded ? 'Show less' : 'View all features'}</span>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
@@ -324,9 +325,9 @@ export default function PlansPage() {
             </div>
 
             <div>
-              <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+              <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                 <span className="font-normal">Subscribers:</span>
-                <span className="font-mono text-slate-900 dark:text-white font-normal">
+                <span className="font-mono text-slate-900 dark:text-white font-medium">
                   {loading && plan.activeSubscribers === 0 ? '...' : `${plan.activeSubscribers} merchants`}
                 </span>
               </div>
@@ -338,8 +339,14 @@ export default function PlansPage() {
 
       {/* Edit Price Modal */}
       {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+        <div
+          onClick={() => setEditingPlan(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-card bg-white dark:bg-[#0b1528] border border-purple-500/35 rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl relative"
+          >
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200/80 dark:border-white/10">
               <h2 className="text-base text-slate-900 dark:text-white font-medium flex items-center gap-2">
                 <Edit3 className="w-4 h-4 text-purple-600 dark:text-purple-400" />

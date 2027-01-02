@@ -239,7 +239,7 @@ export function RevenueChart({
       {/* VIEW 2: MONTHLY GROWTH TREND (LINE CHART) */}
       {(activeTab === 'trend' || activeTab === 'both') && (
         <div className="relative w-full flex-1 flex flex-col justify-between overflow-visible animate-in fade-in duration-150">
-          <div className="h-10 mb-2 flex items-center justify-between text-xs gap-2">
+          <div className="min-h-10 mb-2 flex flex-wrap items-center justify-between text-xs gap-2">
             {hoveredPoint ? (
               <div className="flex items-center gap-3 sm:gap-4 bg-slate-100 dark:bg-white/[0.06] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/15 animate-in fade-in overflow-hidden">
                 <span className="font-bold text-slate-900 dark:text-white shrink-0">{hoveredPoint.month}:</span>
@@ -429,7 +429,7 @@ export function RevenueChart({
           )}
 
           {/* Footer Summary stats for Trend View */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3.5 border-t border-slate-200 dark:border-white/[0.08] mt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3 pt-3.5 border-t border-slate-200 dark:border-white/[0.08] mt-3">
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b162c] border border-slate-200/80 dark:border-white/5 hover:border-purple-500/30 transition shadow-sm">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Total Gross Revenue</span>
               <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-mono mt-1 block">

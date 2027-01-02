@@ -174,27 +174,27 @@ export default function CreditTransactionsPage() {
   const paginatedTransactions = transactions;
 
   return (
-    <div className="space-y-6 pb-12 w-full max-w-full overflow-x-hidden">
+    <div className="space-y-5 sm:space-y-6 pb-12 w-full max-w-full min-w-0 overflow-x-hidden">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-xs font-medium shadow-2xl flex items-center gap-2 backdrop-blur-md">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-xs font-medium shadow-2xl flex items-center gap-2 backdrop-blur-md">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+          <span className="break-words">{toastMessage}</span>
         </div>
       )}
 
       {/* Breadcrumb & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
             <Link href="/dashboard/credits" className="hover:text-purple-700 dark:hover:text-purple-300 transition flex items-center gap-1">
-              <Coins className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <Coins className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
               <span>Credits Management</span>
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
             <span className="text-slate-900 dark:text-white font-medium">Credit Transactions</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight break-words">
             Credit Transactions Ledger
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -202,19 +202,19 @@ export default function CreditTransactionsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
           <Link
             href="/dashboard/credits"
-            className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5"
+            className="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             <span>Back to Overview</span>
           </Link>
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 shadow-lg shadow-purple-950/40 transition flex items-center gap-1.5 cursor-pointer"
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#7d36fa] hover:bg-[#6c2ee0] border border-purple-500/40 shadow-lg shadow-purple-950/40 transition flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             <span>Export CSV</span>
           </button>
         </div>
@@ -281,11 +281,11 @@ export default function CreditTransactionsPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="bg-white dark:bg-[#080f22] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+              className="flex-1 sm:flex-initial bg-white dark:bg-[#080f22] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Types</option>
               <option value="CREDITS_IN">Credits Added (+)</option>
@@ -300,7 +300,7 @@ export default function CreditTransactionsPage() {
             <select
               value={tierFilter}
               onChange={(e) => setTierFilter(e.target.value)}
-              className="bg-white dark:bg-[#080f22] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+              className="flex-1 sm:flex-initial bg-white dark:bg-[#080f22] border border-slate-200/80 dark:border-white/10 focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Tiers</option>
               <option value="Starter">Starter</option>
@@ -311,8 +311,72 @@ export default function CreditTransactionsPage() {
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar mt-4">
+        {/* Mobile Card View (< md) */}
+        <div className="md:hidden divide-y divide-slate-200/80 dark:divide-white/5 mt-3">
+          {loading ? (
+            <div className="py-10 text-center text-slate-500 dark:text-slate-400 text-xs">
+              Loading credit transactions from SU_AI_Backend...
+            </div>
+          ) : filteredTransactions.length === 0 ? (
+            <div className="py-10 text-center text-slate-500 dark:text-slate-400 text-xs">
+              No credit transactions found matching your filters.
+            </div>
+          ) : (
+            paginatedTransactions.map((txn) => {
+              const isAddition = txn.credits > 0;
+              return (
+                <div
+                  key={txn.id}
+                  onClick={() => setSelectedTxnDetails(txn)}
+                  className="py-3.5 space-y-2 text-xs hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <img
+                        src={txn.avatar}
+                        alt={txn.merchantName}
+                        className="w-8 h-8 rounded-full object-cover border border-purple-500/30 shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-slate-900 dark:text-white font-semibold truncate">{txn.merchantName}</div>
+                        <div className="text-slate-500 dark:text-slate-400 text-[11px] truncate">{txn.businessName}</div>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className={`font-mono font-bold ${isAddition ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'}`}>
+                        {isAddition ? `+${txn.credits.toLocaleString()}` : txn.credits.toLocaleString()} CR
+                      </div>
+                      {txn.amount ? (
+                        <div className="text-[10.5px] font-mono text-slate-600 dark:text-slate-300">
+                          ₹{txn.amount.toLocaleString('en-IN')}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="truncate max-w-[180px] text-slate-700 dark:text-slate-300">{txn.serviceName || txn.id}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                      isAddition
+                        ? 'bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300'
+                        : 'bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300'
+                    }`}>
+                      {txn.type}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                    <span className="font-mono text-purple-700 dark:text-purple-300 truncate max-w-[150px]">{txn.id}</span>
+                    <span>{txn.timestamp}</span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Table (Desktop/Tablet >= md) */}
+        <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar mt-4">
           <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
@@ -431,54 +495,54 @@ export default function CreditTransactionsPage() {
       {/* Transaction Audit Detail Modal */}
       {selectedTxnDetails && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
           onClick={() => setSelectedTxnDetails(null)}
         >
           <div
-            className="bg-white dark:bg-[#0B101D] max-w-lg w-full p-6 rounded-3xl border border-purple-500/30 shadow-2xl"
+            className="bg-white dark:bg-[#0B101D] max-w-lg w-full p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-purple-500/30 shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/10">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-200/80 dark:border-white/10">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white break-words leading-snug">
                   Credit Audit Record • {selectedTxnDetails.id}
                 </h2>
               </div>
               <button
                 onClick={() => setSelectedTxnDetails(null)}
-                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="flex justify-between py-2 border-b border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-wrap justify-between gap-1.5 py-2 border-b border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Merchant</span>
-                <span className="text-slate-900 dark:text-white">{selectedTxnDetails.merchantName} ({selectedTxnDetails.businessName})</span>
+                <span className="text-slate-900 dark:text-white break-words">{selectedTxnDetails.merchantName} ({selectedTxnDetails.businessName})</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-wrap justify-between gap-1.5 py-2 border-b border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Type</span>
                 <span className="text-purple-700 dark:text-purple-300">{selectedTxnDetails.type}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-wrap justify-between gap-1.5 py-2 border-b border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Service / Description</span>
-                <span className="text-slate-800 dark:text-slate-200">{selectedTxnDetails.serviceName || '—'}</span>
+                <span className="text-slate-800 dark:text-slate-200 break-words">{selectedTxnDetails.serviceName || '—'}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-wrap justify-between gap-1.5 py-2 border-b border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Credits Delta</span>
                 <span className={`font-mono font-bold ${selectedTxnDetails.credits > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {selectedTxnDetails.credits > 0 ? `+${selectedTxnDetails.credits.toLocaleString()}` : selectedTxnDetails.credits.toLocaleString()} CR
                 </span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-wrap justify-between gap-1.5 py-2 border-b border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Balance Transition</span>
                 <span className="font-mono text-slate-800 dark:text-slate-200">
                   {selectedTxnDetails.balanceBefore.toLocaleString()} → {selectedTxnDetails.balanceAfter.toLocaleString()} CR
                 </span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-wrap justify-between gap-1.5 py-2 border-b border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Timestamp</span>
                 <span className="text-slate-700 dark:text-slate-300">{selectedTxnDetails.timestamp}</span>
               </div>

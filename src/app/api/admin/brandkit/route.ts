@@ -88,10 +88,29 @@ function mapMongoBrandKit(doc: any) {
 }
 
 function buildMongoPayload(body: any) {
-  const stepsCompleted = Math.max(1, Math.min(5, Number(body?.stepsCompleted) || 1));
+  const requestedStatus =
+    body?.status === 'Complete' || body?.status === 'In Progress' || body?.status === 'Draft'
+      ? (body.status as 'Complete' | 'In Progress' | 'Draft')
+      : null;
+
+  const stepsCompleted =
+    requestedStatus === 'Complete'
+      ? 5
+      : requestedStatus === 'Draft'
+      ? 1
+      : Math.max(1, Math.min(5, Number(body?.stepsCompleted) || 1));
+
   const completionPercentage =
-    stepsCompleted === 5 ? 100 : Math.min(100, stepsCompleted * 20);
-  const status = stepsCompleted === 5 ? 'Complete' : 'In Progress';
+    requestedStatus === 'Complete'
+      ? 100
+      : requestedStatus === 'Draft'
+      ? 20
+      : stepsCompleted === 5
+      ? 100
+      : Math.min(100, stepsCompleted * 20);
+
+  const status =
+    requestedStatus || (stepsCompleted === 5 ? 'Complete' : stepsCompleted <= 1 ? 'Draft' : 'In Progress');
 
   return {
     businessName: String(body?.businessName || '').trim(),
@@ -116,6 +135,7 @@ function buildMongoPayload(body: any) {
     aiSynced: Boolean(body?.aiSynced ?? true),
     logoUrl: String(body?.logoUrl || '').trim(),
     logo_url: String(body?.logoUrl || '').trim(),
+    bannerUrl: String(body?.bannerUrl || '').trim() || null,
     watermarkOpacity: Number(body?.watermarkOpacity ?? 30),
     colors: body?.colors || {
       primary: '#7d36fa',
@@ -203,14 +223,29 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const mongoPayload = {
+      ...buildMongoPayload(body),
+      business_id: String(body?.business_id || `admin-bk-${Date.now()}`),
+    };
+
+    const backendRes = await fetchFromBackend<any>('/api/v1/admin/brand-kits', {
+      method: 'POST',
+      body: JSON.stringify(mongoPayload),
+    });
+    if (!backendRes.error && backendRes.data?.brandKit) {
+      return NextResponse.json(
+        { brandKit: mapMongoBrandKit(backendRes.data.brandKit) },
+        { status: 201 }
+      );
+    }
+
     const mongoDb = await getMongoDb();
     if (!mongoDb) {
       return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
     }
 
     const doc = {
-      ...buildMongoPayload(body),
-      business_id: String(body?.business_id || `admin-bk-${Date.now()}`),
+      ...mongoPayload,
       created_at: new Date()
     };
 
@@ -245,6 +280,18 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
+    const updateFields = buildMongoPayload(body);
+
+    const backendRes = await fetchFromBackend<any>('/api/v1/admin/brand-kits', {
+      method: 'PATCH',
+      body: JSON.stringify({ ...updateFields, id }),
+    });
+    if (!backendRes.error && backendRes.data?.brandKit) {
+      return NextResponse.json({
+        brandKit: mapMongoBrandKit(backendRes.data.brandKit)
+      });
+    }
+
     const mongoDb = await getMongoDb();
     if (!mongoDb) {
       return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
@@ -255,7 +302,6 @@ export async function PATCH(request: NextRequest) {
       ? { $or: [{ _id: new ObjectId(id) }, { _id: id }, { id }] }
       : { $or: [{ _id: id }, { id }] };
 
-    const updateFields = buildMongoPayload(body);
     const existing = await col.findOne(idQuery);
 
     if (!existing) {
@@ -291,6 +337,14 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
+    const backendRes = await fetchFromBackend<any>(
+      `/api/v1/admin/brand-kits?id=${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+    if (!backendRes.error && backendRes.data?.deleted) {
+      return NextResponse.json({ deleted: true, id });
+    }
+
     const mongoDb = await getMongoDb();
     if (!mongoDb) {
       return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });

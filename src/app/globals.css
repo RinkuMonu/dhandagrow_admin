@@ -2,8 +2,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: var(--font-sora), 'Sora', var(--font-nunito-sans), system-ui, sans-serif;
+  --font-sans: var(--font-sora), 'Sora', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: var(--font-nunito-sans), 'Nunito Sans', var(--font-sora), system-ui, sans-serif;
+  --font-heading: var(--font-nunito-sans), 'Nunito Sans', var(--font-sora), system-ui, sans-serif;
   --color-primary: #fc9a5d;
   --color-primary-hover: #f0449b;
   --color-accent: #be32ff;
@@ -48,8 +49,10 @@ html,
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-sora), 'Sora', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -60,8 +63,9 @@ h4,
 h5,
 h6,
 .font-display,
-.font-sora {
-  font-family: var(--font-sora), 'Sora', var(--font-nunito-sans), system-ui, sans-serif;
+.font-heading,
+.font-nunito {
+  font-family: var(--font-nunito-sans), 'Nunito Sans', var(--font-sora), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 button,
@@ -71,12 +75,16 @@ textarea {
   font-family: inherit;
 }
 
-.font-nunito {
-  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+/* Eliminate staggered per-card transitions during Light/Dark switch while keeping toggle thumb buttery smooth */
+html.theme-switching *:not(.theme-toggle-thumb),
+html.theme-switching *:not(.theme-toggle-thumb)::before,
+html.theme-switching *:not(.theme-toggle-thumb)::after {
+  transition-property: none !important;
 }
 
+.font-sora,
 .font-roboto {
-  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-sora), 'Sora', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* Custom Glass Cards */

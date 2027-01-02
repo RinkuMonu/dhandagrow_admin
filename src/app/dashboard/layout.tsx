@@ -70,7 +70,7 @@ export default function DashboardLayout({
           }
         />
 
-        <main className="flex-1 p-4 sm:p-5 lg:p-6 xl:p-7 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-5 lg:p-6 xl:p-7 2xl:p-8 max-w-[1920px] w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

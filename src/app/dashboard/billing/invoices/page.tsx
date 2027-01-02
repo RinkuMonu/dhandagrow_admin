@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { PaginationBar } from '@/components/PaginationBar';
+import { cachedAdminFetch, peekAdminSnapshot, prefetchAdminFetch } from '@/lib/adminFetch';
 import {
   FileText,
   Download,
@@ -93,15 +94,23 @@ export default function InvoicesPage() {
   };
 
   const fetchInvoices = useCallback(async () => {
-    try {
+    const params = new URLSearchParams({
+      page: String(currentPage),
+      limit: String(PAGE_SIZE),
+    });
+    const url = `/api/admin/billing/invoices?${params.toString()}`;
+    const snap = peekAdminSnapshot<{ invoices?: InvoiceItem[]; total?: number }>(url, 5 * 60 * 1000);
+    if (snap && Array.isArray(snap.invoices)) {
+      setInvoices(snap.invoices);
+      setTotalItems(typeof snap.total === 'number' ? snap.total : snap.invoices.length);
+      setLoading(false);
+    } else {
       setLoading(true);
-      const { cachedAdminFetch, prefetchAdminFetch } = await import('@/lib/adminFetch');
-      const params = new URLSearchParams({
-        page: String(currentPage),
-        limit: String(PAGE_SIZE),
-      });
+    }
+
+    try {
       const data = await cachedAdminFetch<{ invoices?: InvoiceItem[]; total?: number }>(
-        `/api/admin/billing/invoices?${params.toString()}`,
+        url,
         30000
       );
       if (data && Array.isArray(data.invoices)) {
@@ -273,26 +282,26 @@ export default function InvoicesPage() {
   const paginatedInvoices = invoices;
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-2 sm:px-4 lg:px-5 pb-14 font-normal space-y-5">
+    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 pt-2 sm:pt-3 lg:pt-3 px-1 sm:px-3 lg:px-4 pb-14 font-normal space-y-4 sm:space-y-5 min-w-0">
       
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-medium animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white dark:bg-[#081226] border border-purple-500/80 shadow-[0_0_25px_rgba(125,54,250,0.4)] text-slate-900 dark:text-white text-xs font-medium animate-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+          <span className="break-words">{toastMessage}</span>
         </div>
       )}
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
         <Link href="/dashboard/billing" className="hover:text-purple-700 dark:hover:text-purple-300 transition">Payment &amp; Billing</Link>
         <span>›</span>
         <span className="text-slate-900 dark:text-white font-medium">Invoices &amp; Receipts</span>
       </div>
 
       {/* GST Compliance Header Card */}
-      <div className="rounded-3xl bg-gradient-to-r from-purple-50/80 via-white to-slate-50 dark:from-[#200f49] dark:via-[#1a0f3d] dark:to-[#081226] border border-slate-200 dark:border-purple-500/35 p-5 sm:p-6 shadow-[0_4px_18px_rgba(15,23,42,0.06)] dark:shadow-[0_0_35px_rgba(125,54,250,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-50/80 via-white to-slate-50 dark:from-[#200f49] dark:via-[#1a0f3d] dark:to-[#081226] border border-slate-200 dark:border-purple-500/35 p-4 sm:p-6 shadow-[0_4px_18px_rgba(15,23,42,0.06)] dark:shadow-[0_0_35px_rgba(125,54,250,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
               GSTIN: 24AAACD1234F1Z8
@@ -301,7 +310,7 @@ export default function InvoicesPage() {
               SAC Code: 998314
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-tight">Tax Invoices &amp; Receipts</h1>
+          <h1 className="text-xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-tight break-words">Tax Invoices &amp; Receipts</h1>
           <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 font-normal">
             Automated Indian 18% GST invoices (9% CGST + 9% SGST / 18% IGST) with B2B Input Tax Credit.
           </p>
@@ -309,16 +318,64 @@ export default function InvoicesPage() {
 
         <button
           onClick={handleExportGSTR1CSV}
-          className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/25 dark:shadow-purple-600/30 flex items-center gap-2 cursor-pointer self-start sm:self-auto shrink-0 transition-all hover:scale-[1.02]"
+          className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/25 dark:shadow-purple-600/30 flex items-center gap-2 cursor-pointer shrink-0 transition-all hover:scale-[1.02]"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="w-3.5 h-3.5 shrink-0" />
           <span>Export GSTR-1 CSV</span>
         </button>
       </div>
 
-      {/* Invoices Table */}
-      <div className="bg-white dark:bg-[#0c152b] rounded-2xl border border-slate-200 dark:border-purple-500/30 overflow-hidden shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_0_25px_rgba(125,54,250,0.12)]">
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+      {/* Invoices List / Table */}
+      <div className="bg-white dark:bg-[#0c152b] rounded-2xl border border-slate-200 dark:border-purple-500/30 overflow-hidden shadow-[0_6px_22px_rgba(15,23,42,0.07)] dark:shadow-[0_0_25px_rgba(125,54,250,0.12)] min-w-0">
+        {/* Mobile Card View (< md) */}
+        <div className="md:hidden divide-y divide-slate-200/80 dark:divide-purple-500/10">
+          {loading ? (
+            <div className="py-10 px-4 text-center text-slate-500 dark:text-slate-400 text-xs">
+              Loading GST invoices from SU_AI_Backend...
+            </div>
+          ) : invoices.length === 0 ? (
+            <div className="py-10 px-4 text-center text-slate-500 dark:text-slate-400 text-xs">
+              No invoices found.
+            </div>
+          ) : paginatedInvoices.map((inv) => (
+            <div key={inv.id} className="p-4 space-y-2.5 text-xs">
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <div className="min-w-0">
+                  <span className="font-mono font-semibold text-purple-700 dark:text-purple-300 block truncate">
+                    {inv.invoiceNo}
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">{inv.date}</span>
+                </div>
+                <span className="font-mono font-bold text-sm text-slate-900 dark:text-white shrink-0">
+                  ₹{inv.totalAmount.toLocaleString('en-IN')}
+                </span>
+              </div>
+
+              <div className="min-w-0">
+                <div className="text-slate-900 dark:text-white font-semibold truncate">{inv.merchantName}</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{inv.businessName}</div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 min-w-0">
+                  <span className="font-medium text-slate-800 dark:text-slate-200">{inv.plan}</span>
+                  <span className="block text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                    Taxable ₹{inv.taxableAmount.toLocaleString('en-IN')} + GST ₹{inv.gstAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <button
+                  onClick={() => handleDownloadInvoicePDF(inv)}
+                  className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-700 dark:text-purple-300 font-semibold text-[11px] transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>PDF</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
           <table className="w-full min-w-[860px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-purple-500/20 bg-slate-50/90 dark:bg-[#081024] text-slate-600 dark:text-slate-400 uppercase text-[10px] sm:text-[11px] tracking-wider">

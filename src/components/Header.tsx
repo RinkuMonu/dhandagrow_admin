@@ -193,6 +193,17 @@ export function Header({
             <Menu className="w-5 h-5" />
           </button>
 
+          {/* Quick Mobile Search Trigger */}
+          <button
+            type="button"
+            suppressHydrationWarning
+            onClick={() => setSearchOpen(true)}
+            className="sm:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 border border-slate-200 dark:border-white/10 cursor-pointer shrink-0"
+            aria-label="Search"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
           {/* Quick Search Trigger */}
           <button
             type="button"
@@ -565,9 +576,9 @@ export function Header({
 
       {/* Success Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-white dark:bg-purple-500/20 border border-purple-300 dark:border-purple-500/40 text-purple-800 dark:text-purple-200 text-xs font-medium dark:font-normal shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 p-3.5 sm:p-4 rounded-xl bg-white dark:bg-purple-500/20 border border-purple-300 dark:border-purple-500/40 text-purple-800 dark:text-purple-200 text-xs font-medium dark:font-normal shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4 backdrop-blur-md">
+          <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+          <span className="break-words">{toastMessage}</span>
         </div>
       )}
 

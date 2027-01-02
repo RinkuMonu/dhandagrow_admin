@@ -236,21 +236,21 @@ export default function SecurityCenterPage() {
   const strengthScore = [hasMinLength, hasUppercase, hasNumber, hasSpecial].filter(Boolean).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 p-3.5 sm:p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-4 backdrop-blur-md">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span className="break-words">{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
-            <Shield className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="truncate">Security & Audit Intelligence Center</span>
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-start sm:items-center gap-2 sm:gap-2.5 leading-snug">
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 mt-0.5 sm:mt-0 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="break-words">Security &amp; Audit Intelligence Center</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Application login rate limits and live security audit events
@@ -259,9 +259,9 @@ export default function SecurityCenterPage() {
 
         <button
           onClick={exportAuditLogs}
-          className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-100/80 dark:hover:bg-white/[0.1] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer"
+          className="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-200/70 dark:hover:bg-white/[0.1] border border-slate-200/80 dark:border-white/10 transition flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-4 h-4 shrink-0" />
           <span>Export Audit Trail (JSON)</span>
         </button>
       </div>
@@ -371,9 +371,9 @@ export default function SecurityCenterPage() {
             {blockedLoginIps.length > 0 && (
               <div className="mt-3 space-y-2">
                 {blockedLoginIps.map((ip) => (
-                  <div key={ip} className="flex items-center justify-between rounded-lg border border-slate-200/80 dark:border-white/5 bg-slate-100/80 dark:bg-white/[0.02] px-3 py-2">
-                    <code className="text-[11px] font-mono text-slate-700 dark:text-slate-300">{ip}</code>
-                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 cursor-pointer">Unblock</button>
+                  <div key={ip} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 dark:border-white/5 bg-slate-100/80 dark:bg-white/[0.02] px-3 py-2 min-w-0">
+                    <code className="text-[11px] font-mono text-slate-700 dark:text-slate-300 truncate min-w-0">{ip}</code>
+                    <button type="button" onClick={() => handleUnblockIp(ip)} className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 cursor-pointer shrink-0">Unblock</button>
                   </div>
                 ))}
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">Blocks apply to admin sign-in only and persist in MongoDB.</p>
@@ -532,7 +532,74 @@ export default function SecurityCenterPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
+        {/* Mobile Card View (< md) */}
+        <div className="md:hidden divide-y divide-slate-200/70 dark:divide-white/5">
+          {paginatedLogs.length === 0 ? (
+            <div className="py-10 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+              No security audit events match the selected filters.
+            </div>
+          ) : (
+            paginatedLogs.map((log) => {
+              const parsedTs = new Date(log.timestamp);
+              const datePart = Number.isNaN(parsedTs.getTime())
+                ? log.timestamp
+                : parsedTs.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+              const timePart = Number.isNaN(parsedTs.getTime())
+                ? ''
+                : parsedTs.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+              return (
+                <div key={log.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-slate-900 dark:text-white font-semibold leading-snug break-words">
+                        {log.action}
+                      </div>
+                      {log.details && (
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 break-words">
+                          {log.details}
+                        </div>
+                      )}
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                        log.severity === 'CRITICAL'
+                          ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                          : log.severity === 'WARNING'
+                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                      }`}
+                    >
+                      {log.severity}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="min-w-0">
+                      <span className="font-medium text-slate-800 dark:text-slate-200">{log.adminName}</span>
+                      {log.adminEmail && (
+                        <span className="text-slate-500 dark:text-slate-400 font-mono ml-1.5 break-all">({log.adminEmail})</span>
+                      )}
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 shrink-0">
+                      {log.category}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
+                    <span>{datePart}{timePart ? ` • ${timePart}` : ''}</span>
+                    <span className="truncate max-w-[200px]">
+                      {log.ipAddress}{log.device ? ` • ${log.device}` : ''}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop & Tablet Table View (>= md) */}
+        <div className="hidden md:block overflow-x-auto lg:overflow-x-visible purple-scrollbar">
           <table className="w-full text-left text-xs min-w-[740px] lg:min-w-0 lg:table-fixed">
             <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
               <tr>

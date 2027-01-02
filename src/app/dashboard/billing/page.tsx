@@ -467,12 +467,12 @@ export default function BillingManagementPage() {
             </div>
 
             <h1
-              className="text-xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide sm:whitespace-nowrap"
+              className="text-xl sm:text-3xl text-slate-900 dark:text-white font-bold tracking-wide"
             >
               Payment &amp; Billing Management
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal lg:whitespace-nowrap">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal">
               Manage payments, subscriptions and billing information effortlessly.
             </p>
           </div>
@@ -546,21 +546,21 @@ export default function BillingManagementPage() {
         </div>
       </div>
 
-      {/* 4 KPI Cards: Sleek, Horizontally Expanded & Elegant Neon Borders (Clean UI) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+      {/* 4 KPI Cards: Responsive Grid with Zero Icon Clipping or Text Collision */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
         
         {/* Card 1: Total Revenue */}
-        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-emerald-500/40 border-t-2 border-t-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.12)] p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:border-emerald-400/90 hover:shadow-[0_0_30px_rgba(16,185,129,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold truncate min-w-0">
               TOTAL REVENUE
             </span>
             <div className="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform font-bold text-sm">
               ₹
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
+            <span className="text-2xl xl:text-[26px] 2xl:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight truncate">
               {loadingBilling ? '...' : `₹${metrics.totalRevenue.toLocaleString('en-IN')}`}
             </span>
             <span className="text-[10px] text-emerald-700 dark:text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
@@ -573,38 +573,37 @@ export default function BillingManagementPage() {
             <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 w-[88%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] min-w-0">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0 truncate">
               {metrics.revenuePositive ? (
                 <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
                 <ArrowDownRight className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <span
-                className={`${metrics.revenuePositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-normal`}
-                
+                className={`${metrics.revenuePositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-medium truncate`}
               >
                 {metrics.revenueChangePct
                   ? `${metrics.revenueChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-slate-500 font-normal text-[10px]">Verified</span>
+            <span className="text-slate-500 font-normal text-[10px] shrink-0 whitespace-nowrap">Verified</span>
           </div>
         </div>
 
         {/* Card 2: Successful Payments */}
-        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-cyan-400/90 hover:shadow-[0_0_30px_rgba(6,182,212,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#0c2438]/90 via-slate-50 dark:via-[#0a172e] to-slate-100 dark:to-[#081226] border border-cyan-500/40 border-t-2 border-t-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.12)] p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:border-cyan-400/90 hover:shadow-[0_0_30px_rgba(6,182,212,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold truncate min-w-0">
               SUCCESSFUL PAYMENTS
             </span>
             <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0 group-hover:scale-110 transition-transform">
               <CreditCard className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
+            <span className="text-2xl xl:text-[26px] 2xl:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight truncate">
               {loadingBilling ? '...' : metrics.successfulPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-cyan-700 dark:text-cyan-200 bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
@@ -617,38 +616,37 @@ export default function BillingManagementPage() {
             <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 w-[94%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] min-w-0">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0 truncate">
               {metrics.successPositive ? (
                 <ArrowUpRight className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
               ) : (
                 <ArrowDownRight className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <span
-                className={`${metrics.successPositive ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'} font-normal`}
-                
+                className={`${metrics.successPositive ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'} font-medium truncate`}
               >
                 {metrics.successChangePct
                   ? `${metrics.successChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-slate-500 font-normal text-[10px]">Instant Settled</span>
+            <span className="text-slate-500 font-normal text-[10px] shrink-0 whitespace-nowrap">Instant Settled</span>
           </div>
         </div>
 
         {/* Card 3: Failed Payments */}
-        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#251325]/90 via-slate-50 dark:via-[#0d142b] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(168,85,247,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#251325]/90 via-slate-50 dark:via-[#0d142b] to-slate-100 dark:to-[#081226] border border-purple-500/40 border-t-2 border-t-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.12)] p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:border-purple-400/90 hover:shadow-[0_0_30px_rgba(168,85,247,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold truncate min-w-0">
               FAILED PAYMENTS
             </span>
             <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 group-hover:scale-110 transition-transform">
               <RotateCcw className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
+            <span className="text-2xl xl:text-[26px] 2xl:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight truncate">
               {loadingBilling ? '...' : metrics.failedPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-purple-700 dark:text-purple-200 bg-purple-500/20 border border-purple-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
@@ -661,38 +659,37 @@ export default function BillingManagementPage() {
             <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-400 w-[12%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] min-w-0">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0 truncate">
               {metrics.failedPositive ? (
                 <ArrowUpRight className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
               ) : (
                 <ArrowDownRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <span
-                className={`${metrics.failedPositive ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} font-normal`}
-                
+                className={`${metrics.failedPositive ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} font-medium truncate`}
               >
                 {metrics.failedChangePct
                   ? `${metrics.failedChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-purple-400/80 font-normal text-[10px]">Auto-Retry OK</span>
+            <span className="text-purple-600 dark:text-purple-400/80 font-normal text-[10px] shrink-0 whitespace-nowrap">Auto-Retry OK</span>
           </div>
         </div>
 
         {/* Card 4: Pending Payments */}
-        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#241c2e]/90 via-slate-50 dark:via-[#0d162e] to-slate-100 dark:to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 sm:p-4.5 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
-          <div className="flex items-center justify-between gap-2">
-            <span  className="text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
+        <div className="rounded-2xl bg-gradient-to-br from-white dark:from-[#241c2e]/90 via-slate-50 dark:via-[#0d162e] to-slate-100 dark:to-[#081226] border border-amber-500/40 border-t-2 border-t-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)] p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:border-amber-400/90 hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] w-full min-w-0 group">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold truncate min-w-0">
               PENDING PAYMENTS
             </span>
             <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform">
               <Calendar className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span  className="text-2xl sm:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
+            <span className="text-2xl xl:text-[26px] 2xl:text-3xl text-slate-900 dark:text-white font-bold font-mono tracking-tight truncate">
               {loadingBilling ? '...' : metrics.pendingPayments.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-amber-700 dark:text-amber-200 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full whitespace-nowrap font-normal shrink-0">
@@ -705,23 +702,22 @@ export default function BillingManagementPage() {
             <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[6%]" />
           </div>
 
-          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex items-center justify-between text-[11px]">
-            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+          <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-white/5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] min-w-0">
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0 truncate">
               {metrics.pendingPositive ? (
                 <ArrowUpRight className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
               ) : (
                 <ArrowDownRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <span
-                className={`${metrics.pendingPositive ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} font-normal`}
-                
+                className={`${metrics.pendingPositive ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} font-medium truncate`}
               >
                 {metrics.pendingChangePct
                   ? `${metrics.pendingChangePct} ${metrics.comparisonLabel}`
                   : `${metrics.comparisonLabel}`}
               </span>
             </p>
-            <span className="text-amber-400/80 font-normal text-[10px]">Under Review</span>
+            <span className="text-amber-600 dark:text-amber-400/80 font-normal text-[10px] shrink-0 whitespace-nowrap">Under Review</span>
           </div>
         </div>
 
@@ -1055,16 +1051,16 @@ export default function BillingManagementPage() {
             </Link>
           </div>
 
-          {/* Transactions Table */}
-          <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar">
-            <table className="w-full min-w-[540px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
+          {/* Transactions Table (Desktop/Tablet) + Stacked Cards (Mobile) */}
+          <div className="hidden sm:block w-full">
+            <table className="w-full table-fixed text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/20 text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
-                  <th className="py-2.5 pl-1 pr-2 font-semibold whitespace-nowrap">User</th>
-                  <th className="py-2.5 px-2 w-[72px] font-semibold whitespace-nowrap">Plan</th>
-                  <th className="py-2.5 px-2 w-[76px] font-semibold whitespace-nowrap">Amount</th>
-                  <th className="py-2.5 px-2 w-[78px] font-semibold whitespace-nowrap">Status</th>
-                  <th className="py-2.5 pl-2 pr-1 w-[126px] font-semibold text-right whitespace-nowrap">Date</th>
+                  <th className="py-2.5 pl-1 pr-2 w-[34%] font-semibold whitespace-nowrap">User</th>
+                  <th className="py-2.5 px-2 w-[14%] font-semibold whitespace-nowrap">Plan</th>
+                  <th className="py-2.5 px-2 w-[14%] font-semibold whitespace-nowrap">Amount</th>
+                  <th className="py-2.5 px-2 w-[14%] font-semibold whitespace-nowrap">Status</th>
+                  <th className="py-2.5 pl-2 pr-1 w-[24%] font-semibold text-right whitespace-nowrap">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/70 dark:divide-purple-500/10">
@@ -1134,6 +1130,59 @@ export default function BillingManagementPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Stacked List (< sm) */}
+          <div className="sm:hidden divide-y divide-slate-200/70 dark:divide-purple-500/10">
+            {loadingBilling ? (
+              <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
+                Loading billing transactions...
+              </div>
+            ) : transactions.length === 0 ? (
+              <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
+                No transactions found for {timeRange}.
+              </div>
+            ) : (
+              transactions.slice(0, 6).map((txn) => {
+                const isPaid = txn.status === 'Paid';
+                const isFailed = txn.status === 'Failed';
+                return (
+                  <div key={txn.id} className="py-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <div className="w-7 h-7 rounded-full overflow-hidden bg-purple-500/15 relative shrink-0 border border-purple-500/30">
+                          <Image src={txn.avatar} alt={txn.user} fill sizes="28px" unoptimized className="object-cover" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{txn.user}</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{txn.email}</div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                          ₹{txn.amount.toLocaleString('en-IN')}
+                        </div>
+                        <div className="text-[10px] text-slate-500">{txn.plan}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between text-[10.5px]">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-semibold ${
+                          isPaid
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
+                            : isFailed
+                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                        }`}
+                      >
+                        {txn.status}
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400">{txn.date}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
 
         </div>

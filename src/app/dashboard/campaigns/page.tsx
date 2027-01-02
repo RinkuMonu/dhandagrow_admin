@@ -6,8 +6,8 @@ import { Megaphone, Sparkles, Clock, ArrowLeft } from 'lucide-react';
 
 export default function CampaignsComingSoonPage() {
   return (
-    <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-xl rounded-3xl bg-white/95 dark:bg-[#0B101D]/95 border border-purple-500/25 dark:border-[#1b253b] p-8 sm:p-10 text-center shadow-xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center p-2 sm:p-6 font-sans">
+      <div className="w-full max-w-xl rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#0B101D]/95 border border-purple-500/25 dark:border-[#1b253b] p-5 sm:p-10 text-center shadow-xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative overflow-hidden">
         {/* Subtle ambient glow */}
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-purple-500/15 dark:bg-purple-600/20 blur-3xl pointer-events-none" />
 

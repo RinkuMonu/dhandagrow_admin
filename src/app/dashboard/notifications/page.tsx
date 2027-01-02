@@ -346,20 +346,20 @@ export default function NotificationsPage() {
             <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug break-words">
               Notifications & Alerts
             </h1>
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Real-time platform logs, payment receipts, AI threshold alerts and system events.
             </p>
           </div>
         </div>
 
         {/* Single-row Action Controls: Primary CTA + Manage Dropdown */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
           <button
             onClick={() => setShowSendModal(true)}
-            className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-400/30 text-xs font-semibold text-white shadow-md shadow-purple-500/20 dark:shadow-purple-900/40 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-400/30 text-xs font-semibold text-white shadow-md shadow-purple-500/20 dark:shadow-purple-900/40 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Send className="w-3.5 h-3.5 shrink-0" />
             <span>Send Notification</span>

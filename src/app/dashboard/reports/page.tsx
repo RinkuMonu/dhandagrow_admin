@@ -198,6 +198,7 @@ export default function ReportsPage() {
   const [schedTime, setSchedTime] = useState<string>('09:00');
   const [schedEmail, setSchedEmail] = useState<string>('admin@dhandagrow.com');
   const [showAiModal, setShowAiModal] = useState<boolean>(false);
+  const [showAllPlansModal, setShowAllPlansModal] = useState<boolean>(false);
   const [aiLoading, setAiLoading] = useState<boolean>(false);
   const [aiSummary, setAiSummary] = useState<AiSummaryData | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -212,7 +213,8 @@ export default function ReportsPage() {
       isCurrency: boolean;
     };
     chartData: ChartPoint[];
-    topPlans?: Array<{ title: string; revenue: string; growth: string; users: string }>;
+    topPlans?: Array<{ title: string; price?: number; revenue: string; growth: string; users: string }>;
+    allPlans?: Array<{ title: string; price?: number; revenue: string; growth: string; users: string }>;
     categoryReports?: Array<{
       id: string;
       title: string;
@@ -262,6 +264,7 @@ export default function ReportsPage() {
     chartMeta: data.chartMeta || undefined,
     chartData: data.chartData,
     topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
+    allPlans: Array.isArray(data.allPlans) ? data.allPlans : undefined,
     categoryReports: Array.isArray(data.categoryReports) ? data.categoryReports : undefined,
     availablePlans: Array.isArray(data.availablePlans) ? data.availablePlans : undefined,
     metaStats: data.metaStats || undefined
@@ -280,6 +283,7 @@ export default function ReportsPage() {
             chartMeta: view.chartMeta || undefined,
             chartData: view.chartData,
             topPlans: Array.isArray(data.topPlans) ? data.topPlans : undefined,
+            allPlans: Array.isArray(data.allPlans) ? data.allPlans : undefined,
             categoryReports: Array.isArray(view.categoryReports)
               ? view.categoryReports
               : Array.isArray(data.categoryReports)
@@ -577,9 +581,9 @@ export default function ReportsPage() {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-white/95 dark:bg-[#0e1a33]/90 border border-slate-200/80 dark:border-white/10 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300">
-            <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+          <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-white/95 dark:bg-[#0e1a33]/90 border border-slate-200/80 dark:border-white/10 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 min-w-[140px]">
+            <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
             <select
               value={dateRange}
               onChange={(e) => {
@@ -588,7 +592,7 @@ export default function ReportsPage() {
                 setToastMessage(`Showing reports & analytics for ${next}`);
                 setTimeout(() => setToastMessage(null), 2500);
               }}
-              className="bg-transparent focus:outline-none text-slate-900 dark:text-white cursor-pointer"
+              className="w-full bg-transparent focus:outline-none text-slate-900 dark:text-white cursor-pointer"
             >
               <option value="Last 7 Days" className="bg-white dark:bg-[#081226]">Last 7 Days</option>
               <option value="Last 30 Days" className="bg-white dark:bg-[#081226]">Last 30 Days</option>
@@ -599,9 +603,9 @@ export default function ReportsPage() {
 
           <button
             onClick={handleExportAll}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] hover:from-[#371675] hover:to-[#8c48ff] text-white text-xs font-semibold shadow-lg shadow-purple-900/30 border border-purple-500/30 transition-all cursor-pointer hover:scale-102"
+            className="flex-1 sm:flex-initial justify-center flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] hover:from-[#371675] hover:to-[#8c48ff] text-white text-xs font-semibold shadow-lg shadow-purple-900/30 border border-purple-500/30 transition-all cursor-pointer hover:scale-102 whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             Export Summary
           </button>
         </div>
@@ -783,7 +787,8 @@ export default function ReportsPage() {
           </div>
 
           {/* Interactive Chart Container */}
-          <div className="relative w-full flex-1 min-h-[260px] sm:min-h-[290px] select-none flex items-center justify-center">
+          <div className="w-full overflow-x-auto sm:overflow-visible purple-scrollbar">
+          <div className="relative w-full min-w-[520px] sm:min-w-0 flex-1 min-h-[250px] sm:min-h-[290px] select-none flex items-center justify-center">
             {/* Floating Tooltip matching ChatGPT UI screenshot */}
             {activeCoord && (() => {
               const leftPct = (activeCoord.x / svgWidth) * 100;
@@ -1005,6 +1010,7 @@ export default function ReportsPage() {
               ))}
             </svg>
           </div>
+          </div>
         </div>
 
         {/* Right: Report Categories Panel (4 cols) */}
@@ -1100,8 +1106,8 @@ export default function ReportsPage() {
               </h2>
             </div>
             <button
-              onClick={() => setSelectedCategory('Subscription Reports')}
-              className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+              onClick={() => setShowAllPlansModal(true)}
+              className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
               <span>View All</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -1446,7 +1452,7 @@ export default function ReportsPage() {
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 mb-1">Recipient Email</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
                     <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -1461,7 +1467,7 @@ export default function ReportsPage() {
                   <button
                     type="submit"
                     disabled={savingSchedule}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] hover:from-[#371675] hover:to-[#8c48ff] text-white font-semibold shadow-md disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+                    className="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-gradient-to-r from-[#2D115F] to-[#7d36fa] hover:from-[#371675] hover:to-[#8c48ff] text-white font-semibold shadow-md disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
                   >
                     {savingSchedule && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     Save Schedule
@@ -1523,6 +1529,117 @@ export default function ReportsPage() {
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* All Plans Breakdown Modal */}
+      {showAllPlansModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-md"
+          onClick={() => setShowAllPlansModal(false)}
+        >
+          <div
+            className="bg-white dark:bg-[#0B101D] max-w-lg w-full p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-purple-500/30 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/10">
+              <div className="flex items-center gap-2 min-w-0">
+                <Crown className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+                <div className="min-w-0">
+                  <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white break-words">
+                    All Subscription Plans ({(apiData?.allPlans || apiData?.topPlans || []).length})
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    Live subscriber count &amp; revenue breakdown across every plan tier
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllPlansModal(false)}
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {(apiData?.allPlans || apiData?.topPlans || []).length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                  No plans found.
+                </div>
+              ) : (
+                (apiData?.allPlans || apiData?.topPlans || []).map((plan, idx) => {
+                  const IconC = idx === 0 ? Crown : idx === 1 ? Briefcase : Sparkles;
+                  const iconColor =
+                    idx === 0
+                      ? 'text-purple-600 dark:text-purple-400 bg-purple-500/15 border-purple-500/30'
+                      : idx === 1
+                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+                      : idx === 2
+                      ? 'text-sky-600 dark:text-sky-400 bg-sky-500/15 border-sky-500/30'
+                      : idx === 3
+                      ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15 border-amber-500/30'
+                      : 'text-fuchsia-600 dark:text-fuchsia-400 bg-fuchsia-500/15 border-fuchsia-500/30';
+
+                  return (
+                    <div
+                      key={plan.title}
+                      className="p-3 sm:p-3.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`p-2 rounded-xl border shrink-0 ${iconColor}`}>
+                          <IconC className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
+                            {plan.title}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
+                            <span>{plan.users}</span>
+                            {typeof plan.price === 'number' && (
+                              <>
+                                <span>•</span>
+                                <span className="font-mono text-purple-600 dark:text-purple-300">
+                                  {plan.price === 0 ? 'Free' : `₹${plan.price.toLocaleString('en-IN')}/mo`}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono">
+                          {plan.revenue}
+                        </div>
+                        <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          {plan.growth}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <a
+                href="/dashboard/billing/plans"
+                className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold flex items-center gap-1"
+              >
+                <span>Manage Subscription Plans</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowAllPlansModal(false)}
+                className="px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200/70 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

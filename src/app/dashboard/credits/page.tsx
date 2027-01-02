@@ -319,6 +319,34 @@ const INITIAL_REFUND_RULES: RefundRule[] = [
   }
 ];
 
+function CreditMerchantAvatar({ src, name }: { src?: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  const initials = (name || 'M')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join('') || 'M';
+
+  if (!src || failed) {
+    return (
+      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#2D115F] to-[#7d36fa] text-white text-[11px] font-bold flex items-center justify-center border border-purple-400/40 shrink-0 shadow-xs">
+        {initials}
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={name}
+      onError={() => setFailed(true)}
+      className="w-8 h-8 rounded-full object-cover border border-purple-500/30 shrink-0 bg-purple-500/10"
+    />
+  );
+}
+
 export default function CreditsManagementPage() {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -1052,7 +1080,7 @@ export default function CreditsManagementPage() {
                 ].map((grid, i) => (
                   <g key={i}>
                     <line x1="45" y1={grid.y} x2="640" y2={grid.y} stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)'} strokeDasharray="3 3" />
-                    <text x="35" y={grid.y + 4} textAnchor="end" fill="#64748b" fontSize="10" fontWeight="500" fontFamily="var(--font-nunito-sans), sans-serif">
+                    <text x="35" y={grid.y + 4} textAnchor="end" fill="#64748b" fontSize="10" fontWeight="500" fontFamily="var(--font-sora), sans-serif">
                       {grid.val}
                     </text>
                   </g>
@@ -1215,7 +1243,7 @@ export default function CreditsManagementPage() {
                     fill={hoveredChartIdx === idx || idx === xLabels.length - 1 ? (isDark ? '#e2e8f0' : '#0f172a') : '#64748b'}
                     fontSize="10"
                     fontWeight="500"
-                    fontFamily="var(--font-nunito-sans), sans-serif"
+                    fontFamily="var(--font-sora), sans-serif"
                     className="transition-colors duration-200"
                   >
                     {item.label}
@@ -1339,7 +1367,7 @@ export default function CreditsManagementPage() {
               <FileText className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base text-slate-900 dark:text-white font-bold truncate">
+              <h3 className="text-base text-slate-900 dark:text-white font-bold break-words">
                 Recent Transactions
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-normal truncate">
@@ -1357,18 +1385,18 @@ export default function CreditsManagementPage() {
           </Link>
         </div>
 
-        {/* Transactions Table */}
-        <div className="overflow-x-auto lg:overflow-x-visible purple-scrollbar mt-4 -mx-1 px-1">
-          <table className="w-full min-w-[740px] lg:min-w-0 lg:table-fixed text-left border-collapse text-xs">
+        {/* Transactions Table (Desktop/Tablet) + Stacked Cards (Mobile) */}
+        <div className="hidden md:block w-full mt-4">
+          <table className="w-full table-fixed text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] sm:text-[11px]">
-                <th className="py-3 px-2 w-[138px] font-semibold whitespace-nowrap">Transaction ID</th>
-                <th className="py-3 px-2 font-semibold whitespace-nowrap">User</th>
-                <th className="py-3 px-2 w-[114px] font-semibold whitespace-nowrap">Type</th>
-                <th className="py-3 px-2 w-[68px] font-semibold whitespace-nowrap text-right">Credits</th>
-                <th className="py-3 px-2 w-[72px] font-semibold whitespace-nowrap text-right">Amount</th>
-                <th className="py-3 px-2 w-[104px] font-semibold whitespace-nowrap">Status</th>
-                <th className="py-3 px-2 w-[128px] font-semibold whitespace-nowrap text-right">Date</th>
+                <th className="py-3 px-2 w-[17%] font-semibold whitespace-nowrap">Transaction ID</th>
+                <th className="py-3 px-2 w-[23%] font-semibold whitespace-nowrap">User</th>
+                <th className="py-3 px-2 w-[15%] font-semibold whitespace-nowrap">Type</th>
+                <th className="py-3 px-2 w-[9%] font-semibold whitespace-nowrap text-right">Credits</th>
+                <th className="py-3 px-2 w-[8%] font-semibold whitespace-nowrap text-right">Amount</th>
+                <th className="py-3 px-2 w-[12%] font-semibold whitespace-nowrap">Status</th>
+                <th className="py-3 px-2 w-[16%] font-semibold whitespace-nowrap text-right">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
@@ -1389,12 +1417,8 @@ export default function CreditsManagementPage() {
 
                     {/* User */}
                     <td className="py-3.5 px-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <img
-                          src={txn.avatar}
-                          alt={txn.merchantName}
-                          className="w-8 h-8 rounded-full object-cover border border-purple-500/30 shrink-0"
-                        />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <CreditMerchantAvatar src={txn.avatar} name={txn.merchantName} />
                         <div className="min-w-0 flex-1">
                           <div className="text-slate-900 dark:text-white font-semibold text-xs truncate" title={txn.merchantName}>
                             {txn.merchantName}
@@ -1407,9 +1431,10 @@ export default function CreditsManagementPage() {
                     </td>
 
                     {/* Type */}
-                    <td className="py-3.5 px-2 whitespace-nowrap">
+                    <td className="py-3.5 px-2">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
+                        title={txn.type}
+                        className={`inline-block max-w-full truncate px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                           isPurchase
                             ? 'bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300'
                             : 'bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300'
@@ -1445,7 +1470,7 @@ export default function CreditsManagementPage() {
                         }`}
                       >
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             txn.status === 'Success' || txn.status === 'Completed'
                               ? 'bg-emerald-500 dark:bg-emerald-400'
                               : 'bg-blue-500 dark:bg-blue-400'
@@ -1456,7 +1481,7 @@ export default function CreditsManagementPage() {
                     </td>
 
                     {/* Date */}
-                    <td className="py-3.5 px-2 text-slate-500 dark:text-slate-400 font-normal text-[11px] text-right whitespace-nowrap">
+                    <td className="py-3.5 px-2 text-slate-500 dark:text-slate-400 font-normal text-[11px] text-right">
                       <span title={txn.timestamp} className="block truncate">{txn.timestamp}</span>
                     </td>
                   </tr>
@@ -1465,47 +1490,111 @@ export default function CreditsManagementPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Mobile Stacked List (< md, Zero Horizontal Scroll) */}
+        <div className="md:hidden mt-3 divide-y divide-slate-200/80 dark:divide-white/10">
+          {transactions.slice(0, 5).map((txn) => {
+            const isPurchase = txn.type === 'Purchase' || txn.credits > 0;
+            return (
+              <div
+                key={txn.id}
+                onClick={() => setSelectedTxnDetails(txn)}
+                className="py-3 space-y-2 hover:bg-slate-50 dark:hover:bg-white/[0.03] rounded-xl px-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <CreditMerchantAvatar src={txn.avatar} name={txn.merchantName} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                        {txn.merchantName}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {txn.businessName}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div
+                      className={`font-mono text-xs font-bold ${
+                        txn.credits > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'
+                      }`}
+                    >
+                      {txn.credits > 0 ? `+${txn.credits.toLocaleString()}` : txn.credits.toLocaleString()} cr
+                    </div>
+                    {txn.amount !== undefined && txn.amount > 0 && (
+                      <div className="text-[10px] font-mono text-slate-500">₹{txn.amount.toLocaleString()}</div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                        isPurchase
+                          ? 'bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300'
+                          : 'bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300'
+                      }`}
+                    >
+                      {txn.type}
+                    </span>
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium">
+                      • {txn.status}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">{txn.timestamp}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
 
       {/* MODAL 1: Manual Credit Adjustment Modal */}
       {isAdjustModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-card bg-slate-50 dark:bg-[#0b1528] border border-purple-500/35 rounded-2xl w-full max-w-xl overflow-hidden flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]">
+        <div
+          onClick={() => setIsAdjustModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-card bg-white dark:bg-[#0b1528] border border-purple-500/35 rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto flex flex-col shadow-[0_0_50px_rgba(125,54,250,0.25)]"
+          >
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 to-transparent">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 bg-gradient-to-r from-purple-50/90 dark:from-purple-950/40 to-transparent shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
                   <Coins className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3  className="text-base text-slate-900 dark:text-white font-bold">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base text-slate-900 dark:text-white font-bold break-words leading-snug">
                     Manual Credit Adjustment
                   </h3>
-                  <p  className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate">
                     Grant or deduct credits with an immutable admin audit record
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAdjustModalOpen(false)}
-                className="cursor-pointer p-1 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+                className="cursor-pointer p-1.5 rounded-lg hover:bg-slate-100/80 dark:hover:bg-white/5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Form Body - Balanced Compact Spacing */}
-            <form onSubmit={handleExecuteAdjustment} className="p-5 sm:p-6 space-y-4">
+            <form onSubmit={handleExecuteAdjustment} className="p-4 sm:p-6 space-y-4">
               {/* Target Merchant */}
               <div className="space-y-1.5">
-                <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
+                <label className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Select Target Merchant / Business *
                 </label>
                 <select
                   value={adjustMerchant}
                   onChange={e => setAdjustMerchant(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
+                  className="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
                 >
                   {merchants.length > 0 ? (
                     merchants.map(m => (
@@ -1520,41 +1609,41 @@ export default function CreditsManagementPage() {
               </div>
 
               {/* Action Type & Amount */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <div className="space-y-1.5 min-w-0">
+                  <label className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Adjustment Action *
                   </label>
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setAdjustAction('Grant')}
-              className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-normal transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      className={`py-2.5 px-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                         adjustAction === 'Grant'
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-2 border-emerald-500/60 shadow-lg shadow-emerald-500/20'
-                          : 'bg-white dark:bg-[#081226] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-2 border-emerald-500/60 shadow-sm shadow-emerald-500/20'
+                          : 'bg-slate-50 dark:bg-[#081226] text-slate-600 dark:text-slate-400 border border-slate-200/90 dark:border-white/10 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add Credits (+)</span>
+                      <Plus className="w-3.5 h-3.5 shrink-0" />
+                      <span>Add (+)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setAdjustAction('Deduct')}
-              className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-normal transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      className={`py-2.5 px-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                         adjustAction === 'Deduct'
-                          ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-2 border-rose-500/60 shadow-lg shadow-rose-500/20'
-                          : 'bg-white dark:bg-[#081226] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-2 border-rose-500/60 shadow-sm shadow-rose-500/20'
+                          : 'bg-slate-50 dark:bg-[#081226] text-slate-600 dark:text-slate-400 border border-slate-200/90 dark:border-white/10 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5 shrink-0" />
                       <span>Deduct (-)</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
+                <div className="space-y-1.5 min-w-0">
+                  <label className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Credit Amount *
                   </label>
                   <input
@@ -1563,21 +1652,21 @@ export default function CreditsManagementPage() {
                     value={adjustAmount}
                     onChange={e => setAdjustAmount(parseInt(e.target.value) || 0)}
                     placeholder="e.g. 500"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
+                    className="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Reason Category & Ticket Reference */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <div className="space-y-1.5 min-w-0">
+                  <label className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Reason Category *
                   </label>
                   <select
                     value={adjustReasonType}
                     onChange={e => setAdjustReasonType(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
+                    className="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors cursor-pointer"
                   >
                     <option value="Customer Support Goodwill">Customer Support Goodwill</option>
                     <option value="Failed AI Job Compensation">Failed AI Job Compensation</option>
@@ -1588,23 +1677,23 @@ export default function CreditsManagementPage() {
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Linked Support Ticket Ref (Optional)
+                <div className="space-y-1.5 min-w-0">
+                  <label className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1 truncate">
+                    Support Ticket Ref (Optional)
                   </label>
                   <input
                     type="text"
                     value={adjustTicketRef}
                     onChange={e => setAdjustTicketRef(e.target.value)}
                     placeholder="e.g. TKT-8908"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
+                    className="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Detailed Justification */}
               <div className="space-y-1.5">
-                <label  className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
+                <label className="block text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Detailed Justification / Internal Note *
                 </label>
                 <textarea
@@ -1613,33 +1702,33 @@ export default function CreditsManagementPage() {
                   value={adjustDescription}
                   onChange={e => setAdjustDescription(e.target.value)}
                   placeholder="Explain why this adjustment is granted or deducted for audit compliance..."
-              className="w-full p-3 rounded-xl bg-white dark:bg-[#081226] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 leading-relaxed transition-colors"
+                  className="w-full min-w-0 p-3 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-medium focus:outline-none focus:border-purple-500 leading-relaxed transition-colors"
                 />
               </div>
 
               {/* Admin Signoff Footnote */}
-              <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-700 dark:text-purple-200 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                <span  className="font-normal leading-relaxed">
+              <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-700 dark:text-purple-200 flex items-start sm:items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5 sm:mt-0" />
+                <span className="font-normal leading-relaxed">
                   Executing as <strong>Super Admin (You)</strong>. This action is permanently committed to the immutable credit audit ledger.
                 </span>
               </div>
 
               {/* Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAdjustModalOpen(false)}
-              className="cursor-pointer px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-white/10 text-slate-900 dark:text-white hover:bg-slate-100/80 dark:hover:bg-white/20 text-xs font-normal transition-colors"
+                  className="w-full sm:w-auto cursor-pointer px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white hover:bg-slate-200/80 dark:hover:bg-white/20 text-xs font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   style={{ background: SIGNATURE_GRADIENT }}
-                  className="cursor-pointer px-6 py-2 rounded-xl text-white text-xs font-semibold shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-2 transition-transform active:scale-[0.98]"
+                  className="w-full sm:w-auto justify-center cursor-pointer px-6 py-2.5 sm:py-2 rounded-xl text-white text-xs font-semibold shadow-lg shadow-purple-500/20 hover:opacity-95 flex items-center gap-2 transition-transform active:scale-[0.98]"
                 >
-                  <Coins className="w-4 h-4" />
+                  <Coins className="w-4 h-4 shrink-0" />
                   <span>Execute Credit Adjustment</span>
                 </button>
               </div>

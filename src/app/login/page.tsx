@@ -222,7 +222,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-4 bg-[#f4f7fb] dark:bg-[#081226] overflow-hidden transition-colors duration-200">
+    <div className="relative min-h-screen w-full flex items-center justify-center p-3 sm:p-4 bg-[#f4f7fb] dark:bg-[#081226] overflow-hidden transition-colors duration-200">
       {/* Top-right Theme Toggle */}
       <ThemeToggle className="fixed top-4 right-4 z-30" />
 
@@ -325,7 +325,7 @@ export default function LoginPage() {
       />
 
       {/* Centered Login Card */}
-      <div className="relative z-10 w-full max-w-[460px] bg-white/95 dark:bg-[#0c1629]/95 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_20px_60px_rgba(15,23,42,0.12)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-all">
+      <div className="relative z-10 w-full max-w-[460px] bg-white/95 dark:bg-[#0c1629]/95 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-[0_20px_60px_rgba(15,23,42,0.12)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-all">
         {/* Official Brand Logo */}
         <div className="flex flex-col items-center justify-center mb-6">
           <div className="relative w-36 h-20 sm:w-40 sm:h-22 flex items-center justify-center">
@@ -426,7 +426,7 @@ export default function LoginPage() {
           )}
 
           {/* Remember Me & Edge Shield */}
-          <div className="flex items-center justify-between gap-3 pt-2 pb-1 select-none">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-2 pb-1 select-none">
             <label className="flex items-center gap-2 cursor-pointer group">
               <input
                 type="checkbox"

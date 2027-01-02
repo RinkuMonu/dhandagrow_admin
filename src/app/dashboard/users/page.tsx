@@ -28,7 +28,6 @@ import {
   Layers,
   ArrowUpDown,
   ShieldCheck,
-  Eye,
   ExternalLink,
   Globe,
   Copy,
@@ -53,6 +52,7 @@ import { BusinessUser, BillingCycle, PLAN_PRICING, PLAN_CREDITS } from '@/lib/ty
 import SendNotificationModal, { NotificationRecipientUser } from '@/components/SendNotificationModal';
 import { PaginationBar } from '@/components/PaginationBar';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
+import UserLoginIntelligence from '@/components/UserLoginIntelligence';
 
 export default function UsersManagementPage() {
   const router = useRouter();
@@ -591,7 +591,7 @@ export default function UsersManagementPage() {
                         />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-slate-900 dark:text-white text-sm truncate flex items-center gap-1.5">
+                        <h3 className="font-semibold text-slate-900 dark:text-white text-sm break-words leading-snug flex items-center gap-1.5">
                           <span>{user.businessName}</span>
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user.ownerName}</p>
@@ -627,15 +627,15 @@ export default function UsersManagementPage() {
                   </div>
 
                   {/* Quick Info Grid */}
-                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-xs">
-                    <div>
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-xs">
+                    <div className="min-w-0">
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Contact</span>
-                      <span className="text-slate-900 dark:text-white font-mono text-[11px] block">{user.phone}</span>
+                      <span className="text-slate-900 dark:text-white font-mono text-[11px] block truncate">{user.phone}</span>
                       <span className="text-slate-500 dark:text-slate-400 text-[10px] truncate block">{user.email}</span>
                     </div>
-                    <div className="text-right">
+                    <div className="min-[360px]:text-right min-w-0">
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Plan & Amount</span>
-                      <span className="text-purple-700 dark:text-purple-300 font-semibold text-[11px] block">{user.plan} • {user.billingCycle || 'Monthly'}</span>
+                      <span className="text-purple-700 dark:text-purple-300 font-semibold text-[11px] block truncate">{user.plan} • {user.billingCycle || 'Monthly'}</span>
                       <span className="text-slate-900 dark:text-white font-mono font-bold text-xs block">₹{effectiveAmount.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
@@ -686,14 +686,6 @@ export default function UsersManagementPage() {
                     </button>
 
                     <button
-                      onClick={() => setViewingUser(user)}
-                      className="p-1.5 rounded-lg text-purple-600 dark:text-purple-400 hover:text-slate-900 dark:hover:text-white hover:bg-purple-500/20 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 cursor-pointer transition"
-                      title="Inspect Details"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
                       onClick={() => openEditModal(user)}
                       className="p-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 cursor-pointer transition"
                       title="Edit Account"
@@ -734,17 +726,17 @@ export default function UsersManagementPage() {
         mobileLayout === 'table' ? 'block' : 'hidden md:block'
       }`}>
         <div className="overflow-x-auto xl:overflow-x-visible purple-scrollbar">
-          <table className="w-full min-w-[960px] xl:min-w-0 xl:table-fixed text-left text-xs">
+          <table className="w-full min-w-[980px] xl:min-w-0 xl:table-fixed text-left text-xs">
             <thead className="bg-slate-100/80 dark:bg-white/[0.02] border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider">
               <tr>
-                <th className="py-3 pl-4 pr-3 w-[25%] font-semibold whitespace-nowrap">Account & Name</th>
-                <th className="py-3 px-3 w-[128px] font-semibold whitespace-nowrap">Role</th>
-                <th className="py-3 px-3 font-semibold whitespace-nowrap">Contact Info</th>
-                <th className="py-3 px-3 w-[96px] font-semibold whitespace-nowrap">Plan</th>
-                <th className="py-3 px-2.5 w-[78px] font-semibold whitespace-nowrap">Amount</th>
-                <th className="py-3 px-3 w-[104px] font-semibold whitespace-nowrap">AI Credits</th>
-                <th className="py-3 px-2.5 w-[88px] font-semibold whitespace-nowrap">Status</th>
-                <th className="py-3 pl-2.5 pr-4 w-[134px] font-semibold text-right whitespace-nowrap">Actions</th>
+                <th className="py-3 pl-4 pr-2.5 w-[22%] font-semibold whitespace-nowrap">Account & Name</th>
+                <th className="py-3 px-2.5 w-[12%] font-semibold whitespace-nowrap">Role</th>
+                <th className="py-3 px-2.5 w-[18%] font-semibold whitespace-nowrap">Contact Info</th>
+                <th className="py-3 px-2.5 w-[9%] font-semibold whitespace-nowrap">Plan</th>
+                <th className="py-3 px-2.5 w-[7%] font-semibold whitespace-nowrap">Amount</th>
+                <th className="py-3 px-2.5 w-[10.5%] font-semibold whitespace-nowrap">AI Credits</th>
+                <th className="py-3 px-2.5 w-[8.5%] font-semibold whitespace-nowrap">Status</th>
+                <th className="py-3 pl-2 pr-4 w-[13%] font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/5 font-medium">
@@ -777,7 +769,7 @@ export default function UsersManagementPage() {
                       className="hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition cursor-pointer group"
                     >
                       {/* Name & Account */}
-                      <td className="py-3 pl-4 pr-3">
+                      <td className="py-3 pl-4 pr-2.5 min-w-0">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="relative w-9 h-9 xl:w-10 xl:h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-white/10 shadow-sm flex items-center justify-center bg-slate-100/80 dark:bg-white/5 group-hover:border-purple-500/40 transition">
                             <img
@@ -814,7 +806,7 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Role Badge */}
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                           user.role === 'admin'
                             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
@@ -840,13 +832,13 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Contact Info */}
-                      <td className="py-3 px-3 min-w-0">
-                        <div className="text-slate-900 dark:text-white font-mono text-[11px] truncate">{user.phone}</div>
+                      <td className="py-3 px-2.5 min-w-0">
+                        <div className="text-slate-900 dark:text-white font-mono text-[11px] truncate" title={user.phone}>{user.phone}</div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate" title={user.email}>{user.email}</div>
                       </td>
 
                       {/* Plan & Cycle */}
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 inline-block mb-0.5 max-w-full truncate">
                           {user.plan}
                         </span>
@@ -859,7 +851,7 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* AI Credits */}
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-2.5">
                         <div className="flex items-center justify-between text-[10px] mb-1 gap-1.5">
                           <span className="text-slate-500 dark:text-slate-400">Used</span>
                           <span className="font-mono text-slate-900 dark:text-white whitespace-nowrap">
@@ -899,7 +891,7 @@ export default function UsersManagementPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 pl-2.5 pr-4 text-right whitespace-nowrap">
+                      <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-1">
                           <button
                             onClick={(e) => {
@@ -923,7 +915,7 @@ export default function UsersManagementPage() {
                               }
                               const rect = e.currentTarget.getBoundingClientRect();
                               const menuWidth = 180;
-                              const openUp = window.innerHeight - rect.bottom < 190;
+                              const openUp = window.innerHeight - rect.bottom < 155;
                               setOpenActionMenu({
                                 user,
                                 top: openUp ? rect.top - 6 : rect.bottom + 6,
@@ -1038,19 +1030,6 @@ export default function UsersManagementPage() {
           >
             <Bell className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>Send Notification</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              const u = openActionMenu.user;
-              setOpenActionMenu(null);
-              setViewingUser(u);
-            }}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-purple-500/10 hover:text-purple-700 dark:hover:text-purple-300 transition cursor-pointer text-left"
-          >
-            <Eye className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-            <span>Inspect Details</span>
           </button>
 
           <button
@@ -1541,7 +1520,7 @@ export default function UsersManagementPage() {
                     </div>
 
                     <div className="space-y-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">{viewingUser.businessName}</h3>
+                      <h3 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-lg font-bold tracking-tight break-words leading-snug">{viewingUser.businessName}</h3>
                       <p className="text-xs text-slate-700 dark:text-slate-300 font-medium truncate">{viewingUser.ownerName}</p>
 
                       <div className="flex items-center gap-1.5 sm:gap-2 pt-1 flex-wrap">
@@ -1606,7 +1585,7 @@ export default function UsersManagementPage() {
                 </div>
 
                 {/* 3 Metric Cards */}
-                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-2.5">
                   <div className="p-2 sm:p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-center">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Plan</div>
                     <div className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate">{viewingUser.plan}</div>
@@ -1680,6 +1659,16 @@ export default function UsersManagementPage() {
                     )}
                   </div>
                 </div>
+
+                {/* Dynamic Login & Device Intelligence */}
+                <UserLoginIntelligence
+                  activeDevice={viewingUser.activeDevice}
+                  loginHistory={viewingUser.loginHistory}
+                  lastLoginAt={viewingUser.lastLoginAt}
+                  activeSessionId={viewingUser.activeSessionId}
+                  authProviders={viewingUser.authProviders}
+                  compact
+                />
 
                 {/* Additional Business Details if any */}
                 {(viewingUser.sellingModel || (viewingUser.selectedServices && viewingUser.selectedServices.length > 0)) && (

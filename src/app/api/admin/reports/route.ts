@@ -449,33 +449,41 @@ export async function GET(request: NextRequest) {
   }
   const hasTxRev = Object.values(txRevByPlan).reduce((s, v) => s + v, 0) > 0;
   const allPlanKeys = Array.from(
-    new Set([...Object.keys(planCounts), ...Object.keys(txRevByPlan)])
+    new Set([
+      ...Object.keys(dynamicPlanPricing).map((k) => normalizePlanName(k)),
+      ...Object.keys(planCounts),
+      ...Object.keys(txRevByPlan)
+    ])
   );
   const rawPlanItems = allPlanKeys.map((planName) => {
     const count = planCounts[planName] || 0;
     const txRev = Math.round(txRevByPlan[planName] || 0);
-    const estRev = count * (dynamicPlanPricing[planName] ?? 0);
+    const unitPrice = dynamicPlanPricing[planName] ?? dynamicPlanPricing[normalizePlanName(planName)] ?? 0;
+    const estRev = count * unitPrice;
     const revVal = hasTxRev ? txRev : estRev;
-    return { planName, count, revVal };
+    return { planName, count, revVal, unitPrice };
   });
   const totalPlansRevBasis = Math.max(
     1,
     rawPlanItems.reduce((s, x) => s + x.revVal, 0)
   );
-  const topPlans = rawPlanItems
-    .map(({ planName, count, revVal }) => ({
+  const allPlans = rawPlanItems
+    .map(({ planName, count, revVal, unitPrice }) => ({
       title:
         planName.toLowerCase().endsWith('plan') || planName.toLowerCase().includes('fee')
           ? planName
           : `${planName} Plan`,
+      price: unitPrice,
       revenue: `₹${revVal.toLocaleString('en-IN')}`,
       growth: `${Math.round((revVal / totalPlansRevBasis) * 1000) / 10}% share`,
-      users: count > 0 ? `${count.toLocaleString('en-IN')} subscribers` : 'Paid transactions',
+      users: `${count.toLocaleString('en-IN')} subscribers`,
       rawCount: count,
       rawRevenue: revVal
     }))
-    .sort((a, b) => b.rawRevenue - a.rawRevenue || b.rawCount - a.rawCount)
-    .slice(0, 5);
+    .sort((a, b) => b.rawRevenue - a.rawRevenue || b.rawCount - a.rawCount || a.price - b.price);
+
+  const activePlanItems = allPlans.filter((p) => p.rawCount > 0 || p.rawRevenue > 0);
+  const topPlans = (activePlanItems.length > 0 ? activePlanItems : allPlans).slice(0, 5);
 
   const failedInRange = transactions.filter((t) => {
     if (t.status !== 'failed') return false;
@@ -617,6 +625,7 @@ export async function GET(request: NextRequest) {
     chartMeta,
     chartData,
     topPlans,
+    allPlans,
     categoryReports,
     categoryViews,
     availablePlans: Array.from(new Set(Object.keys(dynamicPlanPricing).filter(Boolean))).sort(),

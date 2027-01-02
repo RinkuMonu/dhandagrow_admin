@@ -4,6 +4,11 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
+  cachedAdminFetch,
+  peekAdminSnapshot,
+  prefetchAdminFetch,
+} from '@/lib/adminFetch';
+import {
   Palette,
   Search,
   Plus,
@@ -31,7 +36,10 @@ import {
   Save,
   Trash2,
   User,
-  Sliders
+  Sliders,
+  MoreVertical,
+  Edit3,
+  AlertTriangle
 } from 'lucide-react';
 
 export interface BrandKitRecord {
@@ -420,6 +428,48 @@ function BrandKitContent() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [newSloganInput, setNewSloganInput] = useState('');
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [quickEditKit, setQuickEditKit] = useState<BrandKitRecord | null>(null);
+  const [quickSloganInput, setQuickSloganInput] = useState('');
+  const [isSavingQuickEdit, setIsSavingQuickEdit] = useState(false);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const handleClose = () => setOpenMenuId(null);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenuId(null);
+    };
+    document.addEventListener('mousedown', handleClose);
+    window.addEventListener('scroll', handleClose, true);
+    window.addEventListener('resize', handleClose);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClose);
+      window.removeEventListener('scroll', handleClose, true);
+      window.removeEventListener('resize', handleClose);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenuId]);
+
+  const handleToggleRowMenu = (e: React.MouseEvent<HTMLButtonElement>, id: string) => {
+    e.stopPropagation();
+    if (openMenuId === id) {
+      setOpenMenuId(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuWidth = 168;
+    const estimatedHeight = 96;
+    const openUp = window.innerHeight - rect.bottom < estimatedHeight + 16;
+    const top = openUp ? Math.max(8, rect.top - estimatedHeight - 6) : rect.bottom + 6;
+    const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
+    setMenuPosition({ top, left });
+    setOpenMenuId(id);
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -445,7 +495,6 @@ function BrandKitContent() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     const params = new URLSearchParams({
       page: String(currentPage),
       limit: String(PAGE_SIZE),
@@ -454,14 +503,20 @@ function BrandKitContent() {
     if (selectedIndustry !== 'All Industries') params.set('industry', selectedIndustry);
     if (debouncedSearch) params.set('search', debouncedSearch);
 
-    import('@/lib/adminFetch')
-      .then(({ cachedAdminFetch, prefetchAdminFetch }) =>
-        cachedAdminFetch<any>(`/api/admin/brandkit?${params.toString()}`, 30000).then((data) => ({
-          data,
-          prefetchAdminFetch,
-        }))
-      )
-      .then(({ data, prefetchAdminFetch }) => {
+    const url = `/api/admin/brandkit?${params.toString()}`;
+    const snap = peekAdminSnapshot<any>(url, 5 * 60 * 1000);
+    if (snap && Array.isArray(snap.brandKits)) {
+      setBrandKits(snap.brandKits);
+      const tot = typeof snap.total === 'number' ? snap.total : snap.brandKits.length;
+      setTotalItems(tot);
+      if (snap.stats) setApiStats(snap.stats);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    cachedAdminFetch<any>(url, 30000)
+      .then((data) => {
         if (!cancelled) {
           if (data && Array.isArray(data.brandKits)) {
             setBrandKits(data.brandKits);
@@ -643,7 +698,11 @@ function BrandKitContent() {
         body: JSON.stringify(editingKit)
       });
 
-      const data = res.ok ? await res.json().catch(() => null) : null;
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || 'Failed to save Brand Kit');
+      }
+      const data = await res.json().catch(() => null);
       const savedKit: BrandKitRecord = data?.brandKit || {
         ...editingKit,
         lastUpdated: 'Just now',
@@ -661,20 +720,141 @@ function BrandKitContent() {
         return [savedKit, ...prev];
       });
 
+      import('@/lib/adminFetch')
+        .then(({ clearAdminFetchCache }) => clearAdminFetchCache('/api/admin/brandkit'))
+        .catch(() => {});
+
       showToast(`✅ Brand Kit for "${savedKit.businessName}" saved successfully!`);
       setIsModalOpen(false);
-    } catch {
-      showToast('❌ Failed to save Brand Kit');
+    } catch (err: any) {
+      showToast(`❌ ${err?.message || 'Failed to save Brand Kit'}`);
     }
   };
 
-  const handleDeleteKit = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to remove Brand Kit for "${name}"?`)) {
-      setBrandKits((prev) => prev.filter((k) => k.id !== id));
-      await fetch(`/api/admin/brandkit?id=${encodeURIComponent(id)}`, {
+  const handleOpenEditModal = (kit: BrandKitRecord) => {
+    setQuickEditKit({
+      ...kit,
+      colors: { ...kit.colors },
+      typography: { ...kit.typography },
+      slogans: Array.isArray(kit.slogans) ? [...kit.slogans] : [],
+      bannerUrl: kit.bannerUrl || '',
+    });
+    setQuickSloganInput('');
+    setIsEditModalOpen(true);
+  };
+
+  const handleAddQuickSlogan = () => {
+    if (!quickSloganInput.trim() || !quickEditKit) return;
+    setQuickEditKit({
+      ...quickEditKit,
+      slogans: [...(quickEditKit.slogans || []), quickSloganInput.trim()],
+    });
+    setQuickSloganInput('');
+  };
+
+  const handleRemoveQuickSlogan = (idx: number) => {
+    if (!quickEditKit) return;
+    setQuickEditKit({
+      ...quickEditKit,
+      slogans: (quickEditKit.slogans || []).filter((_, i) => i !== idx),
+    });
+  };
+
+  const handleSaveQuickEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickEditKit) return;
+    if (!quickEditKit.businessName.trim()) {
+      showToast('⚠️ Please enter a Business / Brand Name');
+      return;
+    }
+
+    setIsSavingQuickEdit(true);
+    try {
+      const payload: BrandKitRecord = {
+        ...quickEditKit,
+        stepsCompleted:
+          quickEditKit.status === 'Complete'
+            ? 5
+            : quickEditKit.status === 'Draft'
+            ? 1
+            : Math.max(2, quickEditKit.stepsCompleted || 3),
+        completionPercentage:
+          quickEditKit.status === 'Complete'
+            ? 100
+            : quickEditKit.status === 'Draft'
+            ? 20
+            : Math.min(80, Math.max(40, quickEditKit.completionPercentage || 60)),
+      };
+
+      const res = await fetch('/api/admin/brandkit', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || 'Failed to update Brand Kit');
+      }
+
+      const data = await res.json().catch(() => null);
+      const savedKit: BrandKitRecord = data?.brandKit || {
+        ...payload,
+        lastUpdated: 'Just now',
+      };
+
+      setBrandKits((prev) =>
+        prev.map((k) => (k.id === quickEditKit.id || k.id === savedKit.id ? savedKit : k))
+      );
+
+      import('@/lib/adminFetch')
+        .then(({ clearAdminFetchCache }) => clearAdminFetchCache('/api/admin/brandkit'))
+        .catch(() => {});
+
+      showToast(`✅ Brand Kit for "${savedKit.businessName}" updated successfully!`);
+      setIsEditModalOpen(false);
+      setQuickEditKit(null);
+    } catch (err: any) {
+      showToast(`❌ ${err?.message || 'Failed to update Brand Kit'}`);
+    } finally {
+      setIsSavingQuickEdit(false);
+    }
+  };
+
+  const handleDeleteKit = (id: string, name: string) => {
+    setDeleteTarget({ id, name });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const { id, name } = deleteTarget;
+    setIsDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/brandkit?id=${encodeURIComponent(id)}`, {
         method: 'DELETE'
-      }).catch(() => {});
+      });
+      if (!res.ok) {
+        throw new Error('Failed to delete Brand Kit');
+      }
+      setBrandKits((prev) => prev.filter((k) => k.id !== id));
+      setTotalItems((prev) => Math.max(0, prev - 1));
+      setApiStats((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalKits: Math.max(0, prev.totalKits - 1),
+            }
+          : null
+      );
+      import('@/lib/adminFetch')
+        .then(({ clearAdminFetchCache }) => clearAdminFetchCache('/api/admin/brandkit'))
+        .catch(() => {});
       showToast(`🗑️ Brand Kit for "${name}" removed.`);
+      setDeleteTarget(null);
+    } catch {
+      showToast('❌ Failed to remove Brand Kit');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -742,7 +922,7 @@ function BrandKitContent() {
               style={{
                 background: SIGNATURE_GRADIENT,
               }}
-              className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-slate-900 dark:text-white text-xs sm:text-sm font-semibold hover:brightness-110 shadow-[0_0_25px_rgba(240,68,155,0.45)] hover:shadow-[0_0_35px_rgba(240,68,155,0.65)] flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 group"
+              className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-white text-xs sm:text-sm font-semibold hover:brightness-110 shadow-[0_0_25px_rgba(240,68,155,0.45)] hover:shadow-[0_0_35px_rgba(240,68,155,0.65)] flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 group"
             >
               <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
               <span>Add Brand Kit</span>
@@ -896,8 +1076,8 @@ function BrandKitContent() {
                 <th className="py-3.5 px-2 w-[23%] sm:w-[20%] md:w-[17%] lg:w-[15%]">Industry</th>
                 <th className="hidden md:table-cell py-3.5 px-2 md:w-[19%] lg:w-[15%]">Palette &amp; Font</th>
                 <th className="hidden lg:table-cell py-3.5 px-2 lg:w-[23%]">Tagline</th>
-                <th className="py-3.5 px-2 w-[96px] sm:w-[108px]">Status</th>
-                <th className="py-3.5 pl-1 pr-3 sm:pr-4 text-right w-[46px]">View</th>
+                <th className="py-3.5 px-2 w-[92px] sm:w-[108px]">Status</th>
+                <th className="py-3.5 pl-1 pr-3 sm:pr-4 text-right w-[56px]">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/70 dark:divide-white/[0.06] text-xs">
@@ -1018,11 +1198,22 @@ function BrandKitContent() {
                     </span>
                   </td>
 
-                  {/* Action Arrow */}
+                  {/* Three-Dot Actions Menu */}
                   <td className="py-3 pl-1 pr-3 sm:pr-4 text-right whitespace-nowrap">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                      <ChevronRight className="w-4 h-4" />
-                    </span>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => handleToggleRowMenu(e, kit.id)}
+                      aria-label={`Actions for ${kit.businessName}`}
+                      aria-expanded={openMenuId === kit.id}
+                      className={`inline-flex items-center justify-center w-8 h-8 rounded-xl border transition-colors cursor-pointer ${
+                        openMenuId === kit.id
+                          ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
+                          : 'bg-slate-100/80 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-purple-600 hover:text-white hover:border-purple-600'
+                      }`}
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -1064,8 +1255,697 @@ function BrandKitContent() {
         </div>
       )}
 
+      {/* 3-Dot Row Action Menu */}
+      {openMenuId && (() => {
+        const activeKit = brandKits.find((k) => k.id === openMenuId);
+        if (!activeKit) return null;
+        return (
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            style={{ top: menuPosition.top, left: menuPosition.left }}
+            className="fixed z-50 w-[168px] rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/15 shadow-[0_14px_34px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_rgba(0,0,0,0.55)] py-1.5 backdrop-blur-xl animate-in fade-in duration-100"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenuId(null);
+                handleOpenEditModal(activeKit);
+              }}
+              className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-purple-500/10 hover:text-purple-700 dark:hover:text-purple-300 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Edit3 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+              <span>Edit Brand Kit</span>
+            </button>
+            <div className="my-1 border-t border-slate-200/70 dark:border-white/10" />
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenuId(null);
+                handleDeleteKit(activeKit.id, activeKit.businessName);
+              }}
+              className="w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Delete</span>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          onClick={() => !isDeleting && setDeleteTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden"
+          >
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Delete Brand Kit?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Are you sure you want to delete the Brand Kit for{' '}
+                    <span className="font-semibold text-slate-900 dark:text-white break-words">
+                      {deleteTarget.name}
+                    </span>
+                    ? This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setDeleteTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-50 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={handleConfirmDelete}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shadow-md shadow-rose-500/25 flex items-center gap-1.5 disabled:opacity-60 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{isDeleting ? 'Deleting...' : 'Delete Brand Kit'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ------------------------------------------------------------- */}
       {/* 5-STEP BRAND KIT STUDIO MODAL (MIRRORING USER PANEL SCREENSHOT) */}
+      {/* 3-Dot Row Action Menu */}
+      {openMenuId && (() => {
+        const activeKit = brandKits.find((k) => k.id === openMenuId);
+        if (!activeKit) return null;
+        return (
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            style={{ top: menuPosition.top, left: menuPosition.left }}
+            className="fixed z-50 w-[168px] rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/15 shadow-[0_14px_34px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_rgba(0,0,0,0.55)] py-1.5 backdrop-blur-xl animate-in fade-in duration-100"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenuId(null);
+                handleOpenEditModal(activeKit);
+              }}
+              className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-purple-500/10 hover:text-purple-700 dark:hover:text-purple-300 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Edit3 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+              <span>Edit Brand Kit</span>
+            </button>
+            <div className="my-1 border-t border-slate-200/70 dark:border-white/10" />
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenuId(null);
+                handleDeleteKit(activeKit.id, activeKit.businessName);
+              }}
+              className="w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Delete</span>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          onClick={() => !isDeleting && setDeleteTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0c162b] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden"
+          >
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Delete Brand Kit?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Are you sure you want to delete the Brand Kit for{' '}
+                    <span className="font-semibold text-slate-900 dark:text-white break-words">
+                      {deleteTarget.name}
+                    </span>
+                    ? This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setDeleteTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-50 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={handleConfirmDelete}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shadow-md shadow-rose-500/25 flex items-center gap-1.5 disabled:opacity-60 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{isDeleting ? 'Deleting...' : 'Delete Brand Kit'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Admin Edit Brand Kit Modal */}
+      {isEditModalOpen && quickEditKit && (
+        <div
+          onClick={() => !isSavingQuickEdit && setIsEditModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 dark:bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150"
+        >
+          <form
+            onSubmit={handleSaveQuickEdit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl max-h-[92vh] rounded-2xl sm:rounded-3xl bg-white dark:bg-[#081226] border border-purple-500/35 shadow-2xl flex flex-col overflow-hidden my-auto"
+          >
+            {/* Header */}
+            <div className="p-4 sm:p-6 border-b border-slate-200/80 dark:border-white/10 bg-gradient-to-r from-purple-50/90 dark:from-purple-950/35 via-white dark:via-[#0c162b] to-slate-50 dark:to-[#081226] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+                  <Edit3 className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white break-words leading-snug">
+                    Edit Brand Kit
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Update brand details, colors, logo, typography, and contact info for{' '}
+                    <span className="font-medium text-purple-700 dark:text-purple-300">
+                      {quickEditKit.businessName || 'this brand'}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isSavingQuickEdit}
+                onClick={() => setIsEditModalOpen(false)}
+                className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+              {/* Brand Basics */}
+              <div className="space-y-3.5">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>Brand Basics &amp; Status</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Brand / Business Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={quickEditKit.businessName}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, businessName: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Account Owner Name
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.userName}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, userName: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Trade / Registered Name
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.tradeName}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, tradeName: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Industry Category
+                    </label>
+                    <input
+                      type="text"
+                      list="bk-edit-industries"
+                      value={quickEditKit.industry}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, industry: e.target.value })}
+                      placeholder="Select or type industry..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                    <datalist id="bk-edit-industries">
+                      {INDUSTRIES.filter((i) => i !== 'All Industries').map((ind) => (
+                        <option key={ind} value={ind} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Completion Status
+                    </label>
+                    <select
+                      value={quickEditKit.status}
+                      onChange={(e) =>
+                        setQuickEditKit({
+                          ...quickEditKit,
+                          status: e.target.value as 'Complete' | 'In Progress' | 'Draft',
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500 cursor-pointer"
+                    >
+                      <option value="Complete" className="bg-white dark:bg-[#081226]">Complete (100%)</option>
+                      <option value="In Progress" className="bg-white dark:bg-[#081226]">In Progress</option>
+                      <option value="Draft" className="bg-white dark:bg-[#081226]">Draft</option>
+                    </select>
+                  </div>
+                  <div className="flex items-end">
+                    <label className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 cursor-pointer">
+                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                        <span>AI Engine Synced</span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={quickEditKit.aiSynced}
+                        onChange={(e) => setQuickEditKit({ ...quickEditKit, aiSynced: e.target.checked })}
+                        className="w-4 h-4 accent-purple-600 cursor-pointer"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tagline & Description */}
+              <div className="space-y-3.5 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5" />
+                  <span>Messaging &amp; Positioning</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Brand Tagline / Slogan
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.tagline}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, tagline: e.target.value })}
+                      placeholder="Enter brand tagline..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Brand Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={quickEditKit.description}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, description: e.target.value })}
+                      placeholder="Describe the business, core offerings, and promise..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500 resize-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Tone of Voice
+                    </label>
+                    <input
+                      type="text"
+                      list="bk-edit-tones"
+                      value={quickEditKit.toneOfVoice}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, toneOfVoice: e.target.value })}
+                      placeholder="Select or type tone..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                    <datalist id="bk-edit-tones">
+                      {TONE_OPTIONS.map((t) => (
+                        <option key={t} value={t} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Primary Language Mode
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.language}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, language: e.target.value })}
+                      placeholder="e.g. Hinglish (Hindi + English)"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Target Audience
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.targetAudience}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, targetAudience: e.target.value })}
+                      placeholder="e.g. Local customers & retail buyers"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Price &amp; Value Positioning
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.pricePosition}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, pricePosition: e.target.value })}
+                      placeholder="e.g. Mid-Tier Value"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Market Coverage / Geography
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.coverage}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, coverage: e.target.value })}
+                      placeholder="e.g. Pan-India or Local City"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-2">
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block font-medium">
+                      Brand Slogans ({(quickEditKit.slogans || []).length})
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(quickEditKit.slogans || []).map((slogan, sIdx) => (
+                        <span
+                          key={`${slogan}-${sIdx}`}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-500/30 text-xs"
+                        >
+                          <span>{slogan}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveQuickSlogan(sIdx)}
+                            className="text-purple-600 dark:text-purple-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                            aria-label="Remove slogan"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={quickSloganInput}
+                        onChange={(e) => setQuickSloganInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddQuickSlogan();
+                          }
+                        }}
+                        placeholder="Add a brand slogan..."
+                        className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-purple-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddQuickSlogan}
+                        className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium transition cursor-pointer shrink-0"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Colors, Typography & Logo */}
+              <div className="space-y-3.5 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5" />
+                  <span>Colors, Typography &amp; Logo</span>
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  {[
+                    { key: 'primary', label: 'Primary' },
+                    { key: 'secondary', label: 'Secondary' },
+                    { key: 'accent', label: 'Accent' },
+                    { key: 'darkNeutral', label: 'Dark' },
+                    { key: 'lightNeutral', label: 'Light' },
+                  ].map((c) => {
+                    const colorHex = quickEditKit.colors[c.key as keyof typeof quickEditKit.colors];
+                    return (
+                      <div
+                        key={c.key}
+                        className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 space-y-1.5"
+                      >
+                        <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 block">
+                          {c.label}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={colorHex}
+                            onChange={(e) =>
+                              setQuickEditKit({
+                                ...quickEditKit,
+                                colors: { ...quickEditKit.colors, [c.key]: e.target.value },
+                              })
+                            }
+                            className="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0"
+                          />
+                          <input
+                            type="text"
+                            value={colorHex}
+                            onChange={(e) =>
+                              setQuickEditKit({
+                                ...quickEditKit,
+                                colors: { ...quickEditKit.colors, [c.key]: e.target.value },
+                              })
+                            }
+                            className="w-full px-1.5 py-1 rounded-lg bg-white dark:bg-[#081226] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-[10px]"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Heading Font
+                    </label>
+                    <select
+                      value={quickEditKit.typography.headingFont}
+                      onChange={(e) =>
+                        setQuickEditKit({
+                          ...quickEditKit,
+                          typography: { ...quickEditKit.typography, headingFont: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none cursor-pointer"
+                    >
+                      {quickEditKit.typography.headingFont &&
+                        !FONT_OPTIONS.includes(quickEditKit.typography.headingFont) && (
+                          <option value={quickEditKit.typography.headingFont} className="bg-white dark:bg-[#081226]">
+                            {quickEditKit.typography.headingFont}
+                          </option>
+                        )}
+                      {FONT_OPTIONS.map((f) => (
+                        <option key={f} value={f} className="bg-white dark:bg-[#081226]">{f}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Body Font
+                    </label>
+                    <select
+                      value={quickEditKit.typography.bodyFont}
+                      onChange={(e) =>
+                        setQuickEditKit({
+                          ...quickEditKit,
+                          typography: { ...quickEditKit.typography, bodyFont: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none cursor-pointer"
+                    >
+                      {quickEditKit.typography.bodyFont &&
+                        !FONT_OPTIONS.includes(quickEditKit.typography.bodyFont) && (
+                          <option value={quickEditKit.typography.bodyFont} className="bg-white dark:bg-[#081226]">
+                            {quickEditKit.typography.bodyFont}
+                          </option>
+                        )}
+                      {FONT_OPTIONS.map((f) => (
+                        <option key={f} value={f} className="bg-white dark:bg-[#081226]">{f}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Logo Image URL
+                    </label>
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-10 h-10 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 overflow-hidden flex items-center justify-center shrink-0">
+                        {quickEditKit.logoUrl ? (
+                          <img src={quickEditKit.logoUrl} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={quickEditKit.logoUrl}
+                        onChange={(e) => setQuickEditKit({ ...quickEditKit, logoUrl: e.target.value })}
+                        placeholder="https://..."
+                        className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-purple-500"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">
+                      Banner Image URL (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={quickEditKit.bannerUrl || ''}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, bannerUrl: e.target.value })}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-700 dark:text-slate-300 font-medium">Watermark Opacity</span>
+                      <span className="font-mono text-purple-700 dark:text-purple-300 font-semibold">{quickEditKit.watermarkOpacity}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="80"
+                      value={quickEditKit.watermarkOpacity}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, watermarkOpacity: Number(e.target.value) })}
+                      className="w-full accent-purple-600 cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Contact & Links */}
+              <div className="space-y-3.5 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Contact &amp; Links</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">Website URL</label>
+                    <input
+                      type="text"
+                      value={quickEditKit.website}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, website: e.target.value })}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">Social Handle</label>
+                    <input
+                      type="text"
+                      value={quickEditKit.socialHandle}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, socialHandle: e.target.value })}
+                      placeholder="@brand"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">Support Phone / WhatsApp</label>
+                    <input
+                      type="text"
+                      value={quickEditKit.contactPhone}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, contactPhone: e.target.value })}
+                      placeholder="+91..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-700 dark:text-slate-300 block mb-1.5 font-medium">Contact Email</label>
+                    <input
+                      type="email"
+                      value={quickEditKit.contactEmail}
+                      onChange={(e) => setQuickEditKit({ ...quickEditKit, contactEmail: e.target.value })}
+                      placeholder="brand@domain.com"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 sm:p-5 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0a1429] flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                disabled={isSavingQuickEdit}
+                onClick={() => setIsEditModalOpen(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-50 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSavingQuickEdit}
+                style={{ background: SIGNATURE_GRADIENT }}
+                className="px-5 py-2 rounded-xl text-white text-xs font-semibold hover:brightness-110 shadow-lg shadow-purple-500/25 flex items-center gap-1.5 disabled:opacity-60 transition cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{isSavingQuickEdit ? 'Saving...' : 'Save Changes'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* ------------------------------------------------------------- */}
       {isModalOpen && editingKit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-900/45 dark:bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
@@ -1249,6 +2129,12 @@ function BrandKitContent() {
                         onChange={(e) => setEditingKit({ ...editingKit, industry: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1528] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-purple-500/60 cursor-pointer"
                       >
+                        {editingKit.industry &&
+                          !INDUSTRIES.includes(editingKit.industry) && (
+                            <option value={editingKit.industry} className="bg-white dark:bg-[#081226]">
+                              {editingKit.industry}
+                            </option>
+                          )}
                         {INDUSTRIES.filter((i) => i !== 'All Industries').map((ind) => (
                           <option key={ind} value={ind} className="bg-white dark:bg-[#081226]">
                             {ind}
@@ -1644,44 +2530,44 @@ function BrandKitContent() {
 
                   {/* Live Rendered Card Mockup */}
                   <div
-                    className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-white/10 relative overflow-hidden shadow-2xl"
+                    className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-purple-500/20 dark:border-white/10 relative overflow-hidden shadow-xl shadow-purple-900/15 dark:shadow-2xl"
                     style={{
                       background: `linear-gradient(135deg, ${editingKit.colors.primary} 0%, #081226 60%, ${editingKit.colors.secondary} 100%)`
                     }}
                   >
                     <div className="relative z-10 flex flex-col-reverse sm:flex-row items-center sm:items-start justify-between gap-4 sm:gap-6 text-center sm:text-left">
                       <div className="space-y-2 min-w-0 flex-1">
-                        <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-slate-100/80 dark:bg-white/15 backdrop-blur-md border border-slate-200/80 dark:border-white/20 text-[11px] sm:text-xs text-slate-900 dark:text-white">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-yellow-300 shrink-0" />
+                        <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs text-white font-medium">
+                          <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
                           <span>AI Marketing Engine Live Preview</span>
                         </div>
-                        <h2 className="text-xl sm:text-2xl md:text-3xl text-slate-900 dark:text-white font-bold tracking-tight truncate">
+                        <h2 className="text-xl sm:text-2xl md:text-3xl text-white font-bold tracking-tight break-words drop-shadow-xs">
                           {editingKit.businessName || 'Your Brand Name'}
                         </h2>
                         {editingKit.userName && (
-                          <p className="text-xs text-purple-700 dark:text-purple-200 flex items-center gap-1.5 justify-center sm:justify-start">
-                            <User className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300 shrink-0" />
-                            <span>Registered Owner: <strong>{editingKit.userName}</strong></span>
+                          <p className="text-xs text-purple-100/95 flex items-center gap-1.5 justify-center sm:justify-start">
+                            <User className="w-3.5 h-3.5 text-purple-200 shrink-0" />
+                            <span>Registered Owner: <strong className="text-white">{editingKit.userName}</strong></span>
                           </p>
                         )}
-                        <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 max-w-md italic line-clamp-2">
+                        <p className="text-xs sm:text-sm text-white/90 max-w-md italic line-clamp-2">
                           "{editingKit.tagline || 'Your powerful brand slogan appears here.'}"
                         </p>
                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 pt-1 sm:pt-2">
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-100/70 dark:bg-black/40 text-[10px] sm:text-[11px] text-slate-900 dark:text-white font-mono">
+                          <span className="px-2.5 py-1 rounded-lg bg-black/35 border border-white/15 text-[10px] sm:text-[11px] text-white font-mono">
                             Font: {editingKit.typography.headingFont}
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-100/70 dark:bg-black/40 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-300 font-mono">
+                          <span className="px-2.5 py-1 rounded-lg bg-black/35 border border-white/15 text-[10px] sm:text-[11px] text-emerald-300 font-mono">
                             Tone: {editingKit.toneOfVoice.split(' ')[0]}
                           </span>
                         </div>
                       </div>
 
-                      <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-slate-100/80 dark:bg-white/10 backdrop-blur-md border border-slate-200/80 dark:border-white/20 p-2 shadow-2xl flex items-center justify-center shrink-0">
+                      <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 p-2 shadow-2xl flex items-center justify-center shrink-0">
                         {editingKit.logoUrl ? (
                           <img src={editingKit.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-xl" />
                         ) : (
-                          <Building2 className="w-10 h-10 sm:w-12 sm:h-12 text-slate-900 dark:text-white" />
+                          <Building2 className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
                         )}
                       </div>
                     </div>
@@ -1738,7 +2624,7 @@ function BrandKitContent() {
                     style={{
                       background: SIGNATURE_GRADIENT,
                     }}
-                    className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-slate-900 dark:text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer font-medium"
+                    className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs hover:brightness-110 shadow-lg flex items-center gap-1.5 transition cursor-pointer font-medium"
                   >
                     <span>Next Step</span>
                     <ChevronRight className="w-4 h-4" />

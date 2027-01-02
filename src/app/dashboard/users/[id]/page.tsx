@@ -35,6 +35,7 @@ import {
 import { BusinessUser, BillingCycle, PLAN_PRICING } from '@/lib/types';
 import { getSafeAvatarUrl } from '@/lib/userMapper';
 import SendNotificationModal from '@/components/SendNotificationModal';
+import UserLoginIntelligence from '@/components/UserLoginIntelligence';
 import { cachedAdminFetch, peekAdminSnapshot } from '@/lib/adminFetch';
 
 export default function UserDetailPage() {
@@ -134,9 +135,9 @@ export default function UserDetailPage() {
   const authProviders = Array.isArray(user.authProviders) ? user.authProviders : [];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 pb-16">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300 pb-16 min-w-0">
       {/* Top Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <Link
           href="/dashboard/users"
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition border border-slate-200/80 dark:border-white/5 hover:border-slate-200/80 dark:hover:border-white/20"
@@ -166,7 +167,7 @@ export default function UserDetailPage() {
       </div>
 
       {/* Hero Header Card */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-white/10 bg-gradient-to-br from-white dark:from-[#0c1938] via-slate-50 dark:via-[#081226] to-slate-100 dark:to-[#120f2e] shadow-2xl shadow-slate-200/60 dark:shadow-black/40">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-white dark:from-[#0c1938] via-slate-50 dark:via-[#081226] to-slate-100 dark:to-[#120f2e] shadow-2xl shadow-slate-200/60 dark:shadow-black/40">
         {/* Glow backdrop */}
         <div
           className={`absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-25 ${
@@ -174,8 +175,8 @@ export default function UserDetailPage() {
           }`}
         />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 min-w-0">
             {/* Avatar with Glow Ring */}
             <div className="relative shrink-0">
               <div
@@ -270,8 +271,8 @@ export default function UserDetailPage() {
           </div>
 
           {/* Quick Metrics Pills */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="p-3 sm:p-4 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-center min-w-[100px]">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 shrink-0 w-full md:w-auto">
+            <div className="flex-1 sm:flex-initial p-3 sm:p-4 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-center min-w-[100px]">
               <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Tier Plan</div>
               <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
                 {user.plan || (isAdmin ? 'Enterprise' : 'Free')}
@@ -281,7 +282,7 @@ export default function UserDetailPage() {
               </div>
             </div>
 
-            <div className="p-3 sm:p-4 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-center min-w-[100px]">
+            <div className="flex-1 sm:flex-initial p-3 sm:p-4 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-center min-w-[100px]">
               <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">AI Credits</div>
               <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5 font-mono">
                 {user.aiCreditsUsed ?? user.credits_used ?? 0} / {user.aiCreditsTotal ?? user.credits_total ?? 50}
@@ -293,7 +294,7 @@ export default function UserDetailPage() {
       </div>
 
       {/* Tabs Bar */}
-      <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-white/10 pb-2">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-slate-200/80 dark:border-white/10 pb-2.5">
         <button
           onClick={() => setActiveTab('profile')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
@@ -353,9 +354,9 @@ export default function UserDetailPage() {
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Email Address</span>
-                <div className="flex items-center gap-2 font-mono text-slate-900 dark:text-white">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-slate-900 dark:text-white break-all">
                   <span>{user.email || 'None registered'}</span>
                   {isEmailVerified ? (
                     <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-sans flex items-center gap-1">
@@ -400,17 +401,17 @@ export default function UserDetailPage() {
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Joined Date</span>
                 <span className="font-mono text-slate-900 dark:text-white">
-                  {user.created_at ? new Date(user.created_at).toLocaleString() : 'November 13, 2026'}
+                  {user.created_at ? new Date(user.created_at).toLocaleString() : 'Not recorded'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
                 <span className="text-slate-500 dark:text-slate-400">Last Profile Update</span>
                 <span className="font-mono text-slate-900 dark:text-white">
-                  {user.updated_at ? new Date(user.updated_at).toLocaleString() : 'Just now'}
+                  {user.updated_at ? new Date(user.updated_at).toLocaleString() : 'Not recorded'}
                 </span>
               </div>
 
@@ -436,6 +437,16 @@ export default function UserDetailPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="glass-card p-6 rounded-2xl border-slate-200/80 dark:border-white/10 md:col-span-2">
+            <UserLoginIntelligence
+              activeDevice={user.activeDevice || user.active_device}
+              loginHistory={user.loginHistory || user.login_history}
+              lastLoginAt={user.lastLoginAt || user.last_login_at}
+              activeSessionId={user.activeSessionId || user.active_session_id}
+              authProviders={authProviders}
+            />
           </div>
         </div>
       )}
@@ -583,6 +594,16 @@ export default function UserDetailPage() {
               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                 Encrypted
               </span>
+            </div>
+
+            <div className="pt-2">
+              <UserLoginIntelligence
+                activeDevice={user.activeDevice || user.active_device}
+                loginHistory={user.loginHistory || user.login_history}
+                lastLoginAt={user.lastLoginAt || user.last_login_at}
+                activeSessionId={user.activeSessionId || user.active_session_id}
+                authProviders={authProviders}
+              />
             </div>
 
             <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between">
