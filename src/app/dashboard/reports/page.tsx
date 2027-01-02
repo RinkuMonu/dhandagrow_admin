@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cachedAdminFetch, peekAdminSnapshot, prefetchAdminFetch } from '@/lib/adminFetch';
+import { cachedAdminFetch, createHoverPrefetch, peekAdminSnapshot, prefetchAdminFetch } from '@/lib/adminFetch';
 import {
   BarChart3,
   Download,
@@ -232,6 +232,9 @@ export default function ReportsPage() {
       newUsers: number;
     };
   } | null>(null);
+
+  const hoverPrefetchRef = useRef(createHoverPrefetch(120));
+  useEffect(() => () => hoverPrefetchRef.current.cancel(), []);
 
   const buildReportsQueryFor = (cat: string, extra?: Record<string, string>) => {
     const params = new URLSearchParams();
@@ -1039,11 +1042,15 @@ export default function ReportsPage() {
                   <button
                     key={cat.name}
                     onMouseEnter={() => {
+                      if (cat.name === selectedCategory || cat.name === 'Custom Reports') return;
                       const catKey = makeCacheKey(cat.name);
                       if (!categoryCacheRef.current[catKey]) {
-                        prefetchAdminFetch(`/api/admin/reports?${catKey}`, REPORTS_CACHE_TTL);
+                        hoverPrefetchRef.current.schedule(() => {
+                          prefetchAdminFetch(`/api/admin/reports?${catKey}`, REPORTS_CACHE_TTL);
+                        });
                       }
                     }}
+                    onMouseLeave={() => hoverPrefetchRef.current.cancel()}
                     onClick={() => {
                       const catKey = makeCacheKey(cat.name);
                       const cached = categoryCacheRef.current[catKey];
