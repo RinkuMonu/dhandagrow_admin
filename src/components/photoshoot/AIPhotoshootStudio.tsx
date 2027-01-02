@@ -35,6 +35,8 @@ export interface ClientPhotoshootItem {
   productName: string;
   productCategory: string;
   productRawImage: string;
+  personImage?: string | null;
+  garmentImage?: string | null;
   photoshootType: 'ai_avatar' | 'virtual_tryon';
   modelPoseOrBackdrop: string;
   promptDirectives: string;
@@ -494,6 +496,26 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       {item.status}
                     </span>
                   </div>
+                  {(item.personImage || item.garmentImage) && (
+                    <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15">
+                      {item.personImage && (
+                        <div className="flex flex-col items-center">
+                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-white/30">
+                            <StudioImage src={item.personImage} alt="User input" />
+                          </div>
+                          <span className="text-[8px] text-slate-200 mt-0.5">User</span>
+                        </div>
+                      )}
+                      {!isAvatar && item.garmentImage && (
+                        <div className="flex flex-col items-center">
+                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-white/30">
+                            <StudioImage src={item.garmentImage} alt="Product input" />
+                          </div>
+                          <span className="text-[8px] text-slate-200 mt-0.5">Product</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Card Details */}
@@ -567,11 +589,32 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                       className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition"
                     >
                       <td className="py-3 px-4">
-                        <div
-                          onClick={() => setViewingItem(item)}
-                          className="w-12 h-14 rounded-lg overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-slate-200 dark:border-white/10 cursor-pointer"
-                        >
-                          <StudioImage src={item.renderedOutputImage} alt={item.productName} />
+                        <div className="flex items-center gap-1.5">
+                          {item.personImage && (
+                            <div
+                              onClick={() => setViewingItem(item)}
+                              title="Uploaded User Photo"
+                              className="w-9 h-11 rounded-md overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-cyan-500/30 cursor-pointer shrink-0"
+                            >
+                              <StudioImage src={item.personImage} alt="User input" />
+                            </div>
+                          )}
+                          {!isAvatar && item.garmentImage && (
+                            <div
+                              onClick={() => setViewingItem(item)}
+                              title="Uploaded Product Photo"
+                              className="w-9 h-11 rounded-md overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-pink-500/30 cursor-pointer shrink-0"
+                            >
+                              <StudioImage src={item.garmentImage} alt="Product input" />
+                            </div>
+                          )}
+                          <div
+                            onClick={() => setViewingItem(item)}
+                            title="Generated Output"
+                            className="w-12 h-14 rounded-lg overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-slate-200 dark:border-white/10 cursor-pointer shrink-0"
+                          >
+                            <StudioImage src={item.renderedOutputImage} alt={item.productName} />
+                          </div>
                         </div>
                       </td>
                       <td className="py-3 px-4 max-w-xs">
@@ -650,7 +693,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0b1328] border border-slate-200 dark:border-white/15 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl"
+            className="bg-white dark:bg-[#0b1328] border border-slate-200 dark:border-white/15 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2">
@@ -674,45 +717,77 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
               </button>
             </div>
 
-            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
-              <div className="aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-slate-200 dark:border-white/10">
-                <StudioImage src={viewingItem.renderedOutputImage} alt={viewingItem.productName} />
+            <div className="p-5 space-y-5">
+              {/* Input vs Output Image Comparison */}
+              <div
+                className={`grid gap-3.5 ${
+                  viewingItem.photoshootType === 'virtual_tryon' && viewingItem.personImage && viewingItem.garmentImage
+                    ? 'grid-cols-1 sm:grid-cols-3'
+                    : viewingItem.personImage || viewingItem.garmentImage
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : 'grid-cols-1 max-w-sm mx-auto'
+                }`}
+              >
+                {viewingItem.personImage && (
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold text-cyan-600 dark:text-cyan-400 block">
+                      Uploaded User Photo
+                    </span>
+                    <div className="aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-cyan-500/30">
+                      <StudioImage src={viewingItem.personImage} alt="Uploaded user photo" />
+                    </div>
+                  </div>
+                )}
+
+                {viewingItem.photoshootType === 'virtual_tryon' && viewingItem.garmentImage && (
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold text-pink-600 dark:text-pink-400 block">
+                      Uploaded Product / Outfit
+                    </span>
+                    <div className="aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-pink-500/30">
+                      <StudioImage src={viewingItem.garmentImage} alt="Uploaded product photo" />
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-purple-600 dark:text-purple-400 block">
+                    {viewingItem.photoshootType === 'ai_avatar' ? 'Generated AI Avatar' : 'Generated Try-On Output'}
+                  </span>
+                  <div className="aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 dark:bg-[#060c18] border border-purple-500/40">
+                    <StudioImage src={viewingItem.renderedOutputImage} alt={viewingItem.productName} />
+                  </div>
+                </div>
               </div>
-              <div className="space-y-4">
-                <div>
+
+              {!viewingItem.personImage && !viewingItem.garmentImage && (
+                <p className="text-[11px] text-slate-400 text-center">
+                  Uploaded input images were not stored for this older generation. New generations will show input photos here.
+                </p>
+              )}
+
+              {/* Details + Actions */}
+              <div className="pt-4 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
                   <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
                     {viewingItem.photoshootType === 'ai_avatar' ? 'Prompt / Style' : 'Garment / Outfit'}
                   </span>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {viewingItem.productName}
                   </p>
-                </div>
-
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-                    User / Studio
-                  </span>
-                  <p className="text-xs font-medium text-slate-800 dark:text-slate-200 mt-0.5">
-                    {viewingItem.userName} ({viewingItem.businessName})
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {viewingItem.userName} ({viewingItem.businessName}) ·{' '}
+                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">{viewingItem.status}</span>
                   </p>
                 </div>
 
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-                    Status
-                  </span>
-                  <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {viewingItem.status}
-                  </p>
-                </div>
-
-                <div className="pt-3 flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <a
                     href={viewingItem.renderedOutputImage}
                     download
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Open / Download</span>
@@ -720,7 +795,7 @@ export function AIPhotoshootStudio({ initialType = 'all' }: AIPhotoshootStudioPr
                   <button
                     type="button"
                     onClick={() => setDeletingId(viewingItem.id)}
-                    className="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold transition cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold transition cursor-pointer"
                   >
                     Delete
                   </button>
