@@ -158,19 +158,19 @@ export const navSections: NavSection[] = [
         badgePulse: true,
       },
       {
-        name: 'AI Photoshoot Studio',
+        name: 'AI Avatar & Try-On',
         href: '/dashboard/photoshoot',
         icon: Camera,
         badge: 'New',
         badgeColor: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/40',
         subItems: [
           {
-            name: 'AI Avatar Photoshoot',
+            name: 'AI Avatar',
             href: '/dashboard/photoshoot/avatar',
             icon: User,
           },
           {
-            name: 'AI Product Photography',
+            name: 'Virtual Try-On',
             href: '/dashboard/photoshoot/product',
             icon: Box,
           },
